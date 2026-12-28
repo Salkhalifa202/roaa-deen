@@ -1033,7 +1033,11 @@ void main() {
   });
   testWidgets('asma list', (tester) async {
     // القائمة الحقيقية من ملف البيانات، مش أربع أسماء مكتوبة في الاختبار.
-    final AsmaData data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    // القراءة من الملف لازم تكون جوه runAsync، وإلا الاختبار بيستنى للأبد.
+    late AsmaData data;
+    await tester.runAsync(() async {
+      data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    });
     await _render(
       tester,
       screen: Scaffold(body: AsmaScreen(data: data)),
@@ -1043,7 +1047,11 @@ void main() {
   });
 
   testWidgets('asma list - bottom', (tester) async {
-    final AsmaData data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    // القراءة من الملف لازم تكون جوه runAsync، وإلا الاختبار بيستنى للأبد.
+    late AsmaData data;
+    await tester.runAsync(() async {
+      data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    });
     await _render(
       tester,
       screen: Scaffold(body: AsmaScreen(data: data)),
@@ -1059,7 +1067,11 @@ void main() {
   });
 
   testWidgets('asma detail', (tester) async {
-    final AsmaData data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    // القراءة من الملف لازم تكون جوه runAsync، وإلا الاختبار بيستنى للأبد.
+    late AsmaData data;
+    await tester.runAsync(() async {
+      data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    });
     final AsmaName name = data.names.firstWhere((AsmaName n) => n.name == 'العزيز');
     await _render(
       tester,
