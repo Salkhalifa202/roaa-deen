@@ -8,6 +8,7 @@ import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/brand_mark.dart';
 import 'adhan_background.dart';
+import 'adhan_library.dart';
 import 'adhan_sounds.dart';
 import 'prayer_service.dart';
 
@@ -77,8 +78,11 @@ class _AdhanScreenState extends State<AdhanScreen> {
     if (!settings.adhanSound) return;
     final AdhanSound sound =
         adhanSoundById(settings.adhanSoundIdFor(widget.prayerKey));
-    final String asset =
-        sound.isLocal ? (settings.adhanLocalUri ?? '') : sound.asset;
+    final String asset = sound.isLocal
+        ? (settings.adhanLocalUri ?? '')
+        : sound.remote
+            ? (await AdhanLibrary.instance.localPath(sound) ?? '')
+            : sound.asset;
     if (asset.isEmpty) return;
     await NotificationBridge.previewSound(asset);
   }

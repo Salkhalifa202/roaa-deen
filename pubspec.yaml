@@ -77,7 +77,6 @@ flutter:
     - assets/data/
     - assets/branding/
     - assets/quran/
-    - assets/audio/
   fonts:
     - family: Cairo
       fonts:

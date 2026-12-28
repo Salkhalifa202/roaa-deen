@@ -1,3 +1,4 @@
+import 'package:deen/features/prayer/adhan_library.dart';
 import 'package:deen/features/prayer/adhan_sounds.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,6 +8,15 @@ void main() {
   test('أي تسجيل مضمّن لازم يحمل رخصة ومصدر وكريدت', () {
     for (final AdhanSound sound in adhanSounds) {
       if (sound.isDeviceTone || sound.isLocal) continue;
+      if (sound.remote) {
+        // تسجيل المكتبة: بيتطلب كريدت ورخصة ومصدر وبصمة وحجم.
+        expect(sound.credit, isNotEmpty, reason: '${sound.id}: كريدت ناقص');
+        expect(sound.licence, isNotEmpty, reason: '${sound.id}: رخصة ناقصة');
+        expect(sound.sourceUrl, isNotNull, reason: '${sound.id}: مصدر ناقص');
+        expect(sound.sha256, isNotNull, reason: '${sound.id}: بصمة ناقصة');
+        expect(sound.bytes, isNotNull, reason: '${sound.id}: حجم ناقص');
+        continue;
+      }
       expect(sound.licence, isNotNull, reason: '${sound.id}: رخصة ناقصة');
       expect(sound.licence, isNotEmpty, reason: '${sound.id}: رخصة فاضية');
       expect(sound.credit, isNotNull, reason: '${sound.id}: كريدت ناقص');

@@ -1,6 +1,7 @@
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
+import 'adhan_library.dart';
 import 'adhan_sounds.dart';
 import 'prayer_service.dart';
 
@@ -34,11 +35,16 @@ class AdhanController {
       for (final String prayer in settings.adhanPrayers) {
         final AdhanSound sound =
             adhanSoundById(settings.adhanSoundIdFor(prayer));
-        // الملف المحلي بيتسلّم كـ URI، والخدمة هي اللي بتقراه أو ترجع لنغمة
-        // الجهاز لو بقى مش مقروء.
-        final String asset = sound.isLocal
-            ? (settings.adhanLocalUri ?? '')
-            : sound.asset;
+        // الملف المحلي بيتسلّم كـ URI، وتسجيل المكتبة بيتسلّم بمسار الملف
+        // المتنزّل؛ والخدمة هي اللي بترجع لنغمة الجهاز لو الملف مش مقروء.
+        String asset;
+        if (sound.isLocal) {
+          asset = settings.adhanLocalUri ?? '';
+        } else if (sound.remote) {
+          asset = await AdhanLibrary.instance.localPath(sound) ?? '';
+        } else {
+          asset = sound.asset;
+        }
         if (asset.isNotEmpty) assets[prayer] = asset;
       }
     }

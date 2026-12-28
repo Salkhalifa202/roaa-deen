@@ -5,6 +5,7 @@ import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import '../prayer/adhan_background.dart';
 import '../prayer/adhan_controller.dart';
+import '../prayer/adhan_library.dart';
 import '../prayer/adhan_screen.dart';
 import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_service.dart';
@@ -38,12 +39,20 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     WidgetsBinding.instance.addObserver(this);
     _loadStatus();
     _checkLocal();
+    // الفهرس بيتقرا كل مرة الشاشة تفتح، مش من كاش.
+    AdhanLibrary.instance.addListener(_onLibrary);
+    AdhanLibrary.instance.refresh();
   }
 
   @override
   void dispose() {
+    AdhanLibrary.instance.removeListener(_onLibrary);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _onLibrary() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -228,6 +237,126 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     );
   }
 
+  /// صف صوت واحد: اختيار، معاينة، وتنزيل/مسح لتسجيلات المكتبة.
+  Widget _soundRow(
+    BuildContext context,
+    SettingsController settings,
+    AdhanSound sound,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final AdhanLibrary library = AdhanLibrary.instance;
+    final bool selected = settings.adhanSoundId == sound.id;
+    final bool downloaded = library.isDownloaded(sound);
+    final double? progress = library.progressOf(sound);
+    final String? rowError = library.errorOf(sound);
+
+    final String subtitle;
+    if (sound.isDeviceTone) {
+      subtitle = S.adhanSoundDeviceNote;
+    } else if (sound.isLocal) {
+      subtitle = settings.adhanLocalLabel ?? S.adhanLocalNone;
+    } else {
+      final String line = sound.shortLine ?? '';
+      final String duration = sound.durationSeconds > 0
+          ? ' · ${formatAudioTime(Duration(seconds: sound.durationSeconds))}'
+          : '';
+      subtitle = '$line$duration';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ListTile(
+          dense: true,
+          selected: selected,
+          leading: Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: selected
+                ? theme.colorScheme.secondary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+          title: Text(sound.name),
+          subtitle: Text(subtitle, style: theme.textTheme.labelSmall),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (progress != null)
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 2,
+                  ),
+                )
+              else if (sound.remote)
+                IconButton(
+                  tooltip: downloaded ? S_libraryDelete : S_libraryDownload,
+                  onPressed: () async {
+                    if (downloaded) {
+                      await library.delete(sound);
+                    } else {
+                      await library.download(sound);
+                    }
+                    if (mounted) setState(() {});
+                  },
+                  icon: Icon(
+                    downloaded
+                        ? Icons.offline_pin_rounded
+                        : Icons.download_rounded,
+                    size: 20,
+                    color: downloaded ? theme.colorScheme.secondary : null,
+                  ),
+                ),
+              if (!sound.isDeviceTone &&
+                  !(sound.isLocal && (settings.adhanLocalUri ?? '').isEmpty))
+                IconButton(
+                  tooltip: S.adhanSoundPreview,
+                  onPressed: () => _previewSound(sound, settings),
+                  icon: const Icon(
+                    Icons.play_circle_outline_rounded,
+                    size: 20,
+                  ),
+                ),
+            ],
+          ),
+          onTap: () async {
+            await settings.setAdhanSoundId(sound.id);
+            await _afterChange();
+          },
+        ),
+        if (rowError != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 56, bottom: 6),
+            child: Text(
+              rowError,
+              style: theme.textTheme.labelSmall
+                  ?.copyWith(color: theme.colorScheme.error),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// معاينة صوت واحد: الملف المتنزّل أو المحلي أو الأصلي.
+  Future<void> _previewSound(
+    AdhanSound sound,
+    SettingsController settings,
+  ) async {
+    String asset;
+    if (sound.isLocal) {
+      asset = settings.adhanLocalUri ?? '';
+    } else if (sound.remote) {
+      asset = await AdhanLibrary.instance.localPath(sound) ?? '';
+    } else {
+      asset = sound.asset;
+    }
+    if (asset.isEmpty) return;
+    await _togglePreview(asset);
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -341,54 +470,32 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           ),
                         ),
                       ),
-                      for (final AdhanSound sound in adhanSounds)
-                        ListTile(
-                          dense: true,
-                          selected: settings.adhanSoundId == sound.id,
-                          leading: Icon(
-                            settings.adhanSoundId == sound.id
-                                ? Icons.radio_button_checked_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                            color: settings.adhanSoundId == sound.id
-                                ? theme.colorScheme.secondary
-                                : theme.colorScheme.onSurfaceVariant,
+                      if (AdhanLibrary.instance.state ==
+                          AdhanLibraryState.failed)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Text(
+                            AdhanLibrary.instance.error ?? S_libraryFailed,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.error,
+                              height: 1.6,
+                            ),
                           ),
-                          title: Text(sound.name),
-                          subtitle: Text(
-                            sound.isDeviceTone
-                                ? S.adhanSoundDeviceNote
-                                : sound.isLocal
-                                    ? (settings.adhanLocalLabel ??
-                                        S.adhanLocalNone)
-                                    : (sound.shortLine ?? ''),
-                            style: textTheme.labelSmall,
-                          ),
-                          // مفيش معاينة لنغمة الجهاز، ولا لملف محلي لسه
-                          // ما اتختارش: الزرار بيظهر بس لما يبقى فيه حاجة تتعاين.
-                          trailing: sound.isDeviceTone ||
-                                  (sound.isLocal &&
-                                      (settings.adhanLocalUri ?? '').isEmpty)
-                              ? null
-                              : IconButton(
-                                  tooltip: _previewing == sound.asset
-                                      ? S.adhanPreviewStop
-                                      : S.adhanSoundPreview,
-                                  onPressed: () => _togglePreview(
-                                    sound.isLocal
-                                        ? (settings.adhanLocalUri ?? '')
-                                        : sound.asset,
-                                  ),
-                                  icon: Icon(
-                                    _previewing == sound.asset
-                                        ? Icons.stop_circle_outlined
-                                        : Icons.play_circle_outline_rounded,
-                                  ),
-                                ),
-                          onTap: () async {
-                            await settings.setAdhanSoundId(sound.id);
-                            await _afterChange();
-                          },
                         ),
+                      if (AdhanLibrary.instance.state ==
+                          AdhanLibraryState.loading)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        ),
+                      for (final AdhanSound sound in adhanSounds)
+                        _soundRow(context, settings, sound),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
