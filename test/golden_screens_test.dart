@@ -7,6 +7,8 @@ import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/adhkar/adhkar_screen.dart';
 import 'package:deen/features/home/home_screen.dart';
 import 'package:deen/features/prayer/prayer_times_screen.dart';
+import 'package:deen/features/quran/quran_repository.dart';
+import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
 import 'package:deen/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -237,6 +239,19 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'adhkar_light_amiri_quran',
+    );
+  });
+
+  testWidgets('quran baqarah light', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    await _render(
+      tester,
+      screen: SurahReaderScreen(repository: repository, surahIndex: 2),
+      brightness: Brightness.light,
+      name: 'quran_baqarah_light',
     );
   });
 

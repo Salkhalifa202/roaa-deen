@@ -1,0 +1,13 @@
+{
+ "source": "Tanzil Project — tanzil.net",
+ "text_type": "Uthmani (full)",
+ "version": "1.1",
+ "released": "2021-02",
+ "downloaded": "2026-12-28",
+ "sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8",
+ "bytes": 1370878,
+ "file": "uthmani.txt",
+ "format": "sura|aya|text, one ayah per line; lines starting with # are comments",
+ "license": "Creative Commons Attribution 3.0 — verbatim copies only, no changes",
+ "note": "النص مخزّن كما نزل من المصدر بالبايت، وأي تطبيع للبحث يكون في ملف مشتق منفصل."
+}

@@ -14,6 +14,18 @@ class S {
   static const navQibla = 'القبلة';
   static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — المرحلة الجاية.';
   static const qiblaComingSoon = 'بوصلة القبلة باتجاه الكعبة من موقعك — المرحلة الجاية.';
+  static const quranTitle = 'القرآن الكريم';
+  static const quranSourceLine = 'النص: مشروع تنزيل —';
+  static const quranNotice =
+      'النص العثماني من مشروع تنزيل (tanzil.net) منقول كما هو بدون أي تعديل. '
+      'حقوق النشر ولاحظات الرخصة في ملف NOTICE داخل التطبيق.';
+  static const continueReading = 'متابعة القراءة';
+  static const ayahWord = 'آية';
+  static const meccan = 'مكية';
+  static const medinan = 'مدنية';
+  static const markSaved = 'تم حفظ علامة القراءة';
+  static const textSmaller = 'تصغير الخط';
+  static const textBigger = 'تكبير الخط';
 
   // الرئيسية
   static const greetingMorning = 'صباح الخير';

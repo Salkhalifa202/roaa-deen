@@ -55,6 +55,9 @@ class K {
 
   static const favourites = 'adhkar.favourites';
 
+  static const quranLastSurah = 'quran.lastSurah';
+  static const quranLastAyah = 'quran.lastAyah';
+
   static String dhikrCount(String period, String id, String day) =>
       'adhkar.$period.$id.$day';
 }

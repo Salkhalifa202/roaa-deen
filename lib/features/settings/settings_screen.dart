@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
@@ -129,6 +130,43 @@ class SettingsScreen extends StatelessWidget {
                     },
                     child: const Text(S.updateLocation),
                   ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.quranTitle),
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.gavel_rounded,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  title: const Text('النص القرآني والرخصة'),
+                  subtitle: const Text('Tanzil Project · CC BY 3.0'),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () async {
+                    final notice = await rootBundle
+                        .loadString('assets/quran/NOTICE.txt');
+                    if (!context.mounted) return;
+                    await showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('حقوق النص القرآني'),
+                        content: SingleChildScrollView(
+                          child: Text(
+                            notice,
+                            textDirection: TextDirection.ltr,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                        actions: <Widget>[
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text(S.ok),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 18),
