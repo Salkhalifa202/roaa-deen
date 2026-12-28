@@ -14,9 +14,13 @@ class AsmaName {
     required this.text,
     required this.pageFrom,
     required this.pageTo,
+    this.related = '',
   });
 
   final String name;
+
+  /// أسماء ذكرها المؤلّف مع الاسم في نفس العنوان (مثل «الواحد الأحد»).
+  final String related;
   final String text;
   final String pageFrom;
   final String pageTo;
@@ -73,6 +77,7 @@ class AsmaData {
             text: (item['text'] as String? ?? '').trim(),
             pageFrom: (item['page_from'] as String? ?? '').trim(),
             pageTo: (item['page_to'] as String? ?? '').trim(),
+            related: (item['related'] as String? ?? '').trim(),
           ),
         );
       }
@@ -239,6 +244,15 @@ class _NameCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (name.related.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  name.related,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               if (name.hasText) ...<Widget>[
                 const SizedBox(height: 6),
                 Text(
@@ -291,6 +305,15 @@ class AsmaDetailSheet extends StatelessWidget {
                 color: theme.colorScheme.secondary,
               ),
             ),
+            if (name.related.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 2),
+              Text(
+                name.related,
+                style: textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
             Text(
               S.asmaAttribution(name.pageLine),
