@@ -48,9 +48,12 @@ class AsmaName {
     if (tafsir == 'ابن كثير') {
       return 'من تفسير ابن كثير، الآية $verse';
     }
-    return page.isEmpty
+    final String base = page.isEmpty
         ? 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى.'
         : 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى، $page.';
+    // لما الشيخ يشرح أكتر من اسم في موضع واحد، البطاقة تقول كده بدل ما القارئ
+    // يفتكر إن الشرح اتكرر بالغلط.
+    return related.isEmpty ? base : '$base يشرحها الشيخ معًا في موضع واحد.';
   }
   final String text;
   final String pageFrom;
