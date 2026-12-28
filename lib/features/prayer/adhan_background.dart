@@ -75,7 +75,7 @@ class _AdhanPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double ink = dark ? 0.30 : 0.22;
+    final double ink = dark ? 0.42 : 0.34;
     final Paint stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
