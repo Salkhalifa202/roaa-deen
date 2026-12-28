@@ -325,7 +325,7 @@ class S {
   // أسماء الله الحسنى
   static const asmaTitle = 'أسماء الله الحسنى';
   static const asmaSubtitle =
-      'الأسماء التي شرحها الشيخ عبد الرحمن السعدي، وكل شرح منسوب إلى صفحته.';
+      'أسماء الله الحسنى الثابتة في الكتاب والسنة، وشرح كل اسم منسوب إلى صفحته.';
   static const asmaNoText = 'لا يوجد شرح لهذا الاسم في هذا الكتاب.';
 
   static String asmaAttribution(String page) => page.isEmpty
