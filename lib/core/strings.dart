@@ -14,6 +14,39 @@ class S {
   static const navQibla = 'القبلة';
   static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — المرحلة الجاية.';
   static const qiblaComingSoon = 'بوصلة القبلة باتجاه الكعبة من موقعك — المرحلة الجاية.';
+  static const qiblaBearingOf = 'اتجاه القبلة من الشمال الحقيقي';
+  static const qiblaAccuracyLabel = 'دقة القراية';
+  static const qiblaAccGood = 'دقة عالية';
+  static const qiblaAccFair = 'دقة متوسطة';
+  static const qiblaAccPoor = 'دقة ضعيفة';
+  static const qiblaAccUnknown = 'بنقرأ…';
+  static const qiblaAccUnavailable = 'البوصلة مش موثوقة هنا';
+  static const qiblaHintWarmup = 'ثبّت الموبايل لحظة لحد ما القراية تستقر.';
+  static const qiblaHintMetal =
+      'فيه حديد أو مغناطيس قريب بيشوّه القراية: ابعد عن المعادن والأجهزة، وشيل الجراب لو فيه مغناطيس.';
+  static const qiblaHintFigureEight =
+      'حرّك الموبايل على شكل ٨ في الهوا كذا مرة لحد ما القراية تثبت.';
+  static const qiblaHintFlat = 'خلّي الموبايل أفقي وثابت.';
+  static const qiblaHintUnsupported =
+      'المنطقة دي مجالها المغناطيسي الأفقي ضعيف جدًا، فالبوصلة المغناطيسية مش موثوقة فيها.';
+  static const qiblaHintNoSensor = 'الجهاز ده مفيش فيه مستشعر مغناطيسي شغّال.';
+  static const qiblaFacing = 'إنت في اتجاه القبلة';
+  static const qiblaTurnRight = 'لفّ الموبايل';
+  static const qiblaRight = 'يمين';
+  static const qiblaDegrees = 'درجة';
+  static const qiblaLeft = 'شمال';
+  static const qiblaGuideTitle = 'إزاي تاخد قراية صح';
+  static const qiblaGuideBody =
+      'البوصلة بتعتمد على مغناطيسية الموبايل، وأي حديد أو مغناطيس جنبك بيحرّفها، '
+      'ومفيش تطبيق يقدر يصلّح ده. ابعد عن المعادن والأجهزة، شيل الجراب لو فيه مغناطيس، '
+      'وحرّك الموبايل على شكل ٨ لو القراية بتهتز.';
+  static const qiblaDeclination = 'الانحراف المغناطيسي هنا';
+  static const qiblaNoDeclination =
+      'تصحيح الانحراف المغناطيسي مش متاح للتاريخ ده، فالاتجاه محسوب من الشمال المغناطيسي.';
+  static const qiblaTrueNorthNote = 'الاتجاه محسوب من الشمال الحقيقي بعد تصحيح الانحراف المغناطيسي.';
+  static const qiblaDistanceToKaaba = 'المسافة للكعبة';
+  static const qiblaKm = 'كم';
+  static const qiblaReading = 'بنقرأ المستشعرات…';
   static const quranTitle = 'القرآن الكريم';
   static const quranSourceLine = 'النص: مشروع تنزيل —';
   static const quranNotice =
@@ -43,6 +76,8 @@ class S {
   static const openMorningAdhkar = 'أذكار الصباح';
   static const openEveningAdhkar = 'أذكار المساء';
   static const locationDefault = 'الموقع الافتراضي';
+  static const locationFallbackNote =
+      'بنستخدم الموقع المحفوظ لأن إذن الموقع مش متاح — الاتجاه بيتحسب من المكان ده.';
   static const enableLocation = 'تحديد موقعي';
   static const prayerTimesToday = 'مواقيت اليوم';
   static const sectionTasbih = 'المسبحة الإلكترونية';
@@ -121,6 +156,15 @@ class S {
   static const locationSection = 'الموقع';
   static const updateLocation = 'تحديث الموقع';
   static const about = 'عن التطبيق';
+  static const qiblaCreditsTitle = 'حسابات القبلة';
+  static const qiblaCreditsSubtitle = 'qibla_math · MIT · WMM2025 (NOAA)';
+  static const qiblaCreditsBody =
+      'Qibla maths: qibla_math 0.1.0 by Abdeldjalil Chougui, MIT licence.\n'
+      'Magnetic declination: World Magnetic Model 2025 (WMM2025), NOAA/NCEI and '
+      'British Geological Survey, public domain.\n'
+      'Sensor readings: sensors_plus (BSD-3-Clause).\n\n'
+      'The app computes the qibla bearing and the declination itself; nothing '
+      'here is copied from a proprietary qibla service.';
   static const version = 'الإصدار';
   static const brandNote = 'هوية التطبيق: علامة ROAA';
   static const locationHint = 'يُستخدم الموقع لحساب المواقيت فقط، ولا يُرسل لأي جهة.';

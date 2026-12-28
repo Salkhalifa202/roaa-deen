@@ -9,9 +9,12 @@ import 'prayer_service.dart';
 
 /// كارت الصلاة القادمة مع العدّاد التنازلي، بيتحدّث كل 30 ثانية.
 class NextPrayerCard extends StatefulWidget {
-  const NextPrayerCard({super.key, this.onTap});
+  const NextPrayerCard({super.key, this.onTap, this.now});
 
   final VoidCallback? onTap;
+
+  /// وقت ثابت يُمرَّر في الاختبارات عشان العدّاد ما يتغيّرش مع الساعة.
+  final DateTime? now;
 
   @override
   State<NextPrayerCard> createState() => _NextPrayerCardState();
@@ -42,6 +45,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
       location: location,
       methodKey: settings.methodKey,
       hanafi: settings.hanafi,
+      now: widget.now,
     );
     final textTheme = Theme.of(context).textTheme;
 

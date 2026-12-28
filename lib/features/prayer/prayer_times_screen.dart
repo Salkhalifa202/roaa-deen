@@ -10,7 +10,10 @@ import 'prayer_service.dart';
 
 /// شاشة مواقيت الصلاة: الموقع، الطريقة، ومواقيت اليوم.
 class PrayerTimesScreen extends StatefulWidget {
-  const PrayerTimesScreen({super.key});
+  const PrayerTimesScreen({super.key, this.now});
+
+  /// وقت ثابت يُمرَّر في الاختبارات عشان الصور ما تتغيّرش مع الساعة.
+  final DateTime? now;
 
   @override
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
@@ -54,7 +57,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final settings = SettingsController.instance;
-    final now = DateTime.now();
+    final now = widget.now ?? DateTime.now();
     final day = PrayerService.dayFor(
       location: _location,
       methodKey: settings.methodKey,

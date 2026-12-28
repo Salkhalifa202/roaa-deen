@@ -8,6 +8,9 @@ import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/adhkar/adhkar_screen.dart';
 import 'package:deen/features/home/home_screen.dart';
 import 'package:deen/features/prayer/prayer_times_screen.dart';
+import 'package:deen/features/qibla/qibla_accuracy.dart';
+import 'package:deen/features/qibla/qibla_controller.dart';
+import 'package:deen/features/qibla/qibla_screen.dart';
 import 'package:deen/features/adhkar/reader/dhikr_share_card.dart';
 import 'package:deen/data/models.dart';
 import 'package:deen/features/quran/quran_repository.dart';
@@ -196,6 +199,32 @@ Future<void> _renderCard(
   await expectLater(find.byType(DhikrShareCard), matchesGoldenFile(name));
 }
 
+
+/// شاشة القبلة بحالة جاهزة (بدون مستشعرات) — عشان الصورة تبقى قابلة للتكرار.
+Future<void> _renderQibla(
+  WidgetTester tester,
+  QiblaState state,
+  String name, {
+  required Brightness brightness,
+}) {
+  return _render(
+    tester,
+    screen: Scaffold(
+      body: QiblaView(
+        state: state,
+        locationLabel: 'القاهرة',
+        onRefreshLocation: () async {},
+      ),
+    ),
+    brightness: brightness,
+    name: name,
+  );
+}
+
+/// وقت ثابت لكل الصور اللي فيها ساعة أو مواقيت — عشان الـ goldens ما
+/// تتغيّرش كل دقيقة. ٢٨ ديسمبر ٢٠٢٦، ٩:٣٠ صباحًا بتوقيت القاهرة.
+final DateTime _fixedNow = DateTime(2026, 12, 28, 9, 30);
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -216,6 +245,7 @@ void main() {
       tester,
       screen: Scaffold(
         body: HomeScreen(
+          now: _fixedNow,
           repository: AdhkarRepository(
             bundle: _FileAssetBundle('build/unit_test_assets'),
           ),
@@ -231,6 +261,7 @@ void main() {
       tester,
       screen: Scaffold(
         body: HomeScreen(
+          now: _fixedNow,
           repository: AdhkarRepository(
             bundle: _FileAssetBundle('build/unit_test_assets'),
           ),
@@ -323,6 +354,54 @@ void main() {
     );
   });
 
+  testWidgets('qibla good', (tester) async {
+    await _renderQibla(
+      tester,
+      const QiblaState(
+        magneticHeading: 95.2,
+        trueHeading: 100.0,
+        qiblaBearing: 136.14,
+        needleAngle: 36.14,
+        declination: 4.78,
+        fieldMicroTesla: 44.0,
+        expectedMicroTesla: 44.0,
+        pitch: 4.0,
+        distanceKm: 1290,
+        quality: QiblaQuality(
+          accuracy: QiblaAccuracy.good,
+          hint: QiblaHint.none,
+          fieldRatio: 1.0,
+        ),
+      ),
+      'qibla_good',
+      brightness: Brightness.light,
+    );
+  });
+
+  testWidgets('qibla poor', (tester) async {
+    await _renderQibla(
+      tester,
+      const QiblaState(
+        magneticHeading: 95.2,
+        trueHeading: 100.0,
+        qiblaBearing: 136.14,
+        needleAngle: 36.14,
+        declination: 4.78,
+        fieldMicroTesla: 82.0,
+        expectedMicroTesla: 44.0,
+        pitch: 6.0,
+        distanceKm: 1290,
+        quality: QiblaQuality(
+          accuracy: QiblaAccuracy.poor,
+          hint: QiblaHint.moveFromMetal,
+          fieldRatio: 1.86,
+        ),
+      ),
+      'qibla_poor',
+      brightness: Brightness.dark,
+    );
+  });
+
   testWidgets('quran baqarah light', (tester) async {
     final repository = QuranRepository(
       bundle: _FileAssetBundle('build/unit_test_assets'),
@@ -339,7 +418,7 @@ void main() {
   testWidgets('prayer light', (tester) async {
     await _render(
       tester,
-      screen: const Scaffold(body: PrayerTimesScreen()),
+      screen: Scaffold(body: PrayerTimesScreen(now: _fixedNow)),
       brightness: Brightness.light,
       name: 'prayer_light',
     );
@@ -348,7 +427,7 @@ void main() {
   testWidgets('prayer dark', (tester) async {
     await _render(
       tester,
-      screen: const Scaffold(body: PrayerTimesScreen()),
+      screen: Scaffold(body: PrayerTimesScreen(now: _fixedNow)),
       brightness: Brightness.dark,
       name: 'prayer_dark',
     );

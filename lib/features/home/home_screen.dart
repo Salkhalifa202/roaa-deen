@@ -21,7 +21,10 @@ import 'home_shell.dart';
 /// 3) الأذكار اليومية (صباح / مساء / نوم)
 /// 4) قصص رُؤى الدينية على يوتيوب
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository});
+  const HomeScreen({super.key, this.repository, this.now});
+
+  /// وقت ثابت يُمرَّر في الاختبارات عشان الصور ما تتغيّرش مع الساعة.
+  final DateTime? now;
 
   /// يُمرَّر في الاختبارات فقط؛ التطبيق بيستخدم المستودع الافتراضي.
   final AdhkarRepository? repository;
@@ -33,7 +36,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final AdhkarRepository _repository =
       widget.repository ?? AdhkarRepository();
-  final DateTime _now = DateTime.now();
+  late final DateTime _now = widget.now ?? DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // 1) الصلاة القادمة
           NextPrayerCard(
+            now: _now,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const PrayerTimesScreen(),

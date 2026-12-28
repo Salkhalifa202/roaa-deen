@@ -170,6 +170,38 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
+              _SectionTitle(S.qiblaCreditsTitle),
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.explore_rounded,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  title: const Text(S.qiblaCreditsTitle),
+                  subtitle: const Text(S.qiblaCreditsSubtitle),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text(S.qiblaCreditsTitle),
+                      content: SingleChildScrollView(
+                        child: Text(
+                          S.qiblaCreditsBody,
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text(S.ok),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
               _SectionTitle(S.about),
               Card(
                 child: Padding(
