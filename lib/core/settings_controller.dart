@@ -61,13 +61,16 @@ class SettingsController extends ChangeNotifier {
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
     countdownEnabled = AppStorage.getBool(K.countdownEnabled);
+    // الحالة بتبدأ من الافتراضي كل مرة: «كل الصلوات» لو مفيش حاجة محفوظة،
+    // ونص فاضي معناه إن المستخدم قفلهم كلهم.
     final String? savedPrayers = AppStorage.getString(K.adhanPrayers);
-    if (savedPrayers != null) {
-      adhanPrayers = savedPrayers
-          .split(',')
-          .where((String key) => prayerKeys.contains(key))
-          .toSet();
-    }
+    adhanPrayers = savedPrayers == null
+        ? <String>{...prayerKeys}
+        : savedPrayers
+            .split(',')
+            .where((String key) => prayerKeys.contains(key))
+            .toSet();
+    prayerOffsets.clear();
     for (final String key in prayerKeys) {
       final int minutes = AppStorage.getInt(K.offset(key));
       if (minutes != 0) prayerOffsets[key] = minutes;
