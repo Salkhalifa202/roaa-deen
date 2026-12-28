@@ -210,7 +210,7 @@ class S {
       'إشعار ثابت في شريط الإشعارات يعرض الصلاة القادمة ووقتها وعدّاداً تنازلياً، '
       'ويتحرّك من النظام دون إيقاظ التطبيق. مقفل افتراضياً لأنه إشعار دائم — '
       'فعّله إن أردت.';
-  static const adhanSoundPick = 'صوت الأذان';
+  static const adhanSoundPick = 'مكتبة الأصوات';
   static const adhanSoundPreview = 'تجربة الصوت';
   static const adhanSoundDeviceNote = 'لا يوجد ملف صوت مخصّص';
 
@@ -258,7 +258,7 @@ class S {
       'لكل صلاة تسجيلها، ووقت الأذان يُشغّل ما اخترته لها.';
   static const adhanPrayerSoundPick = 'اختر الصوت';
   static const adhanPreviewStop = 'إيقاف المعاينة';
-  static const adhanEarlyTitle = 'تنبيه قبل الأذان';
+  static const adhanEarlyTitle = 'التنبيه المبكر';
   static const adhanEarlySubtitle =
       'إشعار قصير قبل الأذان بدقائق، بقناته وصوته ونصه المستقل.';
   static const adhanLocalTitle = 'صوت من جهازك';
