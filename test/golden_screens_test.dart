@@ -125,6 +125,7 @@ Future<void> _render(
   required Widget screen,
   required Brightness brightness,
   required String name,
+  Future<void> Function(WidgetTester tester)? after,
 }) async {
   tester.view.physicalSize = _physical;
   tester.view.devicePixelRatio = _dpr;
@@ -389,6 +390,7 @@ Future<void> _renderAdhanSettings(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
+  if (after != null) await after(tester);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$name.png'),
@@ -922,22 +924,61 @@ void main() {
 
 
   testWidgets('tafsir sheet - muyassar', (tester) async {
-    // نص التفسير الميسر لآية الكرسي كما يرجعه Quran.com (مقتطف).
-    final TafsirRepository repository = TafsirRepository.forTest(
-      <String, String>{'16_2_255': 'الله الذي لا يستحق الألوهية والعبودية إلا هو، الحيُّ الذي له جميع معاني الحياة الكاملة كما يليق بجلاله، القائم على كل شيء، لا تأخذه سِنَة أي: نعاس، ولا نوم، كل ما في السماوات وما في الأرض ملك له، ولا يتجاسر أحد أن يشفع عنده إلا بإذنه، محيط علمه بجميع الكائنات ماضيها وحاضرها ومستقبلها، يعلم ما بين أيدي الخلائق من الأمور المستقبلة، وما خلفهم من الأمور الماضية، ولا يَطَّلعُ أحد من الخلق على شيء من علمه إلا بما أعلمه الل'},
-    );
+    // النص الكامل للتفسير الميسر في آية الكرسي كما يرجعه Quran.com.
+    final String text =
+        File('test/fixtures/tafsir_muyassar_2_255.txt').readAsStringSync();
+    final TafsirRepository repository =
+        TafsirRepository.forTest(<String, String>{'16_2_255': text});
     await _render(
       tester,
       screen: Scaffold(
-        body: TafsirSheet(
-          surah: 2,
-          ayah: 255,
-          surahName: 'البقرة',
-          repository: repository,
+        body: SizedBox(
+          height: 1300,
+          child: TafsirSheet(
+            surah: 2,
+            ayah: 255,
+            surahName: 'البقرة',
+            repository: repository,
+          ),
         ),
       ),
       brightness: Brightness.light,
       name: 'tafsir_sheet',
+    );
+  });
+
+  testWidgets('tafsir sheet - tabari scrolled to the end', (tester) async {
+    // أطول نص عندنا: تفسير الطبري لآية الكرسي، 34,606 حرفًا. الصورة دي بعد
+    // التمرير لآخر النص، عشان تثبت إن كله بيوصل، مش أوله بس.
+    final String text =
+        File('test/fixtures/tafsir_tabari_2_255.txt').readAsStringSync();
+    final TafsirRepository repository =
+        TafsirRepository.forTest(<String, String>{'15_2_255': text});
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SizedBox(
+          height: 1300,
+          child: TafsirSheet(
+            surah: 2,
+            ayah: 255,
+            surahName: 'البقرة',
+            repository: repository,
+            initialEdition: 4,
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tafsir_sheet_tabari_end',
+      after: (WidgetTester tester) async {
+        for (int i = 0; i < 60; i++) {
+          await tester.drag(
+            find.byType(SingleChildScrollView).first,
+            const Offset(0, -700),
+          );
+          await tester.pump();
+        }
+      },
     );
   });
 
@@ -948,11 +989,14 @@ void main() {
     await _render(
       tester,
       screen: Scaffold(
-        body: TafsirSheet(
-          surah: 2,
-          ayah: 255,
-          surahName: 'البقرة',
-          repository: repository,
+        body: SizedBox(
+          height: 900,
+          child: TafsirSheet(
+            surah: 2,
+            ayah: 255,
+            surahName: 'البقرة',
+            repository: repository,
+          ),
         ),
       ),
       brightness: Brightness.light,

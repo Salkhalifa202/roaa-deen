@@ -100,6 +100,8 @@ class _TafsirSheetState extends State<TafsirSheet> {
               height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                // مسافة في آخر الصف عشان الشريحة ما تتقصّش على الحرف.
+                padding: const EdgeInsetsDirectional.only(end: 28),
                 itemCount: tafsirEditions.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (BuildContext context, int index) {
