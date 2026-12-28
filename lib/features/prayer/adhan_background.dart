@@ -58,7 +58,7 @@ class AdhanBackdrop extends StatelessWidget {
           CustomPaint(
             painter: _AdhanPainter(id: backgroundId, gold: gold, dark: dark),
           ),
-          if (child != null) child!,
+          ?child,
         ],
       ),
     );
