@@ -59,7 +59,7 @@ class AdhanBackdrop extends StatelessWidget {
               dark: dark,
             ),
           ),
-          if (child != null) child!,
+          ?child,
         ],
       ),
     );

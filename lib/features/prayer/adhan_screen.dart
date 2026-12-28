@@ -38,7 +38,7 @@ class AdhanScreen extends StatefulWidget {
       PageRouteBuilder<void>(
         opaque: true,
         transitionDuration: const Duration(milliseconds: 220),
-        pageBuilder: (_, __, ___) => AdhanScreen(
+        pageBuilder: (_, _, _) => AdhanScreen(
           prayerKey: prayerKey,
           prayerLabel: prayerLabel,
           timeLabel: timeLabel,

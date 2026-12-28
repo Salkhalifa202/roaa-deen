@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/brand.dart';
 import 'core/notifications.dart';
-import 'core/strings.dart';
 import 'core/settings_controller.dart';
 import 'features/home/home_shell.dart';
 import 'features/prayer/adhan_controller.dart';
