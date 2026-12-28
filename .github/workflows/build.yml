@@ -42,7 +42,14 @@ jobs:
 
       - name: Render goldens for inspection
         if: always()
-        run: flutter test --update-goldens test/golden_screens_test.dart
+        # بنمسح الصور الملتزمة قبل التوليد، عشان اللي يتحمّل كـartifact يبقى
+        # كله مولود من الكوميت ده. من غير المسح، الاختبار اللي بيفشل أو بيعلّق
+        # بيسيب صورته القديمة في المكان، والـartifact بيبقى خليط ما ينفعش تفرّق
+        # فيه بين صورة جديدة وصورة قديمة — ده اللي حصل في 0ef0b66.
+        run: |
+          rm -rf test/goldens
+          mkdir -p test/goldens
+          flutter test --update-goldens test/golden_screens_test.dart
 
       - name: Upload goldens
         if: always()
@@ -51,7 +58,8 @@ jobs:
           # الاسم فيه الكوميت عشان الصور القديمة ما تتلخبطش بالجديدة.
           name: roaa-goldens-${{ github.sha }}
           path: test/goldens
-          if-no-files-found: warn
+          # لو التوليد ما كتبش ولا صورة، الوظيفة تفشل بصوت عالي بدل ما ترفع فاضي.
+          if-no-files-found: error
 
       - name: Upload golden failure diffs
         if: always()
