@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/brand_mark.dart';
 import 'adhan_background.dart';
 import 'adhan_sounds.dart';
@@ -329,10 +330,10 @@ class _DuaCard extends StatelessWidget {
           text,
           textAlign: TextAlign.center,
           textDirection: TextDirection.rtl,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontFamily: 'Amiri',
-            fontSize: 20,
-            height: 2.2,
+          style: TextStyle(
+            fontFamily: AppTheme.textFont,
+            fontSize: 22,
+            height: 2.0,
             color: theme.colorScheme.onSurface,
           ),
         ),
