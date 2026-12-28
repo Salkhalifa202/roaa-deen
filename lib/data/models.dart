@@ -2,6 +2,11 @@
 ///
 /// الشكل مطابق لملف البيانات [assets/data/adhkar_sample.json]،
 /// فأي ملف JSON بنفس الشكل يستبدل العينة بالكامل.
+/// بعض عناصر الملف إرشادات (زي «قراءة آية الكرسي دبر كل صلاة») وليست نص
+/// ذكر يُعدّ. الملف الحالي مبيديش نوع لكل عنصر، فالإرشادات معروفة بالمعرّف
+/// هنا لحد ما الملف يحمل حقل "type": "guidance".
+const Set<String> guidanceIds = <String>{'207'};
+
 class Dhikr {
   const Dhikr({
     required this.id,
@@ -9,6 +14,7 @@ class Dhikr {
     required this.repeat,
     this.source,
     this.virtue,
+    this.isGuidance = false,
   });
 
   final String id;
@@ -16,6 +22,9 @@ class Dhikr {
   final int repeat;
   final String? source;
   final String? virtue;
+
+  /// إرشاد يُقرأ، مش ذكر يتعدّ — فمفيش له عدّاد.
+  final bool isGuidance;
 
   factory Dhikr.fromJson(Map<String, dynamic> json, {String? fallbackId}) {
     final rawRepeat = json['repeat'] ?? json['count'];
@@ -29,6 +38,8 @@ class Dhikr {
       // ملف المستخدم بيستخدم "reference"، والعينة القديمة كانت "source".
       source: (json['source'] ?? json['reference'])?.toString(),
       virtue: json['virtue']?.toString(),
+      isGuidance: json['type']?.toString() == 'guidance' ||
+          guidanceIds.contains(rawId.toString()),
     );
   }
 }

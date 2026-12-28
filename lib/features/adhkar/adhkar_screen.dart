@@ -284,31 +284,38 @@ class _CategoryListState extends State<_CategoryList> {
                                 : theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: complete
+                          child: dhikr.isGuidance
                               ? Icon(
-                                  Icons.check_rounded,
+                                  Icons.menu_book_outlined,
                                   size: 15,
-                                  color: theme.colorScheme.secondary,
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 )
-                              : Text(
-                                  '$index',
-                                  style: theme.textTheme.labelSmall,
-                                ),
+                              : complete
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      size: 15,
+                                      color: theme.colorScheme.secondary,
+                                    )
+                                  : Text(
+                                      '$index',
+                                      style: theme.textTheme.labelSmall,
+                                    ),
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          '×${dhikr.repeat}',
+                          dhikr.isGuidance ? S.guidance : '×${dhikr.repeat}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const Spacer(),
-                        Text(
-                          '$count من ${dhikr.repeat}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                        if (!dhikr.isGuidance)
+                          Text(
+                            '$count من ${dhikr.repeat}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
                         const SizedBox(width: 4),
                         AnimatedBuilder(
                           animation: AdhkarRepository.favourites,

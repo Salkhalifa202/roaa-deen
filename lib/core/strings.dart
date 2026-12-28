@@ -45,6 +45,9 @@ class S {
   static const adhkarTitle = 'الأذكار';
   static const adhkarSourceLine = 'المصدر:';
   static const favourites = 'المفضلة';
+  static const guidance = 'إرشاد';
+  static const guidanceNote =
+      'ده إرشاد من الكتاب، مش نص ذكر — مفيش عدّاد عليه.';
   static const favouritesEmpty =
       'لسه مفيش أذكار في المفضلة. اضغط النجمة جنب أي ذكر وهتلاقيه هنا.';
   static const favouriteAdd = 'أضف للمفضلة';

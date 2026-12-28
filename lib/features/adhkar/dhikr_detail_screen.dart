@@ -192,6 +192,7 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                 ],
               ),
             ),
+            if (!_dhikr.isGuidance)
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
               child: Column(
@@ -267,6 +268,35 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                 ],
               ),
             ),
+            if (_dhikr.isGuidance)
+              Container(
+                margin: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.menu_book_outlined,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        S.guidanceNote,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.7,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
