@@ -12,11 +12,15 @@ class SurahReaderScreen extends StatefulWidget {
     required this.repository,
     required this.surahIndex,
     this.initialAyah,
+    this.audioOffline = false,
   });
 
   final QuranRepository repository;
   final int surahIndex;
   final int? initialAyah;
+
+  /// التلاوة الصوتية للسورة دي متنزّلة على الجهاز للتلاوة المختارة.
+  final bool audioOffline;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -85,6 +89,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ),
         actions: <Widget>[
+          if (widget.audioOffline)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Chip(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                avatar: Icon(
+                  Icons.offline_pin_rounded,
+                  size: 14,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+                label: Text(
+                  S.quranOfflineBadge,
+                  style: textTheme.labelSmall,
+                ),
+              ),
+            ),
           IconButton(
             tooltip: S.textSmaller,
             onPressed: () => setState(

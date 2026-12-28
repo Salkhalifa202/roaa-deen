@@ -17,14 +17,25 @@ import 'surah_reader_screen.dart';
 /// تبويب القرآن: فهرس السور، متابعة القراءة، سطر المصدر والرخصة، والاستماع
 /// والتنزيل للتلاوات من MP3Quran.
 class QuranScreen extends StatefulWidget {
-  const QuranScreen({super.key});
+  const QuranScreen({
+    super.key,
+    this.downloads,
+    this.player,
+    this.repository,
+  });
+
+  /// حقن للاختبارات: مستودع ومدير تنزيل ومشغّل مزيّفين بدل الحقيقيين.
+  final QuranDownloads? downloads;
+  final QuranPlayer? player;
+  final QuranRepository? repository;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
 }
 
 class _QuranScreenState extends State<QuranScreen> {
-  final QuranRepository _repository = QuranRepository.instance;
+  late final QuranRepository _repository =
+      widget.repository ?? QuranRepository.instance;
   late final QuranSearch _search = QuranSearch(_repository);
   final Mp3QuranApi _api = Mp3QuranApi();
 
@@ -33,7 +44,7 @@ class _QuranScreenState extends State<QuranScreen> {
   List<JuzStart> _juzs = const <JuzStart>[];
 
   QuranDownloads? _downloads;
-  QuranAudioPlayer? _player;
+  QuranPlayer? _player;
   QuranRecitation _recitation = quranReciters.first.recitations.first;
   Set<int> _offline = <int>{};
 
@@ -55,16 +66,18 @@ class _QuranScreenState extends State<QuranScreen> {
   Future<void> _load() async {
     await _repository.load();
     final List<JuzStart> juzs = await _search.juzStarts();
-    QuranDownloads? downloads;
-    QuranAudioPlayer? player;
+    QuranDownloads? downloads = widget.downloads;
+    QuranPlayer? player = widget.player;
     Set<int> offline = <int>{};
     try {
-      final QuranAudioStorage storage = await openQuranAudioStorage();
-      downloads = QuranDownloads(source: _api, storage: storage);
-      player = QuranAudioPlayer(source: _api, downloads: downloads);
+      if (downloads == null) {
+        final QuranAudioStorage storage = await openQuranAudioStorage();
+        downloads = QuranDownloads(source: _api, storage: storage);
+        player ??= QuranAudioPlayer(source: _api, downloads: downloads);
+      }
       downloads.addListener(_onDownloads);
-      player.addListener(_onPlayer);
-      offline = await storage.downloadedSurahs(_recitation.code);
+      player?.addListener(_onPlayer);
+      offline = await downloads.storage.downloadedSurahs(_recitation.code);
     } catch (_) {
       // لو التخزين أو المشغّل مش متاحين، الفهرس لسه بيشتغل وأزرار الصوت
       // بتظهر معطّلة بدل ما الشاشة تقع.
@@ -113,6 +126,7 @@ class _QuranScreenState extends State<QuranScreen> {
           repository: _repository,
           surahIndex: surah,
           initialAyah: ayah,
+          audioOffline: _offline.contains(surah),
         ),
       ),
     );
@@ -120,7 +134,7 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _togglePlay(SurahMeta meta) async {
-    final QuranAudioPlayer? player = _player;
+    final QuranPlayer? player = _player;
     if (player == null) return;
     await player.play(
       _recitation.code,
@@ -340,7 +354,7 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Widget _surahActions(SurahMeta meta) {
     final QuranDownloads? downloads = _downloads;
-    final QuranAudioPlayer? player = _player;
+    final QuranPlayer? player = _player;
     final SurahDownload? task =
         downloads?.taskFor(_recitation.code, meta.index);
     final bool downloading =
@@ -414,7 +428,7 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Widget _playerBar() {
-    final QuranAudioPlayer? player = _player;
+    final QuranPlayer? player = _player;
     if (player == null || !player.hasTrack) return const SizedBox.shrink();
     final ThemeData theme = Theme.of(context);
     final Duration? total = player.duration;

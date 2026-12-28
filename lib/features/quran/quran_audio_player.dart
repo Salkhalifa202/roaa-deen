@@ -11,7 +11,35 @@ import 'quran_downloads.dart';
 ///
 /// التشغيل في الخلفية بيتم عن طريق just_audio_background، فالإشعار فيه
 /// اسم السورة والقارئ وأزرار التشغيل، والتلاوة بتكمّل والشاشة مقفولة.
-class QuranAudioPlayer extends ChangeNotifier {
+/// الواجهة اللي شاشة القرآن بتكلّمها — الاختبارات بتحقن نسخة مزيّفة منها
+/// عشان الصور (goldens) تبقى من غير مشغّل صوت حقيقي.
+abstract class QuranPlayer extends ChangeNotifier {
+  bool get playing;
+  bool get hasTrack;
+  Duration get position;
+  Duration? get duration;
+  String get surahName;
+  String get reciterName;
+  String? get error;
+
+  bool isCurrent(String recitationCode, int surah);
+
+@override
+  Future<void> play(
+    String recitationCode,
+    int surah, {
+    required String surahName,
+    required String reciterName,
+  });
+
+  Future<void> toggle();
+
+  Future<void> seek(Duration position);
+
+  Future<void> stop();
+}
+
+class QuranAudioPlayer extends QuranPlayer {
   QuranAudioPlayer({
     required this.source,
     required this.downloads,
@@ -49,17 +77,25 @@ class QuranAudioPlayer extends ChangeNotifier {
   String _reciterName = '';
   String? _error;
 
+@override
   bool get playing => _playing;
   bool get loading => _loading;
+@override
   Duration get position => _position;
+@override
   Duration? get duration => _duration;
   String? get recitationCode => _recitationCode;
   int? get surah => _surah;
+@override
   String get surahName => _surahName;
+@override
   String get reciterName => _reciterName;
+@override
   String? get error => _error;
+@override
   bool get hasTrack => _surah != null;
 
+@override
   bool isCurrent(String recitationCode, int surah) =>
       _recitationCode == recitationCode && _surah == surah;
 
@@ -118,6 +154,7 @@ class QuranAudioPlayer extends ChangeNotifier {
     }
   }
 
+@override
   Future<void> toggle() async {
     if (!hasTrack) return;
     if (_playing) {
@@ -127,10 +164,12 @@ class QuranAudioPlayer extends ChangeNotifier {
     }
   }
 
+@override
   Future<void> seek(Duration position) async {
     await _player.seek(position);
   }
 
+@override
   Future<void> stop() async {
     await _player.stop();
     _playing = false;

@@ -18,7 +18,11 @@ import 'package:deen/features/prayer/prayer_share_card.dart';
 import 'package:deen/features/settings/adhan_settings_card.dart';
 import 'package:deen/core/notifications.dart';
 import 'package:deen/data/models.dart';
+import 'package:deen/features/quran/quran_audio_player.dart';
+import 'package:deen/features/quran/quran_audio_source.dart';
+import 'package:deen/features/quran/quran_downloads.dart';
 import 'package:deen/features/quran/quran_repository.dart';
+import 'package:deen/features/quran/quran_screen.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
 import 'package:deen/theme/app_theme.dart';
@@ -207,6 +211,76 @@ Future<void> _renderCard(
   await expectLater(find.byType(DhikrShareCard), matchesGoldenFile(name));
 }
 
+
+
+/// مصدر صوت مزيّف لصور شاشة القرآن: مفيش شبكة في الاختبار.
+class _GoldenAudioSource implements QuranAudioSource {
+  @override
+  Future<SurahAudioFile> surahFile(String recitationCode, int surah) async =>
+      SurahAudioFile(url: 'https://example.test/$recitationCode/$surah.mp3');
+
+  @override
+  Future<int?> remoteSize(String url) async => null;
+
+  @override
+  Future<AudioDownloadStream> open(String url, {int fromByte = 0}) async =>
+      throw UnimplementedError();
+}
+
+/// مشغّل مزيّف بحالة ثابتة: بيصوّر شكل شريط التشغيل بدون صوت حقيقي.
+class _GoldenPlayer extends QuranPlayer {
+  _GoldenPlayer({
+    required this.surah,
+    required String surahName,
+    required String reciterName,
+  })  : _surahName = surahName,
+        _reciterName = reciterName;
+
+  final int surah;
+  final String _surahName;
+  final String _reciterName;
+
+  @override
+  bool get playing => true;
+
+  @override
+  bool get hasTrack => true;
+
+  @override
+  Duration get position => const Duration(minutes: 12, seconds: 34);
+
+  @override
+  Duration? get duration => const Duration(minutes: 47, seconds: 49);
+
+  @override
+  String get surahName => _surahName;
+
+  @override
+  String get reciterName => _reciterName;
+
+  @override
+  String? get error => null;
+
+  @override
+  bool isCurrent(String recitationCode, int surahIndex) => surahIndex == surah;
+
+  @override
+  Future<void> play(
+    String recitationCode,
+    int surahIndex, {
+    required String surahName,
+    required String reciterName,
+  }) async {}
+
+  @override
+  Future<void> toggle() async {}
+
+  @override
+  Future<void> seek(Duration position) async {}
+
+  @override
+  Future<void> stop() async {}
+}
 
 /// شاشة القبلة بحالة جاهزة (بدون مستشعرات) — عشان الصورة تبقى قابلة للتكرار.
 Future<void> _renderQibla(
@@ -551,4 +625,36 @@ Future<void> _renderFixed(
     find.byType(widget.runtimeType),
     matchesGoldenFile(name),
   );
+
+  testWidgets('quran index - player and downloads', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    final Directory temp =
+        await Directory.systemTemp.createTemp('golden_quran_audio');
+    addTearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+    final QuranAudioStorage storage = QuranAudioStorage(temp);
+    // سورة الملك متنزّلة فعلًا على الجهاز، فبتظهر عليها علامة الأوفلاين.
+    final File file = storage.fileFor('muhammad-minshawi/r1', 67);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(List<int>.filled(4096, 7));
+    final QuranDownloads downloads =
+        QuranDownloads(source: _GoldenAudioSource(), storage: storage);
+    await _render(
+      tester,
+      screen: QuranScreen(
+        repository: repository,
+        downloads: downloads,
+        player: _GoldenPlayer(
+          surah: 2,
+          surahName: 'البقرة',
+          reciterName: 'محمد صديق المنشاوي',
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'quran_index_player',
+    );
+  });
 }
