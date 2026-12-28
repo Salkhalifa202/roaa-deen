@@ -111,6 +111,34 @@ class NotificationBridge {
     } catch (_) {}
   }
 
+  /// بيفتح مستكشف الملفات لاختيار صوت من الجهاز. بيرجع (uri، label) أو null.
+  static Future<Map<String, String>?> pickLocalSound() async {
+    try {
+      final Map<Object?, Object?>? result =
+          await channel.invokeMethod<Map<Object?, Object?>>('pickLocalSound');
+      if (result == null) return null;
+      final String uri = result['uri']?.toString() ?? '';
+      final String label = result['label']?.toString() ?? '';
+      if (uri.isEmpty) return null;
+      return <String, String>{'uri': uri, 'label': label};
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// بيتأكد إن الـ URI المختار لسه مقروء قبل ما نعتمد عليه.
+  static Future<bool> checkLocalSound(String uri) async {
+    try {
+      return await channel.invokeMethod<bool>(
+            'checkLocalSound',
+            <String, Object?>{'uri': uri},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> openNotificationSettings() async {
     try {
       await channel.invokeMethod<void>('openNotificationSettings');

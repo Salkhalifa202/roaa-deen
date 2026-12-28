@@ -106,11 +106,16 @@ class AdhanPlaybackService : Service() {
             .build()
         requestFocus(attributes)
         try {
-            val descriptor = assets.openFd("flutter_assets/$asset")
             player = MediaPlayer().apply {
                 setAudioAttributes(attributes)
-                setDataSource(descriptor.fileDescriptor, descriptor.startOffset, descriptor.length)
-                descriptor.close()
+                if (asset.startsWith("content://") || asset.startsWith("file://")) {
+                    // ملف اختاره المستخدم من جهازه: بنقراه بالـ URI المصرّح بيه.
+                    setDataSource(this@AdhanPlaybackService, android.net.Uri.parse(asset))
+                } else {
+                    val descriptor = assets.openFd("flutter_assets/$asset")
+                    setDataSource(descriptor.fileDescriptor, descriptor.startOffset, descriptor.length)
+                    descriptor.close()
+                }
                 setOnCompletionListener { finishPlayback() }
                 setOnErrorListener { _, _, _ ->
                     finishPlayback()

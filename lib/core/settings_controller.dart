@@ -28,6 +28,14 @@ class SettingsController extends ChangeNotifier {
   /// صوت مختار لكل صلاة على حدة. اللي مش موجود هنا بياخد [adhanSoundId].
   Map<String, String> adhanSoundByPrayer = <String, String>{};
 
+  /// تنبيه مبكر قبل الأذان: مفتاح، وعدد الدقايق (5 أو 10 أو 15).
+  bool adhanEarlyEnabled = false;
+  int adhanEarlyMinutes = 10;
+
+  /// ملف صوت اختاره المستخدم من جهازه (URI مصرّح بيه) واسمه للعرض.
+  String? adhanLocalUri;
+  String? adhanLocalLabel;
+
   /// عدّاد الصلاة القادمة في شريط الإشعارات.
   bool countdownEnabled = false;
 
@@ -67,6 +75,10 @@ class SettingsController extends ChangeNotifier {
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
     adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'device';
+    adhanEarlyEnabled = AppStorage.getBool(K.adhanEarlyEnabled);
+    adhanEarlyMinutes = AppStorage.getInt(K.adhanEarlyMinutes, 10);
+    adhanLocalUri = AppStorage.getString(K.adhanLocalUri);
+    adhanLocalLabel = AppStorage.getString(K.adhanLocalLabel);
     adhanSoundByPrayer = <String, String>{};
     final String? savedSounds = AppStorage.getString(K.adhanSoundByPrayer);
     if (savedSounds != null && savedSounds.isNotEmpty) {
@@ -125,6 +137,34 @@ class SettingsController extends ChangeNotifier {
   Future<void> setAdhanSoundId(String id) async {
     adhanSoundId = id;
     await AppStorage.setString(K.adhanSoundId, id);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanEarlyEnabled(bool value) async {
+    adhanEarlyEnabled = value;
+    await AppStorage.setBool(K.adhanEarlyEnabled, value);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanEarlyMinutes(int value) async {
+    adhanEarlyMinutes = value;
+    await AppStorage.setInt(K.adhanEarlyMinutes, value);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanLocal(String uri, String label) async {
+    adhanLocalUri = uri;
+    adhanLocalLabel = label;
+    await AppStorage.setString(K.adhanLocalUri, uri);
+    await AppStorage.setString(K.adhanLocalLabel, label);
+    notifyListeners();
+  }
+
+  Future<void> clearAdhanLocal() async {
+    adhanLocalUri = null;
+    adhanLocalLabel = null;
+    await AppStorage.remove(K.adhanLocalUri);
+    await AppStorage.remove(K.adhanLocalLabel);
     notifyListeners();
   }
 

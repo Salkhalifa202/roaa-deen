@@ -20,9 +20,11 @@ import android.media.RingtoneManager
 object RoaaNotifications {
     const val CHANNEL_ADHAN = "roaa_adhan"
     const val CHANNEL_COUNTDOWN = "roaa_countdown"
+    const val CHANNEL_EARLY = "roaa_early"
 
     private const val ID_ADHAN = 2001
     private const val ID_COUNTDOWN = 1001
+    private const val ID_EARLY = 2002
     private const val KEY_CHANNEL_SOUND = "channelSound"
 
     fun ensureChannels(context: Context, sound: Boolean) {
@@ -56,6 +58,18 @@ object RoaaNotifications {
             }
             manager.createNotificationChannel(channel)
             prefs.edit().putBoolean(KEY_CHANNEL_SOUND, sound).apply()
+        }
+
+        // قناة التنبيه المبكر: صوتها نغمة إشعار قصيرة، مش تسجيل الأذان.
+        if (manager.getNotificationChannel(CHANNEL_EARLY) == null) {
+            val early = NotificationChannel(
+                CHANNEL_EARLY,
+                "تنبيه قبل الأذان",
+                NotificationManager.IMPORTANCE_HIGH,
+            )
+            early.description = "تنبيه قصير قبل الأذان بخمس أو عشر أو ربع ساعة"
+            early.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            manager.createNotificationChannel(early)
         }
 
         if (manager.getNotificationChannel(CHANNEL_COUNTDOWN) == null) {
@@ -92,6 +106,29 @@ object RoaaNotifications {
         } catch (_: SecurityException) {
             // الإشعارات مرفوضة من النظام — الواجهة بتعرض الحالة.
         }
+    }
+
+    /** تنبيه مبكر: إشعار مستقل بقناته وصوته، والنص بيقول فاضل قد إيه. */
+    fun showEarly(context: Context, label: String, minutes: Int) {
+        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val left = when (minutes) {
+            15 -> "ربع ساعة"
+            10 -> "عشر دقايق"
+            5 -> "خمس دقايق"
+            else -> "$minutes دقيقة"
+        }
+        val body = "فاضل $left على أذان $label"
+        val notification = Notification.Builder(context, CHANNEL_EARLY)
+            .setSmallIcon(R.drawable.ic_stat_adhan)
+            .setContentTitle("قبل الأذان · $label")
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(ID_EARLY + label.hashCode() % 100, notification)
     }
 
     fun showCountdown(context: Context, title: String, text: String, atMillis: Long) {

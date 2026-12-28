@@ -27,11 +27,15 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
   /// التسجيل اللي بيتعاين دلوقتي — عشان نفس الزرار يوقف اللي بدأه.
   String? _previewing;
 
+  /// الملف المختار من الجهاز بقى مش مقروء — بنقوله هنا قبل وقت الأذان.
+  bool _localMissing = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadStatus();
+    _checkLocal();
   }
 
   @override
@@ -176,6 +180,33 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     if (picked == null) return;
     await settings.setAdhanSoundFor(prayer, picked);
     await _afterChange();
+  }
+
+  /// بنختبر الملف المختار أول ما الشاشة تفتح، مش وقت الأذان.
+  Future<void> _checkLocal() async {
+    final String? uri = SettingsController.instance.adhanLocalUri;
+    if (uri == null || uri.isEmpty) {
+      if (mounted) setState(() => _localMissing = false);
+      return;
+    }
+    final bool ok = await NotificationBridge.checkLocalSound(uri);
+    if (mounted) setState(() => _localMissing = !ok);
+  }
+
+  Future<void> _pickLocal() async {
+    final Map<String, String>? picked = await NotificationBridge.pickLocalSound();
+    if (picked == null) return;
+    await SettingsController.instance
+        .setAdhanLocal(picked['uri'] ?? '', picked['label'] ?? '');
+    await _checkLocal();
+    await _afterChange();
+  }
+
+  String _localSubtitle(SettingsController settings) {
+    if (_localMissing) return S.adhanLocalMissing;
+    final String? label = settings.adhanLocalLabel;
+    if (label == null || label.isEmpty) return S.adhanLocalNone;
+    return label;
   }
 
   @override
@@ -376,6 +407,56 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           ),
                           onTap: () => _pickPrayerSound(prayer),
                         ),
+                      Divider(height: 1, color: theme.dividerColor),
+                      SwitchListTile(
+                        title: const Text(S.adhanEarlyTitle),
+                        subtitle: const Text(S.adhanEarlySubtitle),
+                        value: settings.adhanEarlyEnabled,
+                        onChanged: (bool value) async {
+                          await settings.setAdhanEarlyEnabled(value);
+                          await _afterChange();
+                        },
+                      ),
+                      if (settings.adhanEarlyEnabled)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                          child: Row(
+                            children: <Widget>[
+                              for (final int minutes in <int>[5, 10, 15])
+                                Padding(
+                                  padding:
+                                      const EdgeInsetsDirectional.only(end: 8),
+                                  child: ChoiceChip(
+                                    label: Text('$minutes دقيقة'),
+                                    selected:
+                                        settings.adhanEarlyMinutes == minutes,
+                                    showCheckmark: false,
+                                    onSelected: (_) async {
+                                      await settings
+                                          .setAdhanEarlyMinutes(minutes);
+                                      await _afterChange();
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      Divider(height: 1, color: theme.dividerColor),
+                      ListTile(
+                        title: const Text(S.adhanLocalTitle),
+                        subtitle: Text(
+                          _localSubtitle(settings),
+                          style: _localMissing
+                              ? textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.error,
+                                )
+                              : textTheme.labelSmall,
+                        ),
+                        trailing: TextButton(
+                          onPressed: _pickLocal,
+                          child: const Text(S.adhanLocalPick),
+                        ),
+                      ),
                       const SizedBox(height: 8),
                     ],
                   ],

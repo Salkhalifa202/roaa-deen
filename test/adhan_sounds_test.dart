@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('أي تسجيل مضمّن لازم يحمل رخصة ومصدر وكريدت', () {
     for (final AdhanSound sound in adhanSounds) {
-      if (sound.isDeviceTone) continue;
+      if (sound.isDeviceTone || sound.isLocal) continue;
       expect(sound.licence, isNotNull, reason: '${sound.id}: رخصة ناقصة');
       expect(sound.licence, isNotEmpty, reason: '${sound.id}: رخصة فاضية');
       expect(sound.credit, isNotNull, reason: '${sound.id}: كريدت ناقص');

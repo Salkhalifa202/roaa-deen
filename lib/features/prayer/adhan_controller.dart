@@ -32,9 +32,30 @@ class AdhanController {
     final Map<String, String> assets = <String, String>{};
     if (settings.adhanSound) {
       for (final String prayer in settings.adhanPrayers) {
-        final String asset =
-            adhanSoundById(settings.adhanSoundIdFor(prayer)).asset;
+        final AdhanSound sound =
+            adhanSoundById(settings.adhanSoundIdFor(prayer));
+        // الملف المحلي بيتسلّم كـ URI، والخدمة هي اللي بتقراه أو ترجع لنغمة
+        // الجهاز لو بقى مش مقروء.
+        final String asset = sound.isLocal
+            ? (settings.adhanLocalUri ?? '')
+            : sound.asset;
         if (asset.isNotEmpty) assets[prayer] = asset;
+      }
+    }
+
+    // التنبيه المبكر: منبّه تاني لكل صلاة قبل الأذان بالدقايق المختارة،
+    // بقناته وصوته في الجانب الأصلي.
+    final List<Map<String, Object>> alarmMaps = <Map<String, Object>>[];
+    for (final AdhanAlarm alarm in alarms) {
+      alarmMaps.add(alarm.toMap());
+      if (settings.adhanEarlyEnabled) {
+        final Map<String, Object> early = alarm.toMap();
+        early['at'] = alarm.at
+            .subtract(Duration(minutes: settings.adhanEarlyMinutes))
+            .millisecondsSinceEpoch;
+        early['early'] = true;
+        early['minutes'] = settings.adhanEarlyMinutes;
+        alarmMaps.add(early);
       }
     }
 
@@ -45,9 +66,7 @@ class AdhanController {
           ? adhanSoundById(settings.adhanSoundId).asset
           : '',
       assets: assets,
-      alarms: <Map<String, Object>>[
-        for (final AdhanAlarm alarm in alarms) alarm.toMap(),
-      ],
+      alarms: alarmMaps,
     );
 
     await syncCountdown();

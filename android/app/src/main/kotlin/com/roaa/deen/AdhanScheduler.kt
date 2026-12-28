@@ -69,6 +69,8 @@ object AdhanScheduler {
             obj.put("prayer", map["prayer"]?.toString() ?: "")
             obj.put("label", map["label"]?.toString() ?: "")
             obj.put("at", (map["at"] as? Number)?.toLong() ?: 0L)
+            obj.put("early", (map["early"] as? Boolean) ?: false)
+            obj.put("minutes", (map["minutes"] as? Number)?.toInt() ?: 0)
             array.put(obj)
         }
         val assetsJson = JSONObject()
@@ -124,6 +126,8 @@ object AdhanScheduler {
             intent.putExtra("prayer", obj.optString("prayer"))
             intent.putExtra("label", obj.optString("label"))
             intent.putExtra("at", obj.optLong("at"))
+            intent.putExtra("early", obj.optBoolean("early"))
+            intent.putExtra("minutes", obj.optInt("minutes"))
         }
         return PendingIntent.getBroadcast(
             context,

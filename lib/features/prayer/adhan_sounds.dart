@@ -30,7 +30,10 @@ class AdhanSound {
   final String? licence;
   final String? sourceUrl;
 
-  bool get isDeviceTone => asset.isEmpty;
+  bool get isDeviceTone => asset.isEmpty && id == 'device';
+
+  /// ملف اختاره المستخدم من جهازه — مش ملف مضمّن، ومش محتاج رخصة.
+  bool get isLocal => id == 'local';
 }
 
 /// الاختيار الافتراضي: نغمة المنبه في الجهاز.
@@ -48,8 +51,18 @@ const AdhanSound deviceTone = AdhanSound(
 /// والملف نفسه في assets/audio/. الاختبار بيمنع أي إضافة من غيرها.
 ///
 /// نغمة الجهاز هي الافتراضي، والتسجيلات دي اختيار المستخدم مش افتراض.
+const AdhanSound localSound = AdhanSound(
+  id: 'local',
+  name: 'ملف من الجهاز',
+  asset: '',
+  credit: 'من جهاز المستخدم',
+  licence: 'ملف المستخدم نفسه',
+  sourceUrl: 'device',
+);
+
 const List<AdhanSound> adhanSounds = <AdhanSound>[
   deviceTone,
+  localSound,
   AdhanSound(
     id: 'qatami',
     name: 'أذان ناصر القطامي',

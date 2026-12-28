@@ -251,6 +251,14 @@ class S {
       'كل صلاة ليها تسجيلها، ووقت الأذان بيتشغّل اللي اخترته لها.';
   static const adhanPrayerSoundPick = 'اختار الصوت';
   static const adhanPreviewStop = 'إيقاف المعاينة';
+  static const adhanEarlyTitle = 'تنبيه قبل الأذان';
+  static const adhanEarlySubtitle =
+      'إشعار قصير قبل الأذان بدقايق، بقناته وصوته ونصه لوحده.';
+  static const adhanLocalTitle = 'صوت من جهازك';
+  static const adhanLocalNone = 'مفيش ملف مختار';
+  static const adhanLocalMissing =
+      'الصوت المختار مش متاح دلوقتي، هيستخدم نغمة الجهاز';
+  static const adhanLocalPick = 'اختار ملف';
 
   // القرآن — التلاوات والتنزيل
   static const quranListen = 'اسمع';

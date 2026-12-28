@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.provider.OpenableColumns
 import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -20,6 +21,8 @@ import io.flutter.plugin.common.MethodChannel
  */
 class MainActivity : AudioServiceActivity() {
     private val channelName = "roaa/notifications"
+    private var pendingPick: MethodChannel.Result? = null
+    private val pickRequest = 4711
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,6 +30,27 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "status" -> result.success(statusMap())
+                    "pickLocalSound" -> {
+                        pendingPick = result
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "audio/*"
+                            addFlags(
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                            )
+                        }
+                        try {
+                            startActivityForResult(intent, pickRequest)
+                        } catch (_: Exception) {
+                            pendingPick = null
+                            result.success(null)
+                        }
+                    }
+                    "checkLocalSound" -> {
+                        val uri = call.argument<String>("uri") ?: ""
+                        result.success(canRead(uri))
+                    }
                     "syncAdhan" -> {
                         val enabled = call.argument<Boolean>("enabled") ?: false
                         val sound = call.argument<Boolean>("sound") ?: true
@@ -163,6 +187,56 @@ class MainActivity : AudioServiceActivity() {
                 ),
             )
         } catch (_: Exception) {
+        }
+    }
+
+    /** بنحتفظ بإذن القراءة للـ URI بعد إعادة التشغيل، وبنختبر إنه لسه مقروء. */
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != pickRequest) return
+        val pending = pendingPick
+        pendingPick = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            pending?.success(null)
+            return
+        }
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        } catch (_: Exception) {
+            // بعض مزوّدي الملفات مش بيدّوا إذن دائم: بنكمل والاختبار هيقول.
+        }
+        pending?.success(
+            mapOf(
+                "uri" to uri.toString(),
+                "label" to displayName(uri),
+            )
+        )
+    }
+
+    private fun displayName(uri: Uri): String {
+        try {
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0 && cursor.moveToFirst()) {
+                    val name = cursor.getString(index)
+                    if (!name.isNullOrBlank()) return name
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return uri.lastPathSegment ?: "ملف من الجهاز"
+    }
+
+    private fun canRead(value: String): Boolean {
+        if (value.isEmpty()) return false
+        return try {
+            contentResolver.openFileDescriptor(Uri.parse(value), "r")?.use { true } ?: false
+        } catch (_: Exception) {
+            false
         }
     }
 }
