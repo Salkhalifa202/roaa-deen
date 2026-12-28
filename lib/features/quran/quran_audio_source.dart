@@ -78,7 +78,7 @@ class Mp3QuranApi implements QuranAudioSource {
             .cast<String, dynamic>();
     final String? url = original['url']?.toString();
     if (url == null || url.isEmpty) {
-      throw const QuranAudioException('مفيش ملف صوت للسورة دي في التلاوة دي');
+      throw const QuranAudioException('لا يوجد ملف صوت لهذه السورة في هذه التلاوة');
     }
     return SurahAudioFile(
       url: url,

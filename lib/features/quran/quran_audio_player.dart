@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/strings.dart';
 import 'quran_audio_source.dart';
 import 'quran_downloads.dart';
 
@@ -146,7 +147,7 @@ class QuranAudioPlayer extends QuranPlayer {
       _error = e.message;
       _playing = false;
     } catch (_) {
-      _error = 'مش قادر أشغّل السورة دي دلوقتي';
+      _error = S.quranPlayFailed;
       _playing = false;
     } finally {
       _loading = false;

@@ -292,11 +292,11 @@ class _Builder {
 }
 
 const String libraryFailed =
-    'مكتبة الأصوات مش متاحة دلوقتي — المتنزّل عندك ونغمة الجهاز شغالين.';
-const String libraryBadEntry = 'الإدخال في المكتبة ناقص، مش هينفع تنزّله.';
+    'تعذّر الاتصال بمكتبة الأصوات حالياً — الملفات المحمّلة ونغمة الجهاز تعمل كالمعتاد';
+const String libraryBadEntry = 'إدخال المكتبة ناقص، فلا يمكن تنزيله.';
 const String libraryTooBig = 'الملف أكبر من الحد المسموح.';
-const String libraryBadFile = 'الملف اللي اتنزّل مش مطابق للفهرس — اترفض.';
-const String libraryDownloadFailed = 'التنزيل وقف — جرّب تاني.';
+const String libraryBadFile = 'الملف المنزّل لا يطابق الفهرس — رُفض.';
+const String libraryDownloadFailed = 'توقف التنزيل — أعد المحاولة.';
 const String libraryDownload = 'تنزيل التسجيل';
-const String libraryDelete = 'امسح التنزيل';
-const String libraryOrphan = 'مش في المكتبة دلوقتي — الملف عندك وشغّال.';
+const String libraryDelete = 'مسح التنزيل';
+const String libraryOrphan = 'غير موجود في المكتبة حالياً — الملف عندك ويعمل.';

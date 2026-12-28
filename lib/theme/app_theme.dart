@@ -76,15 +76,23 @@ class AppTheme {
           color: scheme.onSurface,
         ),
       ),
+      // الأيقونات كلها ذهبية افتراضياً؛ أي أيقونة بلون صريح بتفضل زي ما هي.
+      iconTheme: IconThemeData(color: gold),
+      listTileTheme: ListTileThemeData(
+        iconColor: gold,
+        textColor: scheme.onSurface,
+      ),
       cardTheme: CardThemeData(
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
+          // إطار ذهبي خفيف: خط رفيع مش زخرفة.
           side: BorderSide(
-            color: isDark ? Brand.hairlineDark : Brand.hairlineLight,
+            color: Brand.gold.withValues(alpha: isDark ? 0.34 : 0.26),
+            width: 0.9,
           ),
         ),
       ),

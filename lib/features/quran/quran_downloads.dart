@@ -196,7 +196,7 @@ class QuranDownloads extends ChangeNotifier {
             sha256.convert(await part.readAsBytes()).toString();
         if (digest != file.sha256) {
           await part.delete();
-          throw const QuranAudioException('الملف اللي اتنزّل مش مطابق للبصمة');
+          throw const QuranAudioException('الملف المنزّل لا يطابق البصمة');
         }
       }
       await part.rename(storage.fileFor(recitationCode, surah).path);
