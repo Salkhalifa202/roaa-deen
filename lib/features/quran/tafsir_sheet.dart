@@ -101,7 +101,7 @@ class _TafsirSheetState extends State<TafsirSheet> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: tafsirEditions.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (BuildContext context, int index) {
                   final TafsirEdition edition = tafsirEditions[index];
                   return ChoiceChip(

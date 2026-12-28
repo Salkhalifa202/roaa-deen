@@ -920,36 +920,6 @@ void main() {
     );
   });
 
-}
-
-/// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
-Future<void> _renderFixed(
-  WidgetTester tester,
-  Widget widget,
-  String name, {
-  Size size = const Size(1080, 1350),
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.runAsync(() async {
-    await tester.pumpWidget(
-      DefaultAssetBundle(
-        bundle: _FileAssetBundle('build/unit_test_assets'),
-        child: MaterialApp(
-          home: Scaffold(body: widget),
-        ),
-      ),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-  });
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
-  await expectLater(
-    find.byType(widget.runtimeType),
-    matchesGoldenFile(name),
-  );
-
 
   testWidgets('tafsir sheet - muyassar', (tester) async {
     // نص التفسير الميسر لآية الكرسي كما يرجعه Quran.com (مقتطف).
@@ -989,4 +959,36 @@ Future<void> _renderFixed(
       name: 'tafsir_sheet_empty',
     );
   });
+
+}
+
+/// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
+Future<void> _renderFixed(
+  WidgetTester tester,
+  Widget widget,
+  String name, {
+  Size size = const Size(1080, 1350),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+        child: MaterialApp(
+          home: Scaffold(body: widget),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await expectLater(
+    find.byType(widget.runtimeType),
+    matchesGoldenFile(name),
+  );
+
+
 }
