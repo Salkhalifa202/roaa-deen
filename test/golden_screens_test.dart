@@ -599,18 +599,21 @@ void main() {
     final repository = QuranRepository(
       bundle: _FileAssetBundle('build/unit_test_assets'),
     );
-    final Directory temp =
-        await Directory.systemTemp.createTemp('golden_quran_audio');
-    addTearDown(() async {
-      if (await temp.exists()) await temp.delete(recursive: true);
+    // أي I/O حقيقي لازم يكون جوه runAsync، وإلا الاختبار بيعلّق في الـ fake async.
+    late Directory temp;
+    late QuranDownloads downloads;
+    await tester.runAsync(() async {
+      temp = await Directory.systemTemp.createTemp('golden_quran_audio');
+      final QuranAudioStorage storage = QuranAudioStorage(temp);
+      // سورة الملك متنزّلة فعلًا على الجهاز، فبتظهر عليها علامة الأوفلاين.
+      final File file = storage.fileFor('muhammad-minshawi/r1', 67);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(List<int>.filled(4096, 7));
+      downloads = QuranDownloads(source: _GoldenAudioSource(), storage: storage);
     });
-    final QuranAudioStorage storage = QuranAudioStorage(temp);
-    // سورة الملك متنزّلة فعلًا على الجهاز، فبتظهر عليها علامة الأوفلاين.
-    final File file = storage.fileFor('muhammad-minshawi/r1', 67);
-    await file.parent.create(recursive: true);
-    await file.writeAsBytes(List<int>.filled(4096, 7));
-    final QuranDownloads downloads =
-        QuranDownloads(source: _GoldenAudioSource(), storage: storage);
+    addTearDown(() {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+    });
     await _render(
       tester,
       screen: QuranScreen(
