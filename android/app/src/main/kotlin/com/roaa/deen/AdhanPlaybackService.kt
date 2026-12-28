@@ -36,6 +36,18 @@ class AdhanPlaybackService : Service() {
         private const val CHANNEL = "roaa_adhan_playback"
         private const val NOTIFICATION_ID = 2101
 
+        /** كتم الصوت أو إرجاعه من غير ما التشغيل نفسه يقف. */
+        fun mute(context: Context, muted: Boolean) {
+            val intent = Intent(context, AdhanPlaybackService::class.java).apply {
+                action = ACTION_MUTE
+                putExtra(EXTRA_MUTED, muted)
+            }
+            try {
+                context.startService(intent)
+            } catch (_: Exception) {
+            }
+        }
+
         fun play(context: Context, asset: String, label: String, preview: Boolean = false) {
             val intent = Intent(context, AdhanPlaybackService::class.java).apply {
                 action = if (preview) ACTION_PREVIEW else ACTION_PLAY
@@ -102,18 +114,6 @@ class AdhanPlaybackService : Service() {
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
-        }
-    }
-
-    /** كتم الصوت أو إرجاعه من غير ما التشغيل نفسه يقف. */
-    fun mute(context: Context, muted: Boolean) {
-        val intent = Intent(context, AdhanPlaybackService::class.java).apply {
-            action = ACTION_MUTE
-            putExtra(EXTRA_MUTED, muted)
-        }
-        try {
-            context.startService(intent)
-        } catch (_: Exception) {
         }
     }
 
