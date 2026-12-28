@@ -75,10 +75,10 @@ class _AdhanPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double ink = dark ? 0.16 : 0.12;
+    final double ink = dark ? 0.30 : 0.22;
     final Paint stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.6
       ..color = gold.withValues(alpha: ink);
     final Paint fill = Paint()..color = gold.withValues(alpha: ink * 0.7);
 

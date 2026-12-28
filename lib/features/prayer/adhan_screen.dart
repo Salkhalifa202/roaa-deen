@@ -113,14 +113,16 @@ class _AdhanScreenState extends State<AdhanScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  S.adhanScreenBody,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.7,
+                // سطر المعاينة بيظهر في المعاينة بس: وقت الأذان الحقيقي
+                // الشاشة ما بتتكلمش عن نفسها.
+                if (widget.playSound)
+                  Text(
+                    S.adhanPreviewNote,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,

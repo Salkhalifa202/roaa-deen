@@ -260,8 +260,8 @@ class S {
       'الصوت المختار مش متاح دلوقتي، هيستخدم نغمة الجهاز';
   static const adhanLocalPick = 'اختار ملف';
   static const adhanScreenTitle = 'أذان';
-  static const adhanScreenBody = 'حان الآن وقت الصلاة. الشاشة دي هي نفسها اللي '
-      'بتظهر وقت الأذان، والخلفية والصوت هما اللي اخترتهم من الإعدادات.';
+  static const adhanPreviewNote = 'معاينة — ده الصوت والخلفية اللي هيشتغلوا '
+      'وقت الأذان.';
   static const adhanScreenStop = 'إيقاف الأذان';
   static const adhanPreviewScreen = 'معاينة صفحة الأذان';
   static const adhanVibrateTitle = 'اهتزاز مع الأذان';

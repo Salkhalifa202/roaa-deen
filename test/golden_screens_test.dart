@@ -580,7 +580,11 @@ void main() {
     });
 
     await SettingsController.instance.setAdhanEnabled(true);
-    addTearDown(() => SettingsController.instance.setAdhanEnabled(false));
+    await SettingsController.instance.setAdhanBackground('dome');
+    addTearDown(() async {
+      await SettingsController.instance.setAdhanEnabled(false);
+      await SettingsController.instance.setAdhanBackground('star');
+    });
 
     await _render(
       tester,
@@ -657,6 +661,7 @@ void main() {
 
     await SettingsController.instance.setAdhanEnabled(true);
     await SettingsController.instance.setAdhanEarlyEnabled(true);
+    await SettingsController.instance.setAdhanBackground('dome');
     addTearDown(() async {
       await SettingsController.instance.setAdhanEnabled(false);
       await SettingsController.instance.setAdhanEarlyEnabled(false);
