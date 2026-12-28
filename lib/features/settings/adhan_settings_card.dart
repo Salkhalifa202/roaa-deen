@@ -163,7 +163,125 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                       ? theme.colorScheme.secondary
                       : theme.colorScheme.onSurfaceVariant,
                 ),
-                title: Text(
+                title: Text(sound.name),
+                subtitle: sound.isDeviceTone
+                    ? const Text(S.adhanSoundDeviceNote)
+                    : Text(
+                        sound.shortLine ?? '',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                trailing: sound.isDeviceTone
+                    ? null
+                    : IconButton(
+                        tooltip: _previewing == sound.asset
+                            ? S.adhanPreviewStop
+                            : S.adhanSoundPreview,
+                        onPressed: () => _togglePreview(sound.asset),
+                        icon: Icon(
+                          _previewing == sound.asset
+                              ? Icons.stop_circle_outlined
+                              : Icons.play_circle_outline_rounded,
+                        ),
+                      ),
+                onTap: () => Navigator.of(context).pop(sound.id),
+              ),
+          ],
+        );
+      },
+    );
+    if (picked == null) return;
+    await settings.setAdhanSoundFor(prayer, picked);
+    await _afterChange();
+  }
+
+  /// بنختبر الملف المختار أول ما الشاشة تفتح، مش وقت الأذان.
+  Future<void> _checkLocal() async {
+    final String? uri = SettingsController.instance.adhanLocalUri;
+    if (uri == null || uri.isEmpty) {
+      if (mounted) setState(() => _localMissing = false);
+      return;
+    }
+    final bool ok = await NotificationBridge.checkLocalSound(uri);
+    if (mounted) setState(() => _localMissing = !ok);
+  }
+
+  Future<void> _pickLocal() async {
+    final Map<String, String>? picked = await NotificationBridge.pickLocalSound();
+    if (picked == null) return;
+    await SettingsController.instance
+        .setAdhanLocal(picked['uri'] ?? '', picked['label'] ?? '');
+    await _checkLocal();
+    await _afterChange();
+  }
+
+  String _localSubtitle(SettingsController settings) {
+    if (_localMissing) return S.adhanLocalMissing;
+    final String? label = settings.adhanLocalLabel;
+    if (label == null || label.isEmpty) return S.adhanLocalNone;
+    return label;
+  }
+
+  /// معاينة الشاشة: نفس شاشة الأذان اللي الإشعار بيفتحها، بالصوت والخلفية
+  /// المختارين، عشان يحكم على الشكل والصوت مع بعض قبل وقت الصلاة.
+  Future<void> _previewScreen() async {
+    final SettingsController settings = SettingsController.instance;
+    final NextPrayer next = PrayerService.next(
+      location: PrayerService.savedOrDefault(),
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+    );
+    await AdhanScreen.open(
+      context,
+      prayerKey: next.slot.key,
+      prayerLabel: next.slot.name,
+      timeLabel: formatClock(next.slot.time),
+    );
+  }
+
+  /// صف صوت واحد: اختيار، معاينة، وتنزيل/مسح لتسجيلات المكتبة.
+  Widget _soundRow(
+    BuildContext context,
+    SettingsController settings,
+    AdhanSound sound,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final AdhanLibrary library = AdhanLibrary.instance;
+    final bool selected = settings.adhanSoundId == sound.id;
+    final bool downloaded = library.isDownloaded(sound);
+    final double? progress = library.progressOf(sound);
+    final String? rowError = library.errorOf(sound);
+
+    final String subtitle;
+    if (sound.isDeviceTone) {
+      subtitle = S.adhanSoundDeviceNote;
+    } else if (sound.isLocal) {
+      subtitle = settings.adhanLocalLabel ?? S.adhanLocalNone;
+    } else {
+      // الاسم فوق فيه اسم الشيخ خلاص، فالسطر تحته بيقول البلد والمدة بس.
+      final String country = sound.country ?? '';
+      final String duration = sound.durationSeconds > 0
+          ? formatAudioTime(Duration(seconds: sound.durationSeconds))
+          : '';
+      subtitle = <String>[country, duration]
+          .where((String part) => part.isNotEmpty)
+          .join(' · ');
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ListTile(
+          dense: true,
+          selected: selected,
+          leading: Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: selected
+                ? theme.colorScheme.secondary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+          title: Text(
             sound.name,
             style: theme.textTheme.titleSmall?.copyWith(fontSize: 13.5),
           ),
@@ -196,8 +314,8 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                   ),
                 )
               else if (sound.remote)
-                // زرار التنزيل وزرار المسح منفصلين: أيقونة واحدة بتتقلب
-                // معناها مش ظاهر للمستخدم إن التنزيل بيتشال.
+                // التنزيل والمسح زرارين منفصلين: أيقونة واحدة بتتقلب معناها
+                // مش ظاهر للمستخدم إن التنزيل بيتشال.
                 IconButton(
                   tooltip: downloaded ? libraryDelete : libraryDownload,
                   visualDensity: VisualDensity.compact,
