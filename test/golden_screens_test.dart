@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/asma/asma_screen.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
 
@@ -1001,6 +1002,73 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'tafsir_sheet_empty',
+    );
+  });
+
+  testWidgets('asma list', (tester) async {
+    const AsmaData data = AsmaData(
+      source: 'تفسير أسماء الله الحسنى للسعدي',
+      compiler: 'جمعه ودرسه: عبيد بن علي العبيد',
+      publisher: 'الجامعة الإسلامية بالمدينة المنورة — العدد ١١٢، السنة ٣٣، ١٤٢١هـ',
+      url: 'https://shamela.ws/book/10090',
+      virtue: 'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: «إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ» — صحيح البخاري ٢٧٣٦، صحيح مسلم ٢٦٧٧',
+      names: <AsmaName>[
+        AsmaName(
+          name: 'الرحمن الرحيم',
+          text: 'الرحمن الرحيم: اسمان دالان على أنه تعالى ذو الرحمة الواسعة العظيمة التي وسعت كل شيء، وعمت كل مخلوق، وكتب الرحمة الكاملة للمتقين المتبعين لأنبيائه ورسله.',
+          pageFrom: '200',
+          pageTo: '203',
+        ),
+        AsmaName(
+          name: 'العزيز',
+          text: 'العزيز الذي له العزة كلها عزة القوة، وعزة الغلبة وعزة الامتناع، فممتنع أن يناله أحد من المخلوقات وقهر جميع الموجودات.',
+          pageFrom: '214',
+          pageTo: '216',
+        ),
+        AsmaName(
+          name: 'السميع',
+          text: 'السميع الذي يسمع جميع الأصوات باختلاف اللغات على تفنن الحاجات، فالسر عنده علانية البعيد عنده قريب.',
+          pageFrom: '209',
+          pageTo: '210',
+        ),
+        AsmaName(name: 'المحصي', text: '', pageFrom: '', pageTo: ''),
+      ],
+    );
+    await _render(
+      tester,
+      screen: const Scaffold(body: AsmaScreen(data: data)),
+      brightness: Brightness.light,
+      name: 'asma_list',
+    );
+  });
+
+  testWidgets('asma detail', (tester) async {
+    const AsmaData data = AsmaData(
+      source: 'تفسير أسماء الله الحسنى للسعدي',
+      compiler: 'جمعه ودرسه: عبيد بن علي العبيد',
+      publisher: 'الجامعة الإسلامية بالمدينة المنورة — العدد ١١٢، السنة ٣٣، ١٤٢١هـ',
+      url: 'https://shamela.ws/book/10090',
+      virtue: '',
+      names: <AsmaName>[],
+    );
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SizedBox(
+          height: 900,
+          child: AsmaDetailSheet(
+            name: const AsmaName(
+              name: 'العزيز',
+              text: 'هذه الأسماء العظيمة معانيها متقاربة فهو تعالى كامل القوة عظيم القدرة شامل العزة {إِنَّ الْعِزَّةَ لِلَّهِ جَمِيعاً}. العزيز الذي له العزة كلها عزة القوة، وعزة الغلبة وعزة الامتناع، فممتنع أن يناله أحد من المخلوقات وقهر جميع الموجودات، ودانت له الخليقة وخضعت لعظمته.',
+              pageFrom: '214',
+              pageTo: '216',
+            ),
+            data: data,
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'asma_detail',
     );
   });
 

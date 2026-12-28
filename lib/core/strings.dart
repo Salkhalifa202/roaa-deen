@@ -321,4 +321,15 @@ class S {
   static const tafsirFailed =
       'تعذّر جلب التفسير الآن — تحقّق من الاتصال ثم أعد المحاولة.';
   static const ayahMarkAction = 'حفظ علامة القراءة';
+
+  // أسماء الله الحسنى
+  static const asmaTitle = 'أسماء الله الحسنى';
+  static const asmaSubtitle =
+      'الأسماء التي شرحها الشيخ عبد الرحمن السعدي، وكل شرح منسوب إلى صفحته.';
+  static const asmaNoText = 'لا يوجد شرح لهذا الاسم في هذا الكتاب.';
+
+  static String asmaAttribution(String page) => page.isEmpty
+      ? 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى.'
+      : 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى، $page.';
+  static const asmaOpen = 'أسماء الله الحسنى';
 }

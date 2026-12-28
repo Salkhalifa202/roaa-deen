@@ -1,0 +1,315 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/strings.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/row_chevron.dart';
+
+/// اسم واحد من أسماء الله الحسنى مع شرحه.
+class AsmaName {
+  const AsmaName({
+    required this.name,
+    required this.text,
+    required this.pageFrom,
+    required this.pageTo,
+  });
+
+  final String name;
+  final String text;
+  final String pageFrom;
+  final String pageTo;
+
+  bool get hasText => text.trim().isNotEmpty;
+
+  String get pageLine => pageFrom.isEmpty
+      ? ''
+      : (pageTo.isEmpty || pageTo == pageFrom
+          ? 'ص$pageFrom'
+          : 'ص$pageFrom-$pageTo');
+}
+
+/// بيانات القسم: الأسماء ونصّها من كتاب واحد مسمّى.
+class AsmaData {
+  const AsmaData({
+    required this.source,
+    required this.compiler,
+    required this.publisher,
+    required this.url,
+    required this.virtue,
+    required this.names,
+  });
+
+  final String source;
+  final String compiler;
+  final String publisher;
+  final String url;
+  final String virtue;
+  final List<AsmaName> names;
+
+  static const String assetPath = 'assets/data/asma.json';
+
+  static Future<AsmaData> load(AssetBundle bundle) async {
+    final Object? decoded = jsonDecode(await bundle.loadString(assetPath));
+    if (decoded is! Map<String, dynamic>) {
+      return const AsmaData(
+        source: '',
+        compiler: '',
+        publisher: '',
+        url: '',
+        virtue: '',
+        names: <AsmaName>[],
+      );
+    }
+    final List<AsmaName> names = <AsmaName>[];
+    final Object? raw = decoded['names'];
+    if (raw is List) {
+      for (final Object? item in raw) {
+        if (item is! Map) continue;
+        names.add(
+          AsmaName(
+            name: (item['name'] as String? ?? '').trim(),
+            text: (item['text'] as String? ?? '').trim(),
+            pageFrom: (item['page_from'] as String? ?? '').trim(),
+            pageTo: (item['page_to'] as String? ?? '').trim(),
+          ),
+        );
+      }
+    }
+    return AsmaData(
+      source: decoded['source'] as String? ?? '',
+      compiler: decoded['compiler'] as String? ?? '',
+      publisher: decoded['publisher'] as String? ?? '',
+      url: decoded['url'] as String? ?? '',
+      virtue: decoded['virtue'] as String? ?? '',
+      names: names,
+    );
+  }
+}
+
+/// قسم أسماء الله الحسنى: بطاقات ذهبية، والشرح الكامل عند الضغط.
+class AsmaScreen extends StatefulWidget {
+  const AsmaScreen({super.key, this.data});
+
+  final AsmaData? data;
+
+  @override
+  State<AsmaScreen> createState() => _AsmaScreenState();
+}
+
+class _AsmaScreenState extends State<AsmaScreen> {
+  AsmaData? _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = widget.data;
+    if (_data == null) {
+      AsmaData.load(rootBundle).then((AsmaData value) {
+        if (mounted) setState(() => _data = value);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+    final AsmaData? data = _data;
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: <Widget>[
+          Text(
+            S.asmaTitle,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            S.asmaSubtitle,
+            style: textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.7,
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (data == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else ...<Widget>[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Text(
+                  data.virtue,
+                  style: textTheme.bodySmall?.copyWith(height: 1.9),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            for (final AsmaName name in data.names) ...<Widget>[
+              _NameCard(
+                name: name,
+                onTap: () => _open(name, data),
+              ),
+              const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}',
+              style: textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.7,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _open(AsmaName name, AsmaData data) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.82,
+        ),
+        child: AsmaDetailSheet(name: name, data: data),
+      ),
+    );
+  }
+}
+
+class _NameCard extends StatelessWidget {
+  const _NameCard({required this.name, required this.onTap});
+
+  final AsmaName name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      name.name,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.secondary,
+                      ),
+                    ),
+                  ),
+                  if (name.hasText)
+                    RowChevron(
+                      size: 18,
+                      color: theme.colorScheme.secondary,
+                    ),
+                ],
+              ),
+              if (name.hasText) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  name.text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(height: 1.8),
+                ),
+              ] else ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  S.asmaNoText,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الشرح الكامل لاسم واحد، مع سطر النسبة والصفحة.
+class AsmaDetailSheet extends StatelessWidget {
+  const AsmaDetailSheet({super.key, required this.name, required this.data});
+
+  final AsmaName name;
+  final AsmaData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              name.name,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.secondary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              S.asmaAttribution(name.pageLine),
+              style: textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.7,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Text(
+                  name.hasText ? name.text : S.asmaNoText,
+                  style: TextStyle(
+                    fontFamily: AppTheme.uiFont,
+                    fontSize: 14,
+                    height: 1.95,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

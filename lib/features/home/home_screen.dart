@@ -15,6 +15,7 @@ import '../prayer/prayer_times_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import 'home_shell.dart';
 import '../../widgets/row_chevron.dart';
+import '../asma/asma_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -149,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 22),
           // 4) قصص رُؤى
+          const _AsmaCard(),
           const _StoriesCard(),
         ],
       ),
@@ -441,6 +443,39 @@ class _AdhkarRow extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت أسماء الله الحسنى — بيفتح القسم المستقل.
+class _AsmaCard extends StatelessWidget {
+  const _AsmaCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.asmaOpen),
+        subtitle: Text(
+          S.asmaSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.auto_awesome_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.asmaTitle)),
+              body: const AsmaScreen(),
+            ),
+          ),
         ),
       ),
     );
