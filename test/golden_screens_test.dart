@@ -622,6 +622,7 @@ void main() {
         body: QuranScreen(
           repository: repository,
           downloads: downloads,
+          offlineSurahs: <int>{67},
           player: _GoldenPlayer(
             track: 2,
             name: 'البقرة',

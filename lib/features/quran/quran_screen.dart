@@ -22,12 +22,16 @@ class QuranScreen extends StatefulWidget {
     this.downloads,
     this.player,
     this.repository,
+    this.offlineSurahs,
   });
 
   /// حقن للاختبارات: مستودع ومدير تنزيل ومشغّل مزيّفين بدل الحقيقيين.
   final QuranDownloads? downloads;
   final QuranPlayer? player;
   final QuranRepository? repository;
+
+  /// للسور المتنزّلة، يُحقن في الاختبارات بدل قراءة المجلد.
+  final Set<int>? offlineSurahs;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -66,9 +70,19 @@ class _QuranScreenState extends State<QuranScreen> {
   Future<void> _load() async {
     await _repository.load();
     final List<JuzStart> juzs = await _search.juzStarts();
+    if (!mounted) return;
+    // الفهرس بيتعرض أول ما النص يتحمّل، وإعداد الصوت بييجي بعده: قراءة
+    // مجلد التنزيلات ما بتعطّلش الشاشة.
+    setState(() {
+      _juzs = juzs;
+      _downloads = widget.downloads;
+      _player = widget.player;
+      _loading = false;
+    });
+
     QuranDownloads? downloads = widget.downloads;
     QuranPlayer? player = widget.player;
-    Set<int> offline = <int>{};
+    Set<int> offline = widget.offlineSurahs ?? <int>{};
     try {
       if (downloads == null) {
         final QuranAudioStorage storage = await openQuranAudioStorage();
@@ -77,7 +91,9 @@ class _QuranScreenState extends State<QuranScreen> {
       }
       downloads.addListener(_onDownloads);
       player?.addListener(_onPlayer);
-      offline = await downloads.storage.downloadedSurahs(_recitation.code);
+      if (widget.offlineSurahs == null) {
+        offline = await downloads.storage.downloadedSurahs(_recitation.code);
+      }
     } catch (_) {
       // لو التخزين أو المشغّل مش متاحين، الفهرس لسه بيشتغل وأزرار الصوت
       // بتظهر معطّلة بدل ما الشاشة تقع.
@@ -86,11 +102,9 @@ class _QuranScreenState extends State<QuranScreen> {
     }
     if (!mounted) return;
     setState(() {
-      _juzs = juzs;
       _downloads = downloads;
       _player = player;
       _offline = offline;
-      _loading = false;
     });
   }
 
