@@ -438,7 +438,13 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                                   padding:
                                       const EdgeInsetsDirectional.only(end: 8),
                                   child: ChoiceChip(
-                                    label: Text('$minutes دقيقة'),
+                                    label: Text(
+                                      minutes == 15
+                                          ? 'ربع ساعة'
+                                          : minutes == 10
+                                              ? 'عشر دقايق'
+                                              : 'خمس دقايق',
+                                    ),
                                     selected:
                                         settings.adhanEarlyMinutes == minutes,
                                     showCheckmark: false,
