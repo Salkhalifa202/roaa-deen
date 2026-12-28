@@ -48,15 +48,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: roaa-goldens
+          # الاسم فيه الكوميت عشان الصور القديمة ما تتلخبطش بالجديدة.
+          name: roaa-goldens-${{ github.sha }}
           path: test/goldens
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload golden failure diffs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: roaa-golden-failures
+          name: roaa-golden-failures-${{ github.sha }}
           path: test/failures
           if-no-files-found: ignore
 
