@@ -155,7 +155,10 @@ Future<(Dhikr, String)> _cardSample({required bool shortest}) async {
   for (final category in (json['categories'] as List<dynamic>)) {
     final map = (category as Map).cast<String, dynamic>();
     for (final item in (map['items'] as List<dynamic>)) {
-      final dhikr = Dhikr.fromJson((item as Map).cast<String, dynamic>());
+      final dhikr = Dhikr.fromJson(
+        (item as Map).cast<String, dynamic>(),
+        bookName: (json['source'] ?? '').toString(),
+      );
       // «قصير» يعني ذكر قصير واقعي، مش أقصر سطر في الملف.
       if (dhikr.sourceLabel == null || dhikr.text.length < 80) continue;
       if (best == null ||
