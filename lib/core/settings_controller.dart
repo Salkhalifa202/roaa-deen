@@ -17,6 +17,31 @@ class SettingsController extends ChangeNotifier {
   String? locationLabel;
   bool locationIsFallback = true;
 
+  /// تنبيه الأذان: مفتاح عام، واختيار لكل صلاة، وصوت من عدمه.
+  bool adhanEnabled = false;
+  Set<String> adhanPrayers = <String>{...prayerKeys};
+  bool adhanSound = true;
+
+  /// عدّاد الصلاة القادمة في شريط الإشعارات.
+  bool countdownEnabled = false;
+
+  /// دقائق التعديل لكل صلاة (سالب أو موجب) لمطابقة المسجد.
+  final Map<String, int> prayerOffsets = <String, int>{};
+
+  /// مفاتيح الصلوات الخمس بالترتيب.
+  static const List<String> prayerKeys = <String>[
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+
+  /// أقصى تعديل بالدقائق في الاتجاهين.
+  static const int maxOffset = 30;
+
+  int offsetFor(String prayer) => prayerOffsets[prayer] ?? 0;
+
   bool get hasLocation => latitude != null && longitude != null;
 
   void load() {
@@ -32,6 +57,63 @@ class SettingsController extends ChangeNotifier {
     longitude = AppStorage.getDouble(K.locLng);
     locationLabel = AppStorage.getString(K.locLabel);
     locationIsFallback = AppStorage.getBool(K.locFallback, true);
+
+    adhanEnabled = AppStorage.getBool(K.adhanEnabled);
+    adhanSound = AppStorage.getBool(K.adhanSound, true);
+    countdownEnabled = AppStorage.getBool(K.countdownEnabled);
+    final String? savedPrayers = AppStorage.getString(K.adhanPrayers);
+    if (savedPrayers != null) {
+      adhanPrayers = savedPrayers
+          .split(',')
+          .where((String key) => prayerKeys.contains(key))
+          .toSet();
+    }
+    for (final String key in prayerKeys) {
+      final int minutes = AppStorage.getInt(K.offset(key));
+      if (minutes != 0) prayerOffsets[key] = minutes;
+    }
+  }
+
+  Future<void> setAdhanEnabled(bool value) async {
+    adhanEnabled = value;
+    await AppStorage.setBool(K.adhanEnabled, value);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanPrayer(String prayer, bool value) async {
+    if (value) {
+      adhanPrayers.add(prayer);
+    } else {
+      adhanPrayers.remove(prayer);
+    }
+    await AppStorage.setString(
+      K.adhanPrayers,
+      (adhanPrayers.toList()..sort()).join(','),
+    );
+    notifyListeners();
+  }
+
+  Future<void> setAdhanSound(bool value) async {
+    adhanSound = value;
+    await AppStorage.setBool(K.adhanSound, value);
+    notifyListeners();
+  }
+
+  Future<void> setCountdownEnabled(bool value) async {
+    countdownEnabled = value;
+    await AppStorage.setBool(K.countdownEnabled, value);
+    notifyListeners();
+  }
+
+  Future<void> setOffset(String prayer, int minutes) async {
+    final int clamped = minutes.clamp(-maxOffset, maxOffset);
+    if (clamped == 0) {
+      prayerOffsets.remove(prayer);
+    } else {
+      prayerOffsets[prayer] = clamped;
+    }
+    await AppStorage.setInt(K.offset(prayer), clamped);
+    notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

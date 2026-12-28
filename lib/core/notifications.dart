@@ -1,0 +1,126 @@
+import 'package:flutter/services.dart' show MethodChannel;
+
+/// جسر التنبيهات مع أندرويد.
+///
+/// كل اللي بيحصل في الخلفية (منبهات دقيقة، قناة الأذان، إشعار العدّاد)
+/// مكتوب في الجانب الأصلي، والـDart بيسلّمه الجدول بس. لو القناة مش
+/// موجودة (اختبارات، أو منصة تانية) كل دالة بترجع بأمان من غير استثناء.
+class NotificationBridge {
+  const NotificationBridge._();
+
+  static const MethodChannel channel = MethodChannel('roaa/notifications');
+
+  /// حالة الإذونات على الجهاز.
+  static Future<NotificationStatus> status() async {
+    try {
+      final Map<String, Object?>? result =
+          await channel.invokeMapMethod<String, Object?>('status');
+      if (result == null) return const NotificationStatus();
+      return NotificationStatus(
+        supported: result['supported'] == true,
+        notifications: result['notifications'] == true,
+        exactAlarms: result['exactAlarms'] == true,
+        batteryUnrestricted: result['battery'] == true,
+        sdk: (result['sdk'] as num?)?.toInt() ?? 0,
+      );
+    } catch (_) {
+      return const NotificationStatus();
+    }
+  }
+
+  /// يسلّم الجدول للجانب الأصلي (أو يلغيه لما التنبيه مقفول).
+  static Future<void> syncAdhan({
+    required bool enabled,
+    required bool sound,
+    required List<Map<String, Object>> alarms,
+  }) async {
+    try {
+      await channel.invokeMethod<void>('syncAdhan', <String, Object?>{
+        'enabled': enabled,
+        'sound': sound,
+        'alarms': alarms,
+      });
+    } catch (_) {
+      // منصة مش أندرويد أو قناة مش متاحة — مفيش حاجة تتعمل.
+    }
+  }
+
+  /// إشعار ثابت فيه عدّاد تنازلي بيتحدّث من النظام نفسه.
+  static Future<void> showCountdown({
+    required String title,
+    required String text,
+    required int atMillis,
+  }) async {
+    try {
+      await channel.invokeMethod<void>('showCountdown', <String, Object?>{
+        'title': title,
+        'text': text,
+        'at': atMillis,
+      });
+    } catch (_) {}
+  }
+
+  static Future<void> hideCountdown() async {
+    try {
+      await channel.invokeMethod<void>('hideCountdown');
+    } catch (_) {}
+  }
+
+  /// يطلب إذن الإشعارات (أندرويد 13+). بيرجع الحالة بعد الطلب.
+  static Future<bool> requestNotifications() async {
+    try {
+      final bool? granted =
+          await channel.invokeMethod<bool>('requestNotifications');
+      return granted ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// يفتح شاشة «المنبهات والتذكيرات» عشان المستخدم يسمح بالمنبهات الدقيقة.
+  static Future<void> openExactAlarmSettings() async {
+    try {
+      await channel.invokeMethod<void>('openExactAlarmSettings');
+    } catch (_) {}
+  }
+
+  /// يطلب استثناء تحسين البطارية مع شرح قبلها في الواجهة.
+  static Future<void> requestBatteryExemption() async {
+    try {
+      await channel.invokeMethod<void>('requestBatteryExemption');
+    } catch (_) {}
+  }
+
+  static Future<void> openNotificationSettings() async {
+    try {
+      await channel.invokeMethod<void>('openNotificationSettings');
+    } catch (_) {}
+  }
+}
+
+/// حالة إذونات التنبيه على الجهاز.
+class NotificationStatus {
+  const NotificationStatus({
+    this.supported = false,
+    this.notifications = false,
+    this.exactAlarms = false,
+    this.batteryUnrestricted = false,
+    this.sdk = 0,
+  });
+
+  /// هل الجهاز بيدعم قناة التنبيهات (أندرويد 8+).
+  final bool supported;
+
+  /// الإشعارات مسموحة للتطبيق.
+  final bool notifications;
+
+  /// مسموح بمنبهات دقيقة (أندرويد 12+).
+  final bool exactAlarms;
+
+  /// التطبيق مستثنى من تحسين البطارية.
+  final bool batteryUnrestricted;
+
+  final int sdk;
+
+  bool get allClear => notifications && exactAlarms && batteryUnrestricted;
+}

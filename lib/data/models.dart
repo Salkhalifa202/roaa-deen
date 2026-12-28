@@ -16,12 +16,16 @@ class Dhikr {
     this.reference,
     this.virtue,
     this.isGuidance = false,
+    this.bookName,
   });
 
   final String id;
   final String text;
   final int repeat;
   final String? source;
+
+  /// اسم الكتاب اللي الذكر جاي منه («حصن المسلم»)، بيتحدد من مستوى الملف.
+  final String? bookName;
 
   /// مرجع الحديث كما في المصدر (مثال: «البخاري مع الفتح 11/ 113»).
   final String? reference;
@@ -39,10 +43,30 @@ class Dhikr {
     return src;
   }
 
+  /// العناصر الجاية من المستودع المفتوح — سطر مصدرها مرجع الحديث بتاعها زي ما هو.
+  bool get fromOpenRepo => (source ?? '').startsWith('repo:');
+
+  /// سطر المصدر اللي بيتعرض في القارئ وعلى كارت المشاركة.
+  ///
+  /// العناصر الـ85 بتاعة المستخدم مفيش في بياناتها اسم الكتاب، فبيتكتب
+  /// لها سطر ثابت «حصن المسلم» (اختياريًا مع اسم القسم)، وبعده مرجع الحديث
+  /// بتاعها لو موجود. العناصر الـ222 بتاعة المستودع بتفضل على مرجعها بس.
+  String? get attribution {
+    final String? ref = sourceLabel;
+    final String book = (bookName ?? '').trim();
+    if (fromOpenRepo || book.isEmpty) return ref;
+    if (ref == null || ref.isEmpty) return book;
+    return '$book · $ref';
+  }
+
   /// إرشاد يُقرأ، مش ذكر يتعدّ — فمفيش له عدّاد.
   final bool isGuidance;
 
-  factory Dhikr.fromJson(Map<String, dynamic> json, {String? fallbackId}) {
+  factory Dhikr.fromJson(
+    Map<String, dynamic> json, {
+    String? fallbackId,
+    String? bookName,
+  }) {
     final rawRepeat = json['repeat'] ?? json['count'];
     final rawId = json['id'] ?? fallbackId ?? '';
     return Dhikr(
@@ -57,6 +81,7 @@ class Dhikr {
       virtue: json['virtue']?.toString(),
       isGuidance: json['type']?.toString() == 'guidance' ||
           guidanceIds.contains(rawId.toString()),
+      bookName: bookName,
     );
   }
 }
@@ -78,7 +103,7 @@ class DhikrCategory {
   final String? source;
   final List<Dhikr> items;
 
-  factory DhikrCategory.fromJson(Map<String, dynamic> json) {
+  factory DhikrCategory.fromJson(Map<String, dynamic> json, {String? bookName}) {
     final rawItems = (json['items'] as List<dynamic>? ?? const []);
     final categoryId = (json['id'] ?? 'adhkar').toString();
     return DhikrCategory(
@@ -91,6 +116,7 @@ class DhikrCategory {
           Dhikr.fromJson(
             (rawItems[i] as Map).cast<String, dynamic>(),
             fallbackId: '${categoryId}_$i',
+            bookName: bookName,
           ),
       ],
     );
@@ -116,14 +142,18 @@ class AdhkarBook {
 
   factory AdhkarBook.fromJson(Map<String, dynamic> json) {
     final rawCategories = (json['categories'] as List<dynamic>? ?? const []);
+    final bookSource = json['source']?.toString();
     return AdhkarBook(
       version: (json['version'] as num?)?.toInt() ?? 1,
       note: json['note']?.toString(),
-      source: json['source']?.toString(),
+      source: bookSource,
       isSample: json['isSample'] as bool? ?? false,
       categories: <DhikrCategory>[
         for (final c in rawCategories)
-          DhikrCategory.fromJson((c as Map).cast<String, dynamic>()),
+          DhikrCategory.fromJson(
+            (c as Map).cast<String, dynamic>(),
+            bookName: bookSource,
+          ),
       ],
     );
   }

@@ -1,5 +1,5 @@
 # مستودع خاص (Private) — مشروع «رُؤى».
-# يبني APK و AAB للإصدار على GitHub Actions من غير أي أدوات محلية.
+# وظيفتين: verify بيتأكد من التحليل والاختبارات والصور، وandroid بيبني APK وAAB.
 # Flutter مثبّت على نفس النسخة اللي اتبنى عليها المشروع: 3.50.4 (Dart 3.14.4).
 name: build-android
 
@@ -9,6 +9,52 @@ on:
     branches: [ main ]
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build Quran search index (derived, not in git)
+        run: python3 tool/build_search_index.py
+
+      - name: Analyze
+        run: flutter analyze
+
+      # الأول مقارنة مع الصور الملتزمة في المستودع (ده اللي بيحدد نجاح الوظيفة)،
+      # وبعده إعادة توليد الصور عشان تتحمّل كـartifact وتتراجع بالعين 1:1.
+      - name: Tests (compare against committed goldens)
+        run: flutter test
+
+      - name: Render goldens for inspection
+        if: always()
+        run: flutter test --update-goldens test/golden_screens_test.dart
+
+      - name: Upload goldens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roaa-goldens
+          path: test/goldens
+          if-no-files-found: error
+
+      - name: Upload golden failure diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roaa-golden-failures
+          path: test/failures
+          if-no-files-found: ignore
+
   android:
     runs-on: ubuntu-latest
     steps:
@@ -32,9 +78,6 @@ jobs:
 
       - name: Build Quran search index (derived, not in git)
         run: python3 tool/build_search_index.py
-
-      - name: Analyze
-        run: flutter analyze
 
       - name: Build APK (release)
         run: flutter build apk --release

@@ -1,0 +1,135 @@
+package com.roaa.deen
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+
+/**
+ * قنوات التنبيه وإشعاراته.
+ *
+ * قناة الأذان: أهمية عالية، صوتها من نغمة المنبه في الجهاز على مسار
+ * صوت المنبّه (مش صوت الوسائط)، فبتفضل مسموعة حتى لو الوسائط واطية.
+ * قناة العدّاد: أهمية منخفضة وصامتة، والعدّاد بيتحرّك من النظام نفسه
+ * (chronometer) من غير ما التطبيق يصحى كل ثانية.
+ */
+object RoaaNotifications {
+    const val CHANNEL_ADHAN = "roaa_adhan"
+    const val CHANNEL_COUNTDOWN = "roaa_countdown"
+
+    private const val ID_ADHAN = 2001
+    private const val ID_COUNTDOWN = 1001
+    private const val KEY_CHANNEL_SOUND = "channelSound"
+
+    fun ensureChannels(context: Context, sound: Boolean) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val prefs = context.getSharedPreferences("roaa.notifications", Context.MODE_PRIVATE)
+        val previousSound = prefs.getBoolean(KEY_CHANNEL_SOUND, true)
+
+        // صوت القناة ما بيتغيّرش بعد إنشائها، فبنعيد إنشاءها لو الإعداد اتغيّر.
+        if (manager.getNotificationChannel(CHANNEL_ADHAN) == null || previousSound != sound) {
+            manager.deleteNotificationChannel(CHANNEL_ADHAN)
+            val channel = NotificationChannel(
+                CHANNEL_ADHAN,
+                "الأذان",
+                NotificationManager.IMPORTANCE_HIGH,
+            )
+            channel.description = "تنبيه وقت كل صلاة"
+            channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            if (sound) {
+                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val attributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                channel.setSound(uri, attributes)
+                channel.enableVibration(true)
+                channel.vibrationPattern = longArrayOf(0, 700, 400, 700)
+            } else {
+                channel.setSound(null, null)
+                channel.enableVibration(false)
+            }
+            manager.createNotificationChannel(channel)
+            prefs.edit().putBoolean(KEY_CHANNEL_SOUND, sound).apply()
+        }
+
+        if (manager.getNotificationChannel(CHANNEL_COUNTDOWN) == null) {
+            val countdown = NotificationChannel(
+                CHANNEL_COUNTDOWN,
+                "عدّاد الصلاة القادمة",
+                NotificationManager.IMPORTANCE_LOW,
+            )
+            countdown.setShowBadge(false)
+            countdown.setSound(null, null)
+            countdown.enableVibration(false)
+            manager.createNotificationChannel(countdown)
+        }
+    }
+
+    fun showAdhan(context: Context, label: String, prayer: String, atMillis: Long) {
+        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val body = "حان الآن وقت صلاة $label"
+        val notification = Notification.Builder(context, CHANNEL_ADHAN)
+            .setSmallIcon(R.drawable.ic_stat_adhan)
+            .setContentTitle("الأذان · $label")
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setWhen(atMillis)
+            .setShowWhen(true)
+            .setContentIntent(contentIntent(context))
+            .build()
+        try {
+            manager.notify(ID_ADHAN, notification)
+        } catch (_: SecurityException) {
+            // الإشعارات مرفوضة من النظام — الواجهة بتعرض الحالة.
+        }
+    }
+
+    fun showCountdown(context: Context, title: String, text: String, atMillis: Long) {
+        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = Notification.Builder(context, CHANNEL_COUNTDOWN)
+            .setSmallIcon(R.drawable.ic_stat_adhan)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setWhen(atMillis)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setSilent(true)
+            .setCategory(Notification.CATEGORY_PROGRESS)
+            .setContentIntent(contentIntent(context))
+            .build()
+        try {
+            manager.notify(ID_COUNTDOWN, notification)
+        } catch (_: SecurityException) {
+        }
+    }
+
+    fun hideCountdown(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(ID_COUNTDOWN)
+    }
+
+    private fun contentIntent(context: Context): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        return PendingIntent.getActivity(
+            context,
+            1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+}

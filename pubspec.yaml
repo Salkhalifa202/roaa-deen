@@ -39,6 +39,7 @@ dependencies:
   geolocator: ^14.2.0
   adhan: ^2.0.0+1
   intl: ^0.20.3
+  hijri: ^3.0.1
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.3

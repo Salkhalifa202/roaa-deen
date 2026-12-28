@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/brand.dart';
+import '../../../core/capture.dart';
+import '../../../core/share_card_layer.dart';
 import '../../../core/strings.dart';
 import '../../../core/storage.dart';
 import '../../../data/adhkar_repository.dart';
@@ -242,7 +244,11 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
           ),
         ],
       ),
-      body: SafeArea(
+      body: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: SafeArea(
         child: Column(
           children: <Widget>[
             Padding(
@@ -323,11 +329,11 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                             ),
                           ),
                         ),
-                        if (dhikr.sourceLabel != null)
+                        if (dhikr.attribution != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                              '${S.adhkarSource}: ${dhikr.sourceLabel}',
+                              '${S.adhkarSource}: ${dhikr.attribution}',
                               textAlign: TextAlign.center,
                               style: textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -430,16 +436,17 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
           ],
         ),
       ),
-      // الكارت الذهبي بيتصوّر من الشجرة نفسها، مش من رسم منفصل.
-      bottomNavigationBar: Offstage(
-        offstage: true,
-        child: RepaintBoundary(
-          key: _cardKey,
-          child: DhikrShareCard(
-            dhikr: dhikr,
-            categoryTitle: category.title,
+            ),
           ),
-        ),
+          // الكارت الذهبي بيتصوّر من الشجرة نفسها، مش من رسم منفصل.
+          ShareCardLayer(
+            boundaryKey: _cardKey,
+            child: DhikrShareCard(
+              dhikr: dhikr,
+              categoryTitle: category.title,
+            ),
+          ),
+        ],
       ),
     );
   }

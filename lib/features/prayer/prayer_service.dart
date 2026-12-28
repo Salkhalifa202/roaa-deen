@@ -1,5 +1,6 @@
 import 'package:adhan/adhan.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:hijri/hijri_calendar.dart';
 
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
@@ -37,11 +38,27 @@ class PrayerSlot {
     required this.prayer,
     required this.name,
     required this.time,
+    this.key = '',
+    this.baseTime,
+    this.offsetMinutes = 0,
   });
 
   final Prayer prayer;
   final String name;
+
+  /// الوقت المعروض والمستخدم في العدّاد والتنبيهات (بعد تعديل المسجد).
   final DateTime time;
+
+  /// مفتاح الصلاة في التخزين: fajr / dhuhr / asr / maghrib / isha.
+  final String key;
+
+  /// الوقت المحسوب فلكيًا قبل تعديل المسجد.
+  final DateTime? baseTime;
+
+  /// دقائق تعديل المسجد المطبَّقة على الوقت.
+  final int offsetMinutes;
+
+  bool get isAdjusted => offsetMinutes != 0;
 }
 
 class PrayerDay {
@@ -54,13 +71,22 @@ class PrayerDay {
 class PrayerService {
   const PrayerService._();
 
-  static const List<(Prayer, String)> _names = <(Prayer, String)>[
-    (Prayer.fajr, S.fajr),
-    (Prayer.dhuhr, S.dhuhr),
-    (Prayer.asr, S.asr),
-    (Prayer.maghrib, S.maghrib),
-    (Prayer.isha, S.isha),
+  static const List<(String, Prayer, String)> _names =
+      <(String, Prayer, String)>[
+    ('fajr', Prayer.fajr, S.fajr),
+    ('dhuhr', Prayer.dhuhr, S.dhuhr),
+    ('asr', Prayer.asr, S.asr),
+    ('maghrib', Prayer.maghrib, S.maghrib),
+    ('isha', Prayer.isha, S.isha),
   ];
+
+  /// اسم الصلاة بالعربي من مفتاحها.
+  static String nameOf(String key) {
+    for (final entry in _names) {
+      if (entry.$1 == key) return entry.$3;
+    }
+    return key;
+  }
 
   /// قراءة الموقع الحالي من الـ GPS، مع رجوع للقاهرة لو الإذن مرفوض.
   /// بترجع رسالة توضيحية في [locationDenied] عند الفشل.
@@ -138,6 +164,7 @@ class PrayerService {
     required String methodKey,
     required bool hanafi,
     DateTime? date,
+    Map<String, int>? offsets,
   }) {
     final params = parametersFor(methodKey: methodKey, hanafi: hanafi);
     final coordinates = Coordinates(location.latitude, location.longitude);
@@ -147,17 +174,55 @@ class PrayerService {
       DateComponents(day.year, day.month, day.day),
       params,
     );
+    final Map<String, int> adjust =
+        offsets ?? SettingsController.instance.prayerOffsets;
     return PrayerDay(
       sunrise: times.sunrise,
       slots: <PrayerSlot>[
         for (final entry in _names)
           PrayerSlot(
-            prayer: entry.$1,
-            name: entry.$2,
-            time: _timeOf(times, entry.$1),
+            prayer: entry.$2,
+            name: entry.$3,
+            key: entry.$1,
+            baseTime: _timeOf(times, entry.$2),
+            offsetMinutes: adjust[entry.$1] ?? 0,
+            time: _timeOf(times, entry.$2)
+                .add(Duration(minutes: adjust[entry.$1] ?? 0)),
           ),
       ],
     );
+  }
+
+  /// تنبيهات الأذان الجاية لعدد أيام (كل صلاة على حدة)، بترتيب الزمن.
+  static List<AdhanAlarm> upcomingAlarms({
+    required PrayerLocation location,
+    required String methodKey,
+    required bool hanafi,
+    required Set<String> prayers,
+    DateTime? now,
+    int days = 30,
+  }) {
+    final DateTime moment = now ?? DateTime.now();
+    final List<AdhanAlarm> alarms = <AdhanAlarm>[];
+    for (int i = 0; i < days; i++) {
+      final DateTime date = DateTime(
+        moment.year,
+        moment.month,
+        moment.day + i,
+      );
+      final PrayerDay day = dayFor(
+        location: location,
+        methodKey: methodKey,
+        hanafi: hanafi,
+        date: date,
+      );
+      for (final PrayerSlot slot in day.slots) {
+        if (!prayers.contains(slot.key)) continue;
+        if (!slot.time.isAfter(moment)) continue;
+        alarms.add(AdhanAlarm(prayer: slot.key, label: slot.name, at: slot.time));
+      }
+    }
+    return alarms;
   }
 
   static DateTime _timeOf(PrayerTimes times, Prayer prayer) {
@@ -211,6 +276,25 @@ class PrayerService {
       isTomorrow: true,
     );
   }
+}
+
+/// تنبيه أذان واحد: الصلاة ووقتها (بعد تعديل المسجد).
+class AdhanAlarm {
+  const AdhanAlarm({
+    required this.prayer,
+    required this.label,
+    required this.at,
+  });
+
+  final String prayer;
+  final String label;
+  final DateTime at;
+
+  Map<String, Object> toMap() => <String, Object>{
+        'prayer': prayer,
+        'label': label,
+        'at': at.millisecondsSinceEpoch,
+      };
 }
 
 class NextPrayer {
@@ -271,3 +355,28 @@ const List<String> _months = <String>[
 
 String formatDateArabic(DateTime date) =>
     '${_weekdays[date.weekday - 1]} ${date.day} ${_months[date.month - 1]}';
+
+const List<String> hijriMonths = <String>[
+  'محرم',
+  'صفر',
+  'ربيع الأول',
+  'ربيع الآخر',
+  'جمادى الأولى',
+  'جمادى الآخرة',
+  'رجب',
+  'شعبان',
+  'رمضان',
+  'شوال',
+  'ذو القعدة',
+  'ذو الحجة',
+];
+
+/// التاريخ الهجري بتقويم أم القرى: «14 رجب 1448 هـ».
+///
+/// ده حساب فلكي للتقويم، مش رؤية هلال: بداية الشهر عندنا ممكن تفرق يوم
+/// عن إعلان دار الإفتاء، والفرق ده بيظهر في الكارت للناس.
+String hijriLabel(DateTime date) {
+  final HijriCalendar hijri = HijriCalendar.fromDate(date);
+  final String month = hijriMonths[(hijri.hMonth - 1).clamp(0, 11)];
+  return '${hijri.hDay} $month ${hijri.hYear} هـ';
+}

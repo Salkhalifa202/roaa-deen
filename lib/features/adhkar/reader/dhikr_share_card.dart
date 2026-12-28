@@ -1,7 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/brand.dart';
@@ -105,10 +101,10 @@ class DhikrShareCard extends StatelessWidget {
                                   color: const Color(0xFFF6F1E3),
                                 ),
                               ),
-                              if (dhikr.sourceLabel != null) ...<Widget>[
+                              if (dhikr.attribution != null) ...<Widget>[
                                 SizedBox(height: width * 0.035),
                                 Text(
-                                  dhikr.sourceLabel!,
+                                  dhikr.attribution!,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
@@ -155,13 +151,4 @@ class DhikrShareCard extends StatelessWidget {
     if (n <= 1100) return 0.040;
     return 0.034;
   }
-}
-
-/// يحوّل ويدجت لصورة PNG بجودة 3x.
-Future<Uint8List> captureWidget(GlobalKey key, {double pixelRatio = 1}) async {
-  final boundary =
-      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-  final image = await boundary.toImage(pixelRatio: pixelRatio);
-  final data = await image.toByteData(format: ui.ImageByteFormat.png);
-  return data!.buffer.asUint8List();
 }

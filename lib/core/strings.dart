@@ -174,6 +174,60 @@ class S {
   static const brandNote = 'هوية التطبيق: علامة ROAA';
   static const locationHint = 'يُستخدم الموقع لحساب المواقيت فقط، ولا يُرسل لأي جهة.';
 
+
+  // التنبيهات والأذان
+  static const adhanSection = 'الأذان والتنبيهات';
+  static const adhanTitle = 'تنبيه الأذان';
+  static const adhanSubtitle = 'إشعار بصوت عند دخول وقت كل صلاة';
+  static const adhanPerPrayer = 'الصلوات اللي عايز تتنبّه لها';
+  static const adhanSoundTitle = 'صوت التنبيه';
+  static const adhanSoundSubtitle = 'بيستخدم نغمة المنبه في الجهاز';
+  static const adhanStatusTitle = 'حالة التنبيه على الجهاز';
+  static const adhanPermNotifications = 'إشعارات التطبيق';
+  static const adhanPermExact = 'المنبهات الدقيقة';
+  static const adhanPermBattery = 'استثناء من تحسين البطارية';
+  static const adhanAllow = 'السماح';
+  static const adhanGranted = 'مسموح';
+  static const adhanMissing = 'مش مسموح';
+  static const adhanWhyNotifications =
+      'من غير إذن الإشعارات، أندرويد مش هيوريك تنبيه الأذان خالص.';
+  static const adhanWhyExact =
+      'أندرويد بيأجّل المنبهات العادية عشان البطارية، فالأذان ممكن يتأخر. '
+      'المنبهات الدقيقة بتخلّي التنبيه يجي في وقته بالظبط.';
+  static const adhanWhyBattery =
+      'لو النظام حطّ التطبيق في وضع توفير البطارية، ممكن يمنع التنبيه. '
+      'الاستثناء بيخلّي النظام يسيبه يشتغل في الخلفية.';
+  static const adhanDeviceNote =
+      'حتى لو الإعدادات دي كلها تمام: لو الموبايل على السايلنت أو «عدم الإزعاج»، '
+      'أو الشركة المصنّعة (شاومي / أوبو / فيفو / سامسونج) قافلة تشغيل التطبيق في '
+      'الخلفية، الصوت مش هيوصل. افتح إعدادات الجهاز وخلّي التطبيق مسموح يشتغل في '
+      'الخلفية ومن غير تحسين بطارية.';
+  static const adhanCountdownTitle = 'عدّاد الصلاة القادمة في شريط الإشعارات';
+  static const adhanCountdownSubtitle =
+      'إشعار ثابت فيه العدّاد، بيتحرّك من النظام نفسه من غير ما يصحّي التطبيق';
+  static const adhanScheduleNote =
+      'الجدول محسوب لـ30 يوم قدام، وبيتجدّد كل مرة تفتح التطبيق.';
+  static const adhanNoneSelected = 'مفيش صلاة مختارة، فمفيش تنبيه هيرن.';
+  static const adhanUnsupported = 'التنبيهات مش متاحة على المنصة دي.';
+  static const adhanChecked = 'تم الفحص';
+
+  // عدّاد الإشعار
+  static const countdownText = 'متبقي حتى الأذان';
+  static const countdownTomorrow = 'متبقي حتى فجر بكرة';
+
+  // تعديل دقائق المسجد
+  static const offsetsTitle = 'ضبط دقائق المسجد';
+  static const offsetsHint = 'عدّل كل صلاة لوحدها لحد ما تطابق مسجدك (±30 دقيقة).';
+  static const offsetsAdjusted = 'معدّل';
+  static const offsetsReset = 'تصفير التعديلات';
+  static const minuteShort = 'دقيقة';
+
+  // كارت الصلاة الذهبي
+  static const sharePrayerCard = 'مشاركة كارت الصلاة';
+  static const prayerCardNext = 'الصلاة القادمة';
+  static const prayerCardFooter = 'تطبيق رُؤى';
+  static const prayerCardShared = 'كارت الصلاة';
+
   // عام
   static const ok = 'حسنًا';
   static const cancel = 'إلغاء';

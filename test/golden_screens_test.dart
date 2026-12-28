@@ -11,7 +11,11 @@ import 'package:deen/features/prayer/prayer_times_screen.dart';
 import 'package:deen/features/qibla/qibla_accuracy.dart';
 import 'package:deen/features/qibla/qibla_controller.dart';
 import 'package:deen/features/qibla/qibla_screen.dart';
+import 'package:deen/features/adhkar/reader/dhikr_reader_screen.dart';
 import 'package:deen/features/adhkar/reader/dhikr_share_card.dart';
+import 'package:deen/features/prayer/prayer_share_card.dart';
+import 'package:deen/features/settings/adhan_settings_card.dart';
+import 'package:deen/core/notifications.dart';
 import 'package:deen/data/models.dart';
 import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
@@ -432,4 +436,112 @@ void main() {
       name: 'prayer_dark',
     );
   });
+
+  testWidgets('prayer share card - short', (tester) async {
+    await _renderFixed(
+      tester,
+      const PrayerShareCard(
+        prayerName: 'المغرب',
+        prayerTime: '5:04 م',
+        hijriDate: '14 رجب 1448 هـ',
+        cityName: 'القاهرة',
+      ),
+      'goldens/prayer_card.png',
+    );
+  });
+
+  testWidgets('prayer share card - long', (tester) async {
+    await _renderFixed(
+      tester,
+      const PrayerShareCard(
+        prayerName: 'العصر',
+        prayerTime: '3:27 م',
+        hijriDate: '30 جمادى الآخرة 1448 هـ',
+        cityName: 'مدينة العاشر من رمضان، محافظة الشرقية',
+      ),
+      'goldens/prayer_card_long.png',
+    );
+  });
+
+  testWidgets('adhkar reader - fixed source line', (tester) async {
+    await _render(
+      tester,
+      screen: DhikrReaderScreen(
+        repository: AdhkarRepository(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        ),
+        categoryId: 'morning',
+        index: 0,
+      ),
+      brightness: Brightness.light,
+      name: 'adhkar_reader_light',
+    );
+  });
+
+  testWidgets('adhan settings', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NotificationBridge.channel,
+            (MethodCall call) async {
+      if (call.method == 'status') {
+        return <String, Object?>{
+          'supported': true,
+          'notifications': true,
+          'exactAlarms': true,
+          'battery': false,
+          'sdk': 34,
+        };
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(NotificationBridge.channel, null);
+    });
+
+    await SettingsController.instance.setAdhanEnabled(true);
+    addTearDown(() => SettingsController.instance.setAdhanEnabled(false));
+
+    await _render(
+      tester,
+      screen: const Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: AdhanSettingsCard(),
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'adhan_settings',
+    );
+  });
+}
+
+/// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
+Future<void> _renderFixed(
+  WidgetTester tester,
+  Widget widget,
+  String name, {
+  Size size = const Size(1080, 1350),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+        child: MaterialApp(
+          home: Scaffold(body: widget),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await expectLater(
+    find.byType(widget.runtimeType),
+    matchesGoldenFile(name),
+  );
 }

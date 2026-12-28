@@ -7,6 +7,7 @@ import '../../core/strings.dart';
 import '../../widgets/brand_mark.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
+import 'adhan_settings_card.dart';
 
 /// الإعدادات: المظهر، طريقة الحساب، مذهب العصر، والموقع.
 class SettingsScreen extends StatelessWidget {
@@ -132,6 +133,9 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.adhanSection),
+              const AdhanSettingsCard(),
               const SizedBox(height: 18),
               _SectionTitle(S.quranTitle),
               Card(

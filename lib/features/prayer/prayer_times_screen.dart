@@ -1,11 +1,20 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../core/brand.dart';
+import '../../core/capture.dart';
 import '../../core/settings_controller.dart';
+import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import '../settings/settings_screen.dart';
+import 'adhan_controller.dart';
 import 'prayer_methods.dart';
+import 'prayer_share_card.dart';
 import 'prayer_service.dart';
 
 /// شاشة مواقيت الصلاة: الموقع، الطريقة، ومواقيت اليوم.
@@ -23,6 +32,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   PrayerLocation _location = PrayerService.savedOrDefault();
   bool _locating = false;
   Timer? _timer;
+  final GlobalKey _cardKey = GlobalKey();
 
   @override
   void initState() {
@@ -52,6 +62,28 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     });
   }
 
+  /// بيصوّر كارت الصلاة من نفس الشجرة (1080×1350) وبيشاركه.
+  Future<void> _shareCard() async {
+    final DateTime now = widget.now ?? DateTime.now();
+    final SettingsController settings = SettingsController.instance;
+    final NextPrayer next = PrayerService.next(
+      location: _location,
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+      now: now,
+    );
+    final Uint8List bytes = await captureWidget(_cardKey);
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File('${dir.path}/roaa_prayer_${next.slot.key}.png');
+    await file.writeAsBytes(bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path)],
+        text: '${S.prayerCardNext}: ${next.slot.name} · ${Brand.appNameAr}',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -71,8 +103,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
     final method = prayerMethodByKey(settings.methodKey);
 
-    return SafeArea(
-      child: ListView(
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Positioned.fill(
+          child: SafeArea(
+            child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: <Widget>[
           Row(
@@ -84,6 +120,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ),
               ),
               const Spacer(),
+              IconButton(
+                tooltip: S.sharePrayerCard,
+                onPressed: _shareCard,
+                icon: const Icon(Icons.ios_share_rounded),
+              ),
               IconButton(
                 tooltip: S.refresh,
                 onPressed: _locating ? null : _refresh,
@@ -193,6 +234,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          _OffsetsCard(onChanged: () => setState(() {})),
+          const SizedBox(height: 16),
           Card(
             child: ListTile(
               leading: Icon(
@@ -225,7 +268,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
           ),
         ],
-      ),
+            ),
+          ),
+        ),
+        ShareCardLayer(
+          boundaryKey: _cardKey,
+          child: PrayerShareCard(
+            prayerName: next.slot.name,
+            prayerTime: formatClock(next.slot.time),
+            hijriDate: hijriLabel(now),
+            cityName: _location.label,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -312,6 +367,148 @@ class _PrayerTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// تعديل دقائق كل صلاة لمطابقة مسجد المستخدم.
+class _OffsetsCard extends StatelessWidget {
+  const _OffsetsCard({this.onChanged});
+
+  final VoidCallback? onChanged;
+
+  Future<void> _apply(String key, int minutes) async {
+    await SettingsController.instance.setOffset(key, minutes);
+    await AdhanController.sync();
+    onChanged?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final settings = SettingsController.instance;
+    return AnimatedBuilder(
+      animation: settings,
+      builder: (BuildContext context, Widget? _) {
+        final bool any = SettingsController.prayerKeys
+            .any((String key) => settings.offsetFor(key) != 0);
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      S.offsetsTitle,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (any)
+                      TextButton(
+                        onPressed: () async {
+                          for (final String key in SettingsController.prayerKeys) {
+                            await settings.setOffset(key, 0);
+                          }
+                          await AdhanController.sync();
+                          onChanged?.call();
+                        },
+                        child: const Text(S.offsetsReset),
+                      ),
+                  ],
+                ),
+                Text(
+                  S.offsetsHint,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                for (final String key in SettingsController.prayerKeys)
+                  _OffsetRow(
+                    name: PrayerService.nameOf(key),
+                    minutes: settings.offsetFor(key),
+                    onDelta: (int delta) =>
+                        _apply(key, settings.offsetFor(key) + delta),
+                  ),
+                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OffsetRow extends StatelessWidget {
+  const _OffsetRow({
+    required this.name,
+    required this.minutes,
+    required this.onDelta,
+  });
+
+  final String name;
+  final int minutes;
+  final ValueChanged<int> onDelta;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final bool adjusted = minutes != 0;
+    return Row(
+      children: <Widget>[
+        SizedBox(
+          width: 56,
+          child: Text(
+            name,
+            style: textTheme.bodyMedium?.copyWith(
+              fontWeight: adjusted ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+        const Spacer(),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: minutes <= -SettingsController.maxOffset
+              ? null
+              : () => onDelta(-1),
+          icon: const Icon(Icons.remove_circle_outline_rounded),
+          tooltip: '-',
+        ),
+        SizedBox(
+          width: 58,
+          child: Text(
+            adjusted ? (minutes > 0 ? '+$minutes' : '$minutes') : '0',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: adjusted
+                  ? theme.colorScheme.secondary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed:
+              minutes >= SettingsController.maxOffset ? null : () => onDelta(1),
+          icon: const Icon(Icons.add_circle_outline_rounded),
+          tooltip: '+',
+        ),
+      ],
     );
   }
 }
