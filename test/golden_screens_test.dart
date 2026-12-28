@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/ruqya/ruqya_screen.dart';
 import 'package:deen/features/asma/asma_screen.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
@@ -1005,6 +1006,31 @@ void main() {
     );
   });
 
+
+  testWidgets('ruqya', (tester) async {
+    final List<RuqyaPassage> passages = <RuqyaPassage>[
+      RuqyaPassage(
+        surahName: 'الفاتحة',
+        from: 1,
+        to: 7,
+        text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ مَٰلِكِ يَوْمِ ٱلدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+      ),
+      RuqyaPassage(
+        surahName: 'البقرة',
+        from: 255,
+        to: 255,
+        text: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ',
+      ),
+    ];
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: RuqyaScreen(passages: passages, source: 'النص القرآني: مشروع تنزيل (tanzil.net)، منقول كما هو'),
+      ),
+      brightness: Brightness.light,
+      name: 'ruqya',
+    );
+  });
   testWidgets('asma list', (tester) async {
     const AsmaData data = AsmaData(
       source: 'تفسير أسماء الله الحسنى للسعدي',
