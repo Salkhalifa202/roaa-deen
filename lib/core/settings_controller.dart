@@ -122,6 +122,12 @@ class SettingsController extends ChangeNotifier {
   String adhanSoundIdFor(String prayer) =>
       adhanSoundByPrayer[prayer] ?? adhanSoundId;
 
+  Future<void> setAdhanSoundId(String id) async {
+    adhanSoundId = id;
+    await AppStorage.setString(K.adhanSoundId, id);
+    notifyListeners();
+  }
+
   Future<void> setAdhanSoundFor(String prayer, String id) async {
     adhanSoundByPrayer = <String, String>{...adhanSoundByPrayer, prayer: id};
     await AppStorage.setString(
