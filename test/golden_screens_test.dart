@@ -230,15 +230,14 @@ class _GoldenAudioSource implements QuranAudioSource {
 /// مشغّل مزيّف بحالة ثابتة: بيصوّر شكل شريط التشغيل بدون صوت حقيقي.
 class _GoldenPlayer extends QuranPlayer {
   _GoldenPlayer({
-    required this.surah,
-    required String surahName,
-    required String reciterName,
-  })  : _surahName = surahName,
-        _reciterName = reciterName;
+    required this.track,
+    required this.name,
+    required this.reciter,
+  });
 
-  final int surah;
-  final String _surahName;
-  final String _reciterName;
+  final int track;
+  final String name;
+  final String reciter;
 
   @override
   bool get playing => true;
@@ -253,16 +252,16 @@ class _GoldenPlayer extends QuranPlayer {
   Duration? get duration => const Duration(minutes: 47, seconds: 49);
 
   @override
-  String get surahName => _surahName;
+  String get surahName => name;
 
   @override
-  String get reciterName => _reciterName;
+  String get reciterName => reciter;
 
   @override
   String? get error => null;
 
   @override
-  bool isCurrent(String recitationCode, int surahIndex) => surahIndex == surah;
+  bool isCurrent(String recitationCode, int surahIndex) => surahIndex == track;
 
   @override
   Future<void> play(
@@ -596,6 +595,37 @@ void main() {
       name: 'adhan_settings',
     );
   });
+  testWidgets('quran index - player and downloads', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    final Directory temp =
+        await Directory.systemTemp.createTemp('golden_quran_audio');
+    addTearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+    final QuranAudioStorage storage = QuranAudioStorage(temp);
+    // سورة الملك متنزّلة فعلًا على الجهاز، فبتظهر عليها علامة الأوفلاين.
+    final File file = storage.fileFor('muhammad-minshawi/r1', 67);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(List<int>.filled(4096, 7));
+    final QuranDownloads downloads =
+        QuranDownloads(source: _GoldenAudioSource(), storage: storage);
+    await _render(
+      tester,
+      screen: QuranScreen(
+        repository: repository,
+        downloads: downloads,
+        player: _GoldenPlayer(
+          track: 2,
+          name: 'البقرة',
+          reciter: 'محمد صديق المنشاوي',
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'quran_index_player',
+    );
+  });
 }
 
 /// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
@@ -625,36 +655,4 @@ Future<void> _renderFixed(
     find.byType(widget.runtimeType),
     matchesGoldenFile(name),
   );
-
-  testWidgets('quran index - player and downloads', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    final Directory temp =
-        await Directory.systemTemp.createTemp('golden_quran_audio');
-    addTearDown(() async {
-      if (await temp.exists()) await temp.delete(recursive: true);
-    });
-    final QuranAudioStorage storage = QuranAudioStorage(temp);
-    // سورة الملك متنزّلة فعلًا على الجهاز، فبتظهر عليها علامة الأوفلاين.
-    final File file = storage.fileFor('muhammad-minshawi/r1', 67);
-    await file.parent.create(recursive: true);
-    await file.writeAsBytes(List<int>.filled(4096, 7));
-    final QuranDownloads downloads =
-        QuranDownloads(source: _GoldenAudioSource(), storage: storage);
-    await _render(
-      tester,
-      screen: QuranScreen(
-        repository: repository,
-        downloads: downloads,
-        player: _GoldenPlayer(
-          surah: 2,
-          surahName: 'البقرة',
-          reciterName: 'محمد صديق المنشاوي',
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'quran_index_player',
-    );
-  });
 }

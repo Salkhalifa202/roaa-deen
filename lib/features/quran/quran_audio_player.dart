@@ -99,6 +99,7 @@ class QuranAudioPlayer extends QuranPlayer {
       _recitationCode == recitationCode && _surah == surah;
 
   /// يشغّل سورة، أو يوقف/يكمّل لو هي نفس السورة الشغالة.
+  @override
   Future<void> play(
     String recitationCode,
     int surah, {
