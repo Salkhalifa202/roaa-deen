@@ -366,6 +366,50 @@ class _QuranScreenState extends State<QuranScreen> {
     );
   }
 
+  /// أيقونة التنزيلات: سهم بحجم بصري زي أيقونة البحث، وشارة صغيرة (تلتين
+  /// الأيقونة على الأكثر) بحلقة بلون السطح عشان ما تلتحمش بالسهم.
+  Widget _downloadsIcon(ThemeData theme) {
+    final int count = _offline.length;
+    return SizedBox(
+      width: 34,
+      height: 34,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: <Widget>[
+          const Icon(Icons.download_rounded, size: 26),
+          if (count > 0)
+            PositionedDirectional(
+              top: -1,
+              start: -1,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondary,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: theme.colorScheme.surface,
+                    width: 2,
+                  ),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 9,
+                    height: 1.0,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSecondary,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _surahActions(SurahMeta meta) {
     final QuranDownloads? downloads = _downloads;
     final QuranPlayer? player = _player;
@@ -608,17 +652,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                     );
                                     await _refreshOffline();
                                   },
-                            icon: Badge(
-                              isLabelVisible: _offline.isNotEmpty,
-                              alignment: AlignmentDirectional.topStart,
-                              offset: const Offset(7, -7),
-                              backgroundColor: theme.colorScheme.secondary,
-                              textColor: theme.colorScheme.onSecondary,
-                              label: Text('${_offline.length}'),
-                              child: const Icon(
-                                Icons.download_done_rounded,
-                              ),
-                            ),
+                            icon: _downloadsIcon(theme),
                           ),
                           IconButton(
                             tooltip: S.quranSearch,
