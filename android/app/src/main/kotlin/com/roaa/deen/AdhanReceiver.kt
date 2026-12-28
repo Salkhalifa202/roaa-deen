@@ -10,7 +10,8 @@ class AdhanReceiver : BroadcastReceiver() {
         val label = intent.getStringExtra("label") ?: "الصلاة"
         val prayer = intent.getStringExtra("prayer") ?: ""
         val at = intent.getLongExtra("at", System.currentTimeMillis())
-        val asset = AdhanScheduler.soundAsset(context)
+        // صوت الصلاة دي تحديدًا، وإلا الافتراضي.
+        val asset = AdhanScheduler.assetFor(context, prayer)
         if (AdhanScheduler.soundEnabled(context) && asset.isNotEmpty()) {
             // تسجيل كامل: بيتشغّل في Service في المقدمة، مش صوت إشعار.
             AdhanPlaybackService.play(context, asset, label)

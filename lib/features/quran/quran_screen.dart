@@ -516,13 +516,33 @@ class _QuranScreenState extends State<QuranScreen> {
                   style: theme.textTheme.labelSmall,
                 ),
                 Expanded(
-                  child: Slider(
-                    value: value,
-                    max: max <= 0 ? 1 : max,
-                    onChanged: max <= 0
-                        ? null
-                        : (double v) =>
-                            player.seek(Duration(milliseconds: v.round())),
+                  child: SizedBox(
+                    height: 34,
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 3,
+                        thumbColor: theme.colorScheme.secondary,
+                        activeTrackColor: theme.colorScheme.secondary,
+                        inactiveTrackColor: theme.colorScheme.outlineVariant,
+                        overlayColor: Colors.transparent,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 7,
+                          elevation: 0,
+                          pressedElevation: 0,
+                        ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 14,
+                        ),
+                      ),
+                      child: Slider(
+                        value: value,
+                        max: max <= 0 ? 1 : max,
+                        onChanged: max <= 0
+                            ? null
+                            : (double v) =>
+                                player.seek(Duration(milliseconds: v.round())),
+                      ),
+                    ),
                   ),
                 ),
                 Text(
@@ -590,6 +610,8 @@ class _QuranScreenState extends State<QuranScreen> {
                                   },
                             icon: Badge(
                               isLabelVisible: _offline.isNotEmpty,
+                              alignment: AlignmentDirectional.topStart,
+                              offset: const Offset(7, -7),
                               backgroundColor: theme.colorScheme.secondary,
                               textColor: theme.colorScheme.onSecondary,
                               label: Text('${_offline.length}'),

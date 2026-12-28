@@ -62,6 +62,7 @@ class K {
   static const adhanPrayers = 'adhan.prayers';
   static const adhanSound = 'adhan.sound';
   static const adhanSoundId = 'adhan.soundId';
+  static const adhanSoundByPrayer = 'adhan.soundByPrayer';
   static const countdownEnabled = 'adhan.countdown';
 
   /// دقائق تعديل وقت كل صلاة لمطابقة المسجد (سالب أو موجب).

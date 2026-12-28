@@ -19,6 +19,7 @@ object AdhanScheduler {
     private const val KEY_ENABLED = "enabled"
     private const val KEY_SOUND = "sound"
     private const val KEY_ASSET = "asset"
+    private const val KEY_ASSETS = "assets_by_prayer"
     private const val MAX_ALARMS = 200
     private const val REQUEST_BASE = 100
 
@@ -32,6 +33,23 @@ object AdhanScheduler {
     /** مسار التسجيل المختار جوه الأصول، أو نص فاضي لو الاختيار نغمة الجهاز. */
     fun soundAsset(context: Context): String = prefs(context).getString(KEY_ASSET, "") ?: ""
 
+    /**
+     * تسجيل صلاة معيّنة: اختيارها الخاص لو موجود، وإلا الصوت الافتراضي.
+     * ده اللي بيتشغّل وقت المنبّه، فكل صلاة بتقدر يكون ليها صوت مختلف.
+     */
+    fun assetFor(context: Context, prayer: String): String {
+        val raw = prefs(context).getString(KEY_ASSETS, "") ?: ""
+        if (raw.isNotEmpty()) {
+            try {
+                val obj = JSONObject(raw)
+                if (obj.has(prayer)) return obj.optString(prayer, "")
+            } catch (_: Exception) {
+                // نص تالف: نرجع للافتراضي بدل ما نقع.
+            }
+        }
+        return soundAsset(context)
+    }
+
     fun alarmsJson(context: Context): String =
         prefs(context).getString(KEY_ALARMS, "[]") ?: "[]"
 
@@ -41,6 +59,7 @@ object AdhanScheduler {
         enabled: Boolean,
         sound: Boolean,
         asset: String,
+        assets: Map<*, *>,
         alarms: List<*>,
     ) {
         val array = JSONArray()
@@ -52,10 +71,16 @@ object AdhanScheduler {
             obj.put("at", (map["at"] as? Number)?.toLong() ?: 0L)
             array.put(obj)
         }
+        val assetsJson = JSONObject()
+        for ((key, value) in assets) {
+            val prayer = key?.toString() ?: continue
+            assetsJson.put(prayer, value?.toString() ?: "")
+        }
         prefs(context).edit()
             .putBoolean(KEY_ENABLED, enabled)
             .putBoolean(KEY_SOUND, sound)
             .putString(KEY_ASSET, asset)
+            .putString(KEY_ASSETS, assetsJson.toString())
             .putString(KEY_ALARMS, array.toString())
             .apply()
         RoaaNotifications.ensureChannels(context, sound)

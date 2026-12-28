@@ -27,12 +27,24 @@ class AdhanController {
           )
         : const <AdhanAlarm>[];
 
+    // صوت كل صلاة بيتبعت لوحده للجانب الأصلي، فالمنبّه بيعرف يشغّل
+    // اللي يخصّه وقت ما يضرب، مش صوت واحد لكل الصلوات.
+    final Map<String, String> assets = <String, String>{};
+    if (settings.adhanSound) {
+      for (final String prayer in settings.adhanPrayers) {
+        final String asset =
+            adhanSoundById(settings.adhanSoundIdFor(prayer)).asset;
+        if (asset.isNotEmpty) assets[prayer] = asset;
+      }
+    }
+
     await NotificationBridge.syncAdhan(
       enabled: settings.adhanEnabled && alarms.isNotEmpty,
       sound: settings.adhanSound,
       asset: settings.adhanSound
           ? adhanSoundById(settings.adhanSoundId).asset
           : '',
+      assets: assets,
       alarms: <Map<String, Object>>[
         for (final AdhanAlarm alarm in alarms) alarm.toMap(),
       ],

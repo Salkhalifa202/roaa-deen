@@ -31,8 +31,11 @@ class MainActivity : AudioServiceActivity() {
                         val enabled = call.argument<Boolean>("enabled") ?: false
                         val sound = call.argument<Boolean>("sound") ?: true
                         val asset = call.argument<String>("asset") ?: ""
+                        val assets = call.argument<Map<*, *>>("assets") ?: emptyMap<Any, Any>()
                         val alarms = call.argument<List<*>>("alarms") ?: emptyList<Any>()
-                        AdhanScheduler.saveAndSchedule(this, enabled, sound, asset, alarms)
+                        AdhanScheduler.saveAndSchedule(
+                            this, enabled, sound, asset, assets, alarms
+                        )
                         result.success(null)
                     }
                     "showCountdown" -> {

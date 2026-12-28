@@ -245,6 +245,13 @@ class S {
   static const cancel = 'إلغاء';
   static const retry = 'إعادة المحاولة';
 
+  // الأذان — صوت لكل صلاة
+  static const adhanPerPrayerTitle = 'صوت كل صلاة';
+  static const adhanPerPrayerSubtitle =
+      'كل صلاة ليها تسجيلها، ووقت الأذان بيتشغّل اللي اخترته لها.';
+  static const adhanPrayerSoundPick = 'اختار الصوت';
+  static const adhanPreviewStop = 'إيقاف المعاينة';
+
   // القرآن — التلاوات والتنزيل
   static const quranListen = 'اسمع';
   static const quranPause = 'إيقاف مؤقت';

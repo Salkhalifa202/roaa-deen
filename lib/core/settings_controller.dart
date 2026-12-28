@@ -25,6 +25,9 @@ class SettingsController extends ChangeNotifier {
   /// مفتاح التسجيل المختار من [adhanSounds]، أو 'device' لنغمة الجهاز.
   String adhanSoundId = 'device';
 
+  /// صوت مختار لكل صلاة على حدة. اللي مش موجود هنا بياخد [adhanSoundId].
+  Map<String, String> adhanSoundByPrayer = <String, String>{};
+
   /// عدّاد الصلاة القادمة في شريط الإشعارات.
   bool countdownEnabled = false;
 
@@ -64,6 +67,15 @@ class SettingsController extends ChangeNotifier {
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
     adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'device';
+    adhanSoundByPrayer = <String, String>{};
+    final String? savedSounds = AppStorage.getString(K.adhanSoundByPrayer);
+    if (savedSounds != null && savedSounds.isNotEmpty) {
+      for (final String pair in savedSounds.split(';')) {
+        final int at = pair.indexOf('=');
+        if (at <= 0) continue;
+        adhanSoundByPrayer[pair.substring(0, at)] = pair.substring(at + 1);
+      }
+    }
     countdownEnabled = AppStorage.getBool(K.countdownEnabled);
     // الحالة بتبدأ من الافتراضي كل مرة: «كل الصلوات» لو مفيش حاجة محفوظة،
     // ونص فاضي معناه إن المستخدم قفلهم كلهم.
@@ -106,9 +118,18 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setAdhanSoundId(String id) async {
-    adhanSoundId = id;
-    await AppStorage.setString(K.adhanSoundId, id);
+  /// الصوت الفعلي لصلاة معيّنة: اختيارها الخاص، وإلا الافتراضي.
+  String adhanSoundIdFor(String prayer) =>
+      adhanSoundByPrayer[prayer] ?? adhanSoundId;
+
+  Future<void> setAdhanSoundFor(String prayer, String id) async {
+    adhanSoundByPrayer = <String, String>{...adhanSoundByPrayer, prayer: id};
+    await AppStorage.setString(
+      K.adhanSoundByPrayer,
+      adhanSoundByPrayer.entries
+          .map((MapEntry<String, String> e) => '${e.key}=${e.value}')
+          .join(';'),
+    );
     notifyListeners();
   }
 

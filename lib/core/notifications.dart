@@ -34,12 +34,14 @@ class NotificationBridge {
     required bool sound,
     required List<Map<String, Object>> alarms,
     String asset = '',
+    Map<String, String> assets = const <String, String>{},
   }) async {
     try {
       await channel.invokeMethod<void>('syncAdhan', <String, Object?>{
         'enabled': enabled,
         'sound': sound,
         'asset': asset,
+        'assets': assets,
         'alarms': alarms,
       });
     } catch (_) {

@@ -24,6 +24,9 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
   NotificationStatus _status = const NotificationStatus();
   bool _loading = true;
 
+  /// التسجيل اللي بيتعاين دلوقتي — عشان نفس الزرار يوقف اللي بدأه.
+  String? _previewing;
+
   @override
   void initState() {
     super.initState();
@@ -77,6 +80,102 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     if (go != true) return;
     await action();
     await _loadStatus();
+  }
+
+  static const List<String> _prayerOrder = <String>[
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+
+  String _prayerName(String key) {
+    switch (key) {
+      case 'fajr':
+        return S.fajr;
+      case 'dhuhr':
+        return S.dhuhr;
+      case 'asr':
+        return S.asr;
+      case 'maghrib':
+        return S.maghrib;
+      default:
+        return S.isha;
+    }
+  }
+
+  /// زرار واحد بيبدأ المعاينة وبيوقفها: نفس اللي بيحصل من إشعار الأذان.
+  Future<void> _togglePreview(String asset) async {
+    if (_previewing == asset) {
+      await NotificationBridge.stopSound();
+      if (mounted) setState(() => _previewing = null);
+      return;
+    }
+    await NotificationBridge.previewSound(asset);
+    if (mounted) setState(() => _previewing = asset);
+  }
+
+  Future<void> _pickPrayerSound(String prayer) async {
+    final SettingsController settings = SettingsController.instance;
+    final String? picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) {
+        final ThemeData theme = Theme.of(context);
+        final String current = settings.adhanSoundIdFor(prayer);
+        return ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: <Widget>[
+            Text(
+              '${S.adhanPrayerSoundPick} — ${_prayerName(prayer)}',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final AdhanSound sound in adhanSounds)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  current == sound.id
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: current == sound.id
+                      ? theme.colorScheme.secondary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                title: Text(sound.name),
+                subtitle: sound.isDeviceTone
+                    ? const Text(S.adhanSoundDeviceNote)
+                    : Text(
+                        sound.licence ?? '',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                trailing: sound.isDeviceTone
+                    ? null
+                    : IconButton(
+                        tooltip: _previewing == sound.asset
+                            ? S.adhanPreviewStop
+                            : S.adhanSoundPreview,
+                        onPressed: () => _togglePreview(sound.asset),
+                        icon: Icon(
+                          _previewing == sound.asset
+                              ? Icons.stop_circle_outlined
+                              : Icons.play_circle_outline_rounded,
+                        ),
+                      ),
+                onTap: () => Navigator.of(context).pop(sound.id),
+              ),
+          ],
+        );
+      },
+    );
+    if (picked == null) return;
+    await settings.setAdhanSoundFor(prayer, picked);
+    await _afterChange();
   }
 
   @override
@@ -214,12 +313,14 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           trailing: sound.isDeviceTone
                               ? null
                               : IconButton(
-                                  tooltip: S.adhanSoundPreview,
-                                  onPressed: () => NotificationBridge.previewSound(
-                                    sound.asset,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.play_circle_outline_rounded,
+                                  tooltip: _previewing == sound.asset
+                                      ? S.adhanPreviewStop
+                                      : S.adhanSoundPreview,
+                                  onPressed: () => _togglePreview(sound.asset),
+                                  icon: Icon(
+                                    _previewing == sound.asset
+                                        ? Icons.stop_circle_outlined
+                                        : Icons.play_circle_outline_rounded,
                                   ),
                                 ),
                           onTap: () async {
@@ -237,6 +338,45 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           ),
                         ),
                       ),
+                      Divider(height: 1, color: theme.dividerColor),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              S.adhanPerPrayerTitle,
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              S.adhanPerPrayerSubtitle,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.6,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      for (final String prayer in _prayerOrder)
+                        ListTile(
+                          dense: true,
+                          title: Text(_prayerName(prayer)),
+                          subtitle: Text(
+                            adhanSoundById(
+                              settings.adhanSoundIdFor(prayer),
+                            ).name,
+                            style: textTheme.labelSmall,
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_left_rounded,
+                            size: 18,
+                          ),
+                          onTap: () => _pickPrayerSound(prayer),
+                        ),
+                      const SizedBox(height: 8),
                     ],
                   ],
                 ],
