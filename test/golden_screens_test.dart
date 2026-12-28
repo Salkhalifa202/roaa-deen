@@ -147,6 +147,7 @@ Future<void> _render(
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
 
+  if (after != null) await after(tester);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$name.png'),
@@ -390,7 +391,6 @@ Future<void> _renderAdhanSettings(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
-  if (after != null) await after(tester);
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$name.png'),
