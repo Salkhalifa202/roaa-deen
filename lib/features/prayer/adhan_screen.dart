@@ -319,7 +319,8 @@ class _DuaCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     return Card(
       elevation: 0,
-      color: theme.colorScheme.surface.withValues(alpha: 0.72),
+      // كارت معتم: خطوط الزخرفة في الخلفية كانت بتعدّي من ورا النص.
+      color: theme.colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: theme.colorScheme.secondary.withValues(alpha: 0.35)),
