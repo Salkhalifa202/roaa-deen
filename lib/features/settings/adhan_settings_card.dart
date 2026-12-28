@@ -338,16 +338,27 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           subtitle: Text(
                             sound.isDeviceTone
                                 ? S.adhanSoundDeviceNote
-                                : '${sound.licence ?? ''} · ${sound.credit ?? ''}',
+                                : sound.isLocal
+                                    ? (settings.adhanLocalLabel ??
+                                        S.adhanLocalNone)
+                                    : '${sound.licence ?? ''} · ${sound.credit ?? ''}',
                             style: textTheme.labelSmall,
                           ),
-                          trailing: sound.isDeviceTone
+                          // مفيش معاينة لنغمة الجهاز، ولا لملف محلي لسه
+                          // ما اتختارش: الزرار بيظهر بس لما يبقى فيه حاجة تتعاين.
+                          trailing: sound.isDeviceTone ||
+                                  (sound.isLocal &&
+                                      (settings.adhanLocalUri ?? '').isEmpty)
                               ? null
                               : IconButton(
                                   tooltip: _previewing == sound.asset
                                       ? S.adhanPreviewStop
                                       : S.adhanSoundPreview,
-                                  onPressed: () => _togglePreview(sound.asset),
+                                  onPressed: () => _togglePreview(
+                                    sound.isLocal
+                                        ? (settings.adhanLocalUri ?? '')
+                                        : sound.asset,
+                                  ),
                                   icon: Icon(
                                     _previewing == sound.asset
                                         ? Icons.stop_circle_outlined
