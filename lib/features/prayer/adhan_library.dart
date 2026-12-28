@@ -28,8 +28,8 @@ class AdhanLibrary extends ChangeNotifier {
     String? error,
     Set<String> downloaded = const <String>{},
     bool offlineForTest = false,
-  })  : _client = HttpClient(),
-        _offlineForTest = offlineForTest {
+  }) : _client = HttpClient() {
+    _offlineForTest = offlineForTest;
     _state = state;
     _error = error;
     _sounds = sounds;
@@ -45,7 +45,7 @@ class AdhanLibrary extends ChangeNotifier {
   static const int maxBytes = 25 * 1024 * 1024;
 
   final HttpClient _client;
-  final bool _offlineForTest = false;
+  bool _offlineForTest = false;
 
   AdhanLibraryState _state = AdhanLibraryState.idle;
   String? _error;
