@@ -437,7 +437,6 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
         ),
       ),
             ),
-          ),
           // الكارت الذهبي بيتصوّر من الشجرة نفسها، مش من رسم منفصل.
           ShareCardLayer(
             boundaryKey: _cardKey,
