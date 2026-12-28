@@ -2,7 +2,8 @@
 
 النص في assets/quran/uthmani.txt بيفضل زي ما نزل من مشروع تنزيل بالبايت
 (الرخصة بتسمح بالنسخ الحرفي بس). أي تطبيع للبحث بيتم هنا، والناتج ملف مشتق
-منفصل: build/quran_search_index.json — مش جزء من النص ومش بيعدّله.
+منفصل: assets/quran/search_index.json — مش جزء من النص ومش بيعدّله،
+ومش بيتحفظ في git (بيتبني في CI قبل البناء).
 
 التشغيل:  python3 tool/build_search_index.py
 """
@@ -13,7 +14,7 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'assets', 'quran', 'uthmani.txt')
-OUT = os.path.join(ROOT, 'build', 'quran_search_index.json')
+OUT = os.path.join(ROOT, 'assets', 'quran', 'search_index.json')
 
 # علامات التشكيل والرموز الوقفية: تُزال من نسخة البحث فقط
 MARKS = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]')

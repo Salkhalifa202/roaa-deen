@@ -131,6 +131,9 @@ class QuranRepository {
     await AppStorage.setInt(K.quranLastAyah, ayah);
   }
 
+  /// يقرأ أصل نصّي من نفس الـbundle (يُستخدم للفهرس المشتق وأرقام الأجزاء).
+  Future<String> loadBundleString(String asset) => _bundle.loadString(asset);
+
   Map<String, dynamic> _decodeJson(String raw) =>
       (jsonDecode(raw) as Map).cast<String, dynamic>();
 }
