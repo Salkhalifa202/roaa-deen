@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:deen/core/settings_controller.dart';
@@ -134,6 +135,67 @@ Future<void> _render(
   );
 }
 
+
+/// بيرجّع (الذكر، عنوان القسم) لأقصر أو أطول ذكر عنده سطر مصدر،
+/// من ملف الأذكار الحقيقي — عشان الكارت يتجرّب على مدى النصوص الفعلي.
+Future<(Dhikr, String)> _cardSample({required bool shortest}) async {
+  final bundle = _FileAssetBundle('build/unit_test_assets');
+  final raw = await bundle.load('assets/data/adhkar.json');
+  final json =
+      jsonDecode(utf8.decode(raw.buffer.asUint8List())) as Map<String, dynamic>;
+  Dhikr? best;
+  String bestCategory = '';
+  for (final category in (json['categories'] as List<dynamic>)) {
+    final map = (category as Map).cast<String, dynamic>();
+    for (final item in (map['items'] as List<dynamic>)) {
+      final dhikr = Dhikr.fromJson((item as Map).cast<String, dynamic>());
+      // «قصير» يعني ذكر قصير واقعي، مش أقصر سطر في الملف.
+      if (dhikr.sourceLabel == null || dhikr.text.length < 80) continue;
+      if (best == null ||
+          (shortest
+              ? dhikr.text.length < best.text.length
+              : dhikr.text.length > best.text.length)) {
+        best = dhikr;
+        bestCategory = (map['title'] ?? '').toString();
+      }
+    }
+  }
+  // ignore: avoid_print
+  print('card sample: ${best!.text.length} chars, id ${best.id}');
+  return (best, bestCategory);
+}
+
+/// بيصوّر الكارت بمقاس الإخراج نفسه (1080×1350) عند 1x، فتكون الصورة 1:1.
+Future<void> _renderCard(
+  WidgetTester tester,
+  Dhikr dhikr,
+  String categoryTitle,
+  String name,
+) async {
+  tester.view.physicalSize = const Size(1080, 1350);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+        child: MaterialApp(
+          home: Scaffold(
+            body: DhikrShareCard(
+              dhikr: dhikr,
+              categoryTitle: categoryTitle,
+            ),
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await expectLater(find.byType(DhikrShareCard), matchesGoldenFile(name));
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -245,37 +307,19 @@ void main() {
   });
 
   testWidgets('share card', (tester) async {
-    tester.view.physicalSize = const Size(1080, 1350);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    const dhikr = Dhikr(
-      id: '1',
-      text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '
-          'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.',
-      repeat: 1,
-      source: 'حصن المسلم – أذكار الصباح والمساء (رواه مسلم)',
-    );
-    await tester.runAsync(() async {
-      await tester.pumpWidget(
-        DefaultAssetBundle(
-          bundle: _FileAssetBundle('build/unit_test_assets'),
-          child: const MaterialApp(
-            home: Scaffold(
-              body: DhikrShareCard(
-                dhikr: dhikr,
-                categoryTitle: 'أذكار الصباح',
-              ),
-            ),
-          ),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-    });
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(
-      find.byType(DhikrShareCard),
-      matchesGoldenFile('goldens/share_card.png'),
+    // أقصر ذكر له سطر مصدر — الطرف الأول من المدى، من الملف الحقيقي.
+    final sample = await _cardSample(shortest: true);
+    await _renderCard(tester, sample.$1, sample.$2, 'goldens/share_card.png');
+  });
+
+  testWidgets('share card - longest dhikr', (tester) async {
+    // أطول ذكر في الملف الحقيقي — الطرف التاني من المدى.
+    final sample = await _cardSample(shortest: false);
+    await _renderCard(
+      tester,
+      sample.$1,
+      sample.$2,
+      'goldens/share_card_long.png',
     );
   });
 

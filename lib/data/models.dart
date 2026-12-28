@@ -13,6 +13,7 @@ class Dhikr {
     required this.text,
     required this.repeat,
     this.source,
+    this.reference,
     this.virtue,
     this.isGuidance = false,
   });
@@ -21,7 +22,22 @@ class Dhikr {
   final String text;
   final int repeat;
   final String? source;
+
+  /// مرجع الحديث كما في المصدر (مثال: «البخاري مع الفتح 11/ 113»).
+  final String? reference;
   final String? virtue;
+
+  /// السطر اللي بيتعرض للمستخدم تحت الذكر. بنعرض مرجع الحديث لو موجود،
+  /// وإلا المصدر النصي — وعمرنا ما بنعرض وسوم المستودع الداخلية (repo:...)
+  /// لأنها مش معلومة للمستخدم.
+  String? get sourceLabel {
+    final String? ref = reference?.trim();
+    if (ref != null && ref.isNotEmpty) return ref;
+    final String? src = source?.trim();
+    if (src == null || src.isEmpty) return null;
+    if (src.startsWith('repo:')) return null;
+    return src;
+  }
 
   /// إرشاد يُقرأ، مش ذكر يتعدّ — فمفيش له عدّاد.
   final bool isGuidance;
@@ -36,7 +52,8 @@ class Dhikr {
           ? rawRepeat.toInt()
           : (int.tryParse('$rawRepeat') ?? 1),
       // ملف المستخدم بيستخدم "reference"، والعينة القديمة كانت "source".
-      source: (json['source'] ?? json['reference'])?.toString(),
+      source: json['source']?.toString(),
+      reference: json['reference']?.toString(),
       virtue: json['virtue']?.toString(),
       isGuidance: json['type']?.toString() == 'guidance' ||
           guidanceIds.contains(rawId.toString()),

@@ -79,36 +79,53 @@ class DhikrShareCard extends StatelessWidget {
               SizedBox(height: width * 0.05),
               Container(height: 1, color: Brand.gold.withValues(alpha: 0.25)),
               SizedBox(height: width * 0.06),
+              // النص ومصدره بلوك واحد بياخد ارتفاعه من النص نفسه،
+              // ومتوسّط في المساحة بين الهيدر والفوتر — فالنص القصير
+              // يقف جنب سطره بدل ما يسيب فراغ، والطويل يملأ الكارت.
               Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Text(
-                      dhikr.text,
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: width * 0.062,
-                        height: 2.0,
-                        color: const Color(0xFFF6F1E3),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: constraints.maxWidth,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(
+                                dhikr.text,
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: width * _textScale(dhikr.text),
+                                  height: 2.0,
+                                  color: const Color(0xFFF6F1E3),
+                                ),
+                              ),
+                              if (dhikr.sourceLabel != null) ...<Widget>[
+                                SizedBox(height: width * 0.035),
+                                Text(
+                                  dhikr.sourceLabel!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: width * 0.024,
+                                    color: Brand.gold.withValues(alpha: 0.75),
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
-              if (dhikr.source != null) ...<Widget>[
-                SizedBox(height: width * 0.03),
-                Text(
-                  dhikr.source!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: width * 0.024,
-                    color: Brand.gold.withValues(alpha: 0.75),
-                    height: 1.6,
-                  ),
-                ),
-              ],
               SizedBox(height: width * 0.04),
               Text(
                 '${Brand.youtubeHandle} · ${Brand.packageId}',
@@ -125,6 +142,18 @@ class DhikrShareCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// حجم خط النص بيتناسب مع طوله: الذكر القصير بحجمه الطبيعي،
+  /// والطويل بيكبر حجمه أقل شوية عشان يملأ الكارت من غير ما يتصغّر
+  /// لدرجة مش مقروءة.
+  static double _textScale(String text) {
+    final int n = text.length;
+    if (n <= 220) return 0.062;
+    if (n <= 420) return 0.054;
+    if (n <= 700) return 0.046;
+    if (n <= 1100) return 0.040;
+    return 0.034;
   }
 }
 

@@ -323,11 +323,11 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                             ),
                           ),
                         ),
-                        if (dhikr.source != null)
+                        if (dhikr.sourceLabel != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                              '${S.adhkarSource}: ${dhikr.source}',
+                              '${S.adhkarSource}: ${dhikr.sourceLabel}',
                               textAlign: TextAlign.center,
                               style: textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
