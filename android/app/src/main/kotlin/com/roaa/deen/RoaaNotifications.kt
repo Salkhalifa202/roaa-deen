@@ -107,7 +107,6 @@ object RoaaNotifications {
             .setChronometerCountDown(true)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .setSilent(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setContentIntent(contentIntent(context))
             .build()
