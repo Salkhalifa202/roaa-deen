@@ -11,7 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// اختبارات المرحلة الثالثة: تعديل دقائق المسجد، التاريخ الهجري، جدول
 /// تنبيهات الأذان، وسطر المصدر الثابت.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
+    // لازم القيم المزيفة قبل init عشان القناة الأصلية مش موجودة في الاختبار.
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppStorage.init();
   });
 

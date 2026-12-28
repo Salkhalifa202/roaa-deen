@@ -21,6 +21,7 @@ void main() {
   // AppStorage.init بتحطّ late final مرة واحدة للعملية كلها، فبتتنادى في
   // setUpAll مش في كل setUp.
   setUpAll(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppStorage.init();
   });
 
