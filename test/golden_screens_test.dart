@@ -599,6 +599,8 @@ void main() {
     final repository = QuranRepository(
       bundle: _FileAssetBundle('build/unit_test_assets'),
     );
+    // المستودع بيتحمّل قبل الرسم، وإلا الصورة بتطلع على اللودر.
+    await tester.runAsync(() => repository.load());
     // أي I/O حقيقي لازم يكون جوه runAsync، وإلا الاختبار بيعلّق في الـ fake async.
     late Directory temp;
     late QuranDownloads downloads;
@@ -616,13 +618,15 @@ void main() {
     });
     await _render(
       tester,
-      screen: QuranScreen(
-        repository: repository,
-        downloads: downloads,
-        player: _GoldenPlayer(
-          track: 2,
-          name: 'البقرة',
-          reciter: 'محمد صديق المنشاوي',
+      screen: Scaffold(
+        body: QuranScreen(
+          repository: repository,
+          downloads: downloads,
+          player: _GoldenPlayer(
+            track: 2,
+            name: 'البقرة',
+            reciter: 'محمد صديق المنشاوي',
+          ),
         ),
       ),
       brightness: Brightness.light,
