@@ -452,7 +452,10 @@ class _QuranScreenState extends State<QuranScreen> {
           max <= 0 ? 1 : max,
         );
     return Material(
-      elevation: 8,
+      elevation: 0,
+      shape: Border(
+        top: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       color: theme.colorScheme.surfaceContainerHigh,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
@@ -587,6 +590,8 @@ class _QuranScreenState extends State<QuranScreen> {
                                   },
                             icon: Badge(
                               isLabelVisible: _offline.isNotEmpty,
+                              backgroundColor: theme.colorScheme.secondary,
+                              textColor: theme.colorScheme.onSecondary,
                               label: Text('${_offline.length}'),
                               child: const Icon(
                                 Icons.download_done_rounded,
