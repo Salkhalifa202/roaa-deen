@@ -1083,6 +1083,23 @@ void main() {
     );
   });
 
+  testWidgets('asma detail - الودود', (tester) async {
+    late AsmaData data;
+    await tester.runAsync(() async {
+      data = await AsmaData.load(_FileAssetBundle('build/unit_test_assets'));
+    });
+    final AsmaName name = data.names.firstWhere((AsmaName n) => n.name == 'الودود');
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: AsmaDetailSheet(name: name, data: data),
+      ),
+      brightness: Brightness.light,
+      name: 'asma_detail_wadud',
+    );
+  });
+
+
 }
 
 /// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
