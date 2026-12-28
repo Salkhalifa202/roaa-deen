@@ -327,6 +327,9 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                   onPressed: () async {
                     if (downloaded) {
                       final List<String> moved = <String>[];
+                      if (settings.adhanSoundId == sound.id) {
+                        await settings.setAdhanSoundId(deviceTone.id);
+                      }
                       for (final String prayer in _prayerOrder) {
                         if (settings.adhanSoundIdFor(prayer) == sound.id) {
                           await settings.setAdhanSoundFor(prayer, deviceTone.id);
