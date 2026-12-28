@@ -6,6 +6,7 @@ import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import 'prayer_service.dart';
+import '../../theme/app_theme.dart';
 
 /// كارت الصلاة القادمة مع العدّاد التنازلي، بيتحدّث كل 30 ثانية.
 class NextPrayerCard extends StatefulWidget {
@@ -127,10 +128,16 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 ],
               ),
               const SizedBox(height: 6),
+              // السطر ده بخط Amiri كامل: الواو في Cairo وهي لوحدها بين رقمين
+              // بتطلع بشكل قريب من g اللاتيني، فبنغيّر الصوت للجملة كلها.
               Text(
                 '${S.remaining} ${formatRemaining(next.remaining)}'
                 '${next.isTomorrow ? ' · غدًا' : ''}',
-                style: textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                  fontFamily: AppTheme.textFont,
+                  fontSize: (textTheme.bodyMedium?.fontSize ?? 14) + 2,
+                ),
               ),
               const SizedBox(height: 16),
               ClipRRect(
