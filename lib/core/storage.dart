@@ -4,11 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppStorage {
   const AppStorage._();
 
-  static late final SharedPreferences _prefs;
+  static SharedPreferences? _instance;
 
+  /// يقدر يتنادى أكتر من مرة (كل اختبار بيبدأ بتخزين فاضي).
   static Future<void> init() async {
-    _prefs = await SharedPreferences.getInstance();
+    _instance = await SharedPreferences.getInstance();
   }
+
+  static SharedPreferences get _prefs => _instance!;
 
   static SharedPreferences get prefs => _prefs;
 

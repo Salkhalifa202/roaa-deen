@@ -18,15 +18,10 @@ void main() {
   final List<MethodCall> calls = <MethodCall>[];
   Map<String, Object?> statusResult = <String, Object?>{};
 
-  // AppStorage.init بتحطّ late final مرة واحدة للعملية كلها، فبتتنادى في
-  // setUpAll مش في كل setUp.
-  setUpAll(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await AppStorage.init();
-  });
-
   setUp(() async {
     calls.clear();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await AppStorage.init();
     statusResult = <String, Object?>{
       'supported': true,
       'notifications': true,

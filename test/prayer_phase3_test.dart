@@ -13,14 +13,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    // لازم القيم المزيفة قبل init عشان القناة الأصلية مش موجودة في الاختبار.
+  setUp(() async {
+    // تخزين فاضي جديد لكل اختبار: القيم المزيفة الأول، وبعدها init.
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await AppStorage.init();
-  });
-
-  setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
     SettingsController.instance.load();
   });
 
