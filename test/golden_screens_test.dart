@@ -13,6 +13,7 @@ import 'package:deen/features/qibla/qibla_controller.dart';
 import 'package:deen/features/qibla/qibla_screen.dart';
 import 'package:deen/features/adhkar/reader/dhikr_reader_screen.dart';
 import 'package:deen/features/adhkar/reader/dhikr_share_card.dart';
+import 'package:deen/features/prayer/prayer_service.dart';
 import 'package:deen/features/prayer/prayer_share_card.dart';
 import 'package:deen/features/settings/adhan_settings_card.dart';
 import 'package:deen/core/notifications.dart';
@@ -443,10 +444,12 @@ void main() {
   testWidgets('prayer share card - short', (tester) async {
     await _renderFixed(
       tester,
-      const PrayerShareCard(
+      PrayerShareCard(
         prayerName: 'المغرب',
         prayerTime: '5:04 م',
-        hijriDate: '14 رجب 1448 هـ',
+        // التاريخ الهجري بيتحسب من نفس الكود اللي التطبيق بيستخدمه،
+        // مش نص مكتوب بالإيد: الصورة بتشهد على التحويل الحقيقي.
+        hijriDate: hijriLabel(DateTime(2026, 12, 28)),
         cityName: 'القاهرة',
       ),
       'goldens/prayer_card.png',
@@ -456,10 +459,11 @@ void main() {
   testWidgets('prayer share card - long', (tester) async {
     await _renderFixed(
       tester,
-      const PrayerShareCard(
+      PrayerShareCard(
         prayerName: 'العصر',
         prayerTime: '3:27 م',
-        hijriDate: '30 جمادى الآخرة 1448 هـ',
+        // أطول حالة: أطول اسم شهر هجري + أطول اسم مدينة.
+        hijriDate: hijriLabel(DateTime(2026, 11, 20)),
         cityName: 'مدينة العاشر من رمضان، محافظة الشرقية',
       ),
       'goldens/prayer_card_long.png',

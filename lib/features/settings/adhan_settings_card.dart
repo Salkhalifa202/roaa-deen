@@ -121,20 +121,38 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                      child: Row(
                         children: <Widget>[
                           for (final String key in SettingsController.prayerKeys)
-                            FilterChip(
-                              label: Text(PrayerService.nameOf(key)),
-                              selected: settings.adhanPrayers.contains(key),
-                              showCheckmark: false,
-                              onSelected: (bool selected) async {
-                                await settings.setAdhanPrayer(key, selected);
-                                await _afterChange();
-                              },
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                child: FilterChip(
+                                  label: Text(
+                                    PrayerService.nameOf(key),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.labelMedium,
+                                  ),
+                                  labelPadding: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 8,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  selected: settings.adhanPrayers.contains(key),
+                                  showCheckmark: false,
+                                  onSelected: (bool selected) async {
+                                    await settings.setAdhanPrayer(key, selected);
+                                    await _afterChange();
+                                  },
+                                ),
+                              ),
                             ),
                         ],
                       ),

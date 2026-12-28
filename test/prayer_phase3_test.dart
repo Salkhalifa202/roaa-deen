@@ -105,6 +105,25 @@ void main() {
   });
 
   group('التاريخ الهجري', () {
+    // مرجع التحقق: تقويم أم القرى الرسمي (ummulqura.org.sa/ar/annual-reference)
+    // لبدايات شهور 1448: 1 محرم = 16 يونيو 2026، 1 رجب = 10 ديسمبر 2026،
+    // 1 رمضان = 8 فبراير 2027، 1 شوال = 9 مارس 2027، 1 ذو الحجة = 7 مايو 2027.
+    test('بيطابق تقويم أم القرى الرسمي في شهور مختلفة من 1448', () {
+      expect(hijriLabel(DateTime(2026, 6, 16)), '1 محرم 1448 هـ');
+      expect(hijriLabel(DateTime(2026, 11, 11)), '1 جمادى الآخرة 1448 هـ');
+      expect(hijriLabel(DateTime(2026, 12, 10)), '1 رجب 1448 هـ');
+      expect(hijriLabel(DateTime(2027, 2, 8)), '1 رمضان 1448 هـ');
+      expect(hijriLabel(DateTime(2027, 3, 9)), '1 شوال 1448 هـ');
+      expect(hijriLabel(DateTime(2027, 5, 7)), '1 ذو الحجة 1448 هـ');
+      expect(hijriLabel(DateTime(2027, 5, 16)), '10 ذو الحجة 1448 هـ');
+    });
+
+    test('النهاردة وبعد كام يوم على جهاز المستخدم', () {
+      // نفس اليوم اللي الكارت اتصوّر فيه.
+      expect(hijriLabel(DateTime(2026, 12, 28)), '19 رجب 1448 هـ');
+      expect(hijriLabel(DateTime(2027, 1, 1)), '23 رجب 1448 هـ');
+    });
+
     test('الصيغة عربية وفيها الشهر والسنة الهجرية', () {
       final String label = hijriLabel(DateTime(2026, 12, 28));
       expect(label.endsWith('هـ'), isTrue);
