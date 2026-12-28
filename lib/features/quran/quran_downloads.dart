@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'quran_audio_source.dart';
 
@@ -241,4 +242,15 @@ class QuranDownloads extends ChangeNotifier {
 
 class _Cancelled implements Exception {
   const _Cancelled();
+}
+
+/// مجلد التلاوات جوه مساحة التطبيق الخاصة (بيتمسح مع إلغاء التثبيت، ومش
+/// محتاج أي صلاحية تخزين).
+Future<QuranAudioStorage> openQuranAudioStorage() async {
+  final Directory base = await getApplicationSupportDirectory();
+  final Directory dir = Directory('${base.path}/quran_audio');
+  if (!await dir.exists()) {
+    await dir.create(recursive: true);
+  }
+  return QuranAudioStorage(dir);
 }

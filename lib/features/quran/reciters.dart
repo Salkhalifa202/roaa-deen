@@ -222,3 +222,35 @@ QuranRecitation recitationByCode(String code) {
   }
   return quranReciters.first.recitations.first;
 }
+
+// ---------------------------------------------------------------------------
+// الكريدت والحقوق — منقولة حرفيًا من موقع المصدر.
+// ---------------------------------------------------------------------------
+
+const String mp3quranSourceUrl = 'https://www.mp3quran.net';
+const String mp3quranApiUrl = 'https://api.mp3quran.net/v4';
+const String mp3quranRightsUrl = 'https://www.mp3quran.net/ar/privacy';
+
+/// النص العربي كما هو في صفحة الخصوصية، قسم «الحقوق».
+const String mp3quranRightsAr =
+    'الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة '
+    'أو رابط من الموقع';
+
+/// نفس النص في النصف الإنجليزي من الصفحة، قسم «Copyrights».
+const String mp3quranRightsEn =
+    'Copyrights: All rights are available to everyone, and we allow any visitor '
+    'or developer to copy any material or use any link on the websites';
+
+/// تاريخ قراءة النص من الموقع.
+const String mp3quranRightsReadOn = '28 ديسمبر 2026';
+
+/// التطبيق مش بيضمّن أي تلاوة: البثّ والتنزيل من سيرفراتهم مباشرة.
+const String mp3quranUsageNote =
+    'التلاوات بتتبثّ وتتنزّل من سيرفرات MP3Quran مباشرة، والتطبيق مش بيضمّن أي '
+    'ملف صوت ومش بيعيد استضافته.';
+
+/// تنبيه لازم يظهر مع الكريدت: الموقع موزّع مش مالك الأداء.
+const String mp3quranDistributorNote =
+    'MP3Quran موزّع للتلاوات وليس مالكها: الأداء نفسه ملك القرّاء. الحقوق اللي '
+    'فوق مذكورة للموقع على مواده وروابطه، ومفيش في التطبيق أي ادعاء بملكية '
+    'التلاوات.';

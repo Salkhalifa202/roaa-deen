@@ -10,7 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -18,7 +18,7 @@ import io.flutter.plugin.common.MethodChannel
  * القناة بين Dart والجانب الأصلي: جدول الأذان، إشعار العدّاد، وحالة
  * الإذونات (إشعارات / منبهات دقيقة / استثناء البطارية).
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private val channelName = "roaa/notifications"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

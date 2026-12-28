@@ -1,3 +1,4 @@
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -11,6 +12,16 @@ Future<void> main() async {
   await AppStorage.init();
   SettingsController.instance.load();
   TasbihState.load();
+  // تشغيل التلاوة في الخلفية: قناة الإشعار اللي بتظهر مع المشغّل.
+  // لو الإعداد فشل التطبيق بيفضل شغّال، والتلاوة بتشتغل في المقدمة بس.
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.roaa.deen.channel.audio',
+      androidNotificationChannelName: 'تشغيل التلاوة',
+      androidNotificationOngoing: true,
+    );
+  } catch (_) {}
+
   // جدول التنبيهات بيتسلّم للجانب الأصلي قبل ما الواجهة تظهر.
   await AdhanController.sync();
   runApp(const DeenApp());

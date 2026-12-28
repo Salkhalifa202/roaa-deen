@@ -1,14 +1,21 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import 'quran_audio_player.dart';
+import 'quran_audio_source.dart';
+import 'quran_downloads.dart';
+import 'quran_downloads_screen.dart';
 import 'quran_repository.dart';
 import 'quran_search.dart';
 import 'quran_search_screen.dart';
+import 'reciters.dart';
 import 'surah_reader_screen.dart';
 
-/// تبويب القرآن: فهرس السور، متابعة القراءة، وسطر المصدر والرخصة.
+/// تبويب القرآن: فهرس السور، متابعة القراءة، سطر المصدر والرخصة، والاستماع
+/// والتنزيل للتلاوات من MP3Quran.
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
 
@@ -19,9 +26,25 @@ class QuranScreen extends StatefulWidget {
 class _QuranScreenState extends State<QuranScreen> {
   final QuranRepository _repository = QuranRepository.instance;
   late final QuranSearch _search = QuranSearch(_repository);
+  final Mp3QuranApi _api = Mp3QuranApi();
+
   bool _loading = true;
   bool _showJuz = false;
   List<JuzStart> _juzs = const <JuzStart>[];
+
+  QuranDownloads? _downloads;
+  QuranAudioPlayer? _player;
+  QuranRecitation _recitation = quranReciters.first.recitations.first;
+  Set<int> _offline = <int>{};
+
+  String get _reciterName {
+    for (final QuranReciter reciter in quranReciters) {
+      for (final QuranRecitation recitation in reciter.recitations) {
+        if (recitation.code == _recitation.code) return reciter.name;
+      }
+    }
+    return quranReciters.first.name;
+  }
 
   @override
   void initState() {
@@ -31,13 +54,56 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Future<void> _load() async {
     await _repository.load();
-    final juzs = await _search.juzStarts();
-    if (mounted) {
-      setState(() {
-        _juzs = juzs;
-        _loading = false;
-      });
+    final List<JuzStart> juzs = await _search.juzStarts();
+    QuranDownloads? downloads;
+    QuranAudioPlayer? player;
+    Set<int> offline = <int>{};
+    try {
+      final QuranAudioStorage storage = await openQuranAudioStorage();
+      downloads = QuranDownloads(source: _api, storage: storage);
+      player = QuranAudioPlayer(source: _api, downloads: downloads);
+      downloads.addListener(_onDownloads);
+      player.addListener(_onPlayer);
+      offline = await storage.downloadedSurahs(_recitation.code);
+    } catch (_) {
+      // لو التخزين أو المشغّل مش متاحين، الفهرس لسه بيشتغل وأزرار الصوت
+      // بتظهر معطّلة بدل ما الشاشة تقع.
+      downloads = null;
+      player = null;
     }
+    if (!mounted) return;
+    setState(() {
+      _juzs = juzs;
+      _downloads = downloads;
+      _player = player;
+      _offline = offline;
+      _loading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _downloads?.removeListener(_onDownloads);
+    _player?.removeListener(_onPlayer);
+    _player?.dispose();
+    _downloads?.dispose();
+    super.dispose();
+  }
+
+  void _onDownloads() {
+    if (mounted) setState(() {});
+  }
+
+  void _onPlayer() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _refreshOffline() async {
+    final QuranDownloads? downloads = _downloads;
+    if (downloads == null) return;
+    final Set<int> offline =
+        await downloads.storage.downloadedSurahs(_recitation.code);
+    if (mounted) setState(() => _offline = offline);
   }
 
   Future<void> _open(int surah, {int? ayah}) async {
@@ -51,6 +117,372 @@ class _QuranScreenState extends State<QuranScreen> {
       ),
     );
     if (mounted) setState(() {});
+  }
+
+  Future<void> _togglePlay(SurahMeta meta) async {
+    final QuranAudioPlayer? player = _player;
+    if (player == null) return;
+    await player.play(
+      _recitation.code,
+      meta.index,
+      surahName: meta.name,
+      reciterName: _reciterName,
+    );
+  }
+
+  /// تفاصيل الحجم قبل ما المستخدم يلتزم: من الـ API، وبعده HEAD، ولو الاتنين
+  /// مش متاحين بنقول الحجم غير معروف ونعرض المدة اللي عندنا.
+  Future<void> _confirmDownload(SurahMeta meta) async {
+    final QuranDownloads? downloads = _downloads;
+    if (downloads == null) return;
+    int? bytes;
+    int? durationMs;
+    try {
+      final SurahAudioFile file =
+          await _api.surahFile(_recitation.code, meta.index);
+      durationMs = file.durationMs;
+      bytes = file.bytes ?? await _api.remoteSize(file.url);
+    } catch (_) {
+      bytes = null;
+    }
+    if (!mounted) return;
+
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text('${S.quranDownloadTitle} — ${meta.name}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('$_reciterName · ${_recitation.label}'),
+            const SizedBox(height: 10),
+            Text('${S.quranSize}: ${formatAudioBytes(bytes)}'),
+            if (bytes == null && durationMs != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${S.quranDurationLabel}: '
+                  '${formatAudioTime(Duration(milliseconds: durationMs))}',
+                ),
+              ),
+            const SizedBox(height: 10),
+            Text(
+              S.quranOfflineHint,
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(S.quranDownloadAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await downloads.start(_recitation.code, meta.index);
+    await _refreshOffline();
+  }
+
+  Future<void> _confirmDelete(SurahMeta meta) async {
+    final QuranDownloads? downloads = _downloads;
+    if (downloads == null) return;
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.quranDeleteDownloadTitle),
+        content: Text('سورة ${meta.name}\n${S.quranDeleteDownloadBody}'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(S.quranDeleteAction),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await downloads.delete(_recitation.code, meta.index);
+    await _refreshOffline();
+  }
+
+  Future<void> _pickRecitation() async {
+    final QuranRecitation? picked = await showModalBottomSheet<QuranRecitation>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        final ThemeData theme = Theme.of(context);
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.7,
+          maxChildSize: 0.92,
+          builder: (BuildContext context, ScrollController controller) =>
+              ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: <Widget>[
+              Text(
+                S.quranChooseReciter,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final QuranReciter reciter in quranReciters) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 2),
+                  child: Text(
+                    reciter.name,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.secondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                for (final QuranRecitation recitation in reciter.recitations)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(recitation.label),
+                    subtitle: Text('${recitation.surahCount} سورة'),
+                    trailing: recitation.code == _recitation.code
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: theme.colorScheme.secondary,
+                            size: 20,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(context).pop(recitation),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || picked.code == _recitation.code) return;
+    await _player?.stop();
+    final Set<int> offline =
+        await _downloads?.storage.downloadedSurahs(picked.code) ?? <int>{};
+    if (!mounted) return;
+    setState(() {
+      _recitation = picked;
+      _offline = offline;
+    });
+  }
+
+  Future<void> _showCredits() async {
+    final String text =
+        await rootBundle.loadString('assets/data/credits_audio.txt');
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.quranCreditsTitle),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    height: 1.6,
+                  ),
+            ),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => launchUrl(
+              Uri.parse(mp3quranRightsUrl),
+              mode: LaunchMode.externalApplication,
+            ),
+            child: const Text('صفحة الحقوق'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(S.ok),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _surahActions(SurahMeta meta) {
+    final QuranDownloads? downloads = _downloads;
+    final QuranAudioPlayer? player = _player;
+    final SurahDownload? task =
+        downloads?.taskFor(_recitation.code, meta.index);
+    final bool downloading =
+        task?.state == SurahDownloadState.downloading;
+    final bool offline = _offline.contains(meta.index);
+    final bool playing = player != null &&
+        player.isCurrent(_recitation.code, meta.index) &&
+        player.playing;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (downloading)
+          IconButton(
+            tooltip: S.quranCancelDownload,
+            onPressed: () => downloads?.cancel(_recitation.code, meta.index),
+            icon: SizedBox(
+              width: 20,
+              height: 20,
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  CircularProgressIndicator(
+                    value: task?.progress,
+                    strokeWidth: 2,
+                  ),
+                  const Icon(Icons.close_rounded, size: 11),
+                ],
+              ),
+            ),
+          )
+        else if (offline)
+          IconButton(
+            tooltip: S.quranDeleteDownloadTitle,
+            onPressed: () => _confirmDelete(meta),
+            icon: Icon(
+              Icons.offline_pin_rounded,
+              size: 20,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+          )
+        else
+          IconButton(
+            tooltip: task?.state == SurahDownloadState.failed
+                ? S.quranDownloadFailed
+                : S.quranDownloadTitle,
+            onPressed: () => _confirmDownload(meta),
+            icon: Icon(
+              task?.state == SurahDownloadState.failed
+                  ? Icons.refresh_rounded
+                  : Icons.download_rounded,
+              size: 20,
+              color: task?.state == SurahDownloadState.failed
+                  ? Theme.of(context).colorScheme.error
+                  : null,
+            ),
+          ),
+        IconButton(
+          tooltip: playing ? S.quranPause : S.quranListen,
+          onPressed: player == null ? null : () => _togglePlay(meta),
+          icon: Icon(
+            playing
+                ? Icons.pause_circle_filled_rounded
+                : Icons.play_circle_fill_rounded,
+            size: 26,
+            color: Theme.of(context).colorScheme.secondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _playerBar() {
+    final QuranAudioPlayer? player = _player;
+    if (player == null || !player.hasTrack) return const SizedBox.shrink();
+    final ThemeData theme = Theme.of(context);
+    final Duration? total = player.duration;
+    final double max = (total?.inMilliseconds ?? 0).toDouble();
+    final double value = player.position.inMilliseconds.toDouble().clamp(
+          0,
+          max <= 0 ? 1 : max,
+        );
+    return Material(
+      elevation: 8,
+      color: theme.colorScheme.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'سورة ${player.surahName}',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppTheme.textFont,
+                        ),
+                      ),
+                      Text(
+                        player.reciterName,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (player.error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      S.quranPlayFailed,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                IconButton(
+                  onPressed: player.toggle,
+                  icon: Icon(
+                    player.playing
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                ),
+                IconButton(
+                  tooltip: S.quranClosePlayer,
+                  onPressed: player.stop,
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                ),
+              ],
+            ),
+            Row(
+              children: <Widget>[
+                Text(
+                  formatAudioTime(player.position),
+                  style: theme.textTheme.labelSmall,
+                ),
+                Expanded(
+                  child: Slider(
+                    value: value,
+                    max: max <= 0 ? 1 : max,
+                    onChanged: max <= 0
+                        ? null
+                        : (double v) =>
+                            player.seek(Duration(milliseconds: v.round())),
+                  ),
+                ),
+                Text(
+                  formatAudioTime(total),
+                  style: theme.textTheme.labelSmall,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -68,109 +500,342 @@ class _QuranScreenState extends State<QuranScreen> {
     final lastAyah = _repository.lastAyah;
 
     return SafeArea(
-      child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        itemCount: rows + 3,
-        itemBuilder: (context, position) {
-          if (position == 0) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Text(
-                      S.quranTitle,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              itemCount: rows + 3,
+              itemBuilder: (context, position) {
+                if (position == 0) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Text(
+                            S.quranTitle,
+                            style: textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: S.quranDownloadsTitle,
+                            onPressed: _downloads == null
+                                ? null
+                                : () async {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => QuranDownloadsScreen(
+                                          recitation: _recitation,
+                                          reciterName: _reciterName,
+                                          downloads: _downloads!,
+                                        ),
+                                      ),
+                                    );
+                                    await _refreshOffline();
+                                  },
+                            icon: Badge(
+                              isLabelVisible: _offline.isNotEmpty,
+                              label: Text('${_offline.length}'),
+                              child: const Icon(
+                                Icons.download_done_rounded,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: S.quranSearch,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => QuranSearchScreen(
+                                  repository: _repository,
+                                  search: _search,
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.search_rounded),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: S.quranSearch,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => QuranSearchScreen(
-                            repository: _repository,
-                            search: _search,
+                      const SizedBox(height: 4),
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.verified_outlined,
+                            size: 13,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '${S.quranSourceLine} '
+                              '${_repository.textMeta['text_type'] ?? ''} · '
+                              'v${_repository.textMeta['version'] ?? ''}',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => launchUrl(
+                              Uri.parse('https://tanzil.net'),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            style: TextButton.styleFrom(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              minimumSize: const Size(0, 32),
+                            ),
+                            child: const Text('tanzil.net'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: <Widget>[
+                          ChoiceChip(
+                            label: const Text(S.surahsTab),
+                            selected: !_showJuz,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _showJuz = false),
+                          ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: const Text(S.juzsTab),
+                            selected: _showJuz,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() => _showJuz = true),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Card(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: _pickRecitation,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.headphones_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.secondary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        '${S.quranReciterLabel}: $_reciterName',
+                                        style:
+                                            textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        _recitation.label,
+                                        style:
+                                            textTheme.labelSmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.unfold_more_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                      icon: const Icon(Icons.search_rounded),
+                      const SizedBox(height: 12),
+                      if (!_showJuz && lastSurah != null)
+                        Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(22),
+                            onTap: () => _open(lastSurah, ayah: lastAyah),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: theme.colorScheme.secondary
+                                          .withValues(alpha: 0.14),
+                                    ),
+                                    child: Icon(
+                                      Icons.bookmark_added_rounded,
+                                      color: theme.colorScheme.secondary,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          S.continueReading,
+                                          style: textTheme.labelSmall
+                                              ?.copyWith(
+                                            color: theme.colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                        ),
+                                        Text(
+                                          '${_repository.surah(lastSurah)?.meta.name ?? ''}'
+                                          ' · ${S.ayahWord} $lastAyah',
+                                          style: textTheme.titleSmall
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                    ],
+                  );
+                }
+                if (position == rows + 2) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          S.quranNotice,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.7,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextButton.icon(
+                          onPressed: _showCredits,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 32),
+                          ),
+                          icon: const Icon(Icons.copyright_rounded, size: 14),
+                          label: Text(
+                            S.quranCreditsButton,
+                            style: textTheme.labelSmall,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.verified_outlined,
-                      size: 13,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${S.quranSourceLine} '
-                        '${_repository.textMeta['text_type'] ?? ''} · '
-                        'v${_repository.textMeta['version'] ?? ''}',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                  );
+                }
+                if (_showJuz) {
+                  final juz = _juzs[position - 1];
+                  final start = _repository.surah(juz.surah)?.meta;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Card(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => _open(juz.surah, ayah: juz.ayah),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: 34,
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.secondary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${juz.index}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.secondary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  '${S.juzWord} ${juz.index} · '
+                                  '${start?.name ?? ''} ${juz.ayah}',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_left_rounded,
+                                size: 18,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => launchUrl(
-                        Uri.parse('https://tanzil.net'),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        minimumSize: const Size(0, 32),
-                      ),
-                      child: const Text('tanzil.net'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: <Widget>[
-                    ChoiceChip(
-                      label: const Text(S.surahsTab),
-                      selected: !_showJuz,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _showJuz = false),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: const Text(S.juzsTab),
-                      selected: _showJuz,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _showJuz = true),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (!_showJuz && lastSurah != null)
-                  Card(
+                  );
+                }
+                final meta = surahs[position - 1];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(22),
-                      onTap: () => _open(lastSurah, ayah: lastAyah),
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => _open(meta.index),
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         child: Row(
                           children: <Widget>[
                             Container(
-                              width: 44,
-                              height: 44,
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
                                 color: theme.colorScheme.secondary
-                                    .withValues(alpha: 0.14),
+                                    .withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(
-                                Icons.bookmark_added_rounded,
-                                color: theme.colorScheme.secondary,
-                                size: 20,
+                              child: Text(
+                                '${meta.index}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.secondary,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -179,167 +844,35 @@ class _QuranScreenState extends State<QuranScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    S.continueReading,
+                                    meta.name,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontFamily: AppTheme.textFont,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${meta.isMeccan ? S.meccan : S.medinan} · '
+                                    '${meta.ayas} ${S.ayahWord}',
                                     style: textTheme.labelSmall?.copyWith(
                                       color:
                                           theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
-                                  Text(
-                                    '${_repository.surah(lastSurah)?.meta.name ?? ''}'
-                                    ' · ${S.ayahWord} $lastAyah',
-                                    style: textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
-                            Icon(
-                              Icons.chevron_left_rounded,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                            _surahActions(meta),
                           ],
                         ),
                       ),
                     ),
                   ),
-                const SizedBox(height: 6),
-              ],
-            );
-          }
-          if (position == rows + 2) {
-            return Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(
-                S.quranNotice,
-                style: textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.7,
-                ),
-              ),
-            );
-          }
-          if (_showJuz) {
-            final juz = _juzs[position - 1];
-            final start = _repository.surah(juz.surah)?.meta;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => _open(juz.surah, ayah: juz.ayah),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        Container(
-                          width: 34,
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.secondary
-                                .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '${juz.index}',
-                            style: textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.secondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            '${S.juzWord} ${juz.index} · '
-                            '${start?.name ?? ''} ${juz.ayah}',
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.chevron_left_rounded,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-          final meta = surahs[position - 1];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Card(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => _open(meta.index),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        width: 34,
-                        height: 34,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.secondary
-                              .withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${meta.index}',
-                          style: textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.secondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              meta.name,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontFamily: AppTheme.textFont,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '${meta.isMeccan ? S.meccan : S.medinan} · '
-                              '${meta.ayas} ${S.ayahWord}',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_left_rounded,
-                        size: 18,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                );
+              },
             ),
-          );
-        },
+          ),
+          _playerBar(),
+        ],
       ),
     );
   }

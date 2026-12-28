@@ -1,0 +1,156 @@
+import 'dart:io';
+
+import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'quran_audio_source.dart';
+import 'quran_downloads.dart';
+
+/// تشغيل التلاوات: من الملف المتنزّل لو موجود، وإلا بثّ من السيرفر.
+///
+/// التشغيل في الخلفية بيتم عن طريق just_audio_background، فالإشعار فيه
+/// اسم السورة والقارئ وأزرار التشغيل، والتلاوة بتكمّل والشاشة مقفولة.
+class QuranAudioPlayer extends ChangeNotifier {
+  QuranAudioPlayer({
+    required this.source,
+    required this.downloads,
+    AudioPlayer? player,
+  }) : _player = player ?? AudioPlayer() {
+    _player.playerStateStream.listen((PlayerState state) {
+      _playing = state.playing;
+      if (state.processingState == ProcessingState.completed) {
+        _playing = false;
+        _position = Duration.zero;
+      }
+      notifyListeners();
+    });
+    _player.positionStream.listen((Duration position) {
+      _position = position;
+      notifyListeners();
+    });
+    _player.durationStream.listen((Duration? duration) {
+      _duration = duration;
+      notifyListeners();
+    });
+  }
+
+  final QuranAudioSource source;
+  final QuranDownloads downloads;
+  final AudioPlayer _player;
+
+  bool _playing = false;
+  bool _loading = false;
+  Duration _position = Duration.zero;
+  Duration? _duration;
+  String? _recitationCode;
+  int? _surah;
+  String _surahName = '';
+  String _reciterName = '';
+  String? _error;
+
+  bool get playing => _playing;
+  bool get loading => _loading;
+  Duration get position => _position;
+  Duration? get duration => _duration;
+  String? get recitationCode => _recitationCode;
+  int? get surah => _surah;
+  String get surahName => _surahName;
+  String get reciterName => _reciterName;
+  String? get error => _error;
+  bool get hasTrack => _surah != null;
+
+  bool isCurrent(String recitationCode, int surah) =>
+      _recitationCode == recitationCode && _surah == surah;
+
+  /// يشغّل سورة، أو يوقف/يكمّل لو هي نفس السورة الشغالة.
+  Future<void> play(
+    String recitationCode,
+    int surah, {
+    required String surahName,
+    required String reciterName,
+  }) async {
+    if (isCurrent(recitationCode, surah)) {
+      if (_playing) {
+        await _player.pause();
+      } else {
+        await _player.play();
+      }
+      return;
+    }
+
+    _loading = true;
+    _error = null;
+    _recitationCode = recitationCode;
+    _surah = surah;
+    _surahName = surahName;
+    _reciterName = reciterName;
+    _position = Duration.zero;
+    _duration = null;
+    notifyListeners();
+
+    try {
+      final File local = downloads.storage.fileFor(recitationCode, surah);
+      final String url = await local.exists()
+          ? local.uri.toString()
+          : (await source.surahFile(recitationCode, surah)).url;
+      await _player.setAudioSource(
+        AudioSource.uri(
+          Uri.parse(url),
+          tag: MediaItem(
+            id: '$recitationCode#$surah',
+            title: 'سورة $surahName',
+            artist: reciterName,
+            album: 'رُؤى — القرآن الكريم',
+          ),
+        ),
+      );
+      await _player.play();
+    } on QuranAudioException catch (e) {
+      _error = e.message;
+      _playing = false;
+    } catch (_) {
+      _error = 'مش قادر أشغّل السورة دي دلوقتي';
+      _playing = false;
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toggle() async {
+    if (!hasTrack) return;
+    if (_playing) {
+      await _player.pause();
+    } else {
+      await _player.play();
+    }
+  }
+
+  Future<void> seek(Duration position) async {
+    await _player.seek(position);
+  }
+
+  Future<void> stop() async {
+    await _player.stop();
+    _playing = false;
+    _surah = null;
+    _recitationCode = null;
+    _position = Duration.zero;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+}
+
+/// تنسيق مدة التشغيل: «12:34».
+String formatAudioTime(Duration? duration) {
+  if (duration == null) return '--:--';
+  final int minutes = duration.inMinutes;
+  final int seconds = duration.inSeconds.remainder(60);
+  return '$minutes:${seconds.toString().padLeft(2, '0')}';
+}

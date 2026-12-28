@@ -244,4 +244,31 @@ class S {
   static const ok = 'حسنًا';
   static const cancel = 'إلغاء';
   static const retry = 'إعادة المحاولة';
+
+  // القرآن — التلاوات والتنزيل
+  static const quranListen = 'اسمع';
+  static const quranPause = 'إيقاف مؤقت';
+  static const quranClosePlayer = 'إغلاق المشغّل';
+  static const quranReciterLabel = 'القارئ';
+  static const quranChooseReciter = 'اختار القارئ والتلاوة';
+  static const quranDownloadTitle = 'تنزيل السورة';
+  static const quranDownloadAction = 'نزّل';
+  static const quranSize = 'الحجم';
+  static const quranSizeUnknown = 'الحجم غير معروف';
+  static const quranDurationLabel = 'المدة';
+  static const quranOfflineHint = 'بعد التنزيل بتشتغل بدون نت.';
+  static const quranOfflineBadge = 'متنزّلة';
+  static const quranDeleteDownloadTitle = 'مسح التنزيل';
+  static const quranDeleteDownloadBody =
+      'الملف هيتشال من الجهاز. تقدر تنزّله تاني في أي وقت.';
+  static const quranDeleteAction = 'امسح';
+  static const quranDownloadsTitle = 'التنزيلات';
+  static const quranDownloadsEmpty = 'مفيش سور متنزّلة للتلاوة دي.';
+  static const quranDownloadsTotal = 'المساحة المستخدمة';
+  static const quranDeleteAll = 'امسح الكل';
+  static const quranPlayFailed = 'مش قادر أشغّل السورة دي دلوقتي';
+  static const quranDownloadFailed = 'التنزيل وقف';
+  static const quranCancelDownload = 'إلغاء التنزيل';
+  static const quranCreditsTitle = 'مصادر التلاوات وحقوقها';
+  static const quranCreditsButton = 'المصادر والحقوق';
 }
