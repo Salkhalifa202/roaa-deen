@@ -25,11 +25,31 @@ class RuqyaPassage {
       : '$surahName · $from-$to';
 }
 
+/// حديث رقية: المتن كما في الطبعة، مع موضعه فيها.
+class RuqyaHadith {
+  const RuqyaHadith({
+    required this.matn,
+    required this.collection,
+    required this.volume,
+    required this.page,
+    required this.number,
+  });
+
+  final String matn;
+  final String collection;
+  final String volume;
+  final String page;
+  final String number;
+
+  String get reference => '$collection · ج$volume ص$page · حديث $number';
+}
+
 /// قسم الرقية الشرعية: آيات من كتاب الله، والأدعية من السنة.
 class RuqyaScreen extends StatefulWidget {
-  const RuqyaScreen({super.key, this.passages, this.source});
+  const RuqyaScreen({super.key, this.passages, this.hadiths, this.source});
 
   final List<RuqyaPassage>? passages;
+  final List<RuqyaHadith>? hadiths;
   final String? source;
 
   @override
@@ -38,6 +58,7 @@ class RuqyaScreen extends StatefulWidget {
 
 class _RuqyaScreenState extends State<RuqyaScreen> {
   List<RuqyaPassage>? _passages;
+  List<RuqyaHadith> _hadiths = <RuqyaHadith>[];
   String _source = '';
 
   static const String assetPath = 'assets/data/ruqya.json';
@@ -47,6 +68,7 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
     super.initState();
     if (widget.passages != null) {
       _passages = widget.passages;
+      _hadiths = widget.hadiths ?? <RuqyaHadith>[];
       _source = widget.source ?? '';
     } else {
       _load(rootBundle);
@@ -72,10 +94,29 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
           );
         }
       }
+      final List<RuqyaHadith> hadiths = <RuqyaHadith>[];
+      final Object? rawHadith = decoded['hadiths'];
+      if (rawHadith is List) {
+        for (final Object? item in rawHadith) {
+          if (item is! Map) continue;
+          hadiths.add(
+            RuqyaHadith(
+              matn: (item['matn'] as String? ?? '').trim(),
+              collection: item['collection'] as String? ?? '',
+              volume: item['volume'] as String? ?? '',
+              page: item['page'] as String? ?? '',
+              number: item['number'] as String? ?? '',
+            ),
+          );
+        }
+      }
       if (!mounted) return;
       setState(() {
         _passages = list;
-        _source = decoded['source'] as String? ?? '';
+        _hadiths = hadiths;
+        _source = decoded['hadith_source'] as String? ??
+            decoded['source'] as String? ??
+            '';
       });
     } catch (_) {
       if (mounted) setState(() => _passages = <RuqyaPassage>[]);
@@ -150,6 +191,46 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
               ),
               const SizedBox(height: 12),
             ],
+          if (_hadiths.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              S.ruqyaSunnahTitle,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final RuqyaHadith hadith in _hadiths) ...<Widget>[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        hadith.matn,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          fontFamily: AppTheme.textFont,
+                          fontSize: 18,
+                          height: 2.1,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        hadith.reference,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
           if (_source.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
             Text(

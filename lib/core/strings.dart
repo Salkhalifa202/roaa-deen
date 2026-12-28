@@ -341,4 +341,5 @@ class S {
   static const ruqyaSubtitle =
       'آيات من كتاب الله تُقرأ على المريض، والنص كما هو في مصحف التطبيق.';
   static const ruqyaOpen = 'الرقية الشرعية';
+  static const ruqyaSunnahTitle = 'من السنة';
 }
