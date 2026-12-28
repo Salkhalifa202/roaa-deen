@@ -5,6 +5,7 @@ import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import '../../widgets/brand_mark.dart';
+import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
@@ -206,6 +207,25 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
+              _SectionTitle(S.adhanCreditsTitle),
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.graphic_eq_rounded,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  title: const Text(S.adhanCreditsTitle),
+                  subtitle: Text(
+                    adhanSounds.length > 1
+                        ? '${adhanSounds.length - 1} تسجيل مضمّن · التراخيص والمصادر'
+                        : S.adhanCreditsEmpty,
+                    style: textTheme.labelSmall?.copyWith(height: 1.6),
+                  ),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => _showAdhanCredits(context),
+                ),
+              ),
+              const SizedBox(height: 18),
               _SectionTitle(S.about),
               Card(
                 child: Padding(
@@ -256,6 +276,59 @@ class SettingsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showAdhanCredits(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.adhanCreditsTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (adhanSounds.length == 1)
+                Text(S.adhanCreditsEmpty, style: theme.textTheme.bodySmall),
+              for (final AdhanSound sound in adhanSounds)
+                if (!sound.isDeviceTone)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          sound.name,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          '${sound.credit ?? ''}\n${sound.licence ?? ''}',
+                          style: theme.textTheme.labelSmall,
+                        ),
+                        if (sound.sourceUrl != null)
+                          Text(
+                            sound.sourceUrl!,
+                            textDirection: TextDirection.ltr,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(S.ok),
+          ),
+        ],
+      ),
     );
   }
 

@@ -120,6 +120,23 @@ void main() {
     }
   });
 
+  test('التسجيل المختار بيتبعت للجانب الأصلي (نغمة الجهاز = مسار فاضي)', () async {
+    await SettingsController.instance.setAdhanEnabled(true);
+    await AdhanController.sync();
+
+    final Map<Object?, Object?> args =
+        lastCall('syncAdhan').arguments as Map<Object?, Object?>;
+    expect(args['asset'], '');
+  });
+
+  test('المعاينة والإيقاف بيوصلوا للجانب الأصلي', () async {
+    await NotificationBridge.previewSound('assets/audio/test.mp3');
+    expect(lastCall('previewSound').arguments,
+        <String, Object?>{'asset': 'assets/audio/test.mp3'});
+    await NotificationBridge.stopSound();
+    expect(callsOf('stopSound'), isNotEmpty);
+  });
+
   test('قفل الصوت بيتنقل للجانب الأصلي', () async {
     await SettingsController.instance.setAdhanSound(false);
     await SettingsController.instance.setAdhanEnabled(true);

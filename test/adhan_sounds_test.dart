@@ -1,0 +1,29 @@
+import 'package:deen/features/prayer/adhan_sounds.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// انضباط الترخيص مكتوب في الكود نفسه: أي تسجيل بيتضاف لازم يكون معاه
+/// رخصته ومصدره وكريدت صاحبه، وإلا الاختبار بيفشل قبل ما الملف يدخل التطبيق.
+void main() {
+  test('أي تسجيل مضمّن لازم يحمل رخصة ومصدر وكريدت', () {
+    for (final AdhanSound sound in adhanSounds) {
+      if (sound.isDeviceTone) continue;
+      expect(sound.licence, isNotNull, reason: '${sound.id}: رخصة ناقصة');
+      expect(sound.licence, isNotEmpty, reason: '${sound.id}: رخصة فاضية');
+      expect(sound.credit, isNotNull, reason: '${sound.id}: كريدت ناقص');
+      expect(sound.sourceUrl, isNotNull, reason: '${sound.id}: مصدر ناقص');
+      expect(sound.asset, startsWith('assets/audio/'),
+          reason: '${sound.id}: المسار لازم يكون جوه assets/audio/');
+    }
+  });
+
+  test('الاختيار الافتراضي هو نغمة المنبه ومفيش ملف صوت معاه', () {
+    expect(adhanSounds.first.id, 'device');
+    expect(deviceTone.isDeviceTone, isTrue);
+    expect(deviceTone.asset, isEmpty);
+  });
+
+  test('معرّف مش معروف بيرجع لنغمة المنبه بدل ما يفشل', () {
+    expect(adhanSoundById('unknown-id').id, 'device');
+    expect(adhanSoundById('device').id, 'device');
+  });
+}

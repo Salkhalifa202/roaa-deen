@@ -4,6 +4,7 @@ import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import '../prayer/adhan_controller.dart';
+import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_service.dart';
 
 /// قسم «الأذان والتنبيهات» في الإعدادات.
@@ -177,6 +178,66 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                         await _afterChange();
                       },
                     ),
+                    if (settings.adhanSound && adhanSounds.length > 1) ...<Widget>[
+                      Divider(height: 1, color: theme.dividerColor),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            S.adhanSoundPick,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final AdhanSound sound in adhanSounds)
+                        ListTile(
+                          dense: true,
+                          selected: settings.adhanSoundId == sound.id,
+                          leading: Icon(
+                            settings.adhanSoundId == sound.id
+                                ? Icons.radio_button_checked_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: settings.adhanSoundId == sound.id
+                                ? theme.colorScheme.secondary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                          title: Text(sound.name),
+                          subtitle: Text(
+                            sound.isDeviceTone
+                                ? S.adhanSoundDeviceNote
+                                : '${sound.licence ?? ''} · ${sound.credit ?? ''}',
+                            style: textTheme.labelSmall,
+                          ),
+                          trailing: sound.isDeviceTone
+                              ? null
+                              : IconButton(
+                                  tooltip: S.adhanSoundPreview,
+                                  onPressed: () => NotificationBridge.previewSound(
+                                    sound.asset,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.play_circle_outline_rounded,
+                                  ),
+                                ),
+                          onTap: () async {
+                            await settings.setAdhanSoundId(sound.id);
+                            await _afterChange();
+                          },
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Text(
+                          S.adhanSoundFullNote,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.7,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ],
               ),
