@@ -38,7 +38,10 @@ class TafsirUnavailable implements Exception {
 ///
 /// كل آية بتتحفظ لوحدها لكل تفسير، فإعادة الفتح مش بتنزّل تاني.
 class TafsirRepository {
-  TafsirRepository({HttpClient? client}) : _client = client ?? HttpClient();
+  TafsirRepository({HttpClient? client})
+      : _client = client ?? HttpClient(),
+        _testTexts = null,
+        _testUnavailable = false;
 
   /// نسخة للاختبارات والصور: نصوص جاهزة بدون شبكة.
   TafsirRepository.forTest(Map<String, String> texts, {bool unavailable = false})
@@ -51,7 +54,7 @@ class TafsirRepository {
   final HttpClient _client;
   final Map<String, String> _memory = <String, String>{};
   final Map<String, String>? _testTexts;
-  final bool _testUnavailable = false;
+  final bool _testUnavailable;
   Directory? _dir;
 
   String _key(TafsirEdition edition, int surah, int ayah) =>
