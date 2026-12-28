@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
-import '../../theme/app_theme.dart';
 import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
+import '../../theme/app_theme.dart';
 import 'dhikr_detail_screen.dart';
+import 'favourites_screen.dart';
 
-/// قائمة الأذكار: تبويب لكل تصنيف (صباح / مساء) وعدّاد لكل ذكر.
+/// قائمة الأذكار: تبويب لكل قسم في ملف المستخدم (صباح، مساء، بعد الصلاة،
+/// نوم، استيقاظ، سفر)، وعدّاد لكل ذكر، ومفضلة.
 class AdhkarScreen extends StatefulWidget {
   const AdhkarScreen({super.key, this.initialCategoryId, this.repository});
 
-  /// يفتح تبويبًا معيّنًا مباشرة (morning / evening / sleep).
+  /// يفتح تبويبًا معيّنًا مباشرة (morning / evening / …).
   final String? initialCategoryId;
 
   /// يُمرَّر في الاختبارات فقط؛ التطبيق بيستخدم المستودع الافتراضي.
@@ -78,42 +80,56 @@ class AdhkarScreenState extends State<AdhkarScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-            child: Text(
-              S.adhkarTitle,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  S.adhkarTitle,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Spacer(),
+                AnimatedBuilder(
+                  animation: AdhkarRepository.favourites,
+                  builder: (context, _) => TextButton.icon(
+                    onPressed: book == null
+                        ? null
+                        : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => FavouritesScreen(
+                                  repository: _repository,
+                                ),
+                              ),
+                            ),
+                    icon: const Icon(Icons.star_rounded, size: 18),
+                    label: Text(
+                      '${S.favourites} '
+                      '${AdhkarRepository.favourites.length}',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (book != null && book.isSample)
+          if (book?.source != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.secondary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: theme.colorScheme.secondary,
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.menu_book_outlined,
+                    size: 14,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${S.adhkarSourceLine} ${book!.source}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        book.note ?? S.adhkarSampleNotice,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           if (book == null || tabs == null)
@@ -132,7 +148,8 @@ class AdhkarScreenState extends State<AdhkarScreen>
               ),
               unselectedLabelStyle: theme.textTheme.titleSmall,
               tabs: <Widget>[
-                for (final category in book.categories) Tab(text: category.title),
+                for (final category in book.categories)
+                  Tab(text: category.title),
               ],
             ),
             Expanded(
@@ -203,6 +220,24 @@ class _CategoryListState extends State<_CategoryList> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 64,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: category.items.isEmpty
+                          ? 0
+                          : done / category.items.length,
+                      minHeight: 5,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        theme.colorScheme.secondary,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           );
@@ -244,7 +279,8 @@ class _CategoryListState extends State<_CategoryList> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: complete
-                                ? theme.colorScheme.secondary.withValues(alpha: 0.2)
+                                ? theme.colorScheme.secondary
+                                    .withValues(alpha: 0.2)
                                 : theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -273,9 +309,32 @@ class _CategoryListState extends State<_CategoryList> {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
+                        const SizedBox(width: 4),
+                        AnimatedBuilder(
+                          animation: AdhkarRepository.favourites,
+                          builder: (context, _) {
+                            final fav = AdhkarRepository.favourites
+                                .contains(dhikr.id);
+                            return IconButton(
+                              visualDensity: VisualDensity.compact,
+                              iconSize: 18,
+                              tooltip: fav ? S.favouriteRemove : S.favouriteAdd,
+                              onPressed: () => AdhkarRepository.favourites
+                                  .toggle(dhikr.id),
+                              icon: Icon(
+                                fav
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                color: fav
+                                    ? theme.colorScheme.secondary
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 6),
                     Text(
                       dhikr.text,
                       maxLines: 3,

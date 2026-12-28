@@ -84,6 +84,20 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
       appBar: AppBar(
         title: Text(widget.category.title),
         actions: <Widget>[
+          AnimatedBuilder(
+            animation: AdhkarRepository.favourites,
+            builder: (context, _) {
+              final fav = AdhkarRepository.favourites.contains(_dhikr.id);
+              return IconButton(
+                tooltip: fav ? S.favouriteRemove : S.favouriteAdd,
+                onPressed: () => AdhkarRepository.favourites.toggle(_dhikr.id),
+                icon: Icon(
+                  fav ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: fav ? theme.colorScheme.secondary : null,
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: S.adhkarReset,
             onPressed: _reset,

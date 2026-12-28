@@ -1,24 +1,28 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import '../core/storage.dart';
 import 'models.dart';
 
-/// تحميل الأذكار من ملف البيانات + حفظ عدّاد كل ذكر.
+/// تحميل الأذكار من ملف البيانات + عدّاد كل ذكر + المفضلة.
 ///
-/// مصدر البيانات: assets/data/adhkar_sample.json
-/// لاستبدال العينة بملف المستخدم الكامل: ضع الملف بنفس الاسم والشكل،
-/// أو مرّر [assetPath] لمسار آخر.
+/// مصدر البيانات: assets/data/adhkar.json — ملف المستخدم كما وصل:
+/// { source, categories: [ { id, title, subtitle, items: [ { id, text,
+///   count, reference } ] } ] }.
 class AdhkarRepository {
   AdhkarRepository({
-    this.assetPath = 'assets/data/adhkar_sample.json',
+    this.assetPath = 'assets/data/adhkar.json',
     AssetBundle? bundle,
   }) : _bundle = bundle ?? rootBundle;
 
   final String assetPath;
   final AssetBundle _bundle;
   AdhkarBook? _book;
+
+  /// المفضلة، مشتركة بين الشاشات.
+  static final Favourites favourites = Favourites();
 
   AdhkarBook? get cached => _book;
 
@@ -28,6 +32,7 @@ class AdhkarRepository {
     _book = AdhkarBook.fromJson(
       (jsonDecode(raw) as Map).cast<String, dynamic>(),
     );
+    favourites.load();
     return _book!;
   }
 
@@ -68,5 +73,29 @@ class AdhkarRepository {
       if (countFor(period, dhikr.id, now) >= dhikr.repeat) done++;
     }
     return done;
+  }
+}
+
+/// المفضلة: مجموعة معرّفات محفوظة في التخزين، وبتنبّه الشاشات لما تتغير.
+class Favourites extends ChangeNotifier {
+  final Set<String> _ids = <String>{};
+
+  void load() {
+    _ids
+      ..clear()
+      ..addAll(AppStorage.prefs.getStringList(K.favourites) ?? const <String>[]);
+    notifyListeners();
+  }
+
+  bool contains(String id) => _ids.contains(id);
+
+  int get length => _ids.length;
+
+  Set<String> get ids => Set<String>.unmodifiable(_ids);
+
+  Future<void> toggle(String id) async {
+    if (!_ids.remove(id)) _ids.add(id);
+    await AppStorage.prefs.setStringList(K.favourites, _ids.toList());
+    notifyListeners();
   }
 }

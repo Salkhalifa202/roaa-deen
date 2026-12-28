@@ -8,11 +8,11 @@
 lib/
   core/       brand (الهوية والألوان ورابط القناة) · strings · storage · settings_controller · tasbih_state
   theme/      app_theme (فاتح/داكن، خط Cairo للواجهة وAmiri للنصوص)
-  data/       models · adhkar_repository (يقرأ assets/data/adhkar_sample.json)
+  data/       models · adhkar_repository (يقرأ assets/data/adhkar.json)
   widgets/    brand_mark
   features/   home · tasbih · adhkar · prayer · quran · qibla · settings
 assets/
-  data/       adhkar_sample.json (عينة — تُستبدل بالملف الكامل بنفس الشكل)
+  data/       adhkar.json (المحتوى الكامل كما وصل من المستخدم)
   branding/   roaa_mark.png · roaa_icon_512.png
   fonts/      Cairo (4 أوزان) · Amiri · AmiriQuran
 test/
@@ -39,4 +39,4 @@ test/
 
 ## المحتوى
 
-نصوص الأذكار في العينة من «حصن المسلم»، ومعلّمة في الواجهة كعينة، ومحتاجة مطابقة نهائية على النسخة المطبوعة قبل النشر. ملف المستخدم الكامل بنفس شكل `adhkar_sample.json` يستبدلها بالكامل.
+نصوص الأذكار هي ملف المستخدم الكامل من «حصن المسلم» كما وصل، منقولة حرفيًا بدون أي تعديل، وموزّعة على ستة أقسام: الصباح (22)، المساء (18)، بعد الصلاة (8)، النوم (5)، الاستيقاظ (3)، السفر (2). أي تعديل على المحتوى يتم في `assets/data/adhkar.json` فقط.

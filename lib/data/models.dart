@@ -19,11 +19,15 @@ class Dhikr {
 
   factory Dhikr.fromJson(Map<String, dynamic> json, {String? fallbackId}) {
     final rawRepeat = json['repeat'] ?? json['count'];
+    final rawId = json['id'] ?? fallbackId ?? '';
     return Dhikr(
-      id: (json['id'] ?? fallbackId ?? '').toString(),
+      id: rawId.toString(),
       text: (json['text'] ?? '').toString().trim(),
-      repeat: rawRepeat is num ? rawRepeat.toInt() : 1,
-      source: json['source']?.toString(),
+      repeat: rawRepeat is num
+          ? rawRepeat.toInt()
+          : (int.tryParse('$rawRepeat') ?? 1),
+      // ملف المستخدم بيستخدم "reference"، والعينة القديمة كانت "source".
+      source: (json['source'] ?? json['reference'])?.toString(),
       virtue: json['virtue']?.toString(),
     );
   }
@@ -65,11 +69,15 @@ class AdhkarBook {
     required this.categories,
     this.version = 1,
     this.note,
-    this.isSample = true,
+    this.source,
+    this.isSample = false,
   });
 
   final int version;
   final String? note;
+
+  /// اسم الكتاب اللي جاءت منه النصوص، مثل «حصن المسلم».
+  final String? source;
   final bool isSample;
   final List<DhikrCategory> categories;
 
@@ -78,7 +86,8 @@ class AdhkarBook {
     return AdhkarBook(
       version: (json['version'] as num?)?.toInt() ?? 1,
       note: json['note']?.toString(),
-      isSample: json['isSample'] as bool? ?? true,
+      source: json['source']?.toString(),
+      isSample: json['isSample'] as bool? ?? false,
       categories: <DhikrCategory>[
         for (final c in rawCategories)
           DhikrCategory.fromJson((c as Map).cast<String, dynamic>()),

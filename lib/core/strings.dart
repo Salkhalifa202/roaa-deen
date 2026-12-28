@@ -43,8 +43,12 @@ class S {
 
   // الأذكار
   static const adhkarTitle = 'الأذكار';
-  static const adhkarSampleNotice =
-      'عينة مبدئية من «حصن المسلم» — المحتوى الكامل يُستبدل من ملف البيانات.';
+  static const adhkarSourceLine = 'المصدر:';
+  static const favourites = 'المفضلة';
+  static const favouritesEmpty =
+      'لسه مفيش أذكار في المفضلة. اضغط النجمة جنب أي ذكر وهتلاقيه هنا.';
+  static const favouriteAdd = 'أضف للمفضلة';
+  static const favouriteRemove = 'إزالة من المفضلة';
   static const adhkarRepeat = 'التكرار';
   static const adhkarCounted = 'تم';
   static const adhkarDone = 'تمّ الذكر';

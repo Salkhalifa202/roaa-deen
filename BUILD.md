@@ -77,5 +77,5 @@ android {
 ## 6) الملفات المهمة
 - `lib/core/brand.dart` — الاسم، الـ package id، رابط القناة، وألوان الهوية.
 - `lib/theme/app_theme.dart` — الوضع الفاتح والداكن وخط Cairo.
-- `assets/data/adhkar_sample.json` — عينة الأذكار؛ ملف المستخدم الكامل بنفس الشكل يستبدلها بالكامل.
+- `assets/data/adhkar.json` — عينة الأذكار؛ ملف المستخدم الكامل بنفس الشكل يستبدلها بالكامل.
 - `assets/branding/roaa_mark.png` — العلامة (مقصوصة من صورته، بخلفية شفافة).

@@ -53,6 +53,8 @@ class K {
   static const locLabel = 'location.label';
   static const locFallback = 'location.isFallback';
 
+  static const favourites = 'adhkar.favourites';
+
   static String dhikrCount(String period, String id, String day) =>
       'adhkar.$period.$id.$day';
 }
