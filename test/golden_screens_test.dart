@@ -1050,8 +1050,8 @@ void main() {
       brightness: Brightness.light,
       name: 'asma_list_bottom',
       after: (WidgetTester tester) async {
-        for (int i = 0; i < 80; i++) {
-          await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+        for (int i = 0; i < 30; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -1600));
           await tester.pump();
         }
       },
