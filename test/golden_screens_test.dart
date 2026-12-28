@@ -717,14 +717,40 @@ void main() {
 
     await _render(
       tester,
-      screen: const AdhanScreen(
+      screen: AdhanScreen(
         prayerKey: 'maghrib',
         prayerLabel: 'المغرب',
         timeLabel: '5:03 م',
         playSound: false,
+        now: _fixedNow,
       ),
       brightness: Brightness.light,
       name: 'adhan_screen',
+    );
+  });
+
+  testWidgets('adhan screen - arch background', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NotificationBridge.channel,
+            (MethodCall call) async => null);
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(NotificationBridge.channel, null);
+    });
+    await SettingsController.instance.setAdhanBackground('arch');
+    addTearDown(() => SettingsController.instance.setAdhanBackground('star'));
+
+    await _render(
+      tester,
+      screen: AdhanScreen(
+        prayerKey: 'fajr',
+        prayerLabel: 'الفجر',
+        timeLabel: '5:17 ص',
+        playSound: false,
+        now: _fixedNow,
+      ),
+      brightness: Brightness.dark,
+      name: 'adhan_screen_arch',
     );
   });
 

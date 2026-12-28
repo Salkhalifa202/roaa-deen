@@ -55,6 +55,11 @@ class MainActivity : AudioServiceActivity() {
                         pendingAdhan = null
                         result.success(pending)
                     }
+                    "muteSound" -> {
+                        val muted = call.argument<Boolean>("muted") ?: false
+                        AdhanPlaybackService.mute(this, muted)
+                        result.success(null)
+                    }
                     "checkLocalSound" -> {
                         val uri = call.argument<String>("uri") ?: ""
                         result.success(canRead(uri))

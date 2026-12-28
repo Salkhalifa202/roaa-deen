@@ -28,6 +28,8 @@ class AdhanPlaybackService : Service() {
         const val ACTION_PREVIEW = "com.roaa.deen.adhan.PREVIEW"
         const val ACTION_STOP = "com.roaa.deen.adhan.STOP"
         const val EXTRA_ASSET = "asset"
+        const val ACTION_MUTE = "com.roaa.deen.action.MUTE"
+        const val EXTRA_MUTED = "muted"
         const val EXTRA_LABEL = "label"
         const val EXTRA_PREVIEW = "preview"
 
@@ -72,6 +74,11 @@ class AdhanPlaybackService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_MUTE) {
+            val muted = intent.getBooleanExtra(EXTRA_MUTED, false)
+            player?.setVolume(if (muted) 0f else 1f, if (muted) 0f else 1f)
+            return START_NOT_STICKY
+        }
         if (intent == null || intent.action == ACTION_STOP) {
             finishPlayback()
             return START_NOT_STICKY
@@ -95,6 +102,18 @@ class AdhanPlaybackService : Service() {
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    /** كتم الصوت أو إرجاعه من غير ما التشغيل نفسه يقف. */
+    fun mute(context: Context, muted: Boolean) {
+        val intent = Intent(context, AdhanPlaybackService::class.java).apply {
+            action = ACTION_MUTE
+            putExtra(EXTRA_MUTED, muted)
+        }
+        try {
+            context.startService(intent)
+        } catch (_: Exception) {
         }
     }
 

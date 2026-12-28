@@ -260,6 +260,13 @@ class S {
       'الصوت المختار مش متاح دلوقتي، هيستخدم نغمة الجهاز';
   static const adhanLocalPick = 'اختار ملف';
   static const adhanScreenTitle = 'أذان';
+  static const adhanNow = 'حان الآن موعد أذان';
+  static const adhanMute = 'كتم الصوت';
+  static const adhanUnmute = 'إرجاع الصوت';
+
+  /// دعاء بعد الأذان — النص زي ما المستخدم كتبه بالحرف، بالتشكيل.
+  static const adhanDua =
+      'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
   static const adhanPreviewNote = 'معاينة — ده الصوت والخلفية اللي هيشتغلوا '
       'وقت الأذان.';
   static const adhanScreenStop = 'إيقاف الأذان';

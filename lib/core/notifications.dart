@@ -146,6 +146,15 @@ class NotificationBridge {
     } catch (_) {}
   }
 
+  /// كتم/إرجاع صوت الأذان الشغّال من غير ما الشاشة أو الإشعار يقفلوا.
+  static Future<void> muteSound(bool muted) async {
+    try {
+      await channel.invokeMethod<void>('muteSound', <String, Object?>{
+        'muted': muted,
+      });
+    } catch (_) {}
+  }
+
   /// بيوقف أي معاينة شغالة.
   static Future<void> stopSound() async {
     try {
