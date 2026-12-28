@@ -259,6 +259,16 @@ class S {
   static const adhanLocalMissing =
       'الصوت المختار مش متاح دلوقتي، هيستخدم نغمة الجهاز';
   static const adhanLocalPick = 'اختار ملف';
+  static const adhanScreenTitle = 'أذان';
+  static const adhanScreenBody = 'حان الآن وقت الصلاة. الشاشة دي هي نفسها اللي '
+      'بتظهر وقت الأذان، والخلفية والصوت هما اللي اخترتهم من الإعدادات.';
+  static const adhanScreenStop = 'إيقاف الأذان';
+  static const adhanPreviewScreen = 'معاينة صفحة الأذان';
+  static const adhanVibrateTitle = 'اهتزاز مع الأذان';
+  static const adhanVibrateSubtitle = 'المنبّه يهزّ الجهاز مع الصوت.';
+  static const adhanBackgroundTitle = 'خلفية شاشة الأذان';
+  static const adhanRightsButton = 'الحقوق والمصادر';
+  static const adhanRightsBody = 'كل تسجيل بأصله ورخصته وكريدت صاحبه.';
 
   // القرآن — التلاوات والتنزيل
   static const quranListen = 'اسمع';

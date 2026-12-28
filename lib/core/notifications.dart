@@ -1,4 +1,6 @@
-import 'package:flutter/services.dart' show MethodChannel;
+import 'dart:async';
+
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 
 /// جسر التنبيهات مع أندرويد.
 ///
@@ -9,6 +11,44 @@ class NotificationBridge {
   const NotificationBridge._();
 
   static const MethodChannel channel = MethodChannel('roaa/notifications');
+
+  static final StreamController<Map<String, String>> _adhanOpened =
+      StreamController<Map<String, String>>.broadcast();
+
+  /// لما المستخدم يدوس على إشعار الأذان: التطبيق بيفتح شاشة الأذان نفسها.
+  static Stream<Map<String, String>> get adhanOpened => _adhanOpened.stream;
+
+  static bool _handlerInstalled = false;
+
+  /// بيتنادى مرة واحدة من التطبيق: بيربط استدعاءات الجانب الأصلي.
+  static void installOpenHandler() {
+    if (_handlerInstalled) return;
+    _handlerInstalled = true;
+    channel.setMethodCallHandler((MethodCall call) async {
+      if (call.method != 'openAdhan') return null;
+      final Map<Object?, Object?>? args = call.arguments as Map<Object?, Object?>?;
+      _adhanOpened.add(<String, String>{
+        'prayer': args?['prayer']?.toString() ?? '',
+        'label': args?['label']?.toString() ?? '',
+      });
+      return null;
+    });
+  }
+
+  /// إشعار اتفتح والتطبيق كان مقفول: بنسحب الطلب المحفوظ.
+  static Future<Map<String, String>?> takePendingAdhan() async {
+    try {
+      final Map<Object?, Object?>? result =
+          await channel.invokeMethod<Map<Object?, Object?>>('takePendingAdhan');
+      if (result == null) return null;
+      return <String, String>{
+        'prayer': result['prayer']?.toString() ?? '',
+        'label': result['label']?.toString() ?? '',
+      };
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// حالة الإذونات على الجهاز.
   static Future<NotificationStatus> status() async {
@@ -32,6 +72,7 @@ class NotificationBridge {
   static Future<void> syncAdhan({
     required bool enabled,
     required bool sound,
+    bool vibrate = true,
     required List<Map<String, Object>> alarms,
     String asset = '',
     Map<String, String> assets = const <String, String>{},
@@ -40,6 +81,7 @@ class NotificationBridge {
       await channel.invokeMethod<void>('syncAdhan', <String, Object?>{
         'enabled': enabled,
         'sound': sound,
+        'vibrate': vibrate,
         'asset': asset,
         'assets': assets,
         'alarms': alarms,

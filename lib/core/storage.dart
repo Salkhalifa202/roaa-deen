@@ -63,6 +63,8 @@ class K {
   static const adhanSound = 'adhan.sound';
   static const adhanSoundId = 'adhan.soundId';
   static const adhanSoundByPrayer = 'adhan.soundByPrayer';
+  static const adhanVibrate = 'adhan.vibrate';
+  static const adhanBackground = 'adhan.background';
   static const adhanEarlyEnabled = 'adhan.earlyEnabled';
   static const adhanEarlyMinutes = 'adhan.earlyMinutes';
   static const adhanLocalUri = 'adhan.localUri';

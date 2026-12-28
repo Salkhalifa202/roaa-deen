@@ -33,6 +33,9 @@ class SettingsController extends ChangeNotifier {
   int adhanEarlyMinutes = 10;
 
   /// ملف صوت اختاره المستخدم من جهازه (URI مصرّح بيه) واسمه للعرض.
+  bool adhanVibrate = true;
+  String adhanBackgroundId = 'star';
+
   String? adhanLocalUri;
   String? adhanLocalLabel;
 
@@ -75,6 +78,8 @@ class SettingsController extends ChangeNotifier {
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
     adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'device';
+    adhanVibrate = AppStorage.getBool(K.adhanVibrate, true);
+    adhanBackgroundId = AppStorage.getString(K.adhanBackground) ?? 'star';
     adhanEarlyEnabled = AppStorage.getBool(K.adhanEarlyEnabled);
     adhanEarlyMinutes = AppStorage.getInt(K.adhanEarlyMinutes, 10);
     adhanLocalUri = AppStorage.getString(K.adhanLocalUri);
@@ -137,6 +142,18 @@ class SettingsController extends ChangeNotifier {
   Future<void> setAdhanSoundId(String id) async {
     adhanSoundId = id;
     await AppStorage.setString(K.adhanSoundId, id);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanVibrate(bool value) async {
+    adhanVibrate = value;
+    await AppStorage.setBool(K.adhanVibrate, value);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanBackground(String id) async {
+    adhanBackgroundId = id;
+    await AppStorage.setString(K.adhanBackground, id);
     notifyListeners();
   }
 

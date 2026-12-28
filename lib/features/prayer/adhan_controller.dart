@@ -62,6 +62,7 @@ class AdhanController {
     await NotificationBridge.syncAdhan(
       enabled: settings.adhanEnabled && alarms.isNotEmpty,
       sound: settings.adhanSound,
+      vibrate: settings.adhanVibrate,
       asset: settings.adhanSound
           ? adhanSoundById(settings.adhanSoundId).asset
           : '',

@@ -22,12 +22,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     private val channelName = "roaa/notifications"
     private var pendingPick: MethodChannel.Result? = null
+    private var adhanChannel: MethodChannel? = null
+    private var pendingAdhan: Map<String, String>? = null
     private val pickRequest = 4711
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
-            .setMethodCallHandler { call, result ->
+        adhanChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        adhanChannel!!.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "status" -> result.success(statusMap())
                     "pickLocalSound" -> {
@@ -47,6 +49,12 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                     }
+                    "takePendingAdhan" -> {
+                        // لو التطبيق كان مقفول واتفتح من إشعار الأذان.
+                        val pending = pendingAdhan
+                        pendingAdhan = null
+                        result.success(pending)
+                    }
                     "checkLocalSound" -> {
                         val uri = call.argument<String>("uri") ?: ""
                         result.success(canRead(uri))
@@ -55,10 +63,11 @@ class MainActivity : AudioServiceActivity() {
                         val enabled = call.argument<Boolean>("enabled") ?: false
                         val sound = call.argument<Boolean>("sound") ?: true
                         val asset = call.argument<String>("asset") ?: ""
+                        val vibrate = call.argument<Boolean>("vibrate") ?: true
                         val assets = call.argument<Map<*, *>>("assets") ?: emptyMap<Any, Any>()
                         val alarms = call.argument<List<*>>("alarms") ?: emptyList<Any>()
                         AdhanScheduler.saveAndSchedule(
-                            this, enabled, sound, asset, assets, alarms
+                            this, enabled, sound, vibrate, asset, assets, alarms
                         )
                         result.success(null)
                     }
@@ -187,6 +196,33 @@ class MainActivity : AudioServiceActivity() {
                 ),
             )
         } catch (_: Exception) {
+        }
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        captureAdhanIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureAdhanIntent(intent)
+    }
+
+    /** إشعار الأذان بيفتح نفس شاشة الأذان، سواء التطبيق كان شغّال أو مقفول. */
+    private fun captureAdhanIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("openAdhan", false) != true) return
+        intent.removeExtra("openAdhan")
+        val payload = mapOf(
+            "prayer" to (intent.getStringExtra("prayer") ?: ""),
+            "label" to (intent.getStringExtra("label") ?: ""),
+        )
+        val channel = adhanChannel
+        if (channel == null) {
+            pendingAdhan = payload
+        } else {
+            channel.invokeMethod("openAdhan", payload)
         }
     }
 

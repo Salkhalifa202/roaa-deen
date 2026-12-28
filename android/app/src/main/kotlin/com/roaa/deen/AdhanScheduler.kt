@@ -20,6 +20,7 @@ object AdhanScheduler {
     private const val KEY_SOUND = "sound"
     private const val KEY_ASSET = "asset"
     private const val KEY_ASSETS = "assets_by_prayer"
+    private const val KEY_VIBRATE = "vibrate"
     private const val MAX_ALARMS = 200
     private const val REQUEST_BASE = 100
 
@@ -29,6 +30,8 @@ object AdhanScheduler {
     fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
 
     fun soundEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SOUND, true)
+
+    fun vibrateEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_VIBRATE, true)
 
     /** مسار التسجيل المختار جوه الأصول، أو نص فاضي لو الاختيار نغمة الجهاز. */
     fun soundAsset(context: Context): String = prefs(context).getString(KEY_ASSET, "") ?: ""
@@ -58,6 +61,7 @@ object AdhanScheduler {
         context: Context,
         enabled: Boolean,
         sound: Boolean,
+        vibrate: Boolean,
         asset: String,
         assets: Map<*, *>,
         alarms: List<*>,
@@ -81,11 +85,12 @@ object AdhanScheduler {
         prefs(context).edit()
             .putBoolean(KEY_ENABLED, enabled)
             .putBoolean(KEY_SOUND, sound)
+            .putBoolean(KEY_VIBRATE, vibrate)
             .putString(KEY_ASSET, asset)
             .putString(KEY_ASSETS, assetsJson.toString())
             .putString(KEY_ALARMS, array.toString())
             .apply()
-        RoaaNotifications.ensureChannels(context, sound)
+        RoaaNotifications.ensureChannels(context, sound, vibrate)
         schedule(context)
     }
 

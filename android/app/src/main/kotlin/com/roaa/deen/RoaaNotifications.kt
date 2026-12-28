@@ -26,14 +26,18 @@ object RoaaNotifications {
     private const val ID_COUNTDOWN = 1001
     private const val ID_EARLY = 2002
     private const val KEY_CHANNEL_SOUND = "channelSound"
+    private const val KEY_CHANNEL_VIBRATE = "channelVibrate"
 
-    fun ensureChannels(context: Context, sound: Boolean) {
+    fun ensureChannels(context: Context, sound: Boolean, vibrate: Boolean = true) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val prefs = context.getSharedPreferences("roaa.notifications", Context.MODE_PRIVATE)
         val previousSound = prefs.getBoolean(KEY_CHANNEL_SOUND, true)
+        val previousVibrate = prefs.getBoolean(KEY_CHANNEL_VIBRATE, true)
 
         // صوت القناة ما بيتغيّرش بعد إنشائها، فبنعيد إنشاءها لو الإعداد اتغيّر.
-        if (manager.getNotificationChannel(CHANNEL_ADHAN) == null || previousSound != sound) {
+        if (manager.getNotificationChannel(CHANNEL_ADHAN) == null ||
+            previousSound != sound || previousVibrate != vibrate
+        ) {
             manager.deleteNotificationChannel(CHANNEL_ADHAN)
             val channel = NotificationChannel(
                 CHANNEL_ADHAN,
@@ -57,7 +61,10 @@ object RoaaNotifications {
                 channel.enableVibration(false)
             }
             manager.createNotificationChannel(channel)
-            prefs.edit().putBoolean(KEY_CHANNEL_SOUND, sound).apply()
+            prefs.edit()
+                .putBoolean(KEY_CHANNEL_SOUND, sound)
+                .putBoolean(KEY_CHANNEL_VIBRATE, vibrate)
+                .apply()
         }
 
         // قناة التنبيه المبكر: صوتها نغمة إشعار قصيرة، مش تسجيل الأذان.
@@ -86,7 +93,11 @@ object RoaaNotifications {
     }
 
     fun showAdhan(context: Context, label: String, prayer: String, atMillis: Long) {
-        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        ensureChannels(
+            context,
+            AdhanScheduler.soundEnabled(context),
+            AdhanScheduler.vibrateEnabled(context),
+        )
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val body = "حان الآن وقت صلاة $label"
         val notification = Notification.Builder(context, CHANNEL_ADHAN)
@@ -99,7 +110,7 @@ object RoaaNotifications {
             .setAutoCancel(true)
             .setWhen(atMillis)
             .setShowWhen(true)
-            .setContentIntent(contentIntent(context))
+            .setContentIntent(contentIntent(context, prayer, label))
             .build()
         try {
             manager.notify(ID_ADHAN, notification)
@@ -110,7 +121,11 @@ object RoaaNotifications {
 
     /** تنبيه مبكر: إشعار مستقل بقناته وصوته، والنص بيقول فاضل قد إيه. */
     fun showEarly(context: Context, label: String, minutes: Int) {
-        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        ensureChannels(
+            context,
+            AdhanScheduler.soundEnabled(context),
+            AdhanScheduler.vibrateEnabled(context),
+        )
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val left = when (minutes) {
             15 -> "ربع ساعة"
@@ -132,7 +147,11 @@ object RoaaNotifications {
     }
 
     fun showCountdown(context: Context, title: String, text: String, atMillis: Long) {
-        ensureChannels(context, AdhanScheduler.soundEnabled(context))
+        ensureChannels(
+            context,
+            AdhanScheduler.soundEnabled(context),
+            AdhanScheduler.vibrateEnabled(context),
+        )
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = Notification.Builder(context, CHANNEL_COUNTDOWN)
             .setSmallIcon(R.drawable.ic_stat_adhan)
@@ -158,9 +177,16 @@ object RoaaNotifications {
         manager.cancel(ID_COUNTDOWN)
     }
 
-    private fun contentIntent(context: Context): PendingIntent {
+    private fun contentIntent(
+        context: Context,
+        prayer: String = "",
+        label: String = "",
+    ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        intent.putExtra("openAdhan", true)
+        intent.putExtra("prayer", prayer)
+        intent.putExtra("label", label)
         return PendingIntent.getActivity(
             context,
             1,

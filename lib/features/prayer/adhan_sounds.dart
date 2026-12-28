@@ -10,6 +10,7 @@ class AdhanSound {
     required this.asset,
     this.durationSeconds = 0,
     this.muezzin,
+    this.shortLine,
     this.credit,
     this.licence,
     this.sourceUrl,
@@ -24,6 +25,10 @@ class AdhanSound {
 
   /// اسم المؤذن صاحب الصوت (مش صاحب الملف).
   final String? muezzin;
+
+  /// السطر القصير اللي بيظهر في القايمة: البلد واسم الشيخ. التفاصيل
+  /// الكاملة (المصدر والرخصة والكريدت) في صفحة الحقوق.
+  final String? shortLine;
 
   /// صاحب التسجيل والمصدر والرخصة، للكريدت.
   final String? credit;
@@ -54,6 +59,7 @@ const AdhanSound deviceTone = AdhanSound(
 const AdhanSound localSound = AdhanSound(
   id: 'local',
   name: 'ملف من الجهاز',
+  shortLine: 'من جهازك',
   asset: '',
   credit: 'من جهاز المستخدم',
   licence: 'ملف المستخدم نفسه',
@@ -67,6 +73,7 @@ const List<AdhanSound> adhanSounds = <AdhanSound>[
     id: 'qatami',
     name: 'أذان ناصر القطامي',
     muezzin: 'ناصر القطامي',
+    shortLine: 'السعودية · الشيخ ناصر القطامي',
     asset: 'assets/audio/adhan_qatami.m4a',
     durationSeconds: 135,
     credit: 'ناصر القطامي — Internet Archive',

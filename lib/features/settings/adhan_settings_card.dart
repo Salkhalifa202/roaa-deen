@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
+import '../prayer/adhan_background.dart';
 import '../prayer/adhan_controller.dart';
+import '../prayer/adhan_screen.dart';
 import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_service.dart';
 
@@ -155,7 +157,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                 subtitle: sound.isDeviceTone
                     ? const Text(S.adhanSoundDeviceNote)
                     : Text(
-                        sound.licence ?? '',
+                        sound.shortLine ?? '',
                         style: theme.textTheme.labelSmall,
                       ),
                 trailing: sound.isDeviceTone
@@ -207,6 +209,23 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     final String? label = settings.adhanLocalLabel;
     if (label == null || label.isEmpty) return S.adhanLocalNone;
     return label;
+  }
+
+  /// معاينة الشاشة: نفس شاشة الأذان اللي الإشعار بيفتحها، بالصوت والخلفية
+  /// المختارين، عشان يحكم على الشكل والصوت مع بعض قبل وقت الصلاة.
+  Future<void> _previewScreen() async {
+    final SettingsController settings = SettingsController.instance;
+    final NextPrayer next = PrayerService.next(
+      location: PrayerService.savedOrDefault(),
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+    );
+    await AdhanScreen.open(
+      context,
+      prayerKey: next.slot.key,
+      prayerLabel: next.slot.name,
+      timeLabel: formatClock(next.slot.time),
+    );
   }
 
   @override
@@ -341,7 +360,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                                 : sound.isLocal
                                     ? (settings.adhanLocalLabel ??
                                         S.adhanLocalNone)
-                                    : '${sound.licence ?? ''} · ${sound.credit ?? ''}',
+                                    : (sound.shortLine ?? ''),
                             style: textTheme.labelSmall,
                           ),
                           // مفيش معاينة لنغمة الجهاز، ولا لملف محلي لسه
@@ -474,10 +493,67 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                           child: const Text(S.adhanLocalPick),
                         ),
                       ),
+                      Divider(height: 1, color: theme.dividerColor),
+                      SwitchListTile(
+                        title: const Text(S.adhanVibrateTitle),
+                        subtitle: const Text(S.adhanVibrateSubtitle),
+                        value: settings.adhanVibrate,
+                        onChanged: (bool value) async {
+                          await settings.setAdhanVibrate(value);
+                          await _afterChange();
+                        },
+                      ),
+                      Divider(height: 1, color: theme.dividerColor),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            S.adhanBackgroundTitle,
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            for (final AdhanBackground background
+                                in adhanBackgrounds)
+                              ChoiceChip(
+                                label: Text(background.name),
+                                selected:
+                                    settings.adhanBackgroundId == background.id,
+                                showCheckmark: false,
+                                onSelected: (_) async {
+                                  await settings
+                                      .setAdhanBackground(background.id);
+                                  await _afterChange();
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 8),
                     ],
                   ],
                 ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _previewScreen,
+                icon: const Icon(Icons.play_circle_fill_rounded),
+                label: const Text(S.adhanPreviewScreen),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
               ),
             ),
             const SizedBox(height: 12),
