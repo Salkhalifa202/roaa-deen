@@ -389,6 +389,28 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     );
   }
 
+  /// بيقسّم عناصر القسم الواحد على كروت مستقلة عند كل Divider.
+  List<Widget> _cards(List<Widget> items) {
+    final List<Widget> cards = <Widget>[];
+    List<Widget> current = <Widget>[];
+    void flush() {
+      if (current.isEmpty) return;
+      if (cards.isNotEmpty) cards.add(const SizedBox(height: 14));
+      cards.add(Card(child: Column(children: current)));
+      current = <Widget>[];
+    }
+
+    for (final Widget item in items) {
+      if (item is Divider) {
+        flush();
+        continue;
+      }
+      current.add(item);
+    }
+    flush();
+    return cards;
+  }
+
   /// معاينة صوت واحد: الملف المتنزّل أو المحلي أو الأصلي.
   Future<void> _previewSound(
     AdhanSound sound,
@@ -418,9 +440,9 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Card(
-              child: Column(
-                children: <Widget>[
+            // كل قسم في كارت لوحده: الفاصل بين الأقسام هو Divider، وبنقسّم
+            // عليه بدل ما الشاشة كلها تبقى كارت واحد طويل.
+            ..._cards(<Widget>[
                   SwitchListTile(
                     title: Text(
                       S.adhanTitle,
@@ -705,9 +727,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                       const SizedBox(height: 8),
                     ],
                   ],
-                ],
-              ),
-            ),
+            ]),
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
