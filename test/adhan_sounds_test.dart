@@ -1,4 +1,3 @@
-import 'package:deen/features/prayer/adhan_library.dart';
 import 'package:deen/features/prayer/adhan_sounds.dart';
 import 'package:flutter_test/flutter_test.dart';
 

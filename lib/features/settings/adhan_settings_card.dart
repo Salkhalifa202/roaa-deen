@@ -4,6 +4,7 @@ import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import '../prayer/adhan_background.dart';
+import '../quran/quran_audio_player.dart' show formatAudioTime;
 import '../prayer/adhan_controller.dart';
 import '../prayer/adhan_library.dart';
 import '../prayer/adhan_screen.dart';
