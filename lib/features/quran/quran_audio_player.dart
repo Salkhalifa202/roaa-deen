@@ -24,7 +24,6 @@ abstract class QuranPlayer extends ChangeNotifier {
 
   bool isCurrent(String recitationCode, int surah);
 
-@override
   Future<void> play(
     String recitationCode,
     int surah, {
