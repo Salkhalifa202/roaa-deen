@@ -166,6 +166,27 @@ class _QuranScreenState extends State<QuranScreen> {
                   '${formatAudioTime(Duration(milliseconds: durationMs))}',
                 ),
               ),
+            if (bytes != null && bytes > 20 * 1024 * 1024)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(
+                      Icons.data_usage_rounded,
+                      size: 14,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        S.quranLargeFileHint,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 10),
             Text(
               S.quranOfflineHint,
