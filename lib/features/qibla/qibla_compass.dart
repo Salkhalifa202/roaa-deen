@@ -167,20 +167,22 @@ class _QiblaDialPainter extends CustomPainter {
     canvas.restore();
 
     // الجهات الأربع: بتتحرك مع القرص بس بتتقري upright، مش متلفة.
+    // كلمات كاملة مش حروف: «ش» كانت بتتقرا شمال وشرق في نفس الوقت،
+    // والحرف الغلط على قرص قبلة معناه اتجاه غلط.
     const List<(double, String)> cardinals = <(double, String)>[
-      (0, 'ش'),
-      (90, 'ق'),
-      (180, 'ج'),
-      (270, 'غ'),
+      (0, 'شمال'),
+      (90, 'شرق'),
+      (180, 'جنوب'),
+      (270, 'غرب'),
     ];
     for (final (double degree, String text) in cardinals) {
       final double angle = (degree + rotDegrees - 90) * math.pi / 180.0;
-      final double r = dialRadius * 0.80;
+      final double r = dialRadius * 0.70;
       _paintLabel(
         canvas,
         text,
         center + Offset(math.cos(angle) * r, math.sin(angle) * r),
-        fontSize: radius * 0.10,
+        fontSize: radius * 0.075,
         color: (degree == 0 ? goldBright : label).withValues(alpha: alpha),
         bold: degree == 0,
       );

@@ -15,6 +15,11 @@ class S {
   static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — المرحلة الجاية.';
   static const qiblaComingSoon = 'بوصلة القبلة باتجاه الكعبة من موقعك — المرحلة الجاية.';
   static const qiblaBearingOf = 'اتجاه القبلة من الشمال الحقيقي';
+  static const qiblaBearingRef =
+      'اتجاه القبلة من الشمال الحقيقي — مرجعي، والقراية الحالية مش دقيقة';
+  static const qiblaNeedBetterReading =
+      'مش هنديك زاوية تلفها وإحنا مش واثقين في القراية. ثبّت الموبايل بعيد عن '
+      'المعادن، وحرّكه على شكل ٨ لو محتاج، وبعدين الاتجاه هيبان.';
   static const qiblaAccuracyLabel = 'دقة القراية';
   static const qiblaAccGood = 'دقة عالية';
   static const qiblaAccFair = 'دقة متوسطة';

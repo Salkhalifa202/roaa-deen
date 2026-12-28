@@ -180,39 +180,45 @@ class QiblaView extends StatelessWidget {
             Center(
               child: Text(
                 '${state.qiblaBearing!.round()}°',
-                style: theme.textTheme.displaySmall?.copyWith(
+                // القراية الضعيفة ما بتاخدش عنوان كبير: الرقم مرجع،
+                // مش حاجة نمشي وراها.
+                style: (trustworthy
+                        ? theme.textTheme.displaySmall
+                        : theme.textTheme.headlineSmall)
+                    ?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.secondary,
+                  color: theme.colorScheme.secondary
+                      .withValues(alpha: trustworthy ? 1 : 0.55),
                   height: 1.1,
                 ),
               ),
             ),
             Center(
               child: Text(
-                S.qiblaBearingOf,
+                trustworthy ? S.qiblaBearingOf : S.qiblaBearingRef,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
             const SizedBox(height: 10),
-            Center(child: _FacingLine(state: state, facing: facing)),
+            Center(
+              child: _FacingLine(
+                state: state,
+                facing: facing,
+                trustworthy: trustworthy,
+              ),
+            ),
             const SizedBox(height: 14),
           ],
           Center(child: _AccuracyChip(quality: state.quality)),
-          if (_hintText(state.quality.hint) != null) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(
-              _hintText(state.quality.hint)!,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.7,
-              ),
-            ),
-          ],
           const SizedBox(height: 18),
-          _GuideCard(declination: state.declination, distanceKm: state.distanceKm),
+          _GuideCard(
+            declination: state.declination,
+            distanceKm: state.distanceKm,
+            hint: _hintText(state.quality.hint),
+          ),
         ],
       ),
     );
@@ -239,15 +245,31 @@ class QiblaView extends StatelessWidget {
 }
 
 class _FacingLine extends StatelessWidget {
-  const _FacingLine({required this.state, required this.facing});
+  const _FacingLine({
+    required this.state,
+    required this.facing,
+    required this.trustworthy,
+  });
 
   final QiblaState state;
   final bool facing;
+  final bool trustworthy;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     if (!state.hasReading) return const SizedBox.shrink();
+    // لو القراية مش موثوقة، مفيش «لف كذا درجة» — الزاوية نفسها هي الغلط.
+    if (!trustworthy) {
+      return Text(
+        S.qiblaNeedBetterReading,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          height: 1.7,
+        ),
+      );
+    }
     if (facing) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -364,10 +386,17 @@ class _AccuracyChip extends StatelessWidget {
 }
 
 class _GuideCard extends StatelessWidget {
-  const _GuideCard({required this.declination, required this.distanceKm});
+  const _GuideCard({
+    required this.declination,
+    required this.distanceKm,
+    this.hint,
+  });
 
   final double? declination;
   final double? distanceKm;
+
+  /// الخطوة المطلوبة دلوقتي — بتتحط جوه الكارت بدل ما تتكرر تحته.
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -398,13 +427,26 @@ class _GuideCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              S.qiblaGuideBody,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.8,
+            if (hint != null) ...<Widget>[
+              Text(
+                hint!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.secondary,
+                  fontWeight: FontWeight.w600,
+                  height: 1.8,
+                ),
               ),
-            ),
+              const SizedBox(height: 8),
+            ],
+            // لو فيه خطوة مطلوبة بنقولها هي، مش بنكرر نفس الكلام مرتين.
+            if (hint == null)
+              Text(
+                S.qiblaGuideBody,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.8,
+                ),
+              ),
             const SizedBox(height: 10),
             Text(
               declinationLine,
