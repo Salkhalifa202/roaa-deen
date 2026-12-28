@@ -310,7 +310,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         if (sound.sourceUrl != null)
                           Text(
-                            sound.sourceUrl!,
+                            'المصدر: ${sound.sourceUrl!}',
                             textDirection: TextDirection.ltr,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,

@@ -312,13 +312,13 @@ AdhanSound _librarySound({
 final List<AdhanSound> _librarySounds = <AdhanSound>[
   _librarySound(
     id: 'qassas',
-    name: 'أذان الشيخ محمد مروان قصاص',
+    name: 'الشيخ محمد مروان قصاص',
     muezzin: 'محمد مروان قصاص',
     duration: 246,
   ),
   _librarySound(
     id: 'qatami',
-    name: 'أذان ناصر القطامي',
+    name: 'الشيخ ناصر القطامي',
     muezzin: 'ناصر القطامي',
     duration: 135,
   ),
