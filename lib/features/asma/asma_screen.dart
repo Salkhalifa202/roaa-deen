@@ -16,6 +16,7 @@ class AsmaName {
     required this.pageTo,
     this.related = '',
     this.verse = '',
+    this.tafsir = 'السعدي',
   });
 
   final String name;
@@ -25,6 +26,21 @@ class AsmaName {
 
   /// الآية اللي اتنقل منها الشرح، زي «57:3»، لو الشرح من تفسير آية.
   final String verse;
+
+  /// مصدر الشرح: «السعدي» أو «الميسر».
+  final String tafsir;
+
+  String get attribution {
+    final String page = pageLine;
+    if (tafsir == 'الميسر') {
+      return page.isEmpty
+          ? 'من التفسير الميسر — مجمع الملك فهد'
+          : 'من التفسير الميسر — مجمع الملك فهد، $page';
+    }
+    return page.isEmpty
+        ? 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى.'
+        : 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى، $page.';
+  }
   final String text;
   final String pageFrom;
   final String pageTo;
@@ -83,6 +99,7 @@ class AsmaData {
             pageTo: (item['page_to'] as String? ?? '').trim(),
             related: (item['related'] as String? ?? '').trim(),
             verse: (item['verse'] as String? ?? '').trim(),
+            tafsir: (item['tafsir'] as String? ?? 'السعدي').trim(),
           ),
         );
       }
@@ -321,7 +338,7 @@ class AsmaDetailSheet extends StatelessWidget {
             ],
             const SizedBox(height: 6),
             Text(
-              S.asmaAttribution(name.pageLine),
+              name.attribution,
               style: textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.7,
