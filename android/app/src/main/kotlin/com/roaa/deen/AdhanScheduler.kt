@@ -18,6 +18,7 @@ object AdhanScheduler {
     private const val KEY_ALARMS = "alarms"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_SOUND = "sound"
+    private const val KEY_ASSET = "asset"
     private const val MAX_ALARMS = 200
     private const val REQUEST_BASE = 100
 
@@ -28,11 +29,20 @@ object AdhanScheduler {
 
     fun soundEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SOUND, true)
 
+    /** مسار التسجيل المختار جوه الأصول، أو نص فاضي لو الاختيار نغمة الجهاز. */
+    fun soundAsset(context: Context): String = prefs(context).getString(KEY_ASSET, "") ?: ""
+
     fun alarmsJson(context: Context): String =
         prefs(context).getString(KEY_ALARMS, "[]") ?: "[]"
 
     /** يستقبل الجدول من Flutter ويحفظه ويجدوله من أول وجديد. */
-    fun saveAndSchedule(context: Context, enabled: Boolean, sound: Boolean, alarms: List<*>) {
+    fun saveAndSchedule(
+        context: Context,
+        enabled: Boolean,
+        sound: Boolean,
+        asset: String,
+        alarms: List<*>,
+    ) {
         val array = JSONArray()
         for (item in alarms) {
             val map = item as? Map<*, *> ?: continue
@@ -45,6 +55,7 @@ object AdhanScheduler {
         prefs(context).edit()
             .putBoolean(KEY_ENABLED, enabled)
             .putBoolean(KEY_SOUND, sound)
+            .putString(KEY_ASSET, asset)
             .putString(KEY_ALARMS, array.toString())
             .apply()
         RoaaNotifications.ensureChannels(context, sound)

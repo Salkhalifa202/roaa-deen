@@ -1,6 +1,7 @@
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
+import 'adhan_sounds.dart';
 import 'prayer_service.dart';
 
 /// بيربط إعدادات التنبيه بجدول المواقيت وبيسلّمه للجانب الأصلي.
@@ -29,6 +30,9 @@ class AdhanController {
     await NotificationBridge.syncAdhan(
       enabled: settings.adhanEnabled && alarms.isNotEmpty,
       sound: settings.adhanSound,
+      asset: settings.adhanSound
+          ? adhanSoundById(settings.adhanSoundId).asset
+          : '',
       alarms: <Map<String, Object>>[
         for (final AdhanAlarm alarm in alarms) alarm.toMap(),
       ],

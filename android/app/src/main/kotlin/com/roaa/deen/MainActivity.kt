@@ -30,8 +30,9 @@ class MainActivity : FlutterActivity() {
                     "syncAdhan" -> {
                         val enabled = call.argument<Boolean>("enabled") ?: false
                         val sound = call.argument<Boolean>("sound") ?: true
+                        val asset = call.argument<String>("asset") ?: ""
                         val alarms = call.argument<List<*>>("alarms") ?: emptyList<Any>()
-                        AdhanScheduler.saveAndSchedule(this, enabled, sound, alarms)
+                        AdhanScheduler.saveAndSchedule(this, enabled, sound, asset, alarms)
                         result.success(null)
                     }
                     "showCountdown" -> {
@@ -62,6 +63,17 @@ class MainActivity : FlutterActivity() {
                     }
                     "requestBatteryExemption" -> {
                         requestBatteryExemption()
+                        result.success(null)
+                    }
+                    "previewSound" -> {
+                        val asset = call.argument<String>("asset") ?: ""
+                        if (asset.isNotEmpty()) {
+                            AdhanPlaybackService.play(this, asset, "معاينة", preview = true)
+                        }
+                        result.success(null)
+                    }
+                    "stopSound" -> {
+                        AdhanPlaybackService.stop(this)
                         result.success(null)
                     }
                     "openNotificationSettings" -> {

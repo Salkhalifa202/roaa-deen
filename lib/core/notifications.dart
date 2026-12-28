@@ -33,11 +33,13 @@ class NotificationBridge {
     required bool enabled,
     required bool sound,
     required List<Map<String, Object>> alarms,
+    String asset = '',
   }) async {
     try {
       await channel.invokeMethod<void>('syncAdhan', <String, Object?>{
         'enabled': enabled,
         'sound': sound,
+        'asset': asset,
         'alarms': alarms,
       });
     } catch (_) {
@@ -88,6 +90,22 @@ class NotificationBridge {
   static Future<void> requestBatteryExemption() async {
     try {
       await channel.invokeMethod<void>('requestBatteryExemption');
+    } catch (_) {}
+  }
+
+  /// بيعرض مقطع قصير من التسجيل المختار (Service في المقدمة، 20 ثانية).
+  static Future<void> previewSound(String asset) async {
+    try {
+      await channel.invokeMethod<void>('previewSound', <String, Object?>{
+        'asset': asset,
+      });
+    } catch (_) {}
+  }
+
+  /// بيوقف أي معاينة شغالة.
+  static Future<void> stopSound() async {
+    try {
+      await channel.invokeMethod<void>('stopSound');
     } catch (_) {}
   }
 

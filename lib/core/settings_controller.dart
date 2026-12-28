@@ -22,6 +22,9 @@ class SettingsController extends ChangeNotifier {
   Set<String> adhanPrayers = <String>{...prayerKeys};
   bool adhanSound = true;
 
+  /// مفتاح التسجيل المختار من [adhanSounds]، أو 'device' لنغمة الجهاز.
+  String adhanSoundId = 'device';
+
   /// عدّاد الصلاة القادمة في شريط الإشعارات.
   bool countdownEnabled = false;
 
@@ -60,6 +63,7 @@ class SettingsController extends ChangeNotifier {
 
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
+    adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'device';
     countdownEnabled = AppStorage.getBool(K.countdownEnabled);
     // الحالة بتبدأ من الافتراضي كل مرة: «كل الصلوات» لو مفيش حاجة محفوظة،
     // ونص فاضي معناه إن المستخدم قفلهم كلهم.
@@ -99,6 +103,12 @@ class SettingsController extends ChangeNotifier {
   Future<void> setAdhanSound(bool value) async {
     adhanSound = value;
     await AppStorage.setBool(K.adhanSound, value);
+    notifyListeners();
+  }
+
+  Future<void> setAdhanSoundId(String id) async {
+    adhanSoundId = id;
+    await AppStorage.setString(K.adhanSoundId, id);
     notifyListeners();
   }
 

@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <application
         android:label="رُؤى"
@@ -40,6 +42,11 @@
         <receiver
             android:name=".AdhanReceiver"
             android:exported="false" />
+        <!-- تشغيل الأذان كامل في الخلفية بـMediaPlayer -->
+        <service
+            android:name=".AdhanPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <!-- إعادة جدولة المنبهات بعد الريستارت أو تغيير الوقت -->
         <receiver
             android:name=".BootReceiver"
