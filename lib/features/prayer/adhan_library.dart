@@ -27,7 +27,9 @@ class AdhanLibrary extends ChangeNotifier {
     AdhanLibraryState state = AdhanLibraryState.ready,
     String? error,
     Set<String> downloaded = const <String>{},
-  }) : _client = HttpClient() {
+    bool offlineForTest = false,
+  })  : _client = HttpClient(),
+        _offlineForTest = offlineForTest {
     _state = state;
     _error = error;
     _sounds = sounds;
@@ -43,6 +45,7 @@ class AdhanLibrary extends ChangeNotifier {
   static const int maxBytes = 25 * 1024 * 1024;
 
   final HttpClient _client;
+  final bool _offlineForTest = false;
 
   AdhanLibraryState _state = AdhanLibraryState.idle;
   String? _error;
@@ -84,6 +87,8 @@ class AdhanLibrary extends ChangeNotifier {
 
   /// بيقرا الفهرس من المستودع. بيتنادى كل مرة شاشة الإعدادات تفتح.
   Future<void> refresh() async {
+    // في الاختبارات والصور مفيش شبكة: الحالة بتبقى زي ما اتحقنت.
+    if (_offlineForTest) return;
     _state = AdhanLibraryState.loading;
     _error = null;
     notifyListeners();

@@ -18,7 +18,9 @@ import 'package:deen/features/prayer/prayer_share_card.dart';
 import 'package:deen/features/settings/adhan_settings_card.dart';
 import 'package:deen/core/notifications.dart';
 import 'package:deen/data/models.dart';
+import 'package:deen/features/prayer/adhan_library.dart';
 import 'package:deen/features/prayer/adhan_screen.dart';
+import 'package:deen/features/prayer/adhan_sounds.dart';
 import 'package:deen/features/quran/quran_audio_player.dart';
 import 'package:deen/features/quran/quran_audio_source.dart';
 import 'package:deen/features/quran/quran_downloads.dart';
@@ -280,6 +282,115 @@ class _GoldenPlayer extends QuranPlayer {
 
   @override
   Future<void> stop() async {}
+}
+
+
+AdhanSound _librarySound({
+  required String id,
+  required String name,
+  required String muezzin,
+  required int duration,
+}) {
+  return AdhanSound(
+    id: 'lib:$id',
+    name: name,
+    asset: '',
+    remote: true,
+    fileName: '$id.m4a',
+    bytes: 4983716,
+    sha256: 'a' * 64,
+    durationSeconds: duration,
+    muezzin: muezzin,
+    country: 'السعودية',
+    shortLine: 'السعودية · الشيخ $muezzin',
+    credit: '$muezzin — الملف قدّمه مالك التطبيق',
+    licence: 'لا رخصة من الناشر — مضمّن بقرار ومسؤولية مالك التطبيق',
+    sourceUrl: 'https://example.test/$id',
+  );
+}
+
+final List<AdhanSound> _librarySounds = <AdhanSound>[
+  _librarySound(
+    id: 'qassas',
+    name: 'أذان الشيخ محمد مروان قصاص',
+    muezzin: 'محمد مروان قصاص',
+    duration: 246,
+  ),
+  _librarySound(
+    id: 'qatami',
+    name: 'أذان ناصر القطامي',
+    muezzin: 'ناصر القطامي',
+    duration: 135,
+  ),
+];
+
+/// شاشة الإعدادات بمكتبة محقونة: نفس الشكل، بدون شبكة.
+Future<void> _renderAdhanSettings(
+  WidgetTester tester,
+  AdhanLibrary library,
+  String name, {
+  double scrollBy = 0,
+}) async {
+  AdhanLibrary.instance = library;
+  addTearDown(() => AdhanLibrary.instance = AdhanLibrary());
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(NotificationBridge.channel,
+          (MethodCall call) async {
+    if (call.method == 'status') {
+      return <String, Object?>{
+        'supported': true,
+        'notifications': true,
+        'exactAlarms': true,
+        'battery': false,
+        'sdk': 34,
+      };
+    }
+    return null;
+  });
+  addTearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NotificationBridge.channel, null);
+  });
+  await SettingsController.instance.setAdhanEnabled(true);
+  await SettingsController.instance.setAdhanBackground('dome');
+  addTearDown(() async {
+    await SettingsController.instance.setAdhanEnabled(false);
+    await SettingsController.instance.setAdhanBackground('star');
+  });
+
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+      child: _app(
+        home: const Scaffold(
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 28),
+              child: AdhanSettingsCard(),
+            ),
+          ),
+        ),
+        brightness: Brightness.light,
+      ),
+    ),
+  );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  if (scrollBy != 0) {
+    await tester.drag(find.byType(SingleChildScrollView), Offset(0, -scrollBy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 }
 
 /// شاشة القبلة بحالة جاهزة (بدون مستشعرات) — عشان الصورة تبقى قابلة للتكرار.
@@ -751,6 +862,42 @@ void main() {
       ),
       brightness: Brightness.dark,
       name: 'adhan_screen_arch',
+    );
+  });
+
+  testWidgets('adhan library - loaded', (tester) async {
+    await _renderAdhanSettings(
+      tester,
+      AdhanLibrary.forTest(sounds: _librarySounds, offlineForTest: true),
+      'adhan_library_loaded',
+      scrollBy: 120,
+    );
+  });
+
+  testWidgets('adhan library - downloaded', (tester) async {
+    await _renderAdhanSettings(
+      tester,
+      AdhanLibrary.forTest(
+        sounds: _librarySounds,
+        downloaded: <String>{'lib:qassas'},
+        offlineForTest: true,
+      ),
+      'adhan_library_downloaded',
+      scrollBy: 120,
+    );
+  });
+
+  testWidgets('adhan library - unreachable', (tester) async {
+    await _renderAdhanSettings(
+      tester,
+      AdhanLibrary.forTest(
+        sounds: <AdhanSound>[],
+        state: AdhanLibraryState.failed,
+        error: libraryFailed,
+        offlineForTest: true,
+      ),
+      'adhan_library_offline',
+      scrollBy: 120,
     );
   });
 
