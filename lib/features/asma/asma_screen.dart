@@ -37,6 +37,11 @@ class AsmaName {
           ? 'من التفسير الميسر — مجمع الملك فهد'
           : 'من التفسير الميسر — مجمع الملك فهد، $page';
     }
+    if (tafsir == 'القحطاني') {
+      return page.isEmpty
+          ? 'من كتاب شرح أسماء الله الحسنى للشيخ سعيد بن علي بن وهف القحطاني.'
+          : 'من كتاب شرح أسماء الله الحسنى للشيخ سعيد بن علي بن وهف القحطاني، $page.';
+    }
     if (tafsir == 'القرطبي') {
       return 'من تفسير القرطبي، الآية $verse';
     }
@@ -69,6 +74,7 @@ class AsmaData {
     required this.url,
     required this.virtue,
     required this.names,
+    this.extra = '',
   });
 
   final String source;
@@ -77,6 +83,9 @@ class AsmaData {
   final String url;
   final String virtue;
   final List<AsmaName> names;
+
+  /// سطر إضافي لمصدر ثانٍ، لو فيه أسماء اتنقلت من كتاب تاني.
+  final String extra;
 
   static const String assetPath = 'assets/data/asma.json';
 
@@ -117,6 +126,7 @@ class AsmaData {
       url: decoded['url'] as String? ?? '',
       virtue: decoded['virtue'] as String? ?? '',
       names: names,
+      extra: decoded['extra'] as String? ?? '',
     );
   }
 }
@@ -207,7 +217,9 @@ class _AsmaScreenState extends State<AsmaScreen> {
             ],
             const SizedBox(height: 6),
             Text(
-              '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}',
+              data.extra.isEmpty
+                  ? '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}'
+                  : '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}\n${data.extra}',
               style: textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.7,
