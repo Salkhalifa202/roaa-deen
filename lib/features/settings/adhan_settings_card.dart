@@ -257,11 +257,14 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
     } else if (sound.isLocal) {
       subtitle = settings.adhanLocalLabel ?? S.adhanLocalNone;
     } else {
-      final String line = sound.shortLine ?? '';
+      // الاسم فوق فيه اسم الشيخ خلاص، فالسطر تحته بيقول البلد والمدة بس.
+      final String country = sound.country ?? '';
       final String duration = sound.durationSeconds > 0
-          ? ' · ${formatAudioTime(Duration(seconds: sound.durationSeconds))}'
+          ? formatAudioTime(Duration(seconds: sound.durationSeconds))
           : '';
-      subtitle = '$line$duration';
+      subtitle = <String>[country, duration]
+          .where((String part) => part.isNotEmpty)
+          .join(' · ');
     }
 
     return Column(
