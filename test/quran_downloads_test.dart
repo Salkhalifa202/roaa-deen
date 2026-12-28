@@ -65,7 +65,11 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 30));
 
+  /// بينتظر لحد ما التنزيل يفتح الاتصال فعلًا (start بتبدأ async).
   Future<StreamController<List<int>>> openStream({int? total}) async {
+    for (int i = 0; i < 200 && source.opens.isEmpty; i++) {
+      await settle();
+    }
     final StreamController<List<int>> controller =
         StreamController<List<int>>();
     source.opens.last.complete(
