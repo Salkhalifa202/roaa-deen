@@ -293,7 +293,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                 )
               else if (sound.remote)
                 IconButton(
-                  tooltip: downloaded ? S_libraryDelete : S_libraryDownload,
+                  tooltip: downloaded ? libraryDelete : libraryDownload,
                   onPressed: () async {
                     if (downloaded) {
                       await library.delete(sound);
@@ -475,7 +475,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                           child: Text(
-                            AdhanLibrary.instance.error ?? S_libraryFailed,
+                            AdhanLibrary.instance.error ?? libraryFailed,
                             style: textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.error,
                               height: 1.6,

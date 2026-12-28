@@ -27,11 +27,12 @@ class AdhanLibrary extends ChangeNotifier {
     AdhanLibraryState state = AdhanLibraryState.ready,
     String? error,
     Set<String> downloaded = const <String>{},
-  })  : _client = HttpClient(),
-        _state = state,
-        _error = error,
-        _sounds = sounds,
-        _downloaded = <String>{...downloaded};
+  }) : _client = HttpClient() {
+    _state = state;
+    _error = error;
+    _sounds = sounds;
+    _downloaded.addAll(downloaded);
+  }
 
   static const String indexUrl =
       'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/index.json';
@@ -102,7 +103,7 @@ class AdhanLibrary extends ChangeNotifier {
     } catch (_) {
       // فشل الشبكة أو فهرس مش مفهوم: بنقولها بصراحة ونفضل على المتنزّل.
       _state = AdhanLibraryState.failed;
-      _error = S_libraryFailed;
+      _error = libraryFailed;
       await _loadManifest();
     }
     notifyListeners();
@@ -154,12 +155,12 @@ class AdhanLibrary extends ChangeNotifier {
     final int? bytes = sound.bytes;
     final String? digest = sound.sha256;
     if (bytes == null || digest == null || sound.fileName.isEmpty) {
-      _downloadErrors[sound.id] = S_libraryBadEntry;
+      _downloadErrors[sound.id] = libraryBadEntry;
       notifyListeners();
       return false;
     }
     if (bytes > maxBytes) {
-      _downloadErrors[sound.id] = S_libraryTooBig;
+      _downloadErrors[sound.id] = libraryTooBig;
       notifyListeners();
       return false;
     }
@@ -198,7 +199,7 @@ class AdhanLibrary extends ChangeNotifier {
       if (size != bytes || actual != digest) {
         await part.delete();
         _progress.remove(sound.id);
-        _downloadErrors[sound.id] = S_libraryBadFile;
+        _downloadErrors[sound.id] = libraryBadFile;
         notifyListeners();
         return false;
       }
@@ -215,7 +216,7 @@ class AdhanLibrary extends ChangeNotifier {
       } catch (_) {}
       if (await part.exists()) await part.delete();
       _progress.remove(sound.id);
-      _downloadErrors[sound.id] = S_libraryDownloadFailed;
+      _downloadErrors[sound.id] = libraryDownloadFailed;
       notifyListeners();
       return false;
     }
@@ -254,12 +255,12 @@ class _Builder {
   List<int> takeBytes() => _bytes;
 }
 
-const String S_libraryFailed =
+const String libraryFailed =
     'مكتبة الأصوات مش متاحة دلوقتي — المتنزّل عندك ونغمة الجهاز شغالين.';
-const String S_libraryBadEntry = 'الإدخال في المكتبة ناقص، مش هينفع تنزّله.';
-const String S_libraryTooBig = 'الملف أكبر من الحد المسموح.';
-const String S_libraryBadFile = 'الملف اللي اتنزّل مش مطابق للفهرس — اترفض.';
-const String S_libraryDownloadFailed = 'التنزيل وقف — جرّب تاني.';
-const String S_libraryDownload = 'تنزيل التسجيل';
-const String S_libraryDelete = 'امسح التنزيل';
-const String S_libraryOrphan = 'مش في المكتبة دلوقتي — الملف عندك وشغّال.';
+const String libraryBadEntry = 'الإدخال في المكتبة ناقص، مش هينفع تنزّله.';
+const String libraryTooBig = 'الملف أكبر من الحد المسموح.';
+const String libraryBadFile = 'الملف اللي اتنزّل مش مطابق للفهرس — اترفض.';
+const String libraryDownloadFailed = 'التنزيل وقف — جرّب تاني.';
+const String libraryDownload = 'تنزيل التسجيل';
+const String libraryDelete = 'امسح التنزيل';
+const String libraryOrphan = 'مش في المكتبة دلوقتي — الملف عندك وشغّال.';
