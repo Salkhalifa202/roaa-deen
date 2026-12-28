@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// مدير التنزيل بيتجرّب بمصدر مزيّف: بنتحكّم في البايتات اللي بتوصل وفي
 /// وقتها، فالحالات (تقدّم / إلغاء / فشل / استكمال) كلها بتتأكد بدون شبكة.
 class _FakeSource implements QuranAudioSource {
-  _FakeSource({this.bytes, this.sha, this.totalOnOpen});
+  _FakeSource();
 
   int? bytes;
   String? sha;
