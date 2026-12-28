@@ -11,9 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// اختبارات المرحلة الثالثة: تعديل دقائق المسجد، التاريخ الهجري، جدول
 /// تنبيهات الأذان، وسطر المصدر الثابت.
 void main() {
+  setUpAll(() async {
+    await AppStorage.init();
+  });
+
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await AppStorage.init();
     SettingsController.instance.load();
   });
 

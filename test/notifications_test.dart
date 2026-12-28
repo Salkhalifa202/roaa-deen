@@ -18,6 +18,12 @@ void main() {
   final List<MethodCall> calls = <MethodCall>[];
   Map<String, Object?> statusResult = <String, Object?>{};
 
+  // AppStorage.init بتحطّ late final مرة واحدة للعملية كلها، فبتتنادى في
+  // setUpAll مش في كل setUp.
+  setUpAll(() async {
+    await AppStorage.init();
+  });
+
   setUp(() async {
     calls.clear();
     statusResult = <String, Object?>{
@@ -28,7 +34,6 @@ void main() {
       'sdk': 34,
     };
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await AppStorage.init();
     SettingsController.instance.load();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(NotificationBridge.channel,
