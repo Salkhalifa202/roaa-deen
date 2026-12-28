@@ -223,11 +223,11 @@ class _MihrabFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color gold = Theme.of(context).colorScheme.secondary;
     return SizedBox(
-      height: 300,
+      height: 330,
       child: CustomPaint(
         painter: _MihrabPainter(gold: gold),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 92, 28, 40),
+          padding: const EdgeInsets.fromLTRB(26, 104, 26, 46),
           child: child,
         ),
       ),
@@ -331,8 +331,8 @@ class _DuaCard extends StatelessWidget {
           textDirection: TextDirection.rtl,
           style: theme.textTheme.bodyMedium?.copyWith(
             fontFamily: 'Amiri',
-            fontSize: 17,
-            height: 2.1,
+            fontSize: 20,
+            height: 2.2,
             color: theme.colorScheme.onSurface,
           ),
         ),

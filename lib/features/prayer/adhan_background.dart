@@ -109,7 +109,7 @@ class _AdhanPainter extends CustomPainter {
 
   /// شريط زخرفي رفيع في الأعلى: سلسلة أقواس صغيرة.
   void _bandTop(Canvas canvas, Size size, Paint paint) {
-    final double y = size.height * 0.085;
+    final double y = size.height * 0.155;
     final double w = 34;
     final Path path = Path()..moveTo(0, y + w * 0.5);
     for (double x = 0; x < size.width + w; x += w) {
@@ -125,7 +125,7 @@ class _AdhanPainter extends CustomPainter {
 
   /// شريط سفلي: معينات صغيرة على خط.
   void _bandBottom(Canvas canvas, Size size, Paint paint) {
-    final double y = size.height * 0.90;
+    final double y = size.height * 0.925;
     canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     for (double x = 18; x < size.width; x += 44) {
       final Path diamond = Path()
