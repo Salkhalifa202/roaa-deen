@@ -1,0 +1,528 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/brand.dart';
+import '../../core/settings_controller.dart';
+import '../../core/strings.dart';
+import '../../core/tasbih_state.dart';
+import '../../data/adhkar_repository.dart';
+import '../../widgets/brand_mark.dart';
+import '../adhkar/adhkar_screen.dart';
+import '../prayer/next_prayer_card.dart';
+import '../prayer/prayer_service.dart';
+import '../prayer/prayer_times_screen.dart';
+import '../tasbih/tasbih_screen.dart';
+import 'home_shell.dart';
+
+/// الشاشة الرئيسية بأقسامها الأربعة:
+/// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
+/// 2) المسبحة الإلكترونية
+/// 3) الأذكار اليومية (صباح / مساء / نوم)
+/// 4) قصص رُؤى الدينية على يوتيوب
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, this.repository});
+
+  /// يُمرَّر في الاختبارات فقط؛ التطبيق بيستخدم المستودع الافتراضي.
+  final AdhkarRepository? repository;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late final AdhkarRepository _repository =
+      widget.repository ?? AdhkarRepository();
+  final DateTime _now = DateTime.now();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final hour = _now.hour;
+    final greeting = hour >= 5 && hour < 18 ? S.greetingMorning : S.greetingEvening;
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const BrandMark(size: 44),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    Brand.appNameAr,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    Brand.tagline,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: S.settingsTitle,
+                onPressed: () => HomeShell.of(context)?.openTab(3),
+                icon: const Icon(Icons.settings_outlined),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                greeting,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  formatDateArabic(_now),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // 1) الصلاة القادمة
+          NextPrayerCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PrayerTimesScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _TodayTimesRow(now: _now),
+
+          const SizedBox(height: 22),
+          // 2) المسبحة
+          _SectionHeader(
+            title: S.sectionTasbih,
+            action: S.openFull,
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TasbihScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const _TasbihQuickCard(),
+
+          const SizedBox(height: 22),
+          // 3) الأذكار اليومية
+          _SectionHeader(
+            title: S.sectionAdhkar,
+            action: 'الكل',
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AdhkarScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _AdhkarCard(
+            repository: _repository,
+            now: _now,
+            onOpen: (period) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AdhkarScreen(initialCategoryId: period),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+          // 4) قصص رُؤى
+          const _StoriesCard(),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    this.action,
+    this.onAction,
+  });
+
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: <Widget>[
+        Text(
+          title,
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const Spacer(),
+        if (action != null)
+          TextButton(
+            onPressed: onAction,
+            child: Text(action!),
+          ),
+      ],
+    );
+  }
+}
+
+/// شريط مواقيت اليوم الخمسة داخل قسم الصلاة.
+class _TodayTimesRow extends StatelessWidget {
+  const _TodayTimesRow({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final settings = SettingsController.instance;
+    final day = PrayerService.dayFor(
+      location: PrayerService.savedOrDefault(),
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+    );
+    final next = PrayerService.next(
+      location: PrayerService.savedOrDefault(),
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+      now: now,
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        child: Row(
+          children: <Widget>[
+            for (final slot in day.slots)
+              Expanded(
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      slot.name,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: next.slot.time == slot.time
+                            ? theme.colorScheme.secondary
+                            : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: next.slot.time == slot.time
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      formatClock(slot.time),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: next.slot.time == slot.time
+                            ? theme.colorScheme.secondary
+                            : theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مسبحة سريعة على الشاشة الرئيسية: اضغط الكارت نفسه للعد.
+class _TasbihQuickCard extends StatelessWidget {
+  const _TasbihQuickCard();
+
+  Future<void> _tap() async {
+    await HapticFeedback.lightImpact();
+    await TasbihState.increment();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: _tap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.secondary.withValues(alpha: 0.10),
+                  border: Border.all(
+                    color: theme.colorScheme.secondary.withValues(alpha: 0.35),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: TasbihState.count,
+                  builder: (context, value, _) => Text(
+                    '$value',
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ValueListenableBuilder<int>(
+                      valueListenable: TasbihState.phraseIndex,
+                      builder: (context, index, _) => Text(
+                        S.tasbihPhrases[
+                            index.clamp(0, S.tasbihPhrases.length - 1)],
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontFamily: 'Amiri',
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      S.tasbihHint,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.touch_app_rounded,
+                color: theme.colorScheme.secondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الأذكار اليومية: صباح / مساء / نوم مع نسبة الإنجاز.
+class _AdhkarCard extends StatelessWidget {
+  const _AdhkarCard({
+    required this.repository,
+    required this.now,
+    required this.onOpen,
+  });
+
+  final AdhkarRepository repository;
+  final DateTime now;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: repository.load(),
+      builder: (context, snapshot) {
+        final book = snapshot.data;
+        if (book == null) {
+          return const Card(
+            child: SizedBox(
+              height: 96,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+        return Card(
+          child: Column(
+            children: <Widget>[
+              for (var i = 0; i < book.categories.length; i++)
+                _AdhkarRow(
+                  title: book.categories[i].title,
+                  done: repository.doneCount(
+                    book.categories[i],
+                    book.categories[i].id,
+                    now,
+                  ),
+                  total: book.categories[i].items.length,
+                  showDivider: i < book.categories.length - 1,
+                  onTap: () => onOpen(book.categories[i].id),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AdhkarRow extends StatelessWidget {
+  const _AdhkarRow({
+    required this.title,
+    required this.done,
+    required this.total,
+    required this.showDivider,
+    required this.onTap,
+  });
+
+  final String title;
+  final int done;
+  final int total;
+  final bool showDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          border: showDivider
+              ? Border(
+                  bottom: BorderSide(color: theme.dividerColor, width: 0.6),
+                )
+              : null,
+        ),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              done >= total
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 18,
+              color: done >= total
+                  ? theme.colorScheme.secondary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              '$done من $total',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.chevron_left_rounded,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// بطاقة «قصص رُؤى الدينية» — تفتح قناة يوتيوب.
+class _StoriesCard extends StatelessWidget {
+  const _StoriesCard();
+
+  Future<void> _open() async {
+    final uri = Uri.parse(Brand.youtubeUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: _open,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: theme.colorScheme.secondary.withValues(alpha: 0.45),
+            ),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: <Color>[
+                theme.colorScheme.secondary.withValues(alpha: 0.16),
+                theme.colorScheme.surface,
+              ],
+            ),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.secondary,
+                ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  color: theme.colorScheme.onSecondary,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      Brand.storiesTitle,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      Brand.storiesSubtitle,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 18,
+                color: theme.colorScheme.secondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

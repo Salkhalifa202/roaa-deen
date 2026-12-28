@@ -1,0 +1,58 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// تخزين محلي بسيط فوق SharedPreferences.
+class AppStorage {
+  const AppStorage._();
+
+  static late final SharedPreferences _prefs;
+
+  static Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
+  }
+
+  static SharedPreferences get prefs => _prefs;
+
+  static int getInt(String key, [int fallback = 0]) =>
+      _prefs.getInt(key) ?? fallback;
+
+  static Future<void> setInt(String key, int value) => _prefs.setInt(key, value);
+
+  static String? getString(String key) => _prefs.getString(key);
+
+  static Future<void> setString(String key, String value) =>
+      _prefs.setString(key, value);
+
+  static double? getDouble(String key) => _prefs.getDouble(key);
+
+  static Future<void> setDouble(String key, double value) =>
+      _prefs.setDouble(key, value);
+
+  static bool getBool(String key, [bool fallback = false]) =>
+      _prefs.getBool(key) ?? fallback;
+
+  static Future<void> setBool(String key, bool value) =>
+      _prefs.setBool(key, value);
+
+  static Future<void> remove(String key) => _prefs.remove(key);
+}
+
+/// مفاتيح التخزين في مكان واحد.
+class K {
+  const K._();
+
+  static const tasbihCount = 'tasbih.count';
+  static const tasbihTarget = 'tasbih.target';
+  static const tasbihPhrase = 'tasbih.phrase';
+
+  static const themeMode = 'settings.themeMode';
+  static const methodKey = 'settings.methodKey';
+  static const hanafi = 'settings.hanafi';
+
+  static const locLat = 'location.lat';
+  static const locLng = 'location.lng';
+  static const locLabel = 'location.label';
+  static const locFallback = 'location.isFallback';
+
+  static String dhikrCount(String period, String id, String day) =>
+      'adhkar.$period.$id.$day';
+}

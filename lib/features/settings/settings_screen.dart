@@ -1,0 +1,228 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/brand.dart';
+import '../../core/settings_controller.dart';
+import '../../core/strings.dart';
+import '../../widgets/brand_mark.dart';
+import '../prayer/prayer_methods.dart';
+import '../prayer/prayer_service.dart';
+
+/// الإعدادات: المظهر، طريقة الحساب، مذهب العصر، والموقع.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final settings = SettingsController.instance;
+
+    return AnimatedBuilder(
+      animation: settings,
+      builder: (context, _) {
+        return SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: <Widget>[
+              Text(
+                S.settingsTitle,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.appearance),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SegmentedButton<ThemeMode>(
+                    segments: const <ButtonSegment<ThemeMode>>[
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.system,
+                        label: Text(S.themeSystem),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.light,
+                        label: Text(S.themeLight),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.dark,
+                        label: Text(S.themeDark),
+                      ),
+                    ],
+                    selected: <ThemeMode>{settings.themeMode},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (value) =>
+                        settings.setThemeMode(value.first),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.calculation),
+              Card(
+                child: Column(
+                  children: <Widget>[
+                    ListTile(
+                      title: Text(
+                        prayerMethodByKey(settings.methodKey).label,
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: const Text(S.method),
+                      trailing: const Icon(Icons.chevron_left_rounded),
+                      onTap: () => _pickMethod(context, settings),
+                    ),
+                    Divider(height: 1, color: theme.dividerColor),
+                    SwitchListTile(
+                      title: Text(S.asrMadhab),
+                      subtitle: Text(
+                        settings.hanafi ? S.madhabHanafi : S.madhabShafi,
+                      ),
+                      value: settings.hanafi,
+                      onChanged: settings.setHanafi,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.locationSection),
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.place_outlined,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  title: Text(
+                    settings.locationLabel ?? PrayerLocation.cairo.label,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    settings.hasLocation
+                        ? '${settings.latitude!.toStringAsFixed(3)}, '
+                            '${settings.longitude!.toStringAsFixed(3)}\n'
+                            '${S.locationHint}'
+                        : S.locationHint,
+                    style: textTheme.labelSmall?.copyWith(height: 1.6),
+                  ),
+                  isThreeLine: settings.hasLocation,
+                  trailing: TextButton(
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      messenger.showSnackBar(
+                        const SnackBar(content: Text(S.locating)),
+                      );
+                      await PrayerService.locate();
+                      if (!context.mounted) return;
+                      messenger
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              SettingsController.instance.locationLabel ??
+                                  S.locationDefault,
+                            ),
+                          ),
+                        );
+                    },
+                    child: const Text(S.updateLocation),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _SectionTitle(S.about),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: <Widget>[
+                      const BrandMark(size: 42),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              '${Brand.appNameAr} · ${Brand.appNameEn}',
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${S.version} 1.0.0 (MVP) · ${Brand.packageId}',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              S.brandNote,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickMethod(
+    BuildContext context,
+    SettingsController settings,
+  ) async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text(S.calculation),
+        children: <Widget>[
+          for (final method in prayerMethods)
+            ListTile(
+              title: Text(method.label),
+              trailing: method.key == settings.methodKey
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: Theme.of(context).colorScheme.secondary,
+                    )
+                  : null,
+              onTap: () => Navigator.of(context).pop(method.key),
+            ),
+        ],
+      ),
+    );
+    if (selected != null) {
+      await settings.setMethodKey(selected);
+    }
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(right: 4, bottom: 8),
+      child: Text(
+        text,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}

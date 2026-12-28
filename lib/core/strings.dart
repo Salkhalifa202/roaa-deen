@@ -1,0 +1,93 @@
+/// نصوص التطبيق في مكان واحد (عربي فقط في هذه النسخة).
+class S {
+  const S._();
+
+  static const appTitle = 'رُؤى';
+
+  // التنقل
+  static const navHome = 'الرئيسية';
+  static const navTasbih = 'المسبحة';
+  static const navAdhkar = 'الأذكار';
+  static const navPrayer = 'المواقيت';
+  static const navSettings = 'الإعدادات';
+  static const navQuran = 'القرآن';
+  static const navQibla = 'القبلة';
+  static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — المرحلة الجاية.';
+  static const qiblaComingSoon = 'بوصلة القبلة باتجاه الكعبة من موقعك — المرحلة الجاية.';
+
+  // الرئيسية
+  static const greetingMorning = 'صباح الخير';
+  static const greetingEvening = 'مساء الخير';
+  static const nextPrayer = 'الصلاة القادمة';
+  static const remaining = 'متبقي';
+  static const quickActions = 'اختصارات';
+  static const openTasbih = 'المسبحة';
+  static const openMorningAdhkar = 'أذكار الصباح';
+  static const openEveningAdhkar = 'أذكار المساء';
+  static const locationDefault = 'الموقع الافتراضي';
+  static const enableLocation = 'تحديد موقعي';
+  static const prayerTimesToday = 'مواقيت اليوم';
+  static const sectionTasbih = 'المسبحة الإلكترونية';
+  static const sectionAdhkar = 'الأذكار اليومية';
+  static const openFull = 'فتح';
+  static const sleepTitle = 'أذكار النوم';
+
+  // المسبحة
+  static const tasbihHint = 'اضغط للعد';
+  static const tasbihTarget = 'الهدف';
+  static const tasbihReset = 'تصفير';
+  static const tasbihSaved = 'آخر رقم محفوظ';
+  static const tasbihDone = 'تم الهدف';
+  static const tasbihFree = 'بلا هدف';
+  static const tasbihPhrases = ['سبحان الله', 'الحمد لله', 'الله أكبر', 'لا إله إلا الله'];
+
+  // الأذكار
+  static const adhkarTitle = 'الأذكار';
+  static const adhkarSampleNotice =
+      'عينة مبدئية من «حصن المسلم» — المحتوى الكامل يُستبدل من ملف البيانات.';
+  static const adhkarRepeat = 'التكرار';
+  static const adhkarCounted = 'تم';
+  static const adhkarDone = 'تمّ الذكر';
+  static const adhkarTapToCount = 'اضغط للعد';
+  static const adhkarSource = 'المصدر';
+  static const adhkarReset = 'إعادة';
+
+  // المواقيت
+  static const prayerTitle = 'مواقيت الصلاة';
+  static const fajr = 'الفجر';
+  static const sunrise = 'الشروق';
+  static const dhuhr = 'الظهر';
+  static const asr = 'العصر';
+  static const maghrib = 'المغرب';
+  static const isha = 'العشاء';
+  static const method = 'طريقة الحساب';
+  static const location = 'الموقع';
+  static const refresh = 'تحديث';
+  static const locating = 'جاري تحديد الموقع…';
+  static const locationDenied =
+      'الموقع غير متاح — المواقيت محسوبة على القاهرة. فعّل الموقع من الإعدادات أو من إعدادات النظام.';
+  static const prayerNow = 'الآن';
+  static const nextPrayerIn = 'بعد';
+
+  // الإعدادات
+  static const settingsTitle = 'الإعدادات';
+  static const appearance = 'المظهر';
+  static const themeSystem = 'حسب النظام';
+  static const themeLight = 'فاتح';
+  static const themeDark = 'داكن';
+  static const calculation = 'طريقة حساب المواقيت';
+  static const asrMadhab = 'مذهب العصر';
+  static const madhabShafi = 'الشافعي (الجمهور)';
+  static const madhabHanafi = 'الحنفي';
+  static const locationSection = 'الموقع';
+  static const updateLocation = 'تحديث الموقع';
+  static const about = 'عن التطبيق';
+  static const version = 'الإصدار';
+  static const brandNote = 'هوية التطبيق: علامة ROAA';
+  static const locationHint = 'يُستخدم الموقع لحساب المواقيت فقط، ولا يُرسل لأي جهة.';
+
+  // عام
+  static const ok = 'حسنًا';
+  static const cancel = 'إلغاء';
+  static const retry = 'إعادة المحاولة';
+}
