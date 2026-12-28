@@ -314,4 +314,11 @@ class S {
   static const quranCancelDownload = 'إلغاء التنزيل';
   static const quranCreditsTitle = 'مصادر التلاوات وحقوقها';
   static const quranCreditsButton = 'المصادر والحقوق';
+
+  // التفسير
+  static const tafsirTitle = 'تفسير الآية';
+  static const tafsirEmpty = 'لا يوجد نص لهذه الآية في هذا التفسير.';
+  static const tafsirFailed =
+      'تعذّر جلب التفسير الآن — تحقّق من الاتصال ثم أعد المحاولة.';
+  static const ayahMarkAction = 'حفظ علامة القراءة';
 }

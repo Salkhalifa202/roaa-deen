@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'quran_repository.dart';
+import 'tafsir_sheet.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
 class SurahReaderScreen extends StatefulWidget {
@@ -50,6 +51,51 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         .clamp(0.0, 1.0);
     final target = _scroll.position.maxScrollExtent * ratio;
     _scroll.jumpTo(target);
+  }
+
+  /// الضغط على آية: تفسيرها أو حفظ علامة القراءة.
+  Future<void> _ayahActions(Ayah ayah) async {
+    final String? action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: const Text(S.tafsirTitle),
+              onTap: () => Navigator.of(context).pop('tafsir'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.bookmark_add_outlined),
+              title: const Text(S.ayahMarkAction),
+              onTap: () => Navigator.of(context).pop('mark'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'tafsir') {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (BuildContext context) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.82,
+          ),
+          child: TafsirSheet(
+            surah: widget.surahIndex + 1,
+            ayah: ayah.number,
+            surahName: widget.repository.surah(widget.surahIndex)?.name ?? '',
+          ),
+        ),
+      );
+    } else if (action == 'mark') {
+      await _mark(ayah);
+    }
   }
 
   Future<void> _mark(Ayah ayah) async {
@@ -155,7 +201,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             }
             final ayah = surah.ayahs[index - 1];
             return InkWell(
-              onTap: () => _mark(ayah),
+              onTap: () => _ayahActions(ayah),
               borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),

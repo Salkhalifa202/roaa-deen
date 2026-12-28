@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/quran/tafsir.dart';
+import 'package:deen/features/quran/tafsir_sheet.dart';
 
 import 'package:deen/core/settings_controller.dart';
 import 'package:deen/data/adhkar_repository.dart';
@@ -948,4 +950,43 @@ Future<void> _renderFixed(
     matchesGoldenFile(name),
   );
 
+
+  testWidgets('tafsir sheet - muyassar', (tester) async {
+    // نص التفسير الميسر لآية الكرسي كما يرجعه Quran.com (مقتطف).
+    final TafsirRepository repository = TafsirRepository.forTest(
+      <String, String>{'16_2_255': 'الله الذي لا يستحق الألوهية والعبودية إلا هو، الحيُّ الذي له جميع معاني الحياة الكاملة كما يليق بجلاله، القائم على كل شيء، لا تأخذه سِنَة أي: نعاس، ولا نوم، كل ما في السماوات وما في الأرض ملك له، ولا يتجاسر أحد أن يشفع عنده إلا بإذنه، محيط علمه بجميع الكائنات ماضيها وحاضرها ومستقبلها، يعلم ما بين أيدي الخلائق من الأمور المستقبلة، وما خلفهم من الأمور الماضية، ولا يَطَّلعُ أحد من الخلق على شيء من علمه إلا بما أعلمه الل'},
+    );
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: TafsirSheet(
+          surah: 2,
+          ayah: 255,
+          surahName: 'البقرة',
+          repository: repository,
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tafsir_sheet',
+    );
+  });
+
+  testWidgets('tafsir sheet - no text in this edition', (tester) async {
+    final TafsirRepository repository = TafsirRepository.forTest(
+      <String, String>{},
+    );
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: TafsirSheet(
+          surah: 2,
+          ayah: 255,
+          surahName: 'البقرة',
+          repository: repository,
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tafsir_sheet_empty',
+    );
+  });
 }
