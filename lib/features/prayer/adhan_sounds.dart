@@ -67,13 +67,12 @@ const List<AdhanSound> adhanSounds = <AdhanSound>[
   localSound,
   AdhanSound(
     id: 'qassas',
-    name: 'أذان المغرب — المسجد النبوي',
+    name: 'أذان الشيخ محمد مروان قصاص',
     muezzin: 'محمد بن مروان قصاص',
     shortLine: 'السعودية · الشيخ محمد مروان قصاص',
     asset: 'assets/audio/adhan_qassas.m4a',
     durationSeconds: 246,
-    credit: 'محمد بن مروان قصاص — أذان المغرب من رحاب المسجد النبوي، '
-        'الملف قدّمه مالك التطبيق',
+    credit: 'محمد بن مروان قصاص — الملف قدّمه مالك التطبيق',
     licence: 'لا رخصة من الناشر — مضمّن بقرار ومسؤولية مالك التطبيق',
     sourceUrl: 'https://youtu.be/MzkQR4_QiZY',
   ),
