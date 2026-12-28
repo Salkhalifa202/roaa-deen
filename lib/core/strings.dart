@@ -181,7 +181,7 @@ class S {
   static const adhanSubtitle = 'إشعار بصوت عند دخول وقت كل صلاة';
   static const adhanPerPrayer = 'الصلوات اللي عايز تتنبّه لها';
   static const adhanSoundTitle = 'صوت التنبيه';
-  static const adhanSoundSubtitle = 'بيستخدم نغمة المنبه في الجهاز';
+  static const adhanSoundSubtitle = 'لو قفلته، الإشعار ييجي من غير صوت';
   static const adhanStatusTitle = 'حالة التنبيه على الجهاز';
   static const adhanPermNotifications = 'إشعارات التطبيق';
   static const adhanPermExact = 'المنبهات الدقيقة';

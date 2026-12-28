@@ -634,6 +634,70 @@ void main() {
       name: 'quran_index_player',
     );
   });
+  testWidgets('adhan settings - early reminder', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NotificationBridge.channel,
+            (MethodCall call) async {
+      if (call.method == 'status') {
+        return <String, Object?>{
+          'supported': true,
+          'notifications': true,
+          'exactAlarms': true,
+          'battery': false,
+          'sdk': 34,
+        };
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(NotificationBridge.channel, null);
+    });
+
+    await SettingsController.instance.setAdhanEnabled(true);
+    await SettingsController.instance.setAdhanEarlyEnabled(true);
+    addTearDown(() async {
+      await SettingsController.instance.setAdhanEnabled(false);
+      await SettingsController.instance.setAdhanEarlyEnabled(false);
+    });
+
+    tester.view.physicalSize = _physical;
+    tester.view.devicePixelRatio = _dpr;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+        child: _app(
+          home: const Scaffold(
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 28),
+                child: AdhanSettingsCard(),
+              ),
+            ),
+          ),
+          brightness: Brightness.light,
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // بننزل للجزء اللي فيه التنبيه المبكر وصف العشاء.
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -620),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/adhan_settings_early.png'),
+    );
+  });
+
 }
 
 /// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
@@ -663,4 +727,5 @@ Future<void> _renderFixed(
     find.byType(widget.runtimeType),
     matchesGoldenFile(name),
   );
+
 }
