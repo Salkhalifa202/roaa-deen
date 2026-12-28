@@ -380,11 +380,11 @@ class _QuranScreenState extends State<QuranScreen> {
           const Icon(Icons.download_rounded, size: 26),
           if (count > 0)
             PositionedDirectional(
-              top: -1,
-              start: -1,
+              top: 0,
+              start: -2,
               child: Container(
-                constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
-                padding: const EdgeInsets.symmetric(horizontal: 3),
+                constraints: const BoxConstraints(minWidth: 13, minHeight: 13),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.secondary,
@@ -397,7 +397,7 @@ class _QuranScreenState extends State<QuranScreen> {
                 child: Text(
                   '$count',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 8.5,
                     height: 1.0,
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onSecondary,
