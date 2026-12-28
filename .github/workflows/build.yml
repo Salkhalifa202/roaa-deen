@@ -11,6 +11,11 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # المواقيت في الصور بتتحسب بالتوقيت المحلي للعملية (adhan بيرجّع toLocal)،
+    # فلازم التوقيت يبقى ثابت وإلا الصور تتغيّر مع توقيت الـrunner.
+    # القاهرة = توقيت مستخدم التطبيق، والصور القديمة اتولدت بيه.
+    env:
+      TZ: Africa/Cairo
     steps:
       - uses: actions/checkout@v4
 
