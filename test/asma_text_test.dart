@@ -21,13 +21,31 @@ String _norm(String s) {
   return out.toString();
 }
 
+bool _isArabicLetter(int c) =>
+    (c >= 0x0621 && c <= 0x064A) || c == 0x0671;
+
+int _indexOfWord(String haystack, String needle) {
+  int from = 0;
+  while (true) {
+    final int at = haystack.indexOf(needle, from);
+    if (at < 0) return -1;
+    final int after = at + needle.length;
+    final bool okBefore = at == 0 || !_isArabicLetter(haystack.codeUnitAt(at - 1));
+    final bool okAfter = after >= haystack.length || !_isArabicLetter(haystack.codeUnitAt(after));
+    if (okBefore && okAfter) return at;
+    from = at + 1;
+  }
+}
+
 String? _firstMentioned(String text, List<String> names, Set<String> exclude) {
   final String head = _norm(text.length > 90 ? text.substring(0, 90) : text);
   String? best;
   int bestAt = 1 << 30;
   for (final String n in names) {
     if (exclude.contains(n)) continue;
-    final int at = head.indexOf(_norm(n));
+    // حدود الكلمة مهمة: «العظيمة» فيها «العظيم»، ومن غير الحدود الاختبار
+    // بيفشل على بطاقات سليمة.
+    final int at = _indexOfWord(head, _norm(n));
     if (at >= 0 && at < bestAt) {
       bestAt = at;
       best = n;
