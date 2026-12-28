@@ -15,12 +15,16 @@ class AsmaName {
     required this.pageFrom,
     required this.pageTo,
     this.related = '',
+    this.verse = '',
   });
 
   final String name;
 
   /// أسماء ذكرها المؤلّف مع الاسم في نفس العنوان (مثل «الواحد الأحد»).
   final String related;
+
+  /// الآية اللي اتنقل منها الشرح، زي «57:3»، لو الشرح من تفسير آية.
+  final String verse;
   final String text;
   final String pageFrom;
   final String pageTo;
@@ -78,6 +82,7 @@ class AsmaData {
             pageFrom: (item['page_from'] as String? ?? '').trim(),
             pageTo: (item['page_to'] as String? ?? '').trim(),
             related: (item['related'] as String? ?? '').trim(),
+            verse: (item['verse'] as String? ?? '').trim(),
           ),
         );
       }
@@ -325,14 +330,28 @@ class AsmaDetailSheet extends StatelessWidget {
             const SizedBox(height: 12),
             Flexible(
               child: SingleChildScrollView(
-                child: Text(
-                  name.hasText ? name.text : S.asmaNoText,
-                  style: TextStyle(
-                    fontFamily: AppTheme.uiFont,
-                    fontSize: 14,
-                    height: 1.95,
-                    color: theme.colorScheme.onSurface,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      name.hasText ? name.text : S.asmaNoText,
+                      style: TextStyle(
+                        fontFamily: AppTheme.uiFont,
+                        fontSize: 14,
+                        height: 1.95,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    if (name.verse.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Text(
+                        S.asmaVerse(name.verse),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.secondary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),

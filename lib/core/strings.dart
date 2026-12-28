@@ -333,6 +333,9 @@ class S {
       : 'من كلام الشيخ عبد الرحمن السعدي، نقله عبيد العبيد في تفسير أسماء الله الحسنى، $page.';
   static const asmaOpen = 'أسماء الله الحسنى';
 
+  /// الآية اللي منها الشرح، زي «57:3».
+  static String asmaVerse(String key) => 'الآية $key';
+
   // الرقية الشرعية
   static const ruqyaTitle = 'الرقية الشرعية';
   static const ruqyaSubtitle =
