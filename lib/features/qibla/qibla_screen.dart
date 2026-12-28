@@ -202,7 +202,11 @@ class QiblaView extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+            // حالة الدقة الأول، والشرح بعدها — عشان الشرح يجاوب سؤال
+            // المستخدم بدل ما يجيله قبل ما يعرف الحالة.
+            Center(child: _AccuracyChip(quality: state.quality)),
+            const SizedBox(height: 12),
             Center(
               child: _FacingLine(
                 state: state,
@@ -212,7 +216,8 @@ class QiblaView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          Center(child: _AccuracyChip(quality: state.quality)),
+          if (!state.hasReading)
+            Center(child: _AccuracyChip(quality: state.quality)),
           const SizedBox(height: 18),
           _GuideCard(
             declination: state.declination,
@@ -264,9 +269,9 @@ class _FacingLine extends StatelessWidget {
       return Text(
         S.qiblaNeedBetterReading,
         textAlign: TextAlign.center,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          height: 1.7,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.82),
+          height: 1.8,
         ),
       );
     }
