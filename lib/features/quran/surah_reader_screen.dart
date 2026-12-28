@@ -89,7 +89,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           child: TafsirSheet(
             surah: widget.surahIndex + 1,
             ayah: ayah.number,
-            surahName: widget.repository.surah(widget.surahIndex)?.name ?? '',
+            surahName:
+                widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
           ),
         ),
       );
