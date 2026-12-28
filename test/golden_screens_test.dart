@@ -887,6 +887,23 @@ void main() {
     );
   });
 
+  testWidgets('adhan library - unreachable with a download', (tester) async {
+    // الفهرس مش متاح، لكن فيه تسجيل متنزّل: لازم يفضل في القايمة ويشتغل.
+    await _renderAdhanSettings(
+      tester,
+      AdhanLibrary.forTest(
+        sounds: <AdhanSound>[],
+        manifestSounds: <AdhanSound>[_librarySounds.first],
+        downloaded: <String>{'lib:qassas'},
+        state: AdhanLibraryState.failed,
+        error: libraryFailed,
+        offlineForTest: true,
+      ),
+      'adhan_library_offline_downloaded',
+      scrollBy: 120,
+    );
+  });
+
   testWidgets('adhan library - unreachable', (tester) async {
     await _renderAdhanSettings(
       tester,

@@ -34,6 +34,9 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
   /// الملف المختار من الجهاز بقى مش مقروء — بنقوله هنا قبل وقت الأذان.
   bool _localMissing = false;
 
+  /// آخر تسجيل اتمسح وكانت صلوات بتستخدمه: بنقول أنها رجعت لنغمة الجهاز.
+  String? _deletedNote;
+
   @override
   void initState() {
     super.initState();
@@ -262,9 +265,11 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
       final String duration = sound.durationSeconds > 0
           ? formatAudioTime(Duration(seconds: sound.durationSeconds))
           : '';
-      subtitle = <String>[country, duration]
+      final String line = <String>[country, duration]
           .where((String part) => part.isNotEmpty)
           .join(' · ');
+      // اللي اختفى من الفهرس بيفضل معروض، بس بيتقال إنه مش في المكتبة.
+      subtitle = library.isOrphan(sound) ? '$line · $libraryOrphan' : line;
     }
 
     return Column(
@@ -321,10 +326,24 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                   visualDensity: VisualDensity.compact,
                   onPressed: () async {
                     if (downloaded) {
+                      final List<String> moved = <String>[];
+                      for (final String prayer in _prayerOrder) {
+                        if (settings.adhanSoundIdFor(prayer) == sound.id) {
+                          await settings.setAdhanSoundFor(prayer, deviceTone.id);
+                          moved.add(_prayerName(prayer));
+                        }
+                      }
                       await library.delete(sound);
-                    } else {
-                      await library.download(sound);
+                      if (mounted) {
+                        setState(() {
+                          _deletedNote = moved.isEmpty
+                              ? null
+                              : '${S.adhanSoundDeletedMoved} ${moved.join('، ')}';
+                        });
+                      }
+                      return;
                     }
+                    await library.download(sound);
                     if (mounted) setState(() {});
                   },
                   icon: Icon(
@@ -522,6 +541,17 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                         ),
                       for (final AdhanSound sound in adhanSounds)
                         _soundRow(context, settings, sound),
+                      if (_deletedNote != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Text(
+                            _deletedNote!,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              height: 1.6,
+                            ),
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(

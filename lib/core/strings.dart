@@ -210,6 +210,10 @@ class S {
   static const adhanSoundPick = 'صوت الأذان';
   static const adhanSoundPreview = 'تجربة الصوت';
   static const adhanSoundDeviceNote = 'نغمة المنبه في الجهاز — مفيش ملف صوت مضمّن';
+  /// بيتقال لحظة مسح تسجيل كانت صلوات بتستخدمه.
+  static const adhanSoundDeletedMoved =
+      'مسحت التسجيل، والصلوات دي رجعت لنغمة الجهاز:';
+
   static const adhanSoundFullNote =
       'التسجيل الكامل بيتشغّل في خدمة تشغيل في الخلفية عشان يكمّل لآخره حتى لو '
       'الشاشة مقفولة، والإشعار فيه زرار إيقاف. لو الموبايل على السايلنت أو '

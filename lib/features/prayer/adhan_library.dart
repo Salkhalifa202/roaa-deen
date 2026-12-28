@@ -27,6 +27,7 @@ class AdhanLibrary extends ChangeNotifier {
     AdhanLibraryState state = AdhanLibraryState.ready,
     String? error,
     Set<String> downloaded = const <String>{},
+    List<AdhanSound> manifestSounds = const <AdhanSound>[],
     bool offlineForTest = false,
   }) : _client = HttpClient() {
     _offlineForTest = offlineForTest;
@@ -34,6 +35,9 @@ class AdhanLibrary extends ChangeNotifier {
     _error = error;
     _sounds = sounds;
     _downloaded.addAll(downloaded);
+    for (final AdhanSound sound in manifestSounds) {
+      _manifest[sound.id] = sound;
+    }
   }
 
   static const String indexUrl =
@@ -51,6 +55,9 @@ class AdhanLibrary extends ChangeNotifier {
   String? _error;
   List<AdhanSound> _sounds = <AdhanSound>[];
   final Set<String> _downloaded = <String>{};
+
+  /// اللي في المانيفست: كل تسجيل متنزّل، سواء كان لسه في الفهرس أو اختفى.
+  final Map<String, AdhanSound> _manifest = <String, AdhanSound>{};
   final Map<String, double> _progress = <String, double>{};
   final Map<String, String> _downloadErrors = <String, String>{};
   Directory? _dir;
@@ -60,7 +67,20 @@ class AdhanLibrary extends ChangeNotifier {
   List<AdhanSound> get sounds => List<AdhanSound>.unmodifiable(_sounds);
 
   /// اللي متنزّل واختفى من الفهرس: بيفضل شغّال، وبيتعرض إنه مش في المكتبة.
-  List<AdhanSound> get orphaned => _sounds.where((_) => false).toList();
+  List<AdhanSound> get orphaned {
+    final Set<String> ids =
+        _sounds.map((AdhanSound sound) => sound.id).toSet();
+    return _manifest.values
+        .where((AdhanSound sound) => !ids.contains(sound.id))
+        .toList();
+  }
+
+  /// إدخال متنزّل مش موجود في الفهرس الحالي. لو الفهرس نفسه مش متاح،
+  /// ده مش «اختفى» — ده فهرس مش متاح، والصف بيفضل زي ما هو.
+  bool isOrphan(AdhanSound sound) =>
+      _state == AdhanLibraryState.ready &&
+      _downloaded.contains(sound.id) &&
+      !_sounds.any((AdhanSound other) => other.id == sound.id);
 
   bool isDownloaded(AdhanSound sound) => _downloaded.contains(sound.id);
   double? progressOf(AdhanSound sound) => _progress[sound.id];
@@ -71,6 +91,8 @@ class AdhanLibrary extends ChangeNotifier {
         deviceTone,
         localSound,
         ..._sounds,
+        // اللي متنزّل واختفى من الفهرس بيفضل في القايمة: الملف على الجهاز.
+        ...orphaned,
       ];
 
   Future<Directory> _storage() async {
@@ -125,6 +147,7 @@ class AdhanLibrary extends ChangeNotifier {
 
   Future<void> _loadManifest() async {
     _downloaded.clear();
+    _manifest.clear();
     try {
       final Directory dir = await _storage();
       final File manifest = _manifestFile(dir);
@@ -135,7 +158,10 @@ class AdhanLibrary extends ChangeNotifier {
         final AdhanSound? sound = AdhanSound.fromLibrary(item);
         if (sound == null) continue;
         final File file = File('${dir.path}/${sound.fileName}');
-        if (await file.exists()) _downloaded.add(sound.id);
+        if (await file.exists()) {
+          _downloaded.add(sound.id);
+          _manifest[sound.id] = sound;
+        }
       }
     } catch (_) {
       // مانيفست تالف: بنتجاهله، والملفات نفسها مش بتتمسح.
@@ -145,9 +171,13 @@ class AdhanLibrary extends ChangeNotifier {
   Future<void> _saveManifest() async {
     try {
       final Directory dir = await _storage();
+      final Map<String, AdhanSound> known = <String, AdhanSound>{
+        for (final AdhanSound sound in _sounds) sound.id: sound,
+        ..._manifest,
+      };
       final List<Map<String, Object?>> rows = <Map<String, Object?>>[
-        for (final AdhanSound sound in _sounds)
-          if (_downloaded.contains(sound.id)) sound.toLibraryMap(),
+        for (final String id in _downloaded)
+          if (known[id] != null) known[id]!.toLibraryMap(),
       ];
       await _manifestFile(dir)
           .writeAsString(jsonEncode(rows), flush: true);
@@ -234,6 +264,7 @@ class AdhanLibrary extends ChangeNotifier {
       if (await file.exists()) await file.delete();
     } catch (_) {}
     _downloaded.remove(sound.id);
+    _manifest.remove(sound.id);
     await _saveManifest();
     notifyListeners();
   }
