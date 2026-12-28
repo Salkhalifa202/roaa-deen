@@ -331,9 +331,9 @@ class _DuaCard extends StatelessWidget {
           textAlign: TextAlign.center,
           textDirection: TextDirection.rtl,
           style: TextStyle(
-            fontFamily: AppTheme.textFont,
-            fontSize: 22,
-            height: 2.0,
+            fontFamily: AppTheme.uiFont,
+            fontSize: 19,
+            height: 2.2,
             color: theme.colorScheme.onSurface,
           ),
         ),
