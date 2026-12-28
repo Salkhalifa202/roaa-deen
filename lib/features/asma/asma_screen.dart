@@ -154,7 +154,13 @@ class _AsmaScreenState extends State<AsmaScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Text(
                   data.virtue,
-                  style: textTheme.bodySmall?.copyWith(height: 1.9),
+                  // الحديث فيه ﷺ (U+FDFA) وCairo مش شايله، فبيطلع مربع فاضي.
+                  // Amiri شايله، فالسطر ده بخط النصوص.
+                  style: textTheme.bodySmall?.copyWith(
+                    fontFamily: AppTheme.textFont,
+                    height: 1.9,
+                    fontSize: (textTheme.bodySmall?.fontSize ?? 12) + 2,
+                  ),
                 ),
               ),
             ),
