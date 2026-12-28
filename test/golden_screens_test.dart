@@ -18,6 +18,7 @@ import 'package:deen/features/prayer/prayer_share_card.dart';
 import 'package:deen/features/settings/adhan_settings_card.dart';
 import 'package:deen/core/notifications.dart';
 import 'package:deen/data/models.dart';
+import 'package:deen/features/prayer/adhan_screen.dart';
 import 'package:deen/features/quran/quran_audio_player.dart';
 import 'package:deen/features/quran/quran_audio_source.dart';
 import 'package:deen/features/quran/quran_downloads.dart';
@@ -695,6 +696,30 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/adhan_settings_early.png'),
+    );
+  });
+
+  testWidgets('adhan screen - dome background', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NotificationBridge.channel,
+            (MethodCall call) async => null);
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(NotificationBridge.channel, null);
+    });
+    await SettingsController.instance.setAdhanBackground('dome');
+    addTearDown(() => SettingsController.instance.setAdhanBackground('star'));
+
+    await _render(
+      tester,
+      screen: const AdhanScreen(
+        prayerKey: 'maghrib',
+        prayerLabel: 'المغرب',
+        timeLabel: '5:03 م',
+        playSound: false,
+      ),
+      brightness: Brightness.light,
+      name: 'adhan_screen',
     );
   });
 
