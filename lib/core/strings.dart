@@ -257,8 +257,9 @@ class S {
   static const quranSizeUnknown = 'الحجم غير معروف';
   static const quranDurationLabel = 'المدة';
   static const quranOfflineHint = 'بعد التنزيل بتشتغل بدون نت.';
-  static const quranLargeFileHint =
-      'ملف كبير — الأفضل تنزّله على الواي فاي بدل الباقة.';
+  /// تحذير الباقة بيقول الرقم نفسه، مش تحذير عام.
+  static String quranLargeFileHint(String size) =>
+      'الملف ده هياخد $size من باقة النت بتاعتك — الأفضل تنزّله على الواي فاي.';
   static const quranOfflineBadge = 'متنزّلة';
   static const quranDeleteDownloadTitle = 'مسح التنزيل';
   static const quranDeleteDownloadBody =

@@ -180,7 +180,7 @@ class _QuranScreenState extends State<QuranScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        S.quranLargeFileHint,
+                        S.quranLargeFileHint(formatAudioBytes(bytes)),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ),
