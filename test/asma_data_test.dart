@@ -14,12 +14,8 @@ void main() {
     final List<dynamic> names = root['names']! as List<dynamic>;
 
     // الأسماء اللي لسه من غير شرح من كتاب السعدي، والمصدر البديل لسه ما جاش.
-    const Set<String> knownMissing = <String>{
-      'الشاكر الشكور',
-      'العليم',
-      'القيوم',
-      'المغني',
-    };
+    // كل اسم بقى له شرح من الكتاب. لو اسم فقد شرحه، الاختبار بيفشل.
+    const Set<String> knownMissing = <String>{};
 
     final List<String> empty = <String>[];
     for (final dynamic item in names) {
