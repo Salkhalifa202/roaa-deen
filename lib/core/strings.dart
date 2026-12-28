@@ -79,7 +79,7 @@ class S {
   static const greetingMorning = 'صباح الخير';
   static const greetingEvening = 'مساء الخير';
   static const nextPrayer = 'الصلاة القادمة';
-  static const remaining = 'متبقٍ';
+  static const remaining = 'متبقٍّ';
   static const quickActions = 'اختصارات';
   static const openTasbih = 'المسبحة';
   static const openMorningAdhkar = 'أذكار الصباح';
@@ -180,7 +180,7 @@ class S {
 
   // التنبيهات والأذان
   static const adhanSection = 'الأذان والتنبيهات';
-  static const adhanTitle = 'تنبيه الأذان';
+  static const adhanTitle = 'تنبيهات الأذان';
   static const adhanSubtitle = 'إشعار بصوت عند دخول وقت كل صلاة';
   static const adhanPerPrayer = 'الصلوات المفعّل لها التنبيه';
   static const adhanSoundTitle = 'صوت التنبيه';
@@ -212,7 +212,7 @@ class S {
       'فعّله إن أردت.';
   static const adhanSoundPick = 'صوت الأذان';
   static const adhanSoundPreview = 'تجربة الصوت';
-  static const adhanSoundDeviceNote = 'نغمة المنبه في الجهاز — لا يوجد ملف صوت مضمّن';
+  static const adhanSoundDeviceNote = 'لا يوجد ملف صوت مخصّص';
 
   /// يُقال لحظة مسح تسجيل كانت صلوات تستخدمه.
   static const adhanSoundDeletedMoved =

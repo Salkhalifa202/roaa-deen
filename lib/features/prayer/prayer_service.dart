@@ -317,15 +317,29 @@ String formatClock(DateTime time) {
   return '$hour:$minute $period';
 }
 
-/// "ساعتين و15 دقيقة" — أقرب صياغة للوقت المتبقي.
+/// "ساعتان و28 دقيقة" — صياغة عربية فصيحة للوقت المتبقي.
+///
+/// المفرد والمثنى والجمع على القاعدة: ساعة/ساعتان/ساعات/ساعة، وكذلك الدقائق.
 String formatRemaining(Duration duration) {
-  final hours = duration.inHours;
-  final minutes = duration.inMinutes.remainder(60);
-  if (hours == 0) return '$minutes دقيقة';
-  if (hours == 1) return 'ساعة $minutes دقيقة';
-  if (hours == 2) return 'ساعتين $minutes دقيقة';
-  if (hours <= 10) return '$hours ساعات $minutes دقيقة';
-  return '$hours ساعة $minutes دقيقة';
+  final int hours = duration.inHours;
+  final int minutes = duration.inMinutes.remainder(60);
+  if (hours == 0) return _minutesWord(minutes);
+  if (minutes == 0) return _hoursWord(hours);
+  return '${_hoursWord(hours)} و${_minutesWord(minutes)}';
+}
+
+String _hoursWord(int hours) {
+  if (hours == 1) return 'ساعة';
+  if (hours == 2) return 'ساعتان';
+  if (hours <= 10) return '$hours ساعات';
+  return '$hours ساعة';
+}
+
+String _minutesWord(int minutes) {
+  if (minutes == 1) return 'دقيقة';
+  if (minutes == 2) return 'دقيقتان';
+  if (minutes <= 10) return '$minutes دقائق';
+  return '$minutes دقيقة';
 }
 
 const List<String> _weekdays = <String>[

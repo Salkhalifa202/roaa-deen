@@ -16,6 +16,7 @@ import 'adhan_controller.dart';
 import 'prayer_methods.dart';
 import 'prayer_share_card.dart';
 import 'prayer_service.dart';
+import '../../widgets/row_chevron.dart';
 
 /// شاشة مواقيت الصلاة: الموقع، الطريقة، ومواقيت اليوم.
 class PrayerTimesScreen extends StatefulWidget {
@@ -252,7 +253,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 settings.hanafi ? '${S.asrMadhab}: ${S.madhabHanafi}' : S.method,
                 style: textTheme.labelSmall,
               ),
-              trailing: const Icon(Icons.chevron_left_rounded),
+              trailing: const RowChevron(),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               ),

@@ -13,6 +13,7 @@ import 'quran_search.dart';
 import 'quran_search_screen.dart';
 import 'reciters.dart';
 import 'surah_reader_screen.dart';
+import '../../widgets/row_chevron.dart';
 
 /// تبويب القرآن: فهرس السور، متابعة القراءة، سطر المصدر والرخصة، والاستماع
 /// والتنزيل للتلاوات من MP3Quran.
@@ -819,8 +820,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                       ],
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.chevron_left_rounded,
+                                  RowChevron(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ],
@@ -905,8 +905,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                   ),
                                 ),
                               ),
-                              Icon(
-                                Icons.chevron_left_rounded,
+                              RowChevron(
                                 size: 18,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

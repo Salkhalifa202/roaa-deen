@@ -14,6 +14,7 @@ import '../prayer/prayer_service.dart';
 import '../prayer/prayer_times_screen.dart';
 import '../tasbih/tasbih_screen.dart';
 import 'home_shell.dart';
+import '../../widgets/row_chevron.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -435,8 +436,7 @@ class _AdhkarRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(
-              Icons.chevron_left_rounded,
+            RowChevron(
               size: 18,
               color: theme.colorScheme.onSurfaceVariant,
             ),

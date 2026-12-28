@@ -10,6 +10,7 @@ import '../prayer/adhan_library.dart';
 import '../prayer/adhan_screen.dart';
 import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_service.dart';
+import '../../widgets/row_chevron.dart';
 
 /// قسم «الأذان والتنبيهات» في الإعدادات.
 ///
@@ -597,10 +598,7 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                             ).name,
                             style: textTheme.labelSmall,
                           ),
-                          trailing: const Icon(
-                            Icons.chevron_left_rounded,
-                            size: 18,
-                          ),
+                          trailing: const RowChevron(size: 18),
                           onTap: () => _pickPrayerSound(prayer),
                         ),
                       Divider(height: 1, color: theme.dividerColor),

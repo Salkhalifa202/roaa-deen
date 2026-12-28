@@ -9,6 +9,7 @@ import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
+import '../../widgets/row_chevron.dart';
 
 /// الإعدادات: المظهر، طريقة الحساب، مذهب العصر، والموقع.
 class SettingsScreen extends StatelessWidget {
@@ -73,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: const Text(S.method),
-                      trailing: const Icon(Icons.chevron_left_rounded),
+                      trailing: const RowChevron(),
                       onTap: () => _pickMethod(context, settings),
                     ),
                     Divider(height: 1, color: theme.dividerColor),
@@ -147,7 +148,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   title: const Text('النص القرآني والرخصة'),
                   subtitle: const Text('Tanzil Project · CC BY 3.0'),
-                  trailing: const Icon(Icons.chevron_left_rounded),
+                  trailing: const RowChevron(),
                   onTap: () async {
                     final notice = await rootBundle
                         .loadString('assets/quran/NOTICE.txt');
@@ -184,7 +185,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   title: const Text(S.qiblaCreditsTitle),
                   subtitle: const Text(S.qiblaCreditsSubtitle),
-                  trailing: const Icon(Icons.chevron_left_rounded),
+                  trailing: const RowChevron(),
                   onTap: () => showDialog<void>(
                     context: context,
                     builder: (context) => AlertDialog(
@@ -221,7 +222,7 @@ class SettingsScreen extends StatelessWidget {
                         : S.adhanCreditsEmpty,
                     style: textTheme.labelSmall?.copyWith(height: 1.6),
                   ),
-                  trailing: const Icon(Icons.chevron_left_rounded),
+                  trailing: const RowChevron(),
                   onTap: () => _showAdhanCredits(context),
                 ),
               ),
