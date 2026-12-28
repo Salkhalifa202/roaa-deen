@@ -70,6 +70,20 @@ class S {
       'لسه مفيش أذكار في المفضلة. اضغط النجمة جنب أي ذكر وهتلاقيه هنا.';
   static const favouriteAdd = 'أضف للمفضلة';
   static const favouriteRemove = 'إزالة من المفضلة';
+  static const shareCard = 'مشاركة كارت';
+  static const shareCardText = 'من أذكار';
+  static const jumpIndex = 'فهرس الأرقام';
+  static const prevSection = 'القسم السابق';
+  static const nextSection = 'القسم التالي';
+  static const sectionWord = 'القسم';
+  static const hideTashkeel = 'إخفاء التشكيل';
+  static const showTashkeel = 'إظهار التشكيل';
+  static const digitalCopyNote = 'منقول من النسخة الرقمية لحصن المسلم';
+  static const adhkarSearch = 'بحث في الأذكار';
+  static const adhkarSearchHint = 'اكتب كلمة من الذكر — البحث بيتجاهل التشكيل.';
+  static const aboutNotProofread =
+      'الأبواب اللي جت من المستودع المفتوح (asellam/HisnElMuslim، رخصة MIT) '
+      'ما اتراجعتش مننا نصًا نصًا. النص الأصلي للكتاب لصاحبه.';
   static const adhkarRepeat = 'التكرار';
   static const adhkarCounted = 'تم';
   static const adhkarDone = 'تمّ الذكر';

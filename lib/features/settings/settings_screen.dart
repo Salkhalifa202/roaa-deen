@@ -196,6 +196,14 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
+                              S.aboutNotProofread,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
                               S.brandNote,
                               style: textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,

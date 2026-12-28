@@ -50,11 +50,15 @@ class DhikrCategory {
     required this.title,
     required this.items,
     this.subtitle,
+    this.source,
   });
 
   final String id;
   final String title;
   final String? subtitle;
+
+  /// مصدر القسم لو جاء من مستودع مفتوح (مش من ملف المستخدم).
+  final String? source;
   final List<Dhikr> items;
 
   factory DhikrCategory.fromJson(Map<String, dynamic> json) {
@@ -64,6 +68,7 @@ class DhikrCategory {
       id: categoryId,
       title: (json['title'] ?? '').toString(),
       subtitle: json['subtitle']?.toString(),
+      source: json['source']?.toString(),
       items: <Dhikr>[
         for (var i = 0; i < rawItems.length; i++)
           Dhikr.fromJson(

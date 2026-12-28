@@ -4,7 +4,7 @@ import '../../core/strings.dart';
 import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
 import '../../theme/app_theme.dart';
-import 'dhikr_detail_screen.dart';
+import 'reader/dhikr_reader_screen.dart';
 import 'favourites_screen.dart';
 
 /// قائمة الأذكار: تبويب لكل قسم في ملف المستخدم (صباح، مساء، بعد الصلاة،
@@ -257,10 +257,10 @@ class _CategoryListState extends State<_CategoryList> {
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => DhikrDetailScreen(
+                    builder: (_) => DhikrReaderScreen(
                       repository: widget.repository,
-                      category: category,
-                      initialIndex: index - 1,
+                      categoryId: category.id,
+                      index: index - 1,
                     ),
                   ),
                 );

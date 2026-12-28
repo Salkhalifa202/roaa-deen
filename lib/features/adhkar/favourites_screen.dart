@@ -4,7 +4,7 @@ import '../../core/strings.dart';
 import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
 import '../../theme/app_theme.dart';
-import 'dhikr_detail_screen.dart';
+import 'reader/dhikr_reader_screen.dart';
 
 /// المفضلة: كل الأذكار اللي علّمها المستخدم، من أي قسم.
 class FavouritesScreen extends StatefulWidget {
@@ -87,11 +87,10 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                           onTap: () async {
                             await Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => DhikrDetailScreen(
+                                builder: (_) => DhikrReaderScreen(
                                   repository: widget.repository,
-                                  category: category,
-                                  initialIndex:
-                                      category.items.indexOf(dhikr),
+                                  categoryId: category.id,
+                                  index: category.items.indexOf(dhikr),
                                 ),
                               ),
                             );

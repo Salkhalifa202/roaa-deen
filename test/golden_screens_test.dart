@@ -7,6 +7,8 @@ import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/adhkar/adhkar_screen.dart';
 import 'package:deen/features/home/home_screen.dart';
 import 'package:deen/features/prayer/prayer_times_screen.dart';
+import 'package:deen/features/adhkar/reader/dhikr_share_card.dart';
+import 'package:deen/data/models.dart';
 import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
@@ -239,6 +241,41 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'adhkar_light_amiri_quran',
+    );
+  });
+
+  testWidgets('share card', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1350);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const dhikr = Dhikr(
+      id: '1',
+      text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '
+          'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.',
+      repeat: 1,
+      source: 'حصن المسلم – أذكار الصباح والمساء (رواه مسلم)',
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        DefaultAssetBundle(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+          child: const MaterialApp(
+            home: Scaffold(
+              body: DhikrShareCard(
+                dhikr: dhikr,
+                categoryTitle: 'أذكار الصباح',
+              ),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+      find.byType(DhikrShareCard),
+      matchesGoldenFile('goldens/share_card.png'),
     );
   });
 
