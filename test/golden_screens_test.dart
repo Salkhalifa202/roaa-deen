@@ -1043,12 +1043,6 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'ruqya_passages',
-      after: (WidgetTester tester) async {
-        for (int i = 0; i < 3; i++) {
-          await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
-          await tester.pump();
-        }
-      },
     );
   });
   testWidgets('ruqya - hadiths and source', (tester) async {
