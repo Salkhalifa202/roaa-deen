@@ -1031,6 +1031,35 @@ void main() {
       name: 'ruqya',
     );
   });
+
+  testWidgets('ruqya - real data, hadiths', (tester) async {
+    await _render(
+      tester,
+      screen: const Scaffold(body: RuqyaScreen()),
+      brightness: Brightness.light,
+      name: 'ruqya_hadith',
+      after: (WidgetTester tester) async {
+        for (int i = 0; i < 9; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
+          await tester.pump();
+        }
+      },
+    );
+  });
+  testWidgets('ruqya - real data, bottom', (tester) async {
+    await _render(
+      tester,
+      screen: const Scaffold(body: RuqyaScreen()),
+      brightness: Brightness.light,
+      name: 'ruqya_bottom',
+      after: (WidgetTester tester) async {
+        for (int i = 0; i < 20; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -6000));
+          await tester.pump();
+        }
+      },
+    );
+  });
   testWidgets('asma list', (tester) async {
     // القائمة الحقيقية من ملف البيانات، مش أربع أسماء مكتوبة في الاختبار.
     // القراءة من الملف لازم تكون جوه runAsync، وإلا الاختبار بيستنى للأبد.
