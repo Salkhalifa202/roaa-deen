@@ -374,6 +374,11 @@ class S {
   static const ayahShareAction = 'مشاركة الآية';
   static const memModeTitle = 'وضع الحفظ';
   static const tajweedTitle = 'التجويد';
+  static const ghareebTitle = 'غريب الآية';
+  static const ghareebMenu = 'غريب الآية';
+  static const ghareebSource =
+      'السراج في بيان غريب القرآن — محمد بن عبد العزيز الخضيري';
+  static const ghareebEmpty = 'مفيش مدخل لهذه الآية في السراج.';
   static const tajweedLegendTitle = 'قواعد التجويد لرواية حفص عن عاصم';
   static const tajweedBanner =
       'وضع قراءة منفصل: النص هنا نص التجويد كما وصل من Quran.com، مش نص المصحف اللي في التطبيق.';
