@@ -275,7 +275,6 @@ class NawawiHadithScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(S.nawawiHadithLabel(nawawiOrdinal(hadith.n))),
