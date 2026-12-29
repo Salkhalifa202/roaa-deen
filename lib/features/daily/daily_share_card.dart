@@ -77,17 +77,24 @@ class DailyShareCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     _header(),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          if (verse != null) _verseBlock(verse!),
-                          if (verse != null && hadith != null)
-                            SizedBox(height: width * 0.055),
-                          if (hadith != null) _hadithBlock(hadith!),
-                        ],
+                    // الآية في النص الأعلى والحديث في النص الأسفل، كل واحد
+                    // متوسّط في منطقته. التوزيع المتساوي كان بيسيب فراغ كبير
+                    // في نص الكارت بدل ما يتوزّع على الطرفين.
+                    if (verse != null)
+                      Expanded(
+                        flex: 5,
+                        child: Center(child: _verseBlock(verse!)),
                       ),
-                    ),
+                    if (verse != null && hadith != null) ...<Widget>[
+                      SizedBox(height: width * 0.022),
+                      _diamondRule(),
+                      SizedBox(height: width * 0.022),
+                    ],
+                    if (hadith != null)
+                      Expanded(
+                        flex: 4,
+                        child: Center(child: _hadithBlock(hadith!)),
+                      ),
                     _footer(),
                   ],
                 ),
@@ -183,8 +190,6 @@ class DailyShareCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        _diamondRule(),
-        SizedBox(height: width * 0.03),
         _label(S.dailyHadithTitle),
         SizedBox(height: width * 0.024),
         FittedBox(
@@ -196,7 +201,7 @@ class DailyShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Amiri',
-                fontSize: width * 0.042,
+                fontSize: width * 0.046,
                 height: 1.9,
                 color: const Color(0xFFEDE7D8),
               ),
