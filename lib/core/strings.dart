@@ -373,6 +373,15 @@ class S {
   static const ayahColourMarkAction = 'علامة ملوّنة';
   static const ayahShareAction = 'مشاركة الآية';
   static const memModeTitle = 'وضع الحفظ';
+  static const tajweedTitle = 'التجويد';
+  static const tajweedLegendTitle = 'قواعد التجويد لرواية حفص عن عاصم';
+  static const tajweedBanner =
+      'وضع قراءة منفصل: النص هنا نص التجويد كما وصل من Quran.com، مش نص المصحف اللي في التطبيق.';
+  static const tajweedSeparateNote =
+      'الوضع ده نصه لوحده ومش بيغيّر نص المصحف. التلوين بيوضّح القاعدة اللي بتنطبق على الحرف.';
+  static const tajweedSourceNote =
+      'النص والتلوين من Quran.com (uthmani_tajweed). مفيش تعديل ولا تطبيع للنص جوه التطبيق.';
+  static const tajweedLoadFailed = 'نص التجويد مش محمّل على الجهاز.';
   static const memFromHere = 'احفظ من هذه الآية';
   static const memFrom = 'من الآية';
   static const memTo = 'إلى الآية';

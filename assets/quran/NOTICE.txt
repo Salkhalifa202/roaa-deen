@@ -26,3 +26,10 @@
 #  Please check updates at: http://tanzil.net/updates/
 #
 #====================================================================
+
+#====================================================================
+#  نص التجويد (tajweed) في assets/quran/tajweed.txt
+#  المصدر: Quran.com API v4 — /quran/verses/uthmani_tajweed
+#  https://api.quran.com/api/v4/quran/verses/uthmani_tajweed
+#  النص مخزّن كما وصل بالبايت، وبيتعرض في وضع قراءة منفصل اسمه
+#  «قواعد التجويد لرواية حفص عن عاصم».

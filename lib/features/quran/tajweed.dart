@@ -1,0 +1,242 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
+import 'package:material_ui/material_ui.dart';
+
+/// قاعدة تجويد واحدة: اسم كلاس Quran.com، اسمها العربي، ولونها.
+///
+/// الألوان مختارة تبان على الخلفية الفاتحة والغامقة، وكل قاعدة ليها لون
+/// مختلف عن اللي جنبها زي ما هو متعارف في مصاحف التجويد الملوّنة.
+class TajweedRule {
+  const TajweedRule({
+    required this.id,
+    required this.labelAr,
+    required this.color,
+  });
+
+  final String id;
+  final String labelAr;
+  final Color color;
+}
+
+/// قواعد التجويد لرواية حفص عن عاصم كما تُصنّفها بيانات Quran.com.
+///
+/// الاسم «قواعد التجويد لرواية حفص عن عاصم» هو عنوان الوضع، والتصنيف نفسه
+/// جاي من المصدر مع النص — مش من عندنا.
+const List<TajweedRule> tajweedRules = <TajweedRule>[
+  TajweedRule(
+    id: 'ham_wasl',
+    labelAr: 'همزة وصل',
+    color: Color(0xFF8D8D8D),
+  ),
+  TajweedRule(
+    id: 'laam_shamsiyah',
+    labelAr: 'لام شمسية',
+    color: Color(0xFFA6A6A6),
+  ),
+  TajweedRule(
+    id: 'slnt',
+    labelAr: 'حرف لا يُنطق',
+    color: Color(0xFFBDBDBD),
+  ),
+  TajweedRule(
+    id: 'ghunnah',
+    labelAr: 'غنة',
+    color: Color(0xFFE0A030),
+  ),
+  TajweedRule(
+    id: 'idgham_ghunnah',
+    labelAr: 'إدغام بغنة',
+    color: Color(0xFF4CAF50),
+  ),
+  TajweedRule(
+    id: 'idgham_wo_ghunnah',
+    labelAr: 'إدغام بغير غنة',
+    color: Color(0xFF00897B),
+  ),
+  TajweedRule(
+    id: 'idgham_shafawi',
+    labelAr: 'إدغام شفوي',
+    color: Color(0xFF26A69A),
+  ),
+  TajweedRule(
+    id: 'idgham_mutajanisayn',
+    labelAr: 'إدغام متجانسين',
+    color: Color(0xFF8D6E63),
+  ),
+  TajweedRule(
+    id: 'idgham_mutaqaribayn',
+    labelAr: 'إدغام متقاربين',
+    color: Color(0xFFA1887F),
+  ),
+  TajweedRule(
+    id: 'ikhafa',
+    labelAr: 'إخفاء',
+    color: Color(0xFFD2691E),
+  ),
+  TajweedRule(
+    id: 'ikhafa_shafawi',
+    labelAr: 'إخفاء شفوي',
+    color: Color(0xFFE57373),
+  ),
+  TajweedRule(
+    id: 'iqlab',
+    labelAr: 'إقلاب',
+    color: Color(0xFF9C27B0),
+  ),
+  TajweedRule(
+    id: 'qalaqah',
+    labelAr: 'قلقلة',
+    color: Color(0xFF2196F3),
+  ),
+  TajweedRule(
+    id: 'madda_normal',
+    labelAr: 'مد طبيعي',
+    color: Color(0xFFC9A227),
+  ),
+  TajweedRule(
+    id: 'madda_permissible',
+    labelAr: 'مد جائز منفصل',
+    color: Color(0xFFD4A017),
+  ),
+  TajweedRule(
+    id: 'madda_obligatory',
+    labelAr: 'مد واجب متصل',
+    color: Color(0xFFB8860B),
+  ),
+  TajweedRule(
+    id: 'madda_necessary',
+    labelAr: 'مد لازم',
+    color: Color(0xFF8B0000),
+  ),
+];
+
+TajweedRule? tajweedRuleById(String id) {
+  for (final TajweedRule rule in tajweedRules) {
+    if (rule.id == id) return rule;
+  }
+  return null;
+}
+
+/// مقطع من الآية: نص، وقاعدة التجويد اللي بتنطبق عليه (أو لا شيء).
+class TajweedRun {
+  const TajweedRun({required this.text, this.rule});
+
+  final String text;
+  final TajweedRule? rule;
+}
+
+final RegExp _tag = RegExp(r'<(/?)([a-zA-Z]+)([^>]*)>');
+
+/// يفكّ وسوم التجويد من النص ويرجّع مقاطع ملوّنة.
+///
+/// - `<tajweed class=x>` بيفتح قاعدة، و`</tajweed>` بيقفلها.
+/// - `<span class=end>` (رقم الآية) بيتشال، لأن التطبيق بيرسم رقم الآية بنفسه.
+/// - أي وسم تاني بيتشال من غير ما يأثر على النص.
+/// - النص نفسه بيتنقل زي ما هو: مفيش تطبيع ولا تبديل ولا إضافة تشكيل.
+List<TajweedRun> parseTajweed(String markup) {
+  final List<TajweedRun> runs = <TajweedRun>[];
+  final StringBuffer buffer = StringBuffer();
+  TajweedRule? current;
+  int cursor = 0;
+  int skipDepth = 0;
+
+  void flush() {
+    if (buffer.isEmpty) return;
+    runs.add(TajweedRun(text: buffer.toString(), rule: current));
+    buffer.clear();
+  }
+
+  for (final RegExpMatch match in _tag.allMatches(markup)) {
+    final String plain = markup.substring(cursor, match.start);
+    if (plain.isNotEmpty && skipDepth == 0) buffer.write(plain);
+    cursor = match.end;
+
+    final bool closing = match.group(1) == '/';
+    final String name = (match.group(2) ?? '').toLowerCase();
+    final String attrs = match.group(3) ?? '';
+
+    if (name == 'span') {
+      // رقم الآية: بنتخطّى اللي جوّاه.
+      skipDepth = closing
+          ? (skipDepth > 0 ? skipDepth - 1 : 0)
+          : skipDepth + 1;
+      continue;
+    }
+    if (name != 'tajweed') continue;
+
+    if (closing) {
+      flush();
+      current = null;
+      continue;
+    }
+    flush();
+    final RegExpMatch? cls = RegExp(r'class=["\s]*([\w_]+)').firstMatch(attrs);
+    current = cls == null ? null : tajweedRuleById(cls.group(1)!);
+  }
+  final String tail = markup.substring(cursor);
+  if (tail.isNotEmpty && skipDepth == 0) buffer.write(tail);
+  flush();
+  return runs;
+}
+
+/// نص التجويد لكل آية، محمّل مرة واحدة من الأصل.
+class TajweedText {
+  TajweedText._(this._bySurah, this.source);
+
+  final Map<int, List<String>> _bySurah;
+  final String source;
+
+  static const String assetPath = 'assets/quran/tajweed.txt';
+  static TajweedText? _instance;
+
+  static Future<TajweedText> load([AssetBundle? bundle]) async {
+    if (_instance != null) return _instance!;
+    final AssetBundle from = bundle ?? rootBundle;
+    final ByteData data = await from.load(assetPath);
+    final String raw = utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+    final Map<int, List<String>> bySurah = <int, List<String>>{};
+    String source = '';
+    for (final String line in raw.split('\n')) {
+      if (line.isEmpty) continue;
+      if (line.startsWith('#')) {
+        if (line.contains('api.quran.com')) source = 'api.quran.com';
+        continue;
+      }
+      final int first = line.indexOf('|');
+      final int second = line.indexOf('|', first + 1);
+      if (first <= 0 || second <= 0) continue;
+      final int? surah = int.tryParse(line.substring(0, first));
+      final int? ayah = int.tryParse(line.substring(first + 1, second));
+      if (surah == null || ayah == null) continue;
+      (bySurah[surah] ??= <String>[]).add(line.substring(second + 1));
+    }
+    _instance = TajweedText._(bySurah, source);
+    return _instance!;
+  }
+
+  /// نص آية واحدة بوسومه، أو null لو مش موجود.
+  String? markup(int surah, int ayah) {
+    final List<String>? list = _bySurah[surah];
+    if (list == null || ayah < 1 || ayah > list.length) return null;
+    return list[ayah - 1];
+  }
+
+  int get surahCount => _bySurah.length;
+
+  int get ayahCount =>
+      _bySurah.values.fold(0, (int sum, List<String> l) => sum + l.length);
+
+  /// اختبار اتساق: كل سورة عندها نفس عدد آيات الفهرس.
+  List<int> mismatchedSurahs(Map<int, int> expectedAyahs) {
+    final List<int> bad = <int>[];
+    for (final MapEntry<int, int> e in expectedAyahs.entries) {
+      final int actual = _bySurah[e.key]?.length ?? 0;
+      if (actual != e.value) bad.add(e.key);
+    }
+    bad.sort();
+    return bad;
+  }
+}

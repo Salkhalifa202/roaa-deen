@@ -171,3 +171,23 @@
   `PrayerShareCard` (نفس الكارت اللي شاشة المواقيت بتشاركه) وبيشاركه.
 - الكارت المخفي بيتحط في `ShareCardLayer` جوه Stack، فالتصوير بياخد الشجرة
   الحقيقية مش نسخة وهمية.
+
+## ١٤) نص التجويد — وضع قراءة منفصل
+
+- المصدر: `https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=N`
+  لكل سورة من ١ إلى ١١٤، والصيغة المخزّنة في `assets/quran/tajweed.txt`:
+  `sura|aya|نص فيه وسوم <tajweed class=...>` مع رأس تعليقات فيه المصدر.
+- الأعداد: ٦٢٣٦ آية، و١١٤ سورة، وكل سورة بعدد آيات الفهرس في
+  `assets/quran/surahs.json` — الاختبار `test/tajweed_test.dart` بيتحقق من ده.
+- الكلاسات اللي وردت فعلًا في النص (بحسب عدد مرات ورودها): `ham_wasl`
+  ١٣٢٥٢، `laam_shamsiyah` ٢٦٠٨، `madda_normal` ٩٠٢٨، `madda_permissible`
+  ٤٥٤٣، `madda_necessary` ١٤٣، `madda_obligatory` ٥١٦٦، `idgham_wo_ghunnah`
+  ١٠٣٦، `idgham_ghunnah` ٣٩٣٣، `idgham_shafawi` ٨٣٢،
+  `idgham_mutajanisayn` ٥٨، `idgham_mutaqaribayn` ١٣، `ikhafa` ٥٢٩١،
+  `ikhafa_shafawi` ٤٩٦، `iqlab` ٥٦٢، `qalaqah` ٣٨٣٤، `ghunnah` ٤٩٢٣،
+  `slnt` ٤١٥٩، و`end` ٦٢٣٦ (رقم الآية، وبيتشال وقت الرسم).
+- فرق مقصود عن نص تنزيل: في التجويد علامة المد مكتوبة `ـٰ` (تطويل + ألف
+  خنجرية) وفي تنزيل `ٰ` وحدها. ده فرق طبعة، فالنصين منفصلين: وضع التجويد
+  بيقرأ نصه، ونص المصحف الأساسي ما بيتغيّرش ولا بيتطبّع.
+- الواجهة: أيقونة في شاشة قراءة السورة تفتح `TajweedScreen`، وفيها زر
+  معلومات بيفتح مفتاح القواعد «قواعد التجويد لرواية حفص عن عاصم».

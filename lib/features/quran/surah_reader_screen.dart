@@ -13,6 +13,7 @@ import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'ayah_share_card.dart';
 import 'memorisation_screen.dart';
+import 'tajweed_screen.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
@@ -315,6 +316,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ),
         actions: <Widget>[
+          IconButton(
+            tooltip: S.tajweedTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => TajweedScreen(
+                  repository: widget.repository,
+                  surahIndex: widget.surahIndex,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.palette_outlined),
+          ),
           IconButton(
             tooltip: S.memModeTitle,
             onPressed: () => _memorise(
