@@ -17,6 +17,7 @@ import 'home_shell.dart';
 import '../../widgets/row_chevron.dart';
 import '../asma/asma_screen.dart';
 import '../daily/daily_card.dart';
+import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 
@@ -160,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _AsmaCard(),
           const _RuqyaCard(),
           const _OccasionsCard(),
+          const _DuasCard(),
           const _StoriesCard(),
         ],
       ),
@@ -633,6 +635,39 @@ class _OccasionsCard extends StatelessWidget {
             builder: (BuildContext context) => Scaffold(
               appBar: AppBar(title: const Text(S.occasionsTitle)),
               body: const OccasionsScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت جوامع الدعاء — بيفتح القسم بتبويبيه.
+class _DuasCard extends StatelessWidget {
+  const _DuasCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.duasOpen),
+        subtitle: Text(
+          S.duasSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.volunteer_activism_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.duasTitle)),
+              body: const DuasScreen(),
             ),
           ),
         ),

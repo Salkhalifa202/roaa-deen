@@ -354,4 +354,12 @@ class S {
   static const occasionsSubtitle =
       'كروت تهنئة للجمعة ورمضان والعيدين، لكل واحدة آية من كتاب الله وحديث من الصحيحين بموضعهما.';
   static const occasionsOpen = 'بطاقات المناسبات';
+
+  // جوامع الدعاء
+  static const duasTitle = 'جوامع الدعاء';
+  static const duasSubtitle =
+      'أدعية القرآن الكريم كما هي في مصحف التطبيق، والأدعية النبوية الجامعة من الصحيحين بمواضعها.';
+  static const duasQuranTab = 'أدعية القرآن';
+  static const duasSunnahTab = 'الأدعية النبوية';
+  static const duasOpen = 'جوامع الدعاء';
 }

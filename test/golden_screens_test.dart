@@ -8,6 +8,9 @@ import 'package:deen/features/daily/daily_share_card.dart';
 import 'package:deen/features/occasions/occasions_content.dart';
 import 'package:deen/features/occasions/occasions_screen.dart';
 import 'package:deen/features/occasions/occasion_share_card.dart';
+import 'package:deen/features/duas/duas_content.dart';
+import 'package:deen/features/duas/duas_screen.dart';
+import 'package:deen/features/duas/dua_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
 
@@ -1161,6 +1164,41 @@ void main() {
       'goldens/occasion_eid_fitr.png',
     );
   });
+
+  // جوامع الدعاء — التبويبين من assets/data/duas.json الحقيقي.
+  testWidgets('duas - quran tab', (tester) async {
+    final DuasContent content = await _duasData();
+    await _render(
+      tester,
+      screen: Scaffold(body: DuasScreen(content: content)),
+      brightness: Brightness.light,
+      name: 'duas_quran',
+    );
+  });
+
+  testWidgets('duas - sunnah tab', (tester) async {
+    final DuasContent content = await _duasData();
+    await _render(
+      tester,
+      screen: Scaffold(body: DuasScreen(content: content)),
+      brightness: Brightness.light,
+      name: 'duas_sunnah',
+      after: (WidgetTester tester) async {
+        await tester.tap(find.byType(Tab).at(1));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+
+  testWidgets('duas - share card', (tester) async {
+    final DuasContent content = await _duasData();
+    await _renderFixed(
+      tester,
+      DuaShareCard(verse: content.quran.first),
+      'goldens/dua_share_card.png',
+    );
+  });
 }
 
 
@@ -1233,3 +1271,7 @@ Future<DailyContent> _dailyData() =>
 /// محتوى بطاقات المناسبات من ملف الأصول الحقيقي.
 Future<OccasionsContent> _occasionsData() =>
     OccasionsContent.load(_FileAssetBundle('build/unit_test_assets'));
+
+/// محتوى جوامع الدعاء من ملف الأصول الحقيقي.
+Future<DuasContent> _duasData() =>
+    DuasContent.load(_FileAssetBundle('build/unit_test_assets'));
