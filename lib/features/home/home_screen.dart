@@ -16,6 +16,7 @@ import '../tasbih/tasbih_screen.dart';
 import 'home_shell.dart';
 import '../../widgets/row_chevron.dart';
 import '../asma/asma_screen.dart';
+import '../daily/daily_card.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -116,6 +117,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           _TodayTimesRow(now: _now),
+
+          const SizedBox(height: 12),
+          // آية وحديث اليوم
+          DailyCard(now: _now),
 
           const SizedBox(height: 22),
           // 2) المسبحة

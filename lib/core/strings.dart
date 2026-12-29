@@ -342,4 +342,10 @@ class S {
       'آيات من كتاب الله تُقرأ على المريض، والنص كما هو في مصحف التطبيق.';
   static const ruqyaOpen = 'الرقية الشرعية';
   static const ruqyaSunnahTitle = 'من السنة';
+
+  // آية وحديث اليوم
+  static const dailyTitle = 'آية وحديث اليوم';
+  static const dailyVerseTitle = 'آية اليوم';
+  static const dailyHadithTitle = 'حديث اليوم';
+  static const dailyShare = 'مشاركة';
 }

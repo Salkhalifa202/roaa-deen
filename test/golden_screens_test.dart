@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:deen/features/ruqya/ruqya_screen.dart';
 import 'package:deen/features/asma/asma_screen.dart';
+import 'package:deen/features/daily/daily_card.dart';
+import 'package:deen/features/daily/daily_content.dart';
+import 'package:deen/features/daily/daily_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
 
@@ -1082,6 +1085,48 @@ void main() {
   });
 
 
+
+  // آية وحديث اليوم — الكارت بيتحمّل من assets/data/daily.json الحقيقي،
+  // واليوم ثابت عشان الصورة ما تتغيّرش مع الساعة.
+  testWidgets('daily - card on home', (tester) async {
+    final DailyContent content = await _dailyData();
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: DailyCard(content: content, now: DateTime(2026, 12, 29)),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'daily_card',
+    );
+  });
+
+  testWidgets('daily - card on home, dark', (tester) async {
+    final DailyContent content = await _dailyData();
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: DailyCard(content: content, now: DateTime(2026, 12, 29)),
+        ),
+      ),
+      brightness: Brightness.dark,
+      name: 'daily_card_dark',
+    );
+  });
+
+  testWidgets('daily - share card', (tester) async {
+    final DailyContent content = await _dailyData();
+    final DateTime day = DateTime(2026, 12, 29);
+    await _renderFixed(
+      tester,
+      DailyShareCard(verse: content.verseFor(day), hadith: content.hadithFor(day)),
+      'daily_share_card',
+    );
+  });
 }
 
 
@@ -1146,3 +1191,7 @@ Future<void> _renderFixed(
 
 
 }
+
+/// محتوى «آية وحديث اليوم» من ملف الأصول الحقيقي.
+Future<DailyContent> _dailyData() =>
+    DailyContent.load(_FileAssetBundle('build/unit_test_assets'));
