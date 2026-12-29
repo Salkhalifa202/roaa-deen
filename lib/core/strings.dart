@@ -363,6 +363,43 @@ class S {
   static const duasSunnahTab = 'الأدعية النبوية';
   static const duasOpen = 'جوامع الدعاء';
 
+  // حاسبة الزكاة
+  static const zakatTitle = 'حاسبة الزكاة';
+  static const zakatSubtitle =
+      'زكاة المال والذهب. النصاب ٨٥ جرام ذهب بسعر اليوم اللي بتكتبه، والزكاة ٢٫٥٪.';
+  static const zakatCash = 'المال السائل (نقد + حساب بنكي)';
+  static const zakatGoldPrice = 'سعر جرام الذهب النهاردة';
+  static const zakatGoldGrams = 'وزن الذهب اللي تملكه (جرام)';
+  static const zakatResult = 'النتيجة';
+  static const zakatNisab = 'النصاب';
+  static const zakatTotal = 'إجمالي مالك';
+  static const zakatDue = 'الزكاة الواجبة';
+  static const zakatBelowNisab = 'مالك أقل من النصاب، فلا زكاة فيه.';
+  static const zakatNote =
+      'الحساب على سعر الذهب اللي بتكتبه إنت، والتطبيق مش بيجيب أسعار لحظية. '
+      'الديون والحاجات الأساسية بتتخصم قبل الحساب، وده بيدخله الفقيه.';
+  static const zakatCurrency = 'ج.م';
+  static const zakatOpen = 'حاسبة الزكاة';
+
+  // التقويم والصيام
+  static const calendarTitle = 'التقويم';
+  static const calendarSubtitle =
+      'التاريخ الهجري والميلادي، وأيام الصيام المستحبة الجاية.';
+  static const calendarToday = 'النهاردة';
+  static const calendarFasting = 'صيام مستحب جاي';
+  static const calendarNoFasting = 'مفيش أيام صيام قريبة.';
+  static const calendarMonday = 'صيام الاثنين';
+  static const calendarThursday = 'صيام الخميس';
+  static const calendarWhiteDays = 'الأيام البيض (١٣ و١٤ و١٥)';
+  static const calendarReminderNight = 'التنبيه ليلة';
+  static const calendarNote =
+      'التواريخ الهجرية تقديرية بحساب أم القرى، وبداية الشهر بتتحدد بالرؤية.';
+  static const calendarOpen = 'التقويم والصيام';
+
+  // أقرب مسجد
+  static const mosqueOpen = 'أقرب مسجد';
+  static const mosqueSubtitle = 'بيفتح خرائط جوجل على المساجد حواليك.';
+
   // سجل العبادات اليومي
   static const worshipTitle = 'سجل العبادات النهاردة';
   static const worshipMorning = 'أذكار الصباح';

@@ -22,6 +22,8 @@ import '../occasions/occasions_screen.dart';
 import '../nawawi/nawawi_screen.dart';
 import '../khatma/khatma_screen.dart';
 import '../worship/worship_card.dart';
+import '../tools/calendar_screen.dart';
+import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -171,6 +173,9 @@ class _HomeScreenState extends State<HomeScreen> {
           const _DuasCard(),
           const _NawawiCard(),
           const _KhatmaCard(),
+          const _CalendarCard(),
+          const _ZakatCard(),
+          const _MosqueCard(),
           const _StoriesCard(),
         ],
       ),
@@ -746,6 +751,106 @@ class _KhatmaCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// كارت التقويم والصيام.
+class _CalendarCard extends StatelessWidget {
+  const _CalendarCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.calendarOpen),
+        subtitle: Text(
+          S.calendarSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.calendar_month_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.calendarTitle)),
+              body: const CalendarScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت حاسبة الزكاة.
+class _ZakatCard extends StatelessWidget {
+  const _ZakatCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.zakatOpen),
+        subtitle: Text(
+          S.zakatSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.calculate_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.zakatTitle)),
+              body: const ZakatScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// زر أقرب مسجد — بيفتح خرائط جوجل على المساجد حوالين الموقع الحالي.
+class _MosqueCard extends StatelessWidget {
+  const _MosqueCard();
+
+  Future<void> _openMaps() async {
+    final PrayerLocation location = PrayerService.savedOrDefault();
+    final String query =
+        'https://www.google.com/maps/search/mosque/@'
+        '${location.latitude},${location.longitude},15z';
+    await launchUrl(Uri.parse(query), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.mosqueOpen),
+        subtitle: Text(
+          S.mosqueSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.mosque_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: _openMaps,
       ),
     );
   }
