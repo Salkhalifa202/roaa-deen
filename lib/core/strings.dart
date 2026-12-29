@@ -363,6 +363,8 @@ class S {
   static const duasSunnahTab = 'الأدعية النبوية';
   static const duasOpen = 'جوامع الدعاء';
 
+  static const quranRecentTitle = 'آخر مواضع القراءة';
+
   // حاسبة الزكاة
   static const zakatTitle = 'حاسبة الزكاة';
   static const zakatSubtitle =

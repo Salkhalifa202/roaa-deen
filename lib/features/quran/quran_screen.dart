@@ -66,6 +66,7 @@ class _QuranScreenState extends State<QuranScreen> {
   @override
   void initState() {
     super.initState();
+    _recent = QuranRecent.load();
     _load();
   }
 
@@ -135,6 +136,69 @@ class _QuranScreenState extends State<QuranScreen> {
     if (mounted) setState(() => _offline = offline);
   }
 
+  List<QuranPosition> _recent = const <QuranPosition>[];
+
+  /// كارت «آخر المواضع»: آخر خمسة مواضع قراءة بتاريخ كل واحد.
+  Widget _recentCard(ThemeData theme, TextTheme textTheme) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.history_rounded,
+                  size: 18,
+                  color: theme.colorScheme.secondary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  S.quranRecentTitle,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            for (final QuranPosition pos in _recent)
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _open(pos.surah, ayah: pos.ayah),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '${_repository.surah(pos.surah)?.meta.name ?? ''}'
+                          ' · ${S.ayahWord} ${pos.ayah}',
+                          style: textTheme.bodyMedium?.copyWith(
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _shortDate(pos.at),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _shortDate(DateTime d) =>
+      '${d.day}/${d.month}/${d.year}';
+
   Future<void> _open(int surah, {int? ayah}) async {
     await QuranRecent.record(
       surah: surah,
@@ -142,7 +206,7 @@ class _QuranScreenState extends State<QuranScreen> {
       now: DateTime.now(),
     );
     if (!mounted) return;
-    setState(() {});
+    setState(() => _recent = QuranRecent.load());
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurahReaderScreen(
@@ -836,6 +900,10 @@ class _QuranScreenState extends State<QuranScreen> {
                             ),
                           ),
                         ),
+                      if (!_showJuz && _recent.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 10),
+                        _recentCard(theme, textTheme),
+                      ],
                       const SizedBox(height: 6),
                     ],
                   );
