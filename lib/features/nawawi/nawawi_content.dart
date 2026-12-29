@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 
 /// مرجع حديث في مجموعة: المجموعة، الرقم، والطبعة اللي الرقم بيتحسب عليها.
 class NawawiReference {
@@ -90,7 +90,13 @@ class NawawiContent {
 
   static Future<NawawiContent> load([AssetBundle? bundle]) async {
     final AssetBundle from = bundle ?? rootBundle;
-    final Object? decoded = jsonDecode(await from.loadString(assetPath));
+    // بنقرا البايتات وبنفكّها هنا بدل `loadString`: الملف أكبر من إن
+    // `loadString` يخلّص جوه منطقة الاختبار الوهمية، والاختبار كان بيعلّق.
+    final ByteData data = await from.load(assetPath);
+    final String raw = utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+    final Object? decoded = jsonDecode(raw);
     if (decoded is! Map<String, dynamic>) return empty;
     final List<NawawiHadith> hadiths = <NawawiHadith>[];
     final Object? rawList = decoded['hadiths'];

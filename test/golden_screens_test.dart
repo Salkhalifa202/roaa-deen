@@ -12,6 +12,7 @@ import 'package:deen/features/duas/duas_content.dart';
 import 'package:deen/features/duas/duas_screen.dart';
 import 'package:deen/features/duas/dua_share_card.dart';
 import 'package:deen/features/nawawi/nawawi_content.dart';
+import 'package:deen/features/nawawi/nawawi_screen.dart';
 import 'package:deen/features/nawawi/nawawi_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
@@ -1203,6 +1204,26 @@ void main() {
   });
 
   // الأربعين النووية — من assets/data/nawawi.json الحقيقي.
+  testWidgets('nawawi - list', (tester) async {
+    final NawawiContent content = await _nawawiData();
+    await _render(
+      tester,
+      screen: Scaffold(body: NawawiScreen(content: content)),
+      brightness: Brightness.light,
+      name: 'nawawi_list',
+    );
+  });
+
+  testWidgets('nawawi - hadith detail', (tester) async {
+    final NawawiContent content = await _nawawiData();
+    await _render(
+      tester,
+      screen: NawawiHadithScreen(hadith: content.hadiths.first, onShare: () {}),
+      brightness: Brightness.light,
+      name: 'nawawi_hadith',
+    );
+  });
+
   testWidgets('nawawi - share card', (tester) async {
     final NawawiContent content = await _nawawiData();
     await _renderFixed(
