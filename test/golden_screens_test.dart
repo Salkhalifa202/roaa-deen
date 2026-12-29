@@ -13,7 +13,6 @@ import 'package:deen/features/duas/duas_screen.dart';
 import 'package:deen/features/duas/dua_share_card.dart';
 import 'package:deen/features/nawawi/nawawi_content.dart';
 import 'package:deen/features/nawawi/nawawi_screen.dart';
-import 'package:deen/features/nawawi/nawawi_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
 
@@ -1283,35 +1282,3 @@ Future<OccasionsContent> _occasionsData() =>
 /// محتوى جوامع الدعاء من ملف الأصول الحقيقي.
 Future<DuasContent> _duasData() =>
     DuasContent.load(_FileAssetBundle('build/unit_test_assets'));
-
-/// محتوى الأربعين النووية من ملف الأصول الحقيقي.
-Future<NawawiContent> _nawawiData() =>
-    NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
-
-/// رسم شاشة كاملة بمقاس موبايل من غير `runAsync`.
-///
-/// `_render` بيفتح نافذة زمن حقيقي لتحميل الصور من الأصول؛ الشاشات اللي هنا
-/// مش فيها صور أصول، و`runAsync` مع شجرة فيها استثناء بيعلّق الاختبار بدل ما
-/// يفشله — فبنمشي بمضخّات ثابتة.
-Future<void> _renderScreen(
-  WidgetTester tester,
-  Widget screen,
-  String name,
-) async {
-  tester.view.physicalSize = _physical;
-  tester.view.devicePixelRatio = _dpr;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    DefaultAssetBundle(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-      child: _app(home: screen, brightness: Brightness.light),
-    ),
-  );
-  for (int i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 40));
-  }
-  await expectLater(
-    find.byType(MaterialApp),
-    matchesGoldenFile('goldens/$name.png'),
-  );
-}
