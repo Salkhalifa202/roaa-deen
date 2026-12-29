@@ -1206,24 +1206,19 @@ void main() {
   // الأربعين النووية — من assets/data/nawawi.json الحقيقي.
   testWidgets('nawawi - list', (tester) async {
     final NawawiContent content = await _nawawiData();
-    await _render(
+    await _renderScreen(
       tester,
-      screen: Scaffold(body: NawawiScreen(content: content)),
-      brightness: Brightness.light,
-      name: 'nawawi_list',
+      Scaffold(body: NawawiScreen(content: content)),
+      'nawawi_list',
     );
   });
 
   testWidgets('nawawi - hadith detail', (tester) async {
     final NawawiContent content = await _nawawiData();
-    await _render(
+    await _renderScreen(
       tester,
-      screen: NawawiHadithScreen(
-        hadith: content.hadiths.first,
-        onShare: () {},
-      ),
-      brightness: Brightness.light,
-      name: 'nawawi_hadith',
+      NawawiHadithScreen(hadith: content.hadiths.first, onShare: () {}),
+      'nawawi_hadith',
     );
   });
 
@@ -1315,3 +1310,31 @@ Future<DuasContent> _duasData() =>
 /// محتوى الأربعين النووية من ملف الأصول الحقيقي.
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
+
+/// رسم شاشة كاملة بمقاس موبايل من غير `runAsync`.
+///
+/// `_render` بيفتح نافذة زمن حقيقي لتحميل الصور من الأصول؛ الشاشات اللي هنا
+/// مش فيها صور أصول، و`runAsync` مع شجرة فيها استثناء بيعلّق الاختبار بدل ما
+/// يفشله — فبنمشي بمضخّات ثابتة.
+Future<void> _renderScreen(
+  WidgetTester tester,
+  Widget screen,
+  String name,
+) async {
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+      child: _app(home: screen, brightness: Brightness.light),
+    ),
+  );
+  for (int i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 40));
+  }
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+}
