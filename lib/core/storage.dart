@@ -58,6 +58,10 @@ class K {
 
   static const favourites = 'adhkar.favourites';
 
+  static const khatmaStart = 'khatma.start';
+  static const khatmaDays = 'khatma.days';
+  static const khatmaRead = 'khatma.read';
+
   static const adhanEnabled = 'adhan.enabled';
   static const adhanPrayers = 'adhan.prayers';
   static const adhanSound = 'adhan.sound';

@@ -363,6 +363,22 @@ class S {
   static const duasSunnahTab = 'الأدعية النبوية';
   static const duasOpen = 'جوامع الدعاء';
 
+  // ختمة القرآن
+  static const khatmaTitle = 'ختمة القرآن';
+  static const khatmaSubtitle =
+      'حدّد في كام يوم عايز تختم، والتطبيق يحسب وردك اليومي بالصفحات ويتابعه معاك.';
+  static const khatmaOpen = 'ختمة القرآن';
+  static const khatmaPlanDays = 'المدة (أيام)';
+  static const khatmaPerDay = 'وردك اليومي';
+  static const khatmaToday = 'ورد النهاردة';
+  static const khatmaDone = 'تم ورد اليوم';
+  static const khatmaStart = 'ابدأ الختمة';
+  static const khatmaReset = 'إعادة الضبط';
+  static const khatmaFinish = 'الختمة المتوقعة';
+  static const khatmaProgress = 'التقدم';
+  static const khatmaDay = 'يوم';
+  static const khatmaPage = 'صفحة';
+
   // كارت الصلاة القادمة
   static const prayerShare = 'مشاركة موعد الصلاة';
 

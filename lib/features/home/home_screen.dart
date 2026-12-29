@@ -20,6 +20,7 @@ import '../daily/daily_card.dart';
 import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../nawawi/nawawi_screen.dart';
+import '../khatma/khatma_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -164,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _OccasionsCard(),
           const _DuasCard(),
           const _NawawiCard(),
+          const _KhatmaCard(),
           const _StoriesCard(),
         ],
       ),
@@ -703,6 +705,39 @@ class _NawawiCard extends StatelessWidget {
             builder: (BuildContext context) => Scaffold(
               appBar: AppBar(title: const Text(S.nawawiTitle)),
               body: const NawawiScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت ختمة القرآن — بيفتح شاشة الخطة.
+class _KhatmaCard extends StatelessWidget {
+  const _KhatmaCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.khatmaOpen),
+        subtitle: Text(
+          S.khatmaSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.auto_stories_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.khatmaTitle)),
+              body: const KhatmaScreen(),
             ),
           ),
         ),
