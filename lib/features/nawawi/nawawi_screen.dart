@@ -108,24 +108,13 @@ class _NawawiScreenState extends State<NawawiScreen> {
             ),
           ],
         ),
-        ShareCardLayer(
-          boundaryKey: _cardKey,
-          child: NawawiShareCard(
-            hadith: _shareTarget ??
-                const NawawiHadith(
-                  n: 1,
-                  rawi: '',
-                  matn: '',
-                  takhrij: '',
-                  references: <NawawiReference>[],
-                  inTwoSahihs: true,
-                  note: '',
-                  sharh: '',
-                  sharhSource: '',
-                  page: '',
-                ),
+        // الكارت بيتحط في الشجرة وقت المشاركة بس: كارت فاضي بـFittedBox
+        // على نص صفر الحجم بيلف في الرسم بدل ما يرسم.
+        if (_shareTarget != null)
+          ShareCardLayer(
+            boundaryKey: _cardKey,
+            child: NawawiShareCard(hadith: _shareTarget!),
           ),
-        ),
       ],
     );
   }

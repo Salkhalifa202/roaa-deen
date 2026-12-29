@@ -194,6 +194,7 @@ class NawawiShareCard extends StatelessWidget {
   }
 
   Widget _matnBlock() {
+    if (hadith.matn.isEmpty) return const SizedBox.shrink();
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: SizedBox(
