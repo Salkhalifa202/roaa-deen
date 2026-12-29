@@ -182,13 +182,15 @@ class OccasionShareCard extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: SizedBox(
-            width: width - width * 0.144,
+            // عرض أوسع وخط أصغر شوية: ٩٧ حرف زي «قل بفضل الله» كان بيطلع
+            // سطر تاني بكلمة واحدة، وده اللي بيتشاف أول حاجة في الكارت.
+            width: width - width * 0.10,
             child: Text(
               v.text,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'AmiriQuran',
-                fontSize: width * 0.05,
+                fontSize: width * 0.044,
                 height: 2.0,
                 color: const Color(0xFFF7F2E4),
               ),
