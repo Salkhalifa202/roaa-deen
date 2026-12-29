@@ -228,6 +228,9 @@ class _TodayTimesRow extends StatelessWidget {
       location: PrayerService.savedOrDefault(),
       methodKey: settings.methodKey,
       hanafi: settings.hanafi,
+      // نفس يوم `now` بتاع الشاشة، وإلا المواقيت بتتحسب لليوم الحقيقي
+      // والصورة الثابتة في الاختبار بتتغيّر كل يوم بدقيقة.
+      date: now,
     );
     final next = PrayerService.next(
       location: PrayerService.savedOrDefault(),

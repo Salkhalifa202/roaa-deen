@@ -95,6 +95,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       location: _location,
       methodKey: settings.methodKey,
       hanafi: settings.hanafi,
+      date: now,
     );
     final next = PrayerService.next(
       location: _location,
