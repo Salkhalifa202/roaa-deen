@@ -366,9 +366,22 @@ class S {
 
   static const quranRecentTitle = 'آخر مواضع القراءة';
   static const rubsTab = 'الأرباع';
+  static const hizbsTab = 'الأحزاب';
+  static const hizbWord = 'الحزب';
   static const ayahNoteAction = 'ملاحظة';
   static const ayahNoteHint = 'اكتب ملاحظتك تحت الآية';
   static const ayahColourMarkAction = 'علامة ملوّنة';
+  static const ayahShareAction = 'مشاركة الآية';
+  static const memModeTitle = 'وضع الحفظ';
+  static const memFromHere = 'احفظ من هذه الآية';
+  static const memFrom = 'من الآية';
+  static const memTo = 'إلى الآية';
+  static const memDoneButton = 'تمّ';
+  static const memPrevious = 'السابق';
+  static const memHideText = 'إخفاء النص';
+  static const memShowText = 'إظهار النص';
+  static const memTapToReveal = 'اضغط لكشف الآية';
+  static const memRangeDone = 'خلصت النطاق — راجعه من الأول.';
   static const notesTitle = 'ملاحظاتي';
   static const rubWord = 'الربع';
   static const drivingTitle = 'وضع القيادة';

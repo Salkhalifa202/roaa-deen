@@ -50,6 +50,7 @@ class _QuranScreenState extends State<QuranScreen> {
   bool _loading = true;
   bool _showJuz = false;
   bool _showRubs = false;
+  bool _showHizbs = false;
   QuranNavigation? _nav;
   List<JuzStart> _juzs = const <JuzStart>[];
 
@@ -697,9 +698,12 @@ class _QuranScreenState extends State<QuranScreen> {
 
     final surahs = _repository.surahs;
     final List<QuranNavPoint> rubs = _nav?.rubs ?? const <QuranNavPoint>[];
-    final int rows = _showRubs
-        ? rubs.length
-        : (_showJuz ? _juzs.length : surahs.length);
+    final List<QuranNavPoint> hizbs = _nav?.hizbs ?? const <QuranNavPoint>[];
+    final int rows = _showHizbs
+        ? hizbs.length
+        : (_showRubs
+            ? rubs.length
+            : (_showJuz ? _juzs.length : surahs.length));
     final lastSurah = _repository.lastSurah;
     final lastAyah = _repository.lastAyah;
 
@@ -810,18 +814,20 @@ class _QuranScreenState extends State<QuranScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: <Widget>[
                           ChoiceChip(
                             label: const Text(S.surahsTab),
-                            selected: !_showJuz && !_showRubs,
+                            selected: !_showJuz && !_showRubs && !_showHizbs,
                             showCheckmark: false,
                             onSelected: (_) => setState(() {
                               _showJuz = false;
                               _showRubs = false;
+                              _showHizbs = false;
                             }),
                           ),
-                          const SizedBox(width: 8),
                           ChoiceChip(
                             label: const Text(S.juzsTab),
                             selected: _showJuz,
@@ -829,9 +835,19 @@ class _QuranScreenState extends State<QuranScreen> {
                             onSelected: (_) => setState(() {
                               _showJuz = true;
                               _showRubs = false;
+                              _showHizbs = false;
                             }),
                           ),
-                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: const Text(S.hizbsTab),
+                            selected: _showHizbs,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() {
+                              _showHizbs = true;
+                              _showJuz = false;
+                              _showRubs = false;
+                            }),
+                          ),
                           ChoiceChip(
                             label: const Text(S.rubsTab),
                             selected: _showRubs,
@@ -839,6 +855,7 @@ class _QuranScreenState extends State<QuranScreen> {
                             onSelected: (_) => setState(() {
                               _showRubs = true;
                               _showJuz = false;
+                              _showHizbs = false;
                             }),
                           ),
                         ],
@@ -986,6 +1003,60 @@ class _QuranScreenState extends State<QuranScreen> {
                           ),
                         ),
                       ],
+                    ),
+                  );
+                }
+                if (_showHizbs) {
+                  final QuranNavPoint hizb = hizbs[position - 1];
+                  final SurahMeta? start = _repository.surah(hizb.surah)?.meta;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Card(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => _open(hizb.surah, ayah: hizb.ayah),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: 34,
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.secondary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${hizb.index}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.secondary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  '${S.hizbWord} ${hizb.index} · '
+                                  '${start?.name ?? ''} ${hizb.ayah}',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              RowChevron(
+                                size: 18,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   );
                 }

@@ -1,10 +1,20 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../core/brand.dart';
+import '../../core/capture.dart';
+import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
-import 'quran_repository.dart';
+import 'ayah_share_card.dart';
+import 'memorisation_screen.dart';
 import 'quran_notes.dart';
+import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
@@ -30,11 +40,14 @@ class SurahReaderScreen extends StatefulWidget {
 
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final ScrollController _scroll = ScrollController();
+  final GlobalKey _cardKey = GlobalKey();
   double _fontSize = 26;
+  Ayah? _shareAyah;
 
   @override
   void initState() {
     super.initState();
+    QuranNotes.load();
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
   }
 
@@ -83,6 +96,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               title: const Text(S.ayahColourMarkAction),
               onTap: () => Navigator.of(context).pop('colour'),
             ),
+            ListTile(
+              leading: const Icon(Icons.ios_share_rounded),
+              title: const Text(S.ayahShareAction),
+              onTap: () => Navigator.of(context).pop('share'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.school_rounded),
+              title: const Text(S.memFromHere),
+              onTap: () => Navigator.of(context).pop('memorise'),
+            ),
           ],
         ),
       ),
@@ -111,6 +134,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       await _note(ayah);
     } else if (action == 'colour') {
       await _colour(ayah);
+    } else if (action == 'share') {
+      await _shareAyahCard(ayah);
+    } else if (action == 'memorise') {
+      await _memorise(ayah);
     }
   }
 
@@ -199,6 +226,42 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     setState(() {});
   }
 
+  Future<void> _memorise(Ayah ayah) async {
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => MemorisationScreen(
+          surahIndex: widget.surahIndex,
+          surahName: surah.meta.name,
+          ayahs: surah.ayahs,
+          startAyah: ayah.number,
+        ),
+      ),
+    );
+  }
+
+  /// كارت مشاركة الآية: الكارت بيتركّب بره الشاشة، بيتصوّر، وبعدها بيتشارك.
+  Future<void> _shareAyahCard(Ayah ayah) async {
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    setState(() => _shareAyah = ayah);
+    await WidgetsBinding.instance.endOfFrame;
+    final Uint8List bytes = await captureWidget(_cardKey);
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File('${dir.path}/roaa_ayah.png');
+    await file.writeAsBytes(bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path)],
+        text: 'سورة ${surah.meta.name} · ${S.ayahWord} ${ayah.number} · '
+            '${Brand.appNameAr}',
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _shareAyah = null);
+  }
+
   QuranNote? _noteFor(Ayah ayah) =>
       QuranNotes.get(widget.surahIndex + 1, ayah.number);
 
@@ -240,7 +303,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return Scaffold(
+    return Stack(
+      children: <Widget>[
+        Scaffold(
       appBar: AppBar(
         title: Text(
           'سورة ${surah.meta.name}',
@@ -250,6 +315,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ),
         actions: <Widget>[
+          IconButton(
+            tooltip: S.memModeTitle,
+            onPressed: () => _memorise(
+              widget.repository.surah(widget.surahIndex)!.ayahs.first,
+            ),
+            icon: const Icon(Icons.school_outlined),
+          ),
           if (widget.audioOffline)
             Padding(
               padding: const EdgeInsets.only(right: 4),
@@ -384,6 +456,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           },
         ),
       ),
+    ),
+        if (_shareAyah != null)
+          ShareCardLayer(
+            boundaryKey: _cardKey,
+            child: AyahShareCard(
+              surahName: surah.meta.name,
+              ayahNumber: _shareAyah!.number,
+              text: _shareAyah!.text,
+            ),
+          ),
+      ],
     );
   }
 }
