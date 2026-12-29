@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/brand.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
@@ -73,7 +74,7 @@ class _TajweedScreenState extends State<TajweedScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              for (final TajweedRule rule in tajweedRules)
+              for (final TajweedRule rule in tajweedLegendRules)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Row(
@@ -96,7 +97,15 @@ class _TajweedScreenState extends State<TajweedScreen> {
                     ],
                   ),
                 ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              Text(
+                S.tajweedSilentNote,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.7,
+                ),
+              ),
+              const SizedBox(height: 10),
               Text(
                 S.tajweedSourceNote,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -213,8 +222,8 @@ class _TajweedScreenState extends State<TajweedScreen> {
         }
         final Ayah ayah = surah.ayahs[index - 1];
         final String? markup = text.markup(widget.surahIndex, ayah.number);
-        final List<TajweedRun> runs =
-            markup == null ? const <TajweedRun>[] : parseTajweed(markup);
+        final List<TajweedWord> words =
+            markup == null ? const <TajweedWord>[] : tajweedWords(markup);
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Column(
@@ -223,11 +232,11 @@ class _TajweedScreenState extends State<TajweedScreen> {
               Text.rich(
                 TextSpan(
                   children: <InlineSpan>[
-                    for (final TajweedRun run in runs)
+                    for (final TajweedWord word in words)
                       TextSpan(
-                        text: run.text,
+                        text: word.text,
                         style: TextStyle(
-                          color: run.rule?.color ??
+                          color: word.rule?.color ??
                               theme.colorScheme.onSurface,
                         ),
                       ),
@@ -254,7 +263,7 @@ class _TajweedScreenState extends State<TajweedScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '${ayah.number}',
+                    arabicNumber(ayah.number),
                     style: textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.secondary,
                       fontWeight: FontWeight.w700,

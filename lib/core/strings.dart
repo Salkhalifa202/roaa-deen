@@ -384,6 +384,8 @@ class S {
       'وضع قراءة منفصل: النص هنا نص التجويد كما وصل من Quran.com، مش نص المصحف اللي في التطبيق.';
   static const tajweedSeparateNote =
       'الوضع ده نصه لوحده ومش بيغيّر نص المصحف. التلوين بيوضّح القاعدة اللي بتنطبق على الحرف.';
+  static const tajweedSilentNote =
+      'الهمزة واللام الشمسية والحروف اللي ما بتتنطقش ما بتاخدش لون، لأن اللون هنا معناه «إزاي تتلفظ».';
   static const tajweedSourceNote =
       'النص والتلوين من Quran.com (uthmani_tajweed). مفيش تعديل ولا تطبيع للنص جوه التطبيق.';
   static const tajweedLoadFailed = 'نص التجويد مش محمّل على الجهاز.';

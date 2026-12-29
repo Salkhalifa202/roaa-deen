@@ -1,3 +1,4 @@
+import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/quran/memorisation_screen.dart';
 import 'package:deen/features/quran/quran_repository.dart';
@@ -30,21 +31,21 @@ void main() {
 
     expect(find.text('الآية الأولى'), findsOneWidget);
     // التكرار الافتراضي ٣.
-    expect(find.text('0 / 3'), findsOneWidget);
+    expect(find.text('${arabicNumber(0)} / ${arabicNumber(3)}'), findsOneWidget);
 
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
-    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('${arabicNumber(1)} / ${arabicNumber(3)}'), findsOneWidget);
 
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
-    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.text('${arabicNumber(2)} / ${arabicNumber(3)}'), findsOneWidget);
 
     // الضغطة التالتة تخلّص عدد الآية وتنقل للي بعدها.
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
     expect(find.text('الآية الثانية'), findsOneWidget);
-    expect(find.text('0 / 3'), findsOneWidget);
+    expect(find.text('${arabicNumber(0)} / ${arabicNumber(3)}'), findsOneWidget);
   });
 
   testWidgets('وضع الحفظ: إخفاء النص وكشفه', (WidgetTester tester) async {

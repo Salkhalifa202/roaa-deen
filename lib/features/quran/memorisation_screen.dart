@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../theme/app_theme.dart';
 import '../../core/strings.dart';
 import 'quran_repository.dart';
@@ -144,7 +145,7 @@ class _MemorisationScreenState extends State<MemorisationScreen> {
                   children: <Widget>[
                     for (final int n in <int>[3, 5, 7, 10])
                       ChoiceChip(
-                        label: Text('$n×'),
+                        label: Text('×${arabicNumber(n)}'),
                         selected: _repeat == n,
                         showCheckmark: false,
                         onSelected: (_) => setState(() {
@@ -165,7 +166,7 @@ class _MemorisationScreenState extends State<MemorisationScreen> {
                           Row(
                             children: <Widget>[
                               Text(
-                                '${S.ayahWord} $_current',
+                                '${S.ayahWord} ${arabicNumber(_current)}',
                                 style: textTheme.labelLarge?.copyWith(
                                   color: theme.colorScheme.secondary,
                                   fontWeight: FontWeight.w700,
@@ -173,7 +174,7 @@ class _MemorisationScreenState extends State<MemorisationScreen> {
                               ),
                               const Spacer(),
                               Text(
-                                '$_done / $_repeat',
+                                '${arabicNumber(_done)} / ${arabicNumber(_repeat)}',
                                 style: textTheme.labelLarge?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -286,7 +287,10 @@ class _RangeField extends StatelessWidget {
       ),
       items: <DropdownMenuItem<int>>[
         for (int i = 1; i <= max; i++)
-          DropdownMenuItem<int>(value: i, child: Text('$i')),
+          DropdownMenuItem<int>(
+            value: i,
+            child: Text(arabicNumber(i)),
+          ),
       ],
       onChanged: (int? v) {
         if (v != null) onChanged(v);

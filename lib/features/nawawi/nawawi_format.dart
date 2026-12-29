@@ -1,6 +1,10 @@
 /// أدوات تنسيق صغيرة خاصة بقسم الأربعين: الأرقام العربية وأسماء الترتيب.
 library;
 
+import '../../core/arabic_digits.dart';
+
+export '../../core/arabic_digits.dart' show arabicDigits;
+
 const List<String> _ordinals = <String>[
   'الأول',
   'الثاني',
@@ -52,25 +56,3 @@ String nawawiOrdinal(int n) {
   return arabicDigits(n.toString());
 }
 
-/// تحويل الأرقام اللاتينية إلى عربية: 1907 → ١٩٠٧.
-String arabicDigits(String input) {
-  const String latin = '0123456789';
-  const List<String> arabic = <String>[
-    '٠',
-    '١',
-    '٢',
-    '٣',
-    '٤',
-    '٥',
-    '٦',
-    '٧',
-    '٨',
-    '٩',
-  ];
-  final StringBuffer out = StringBuffer();
-  for (final String ch in input.split('')) {
-    final int i = latin.indexOf(ch);
-    out.write(i >= 0 ? arabic[i] : ch);
-  }
-  return out.toString();
-}

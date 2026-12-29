@@ -45,6 +45,29 @@ void main() {
     });
   });
 
+  group('tajweedWords', () {
+    test('الكلمة كلها span واحد والقاعدة من حروفها', () {
+      final List<TajweedWord> words = tajweedWords(
+        'بِسْمِ <tajweed class=ham_wasl>ٱ</tajweed>للَّهِ '
+        '<tajweed class=ghunnah>نَّ</tajweed>ارٌ',
+      );
+      final List<String> texts =
+          words.map((TajweedWord w) => w.text).toList();
+      expect(texts.join(), 'بِسْمِ ٱللَّهِ نَّارٌ');
+      final TajweedWord allah =
+          words.firstWhere((TajweedWord w) => w.text == 'ٱللَّهِ');
+      // همزة الوصل لوحدها ما بتلوّنش الكلمة.
+      expect(allah.rule, isNull);
+      final TajweedWord nar = words.firstWhere((TajweedWord w) => w.text == 'نَّارٌ');
+      expect(nar.rule!.id, 'ghunnah');
+    });
+
+    test('المسافات بتتحفظ زي ما هي', () {
+      final List<TajweedWord> words = tajweedWords('ا ب');
+      expect(words.map((TajweedWord w) => w.text).join(), 'ا ب');
+    });
+  });
+
   group('نص التجويد', () {
     test('٦٢٣٦ آية وكل سورة بعدد آيات الفهرس', () async {
       final TajweedText text = await TajweedText.load();

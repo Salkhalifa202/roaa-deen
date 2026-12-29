@@ -111,6 +111,12 @@ const List<TajweedRule> tajweedRules = <TajweedRule>[
   ),
 ];
 
+/// القواعد اللي بتظهر في مفتاح الألوان: اللي بتتلفظ فعلًا.
+List<TajweedRule> get tajweedLegendRules => <TajweedRule>[
+      for (final TajweedRule rule in tajweedRules)
+        if (!_silentRules.contains(rule.id)) rule,
+    ];
+
 TajweedRule? tajweedRuleById(String id) {
   for (final TajweedRule rule in tajweedRules) {
     if (rule.id == id) return rule;
@@ -178,6 +184,71 @@ List<TajweedRun> parseTajweed(String markup) {
   if (tail.isNotEmpty && skipDepth == 0) buffer.write(tail);
   flush();
   return runs;
+}
+
+/// كلمة من نص التجويد: نصها كامل، والقاعدة اللي بتتلوّن بيها.
+class TajweedWord {
+  const TajweedWord({required this.text, this.rule});
+
+  final String text;
+  final TajweedRule? rule;
+}
+
+/// القواعد اللي معناها «الحرف ما بيتنطقش» — مش بتلوّن الكلمة لوحدها.
+const Set<String> _silentRules = <String>{'ham_wasl', 'laam_shamsiyah', 'slnt'};
+
+/// بيقسّم الآية لكلمات، ولكل كلمة قاعدة واحدة.
+///
+/// السبب إن التلوين على مستوى الكلمة مش الحرف: Flutter بيشكّل كل TextSpan
+/// لوحده، فأي قص جوه الكلمة (زي ما الهمزة واللام الشمسية بتتقص) بيكسر
+/// اتصال الحروف ويرمي التشكيل بعيد عن موضعه. الكلمة كلها في span واحد
+/// بتفضل متصلة ومشكّلة صح زي نص المصحف بالظبط.
+///
+/// اختيار قاعدة الكلمة: أول قاعدة فيها بتتلفظ (غنة، مد، قلقلة، إخفاء…).
+/// الهمزة واللام الشمسية وحروف «slnt» ما بتلوّنش الكلمة، لأن تلوين كلمة
+/// كاملة بمعنى «ما بتتنطقش» بيبقى كلام غلط على الكلمة.
+List<TajweedWord> tajweedWords(String markup) {
+  final List<TajweedRun> runs = parseTajweed(markup);
+  final StringBuffer flat = StringBuffer();
+  final List<TajweedRule?> perChar = <TajweedRule?>[];
+  for (final TajweedRun run in runs) {
+    for (final String ch in run.text.split('')) {
+      flat.write(ch);
+      perChar.add(run.rule);
+    }
+  }
+
+  final String text = flat.toString();
+  final List<TajweedWord> words = <TajweedWord>[];
+  int i = 0;
+  while (i < text.length) {
+    if (text[i].trim().isEmpty) {
+      int j = i;
+      while (j < text.length && text[j].trim().isEmpty) {
+        j++;
+      }
+      words.add(TajweedWord(text: text.substring(i, j)));
+      i = j;
+      continue;
+    }
+    int j = i;
+    final List<TajweedRule> seen = <TajweedRule>[];
+    while (j < text.length && text[j].trim().isNotEmpty) {
+      final TajweedRule? rule = perChar[j];
+      if (rule != null && !seen.contains(rule)) seen.add(rule);
+      j++;
+    }
+    TajweedRule? chosen;
+    for (final TajweedRule rule in seen) {
+      if (!_silentRules.contains(rule.id)) {
+        chosen = rule;
+        break;
+      }
+    }
+    words.add(TajweedWord(text: text.substring(i, j), rule: chosen));
+    i = j;
+  }
+  return words;
 }
 
 /// نص التجويد لكل آية، محمّل مرة واحدة من الأصل.
