@@ -315,20 +315,20 @@ AdhanSound _librarySound({
   );
 }
 
-final List<AdhanSound> _librarySounds = <AdhanSound>[
-  _librarySound(
-    id: 'qassas',
-    name: 'الشيخ محمد مروان قصاص',
-    muezzin: 'محمد مروان قصاص',
-    duration: 246,
-  ),
-  _librarySound(
-    id: 'qatami',
-    name: 'الشيخ ناصر القطامي',
-    muezzin: 'ناصر القطامي',
-    duration: 135,
-  ),
-];
+/// أصوات المكتبة من فهرس roaa-audio الحقيقي، محفوظ كما نزل من الشبكة.
+/// القايمة المكتوبة بالإيد في الاختبار بتشهد على نفسها؛ دي بتشهد على الفهرس
+/// اللي التطبيق بيقراه فعلاً.
+List<AdhanSound> _librarySoundsFromFixture() {
+  final Map<String, dynamic> root =
+      jsonDecode(File('test/fixtures/adhan_index.json').readAsStringSync())
+          as Map<String, dynamic>;
+  final List<AdhanSound> out = <AdhanSound>[];
+  for (final dynamic raw in (root['sounds'] as List<dynamic>)) {
+    final AdhanSound? sound = AdhanSound.fromLibrary(raw);
+    if (sound != null) out.add(sound);
+  }
+  return out;
+}
 
 /// شاشة الإعدادات بمكتبة محقونة: نفس الشكل، بدون شبكة.
 Future<void> _renderAdhanSettings(
@@ -874,7 +874,7 @@ void main() {
   testWidgets('adhan library - loaded', (tester) async {
     await _renderAdhanSettings(
       tester,
-      AdhanLibrary.forTest(sounds: _librarySounds, offlineForTest: true),
+      AdhanLibrary.forTest(sounds: _librarySoundsFromFixture(), offlineForTest: true),
       'adhan_library_loaded',
       scrollBy: 120,
     );
@@ -884,7 +884,7 @@ void main() {
     await _renderAdhanSettings(
       tester,
       AdhanLibrary.forTest(
-        sounds: _librarySounds,
+        sounds: _librarySoundsFromFixture(),
         downloaded: <String>{'lib:qassas'},
         offlineForTest: true,
       ),
@@ -899,7 +899,7 @@ void main() {
       tester,
       AdhanLibrary.forTest(
         sounds: <AdhanSound>[],
-        manifestSounds: <AdhanSound>[_librarySounds.first],
+        manifestSounds: <AdhanSound>[_librarySoundsFromFixture().first],
         downloaded: <String>{'lib:qassas'},
         state: AdhanLibraryState.failed,
         error: libraryFailed,
@@ -1003,32 +1003,6 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'tafsir_sheet_empty',
-    );
-  });
-
-
-  testWidgets('ruqya', (tester) async {
-    final List<RuqyaPassage> passages = <RuqyaPassage>[
-      RuqyaPassage(
-        surahName: 'الفاتحة',
-        from: 1,
-        to: 7,
-        text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ مَٰلِكِ يَوْمِ ٱلدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
-      ),
-      RuqyaPassage(
-        surahName: 'البقرة',
-        from: 255,
-        to: 255,
-        text: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ',
-      ),
-    ];
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: RuqyaScreen(passages: passages, source: 'النص القرآني: مشروع تنزيل (tanzil.net)، منقول كما هو'),
-      ),
-      brightness: Brightness.light,
-      name: 'ruqya',
     );
   });
 

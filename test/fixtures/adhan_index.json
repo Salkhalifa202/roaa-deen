@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "updated": "2026-12-28",
+  "sounds": [
+    {
+      "id": "qassas",
+      "name": "الشيخ محمد مروان قصاص",
+      "muezzin": "محمد بن مروان قصاص",
+      "country": "السعودية",
+      "durationSeconds": 246,
+      "credit": "محمد بن مروان قصاص — الملف قدّمه مالك التطبيق",
+      "licence": "لا رخصة من الناشر — مضمّن بقرار ومسؤولية مالك التطبيق",
+      "sourceUrl": "https://youtu.be/MzkQR4_QiZY",
+      "file": "adhan_qassas.m4a",
+      "bytes": 4983716,
+      "sha256": "06f7ddb79cea03696968bc104c3a390b0589b7495c2aba3077f442373f81542e"
+    },
+    {
+      "id": "qatami",
+      "name": "الشيخ ناصر القطامي",
+      "muezzin": "ناصر القطامي",
+      "country": "السعودية",
+      "durationSeconds": 135,
+      "credit": "ناصر القطامي — Internet Archive",
+      "licence": "لا رخصة ممنوحة من المصدر — مضمّن بقرار ومسؤولية مالك التطبيق",
+      "sourceUrl": "https://archive.org",
+      "file": "adhan_qatami.m4a",
+      "bytes": 2112258,
+      "sha256": "5e5e6cdec8e41827bc1445d35c7d0001315dcb427550f0a63a2e1a30b1e3d7f5"
+    }
+  ]
+}
