@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
-import 'package:material_ui/material_ui.dart';
 
 /// يحوّل الأرقام اللاتينية لأرقام عربية — كل المراجع في التطبيق بالأرقام العربية.
 String arabicDigits(int n) {

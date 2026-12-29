@@ -79,7 +79,7 @@ class DailyShareCard extends StatelessWidget {
                     _header(),
                     Expanded(
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: <Widget>[
                           if (verse != null) _verseBlock(verse!),
                           if (verse != null && hadith != null)
@@ -158,7 +158,7 @@ class DailyShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'AmiriQuran',
-                fontSize: width * 0.058,
+                fontSize: width * 0.05,
                 height: 2.0,
                 color: const Color(0xFFF7F2E4),
               ),
@@ -196,7 +196,7 @@ class DailyShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Amiri',
-                fontSize: width * 0.036,
+                fontSize: width * 0.042,
                 height: 1.9,
                 color: const Color(0xFFEDE7D8),
               ),
@@ -209,8 +209,8 @@ class DailyShareCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: 'Cairo',
-            fontSize: width * 0.023,
-            color: Colors.white54,
+            fontSize: width * 0.026,
+            color: Colors.white60,
             height: 1.5,
           ),
         ),

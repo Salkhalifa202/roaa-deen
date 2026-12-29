@@ -134,9 +134,10 @@ class _DailyCardState extends State<DailyCard> {
                         Text(
                           verse.text,
                           textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'AmiriQuran',
-                            fontSize: 20,
+                            fontSize: 19,
                             height: 2.1,
                             color: theme.colorScheme.onSurface,
                           ),
@@ -144,6 +145,7 @@ class _DailyCardState extends State<DailyCard> {
                         const SizedBox(height: 8),
                         Text(
                           verse.reference,
+                          textAlign: TextAlign.center,
                           style: textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.secondary,
                             fontWeight: FontWeight.w700,
@@ -167,9 +169,10 @@ class _DailyCardState extends State<DailyCard> {
                         Text(
                           hadith.matn,
                           textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: AppTheme.textFont,
-                            fontSize: 17,
+                            fontSize: 18,
                             height: 2.0,
                             color: theme.colorScheme.onSurface,
                           ),
@@ -177,9 +180,10 @@ class _DailyCardState extends State<DailyCard> {
                         const SizedBox(height: 8),
                         Text(
                           hadith.reference,
+                          textAlign: TextAlign.center,
                           style: textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
-                            height: 1.6,
+                            height: 1.7,
                           ),
                         ),
                       ],
