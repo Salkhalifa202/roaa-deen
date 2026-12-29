@@ -363,6 +363,12 @@ class S {
   static const duasSunnahTab = 'الأدعية النبوية';
   static const duasOpen = 'جوامع الدعاء';
 
+  // سجل العبادات اليومي
+  static const worshipTitle = 'سجل العبادات النهاردة';
+  static const worshipMorning = 'أذكار الصباح';
+  static const worshipEvening = 'أذكار المساء';
+  static const worshipQuran = 'الورد القرآني';
+
   // ختمة القرآن
   static const khatmaTitle = 'ختمة القرآن';
   static const khatmaSubtitle =

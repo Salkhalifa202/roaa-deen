@@ -21,6 +21,7 @@ import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../nawawi/nawawi_screen.dart';
 import '../khatma/khatma_screen.dart';
+import '../worship/worship_card.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -121,6 +122,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           _TodayTimesRow(now: _now),
+
+          const SizedBox(height: 12),
+          // سجل العبادات اليومي
+          WorshipCard(now: _now),
 
           const SizedBox(height: 12),
           // آية وحديث اليوم
