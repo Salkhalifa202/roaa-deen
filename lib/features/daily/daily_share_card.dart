@@ -77,24 +77,24 @@ class DailyShareCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     _header(),
-                    // الآية في النص الأعلى والحديث في النص الأسفل، كل واحد
-                    // متوسّط في منطقته. التوزيع المتساوي كان بيسيب فراغ كبير
-                    // في نص الكارت بدل ما يتوزّع على الطرفين.
-                    if (verse != null)
-                      Expanded(
-                        flex: 5,
-                        child: Center(child: _verseBlock(verse!)),
+                    // الكتلتين مع بعض في وسط الكارت بمقاس يملأ المساحة؛
+                    // فصلهم في منطقتين ساب فراغ كبير في نص الكارت.
+                    Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (verse != null) _verseBlock(verse!),
+                            if (verse != null && hadith != null) ...<Widget>[
+                              SizedBox(height: width * 0.045),
+                              _diamondRule(),
+                              SizedBox(height: width * 0.04),
+                            ],
+                            if (hadith != null) _hadithBlock(hadith!),
+                          ],
+                        ),
                       ),
-                    if (verse != null && hadith != null) ...<Widget>[
-                      SizedBox(height: width * 0.022),
-                      _diamondRule(),
-                      SizedBox(height: width * 0.022),
-                    ],
-                    if (hadith != null)
-                      Expanded(
-                        flex: 4,
-                        child: Center(child: _hadithBlock(hadith!)),
-                      ),
+                    ),
                     _footer(),
                   ],
                 ),
@@ -165,7 +165,7 @@ class DailyShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'AmiriQuran',
-                fontSize: width * 0.05,
+                fontSize: width * 0.062,
                 height: 2.0,
                 color: const Color(0xFFF7F2E4),
               ),
@@ -201,7 +201,7 @@ class DailyShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Amiri',
-                fontSize: width * 0.046,
+                fontSize: width * 0.052,
                 height: 1.9,
                 color: const Color(0xFFEDE7D8),
               ),
