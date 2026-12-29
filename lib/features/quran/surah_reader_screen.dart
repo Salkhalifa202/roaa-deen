@@ -199,6 +199,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     setState(() {});
   }
 
+  QuranNote? _noteFor(Ayah ayah) =>
+      QuranNotes.get(widget.surahIndex + 1, ayah.number);
+
   Color _markColour(AyahMark mark) {
     switch (mark) {
       case AyahMark.memorise:
@@ -330,6 +333,28 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
+                    if (_noteFor(ayah) != null) ...<Widget>[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: <Widget>[
+                          if (_noteFor(ayah)!.mark != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 6),
+                              child: Icon(
+                                Icons.circle,
+                                size: 10,
+                                color: _markColour(_noteFor(ayah)!.mark!),
+                              ),
+                            ),
+                          if (_noteFor(ayah)!.text.isNotEmpty)
+                            Icon(
+                              Icons.sticky_note_2_outlined,
+                              size: 14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
