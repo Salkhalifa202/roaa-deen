@@ -6,15 +6,16 @@ import '../../core/strings.dart';
 import 'quran_downloads.dart';
 import 'quran_repository.dart';
 import 'reciters.dart';
+import '../../core/arabic_digits.dart';
 
 /// تنسيق الحجم بالعربي: «12.4 ميجا» أو «764 كيلو».
 String formatAudioBytes(int? bytes) {
   if (bytes == null || bytes <= 0) return S.quranSizeUnknown;
   if (bytes >= 1024 * 1024) {
     final double mb = bytes / (1024 * 1024);
-    return '${mb.toStringAsFixed(mb >= 100 ? 0 : 1)} ميجا';
+    return '${arabicDigits(mb.toStringAsFixed(mb >= 100 ? 0 : 1))} ميجا';
   }
-  return '${(bytes / 1024).round()} كيلو';
+  return '${arabicNumber((bytes / 1024).round())} كيلو';
 }
 
 /// قائمة السور المتنزّلة للتلاوة المختارة: الحجم، والمساحة الكلية، والمسح.
@@ -79,7 +80,7 @@ class _QuranDownloadsScreenState extends State<QuranDownloadsScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text(S.quranDeleteAll),
         content: Text(
-          '${_rows.length} سورة هتتشال من الجهاز '
+          '${arabicNumber(_rows.length)} سورة هتتشال من الجهاز '
           '(${formatAudioBytes(_totalBytes)}).',
         ),
         actions: <Widget>[

@@ -5,6 +5,7 @@ import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
+import '../../core/arabic_digits.dart';
 
 /// شاشة الذكر الواحد: النص كامل، المصدر، والعدّاد التفاعلي.
 class DhikrDetailScreen extends StatefulWidget {
@@ -200,7 +201,7 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                   Row(
                     children: <Widget>[
                       Text(
-                        '$count من ${_dhikr.repeat}',
+                        '${arabicNumber(count)} من ${arabicNumber(_dhikr.repeat)}',
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

@@ -17,6 +17,7 @@ import 'quran_navigation.dart';
 import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
+import '../../core/arabic_digits.dart';
 
 /// تبويب القرآن: فهرس السور، متابعة القراءة، سطر المصدر والرخصة، والاستماع
 /// والتنزيل للتلاوات من MP3Quran.
@@ -389,7 +390,7 @@ class _QuranScreenState extends State<QuranScreen> {
                     contentPadding: EdgeInsets.zero,
                     dense: true,
                     title: Text(recitation.label),
-                    subtitle: Text('${recitation.surahCount} سورة'),
+                    subtitle: Text('${arabicNumber(recitation.surahCount)} سورة'),
                     trailing: recitation.code == _recitation.code
                         ? Icon(
                             Icons.check_circle_rounded,

@@ -5,6 +5,7 @@ import 'package:hijri/hijri_calendar.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import 'prayer_methods.dart';
+import '../../core/arabic_digits.dart';
 
 /// موقع حساب المواقيت.
 class PrayerLocation {
@@ -331,15 +332,15 @@ String formatRemaining(Duration duration) {
 String _hoursWord(int hours) {
   if (hours == 1) return 'ساعة';
   if (hours == 2) return 'ساعتان';
-  if (hours <= 10) return '$hours ساعات';
-  return '$hours ساعة';
+  if (hours <= 10) return '${arabicNumber(hours)} ساعات';
+  return '${arabicNumber(hours)} ساعة';
 }
 
 String _minutesWord(int minutes) {
   if (minutes == 1) return 'دقيقة';
   if (minutes == 2) return 'دقيقتان';
-  if (minutes <= 10) return '$minutes دقائق';
-  return '$minutes دقيقة';
+  if (minutes <= 10) return '${arabicNumber(minutes)} دقائق';
+  return '${arabicNumber(minutes)} دقيقة';
 }
 
 const List<String> _weekdays = <String>[
@@ -368,7 +369,8 @@ const List<String> _months = <String>[
 ];
 
 String formatDateArabic(DateTime date) =>
-    '${_weekdays[date.weekday - 1]} ${date.day} ${_months[date.month - 1]}';
+    '${_weekdays[date.weekday - 1]} ${arabicNumber(date.day)} '
+    '${_months[date.month - 1]}';
 
 const List<String> hijriMonths = <String>[
   'محرم',
@@ -392,5 +394,5 @@ const List<String> hijriMonths = <String>[
 String hijriLabel(DateTime date) {
   final HijriCalendar hijri = HijriCalendar.fromDate(date);
   final String month = hijriMonths[(hijri.hMonth - 1).clamp(0, 11)];
-  return '${hijri.hDay} $month ${hijri.hYear} هـ';
+  return '${arabicNumber(hijri.hDay)} $month ${arabicNumber(hijri.hYear)} هـ';
 }

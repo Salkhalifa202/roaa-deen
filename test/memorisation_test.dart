@@ -31,21 +31,21 @@ void main() {
 
     expect(find.text('الآية الأولى'), findsOneWidget);
     // التكرار الافتراضي ٣.
-    expect(find.text('${arabicNumber(0)} / ${arabicNumber(3)}'), findsOneWidget);
+    expect(find.text('${arabicNumber(0)} من ${arabicNumber(3)}'), findsOneWidget);
 
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
-    expect(find.text('${arabicNumber(1)} / ${arabicNumber(3)}'), findsOneWidget);
+    expect(find.text('${arabicNumber(1)} من ${arabicNumber(3)}'), findsOneWidget);
 
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
-    expect(find.text('${arabicNumber(2)} / ${arabicNumber(3)}'), findsOneWidget);
+    expect(find.text('${arabicNumber(2)} من ${arabicNumber(3)}'), findsOneWidget);
 
     // الضغطة التالتة تخلّص عدد الآية وتنقل للي بعدها.
     await tester.tap(find.text(S.memDoneButton));
     await tester.pump();
     expect(find.text('الآية الثانية'), findsOneWidget);
-    expect(find.text('${arabicNumber(0)} / ${arabicNumber(3)}'), findsOneWidget);
+    expect(find.text('${arabicNumber(0)} من ${arabicNumber(3)}'), findsOneWidget);
   });
 
   testWidgets('وضع الحفظ: إخفاء النص وكشفه', (WidgetTester tester) async {

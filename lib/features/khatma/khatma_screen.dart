@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
 import 'khatma_state.dart';
+import '../../core/arabic_digits.dart';
 
 /// شاشة ختمة القرآن: المستخدم بيحدد المدة، والتطبيق بيحسب الورد اليومي
 /// بالصفحات، وبيتابع اللي اتقرأ.
@@ -226,7 +227,8 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                 ),
                 Expanded(
                   child: Text(
-                    '$days ${S.khatmaDay} · ${KhatmaState.pagesPerDay(days)} ${S.khatmaPage} في اليوم',
+                    '${arabicNumber(days)} ${S.khatmaDay} · '
+  '${arabicNumber(KhatmaState.pagesPerDay(days))} ${S.khatmaPage} في اليوم',
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(height: 1.6),
                   ),

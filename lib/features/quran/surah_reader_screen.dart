@@ -18,6 +18,7 @@ import 'tajweed_screen.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
+import '../../core/arabic_digits.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
 class SurahReaderScreen extends StatefulWidget {
@@ -279,7 +280,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     await SharePlus.instance.share(
       ShareParams(
         files: <XFile>[XFile(file.path)],
-        text: 'سورة ${surah.meta.name} · ${S.ayahWord} ${ayah.number} · '
+        text: 'سورة ${surah.meta.name} · ${S.ayahWord} '
+            '${arabicNumber(ayah.number)} · '
             '${Brand.appNameAr}',
       ),
     );

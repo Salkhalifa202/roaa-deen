@@ -5,6 +5,7 @@ import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
 import '../../theme/app_theme.dart';
 import 'reader/dhikr_reader_screen.dart';
+import '../../core/arabic_digits.dart';
 
 /// المفضلة: كل الأذكار اللي علّمها المستخدم، من أي قسم.
 class FavouritesScreen extends StatefulWidget {
@@ -119,7 +120,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                                     ),
                                     const Spacer(),
                                     Text(
-                                      '$count من ${dhikr.repeat}',
+                                      '${arabicNumber(count)} من ${arabicNumber(dhikr.repeat)}',
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
                                         color:

@@ -11,6 +11,7 @@ import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
 import 'backup_card.dart';
 import '../../widgets/row_chevron.dart';
+import '../../core/arabic_digits.dart';
 
 /// الإعدادات: المظهر، طريقة الحساب، مذهب العصر، والموقع.
 class SettingsScreen extends StatelessWidget {
@@ -221,7 +222,7 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text(S.adhanCreditsTitle),
                   subtitle: Text(
                     adhanSounds.length > 1
-                        ? '${adhanSounds.length - 1} تسجيل مضمّن · التراخيص والمصادر'
+                        ? '${arabicNumber(adhanSounds.length - 1)} تسجيل مضمّن · التراخيص والمصادر'
                         : S.adhanCreditsEmpty,
                     style: textTheme.labelSmall?.copyWith(height: 1.6),
                   ),

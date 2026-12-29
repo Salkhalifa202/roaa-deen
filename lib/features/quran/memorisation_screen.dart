@@ -174,7 +174,7 @@ class _MemorisationScreenState extends State<MemorisationScreen> {
                               ),
                               const Spacer(),
                               Text(
-                                '${arabicNumber(_done)} / ${arabicNumber(_repeat)}',
+                                '${arabicNumber(_done)} من ${arabicNumber(_repeat)}',
                                 style: textTheme.labelLarge?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),

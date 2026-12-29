@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../theme/app_theme.dart';
 import 'reader/dhikr_reader_screen.dart';
 import 'favourites_screen.dart';
+import '../../core/arabic_digits.dart';
 
 /// قائمة الأذكار: تبويب لكل قسم في ملف المستخدم (صباح، مساء، بعد الصلاة،
 /// نوم، استيقاظ، سفر)، وعدّاد لكل ذكر، ومفضلة.
@@ -215,7 +216,7 @@ class _CategoryListState extends State<_CategoryList> {
                 else
                   const Spacer(),
                 Text(
-                  '$done من ${category.items.length}',
+                  '${arabicNumber(done)} من ${arabicNumber(category.items.length)}',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -311,7 +312,7 @@ class _CategoryListState extends State<_CategoryList> {
                         const Spacer(),
                         if (!dhikr.isGuidance)
                           Text(
-                            '$count من ${dhikr.repeat}',
+                            '${arabicNumber(count)} من ${arabicNumber(dhikr.repeat)}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

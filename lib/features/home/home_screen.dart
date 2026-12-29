@@ -25,6 +25,7 @@ import '../worship/worship_card.dart';
 import '../tools/calendar_screen.dart';
 import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
+import '../../core/arabic_digits.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -460,7 +461,7 @@ class _AdhkarRow extends StatelessWidget {
               ),
             ),
             Text(
-              '$done من $total',
+              '${arabicNumber(done)} من ${arabicNumber(total)}',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
