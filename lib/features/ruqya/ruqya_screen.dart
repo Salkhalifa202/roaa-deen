@@ -20,9 +20,22 @@ class RuqyaPassage {
   final int to;
   final String text;
 
+  // الأرقام عربية والمدى بـ«إلى»: الشرطة بين رقمين لاتينيين جوه نص عربي
+  // بتقلبهم خوارزمية الاتجاه، فـ«1-7» بتطلع «7-1».
   String get reference => from == to
-      ? '$surahName · $from'
-      : '$surahName · $from-$to';
+      ? '$surahName · ${_arabicDigits(from)}'
+      : '$surahName · ${_arabicDigits(from)} إلى ${_arabicDigits(to)}';
+}
+
+String _arabicDigits(int n) {
+  const String western = '0123456789';
+  const String arabic = '٠١٢٣٤٥٦٧٨٩';
+  final StringBuffer out = StringBuffer();
+  for (final int c in n.toString().runes) {
+    final int i = western.indexOf(String.fromCharCode(c));
+    out.write(i >= 0 ? arabic[i] : String.fromCharCode(c));
+  }
+  return out.toString();
 }
 
 /// حديث رقية: المتن كما في الطبعة، مع موضعه فيها.
