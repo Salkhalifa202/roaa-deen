@@ -33,12 +33,21 @@ jobs:
         run: python3 tool/build_search_index.py
 
       - name: Analyze
-        run: flutter analyze
+        # مخرَج التحليل بيتحفظ في ملف ويتحمّل كـartifact: سجلّات الـjob على
+        # GitHub محتاجة صلاحية admin، فمن غير الملف ده الفشل بيبقى بلا سبب
+        # مقروء. pipefail عشان فشل flutter analyze يوصل للوظيفة رغم الـtee.
+        run: |
+          set -o pipefail
+          mkdir -p build/ci-logs
+          flutter analyze 2>&1 | tee build/ci-logs/analyze.txt
 
       # الأول مقارنة مع الصور الملتزمة في المستودع (ده اللي بيحدد نجاح الوظيفة)،
       # وبعده إعادة توليد الصور عشان تتحمّل كـartifact وتتراجع بالعين 1:1.
       - name: Tests (compare against committed goldens)
-        run: flutter test
+        run: |
+          set -o pipefail
+          mkdir -p build/ci-logs
+          flutter test 2>&1 | tee build/ci-logs/test.txt
 
       - name: Render goldens for inspection
         if: always()
@@ -50,6 +59,15 @@ jobs:
           rm -rf test/goldens
           mkdir -p test/goldens
           flutter test --update-goldens test/golden_screens_test.dart
+
+      - name: Upload analyze and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # نفس الكوميت في الاسم عشان يتقري مع صور نفس التشغيل.
+          name: roaa-ci-logs-${{ github.sha }}
+          path: build/ci-logs
+          if-no-files-found: ignore
 
       - name: Upload goldens
         if: always()

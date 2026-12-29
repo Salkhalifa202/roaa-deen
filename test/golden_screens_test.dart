@@ -1124,7 +1124,7 @@ void main() {
     await _renderFixed(
       tester,
       DailyShareCard(verse: content.verseFor(day), hadith: content.hadithFor(day)),
-      'daily_share_card',
+      'goldens/daily_share_card.png',
     );
   });
 }
