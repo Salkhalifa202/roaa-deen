@@ -959,13 +959,19 @@ class _QuranScreenState extends State<QuranScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  Text(
-                                    '${meta.isMeccan ? S.meccan : S.medinan} · '
-                                    '${meta.ayas} ${S.ayahWord}',
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color:
-                                          theme.colorScheme.onSurfaceVariant,
-                                    ),
+                                  Row(
+                                    children: <Widget>[
+                                      _RevelationMark(isMeccan: meta.isMeccan),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        '${meta.isMeccan ? S.meccan : S.medinan}'
+                                        ' · ${meta.ayas} ${S.ayahWord}',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -982,6 +988,49 @@ class _QuranScreenState extends State<QuranScreen> {
           ),
           _playerBar(),
         ],
+      ),
+    );
+  }
+}
+
+/// علامة مكان النزول: الكعبة للسور المكية، والقبة الخضراء للمدنية.
+class _RevelationMark extends StatelessWidget {
+  const _RevelationMark({required this.isMeccan});
+
+  final bool isMeccan;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isMeccan) {
+      return Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: const Color(0xFF141414),
+          borderRadius: BorderRadius.circular(2.5),
+          border: Border.all(
+            color: const Color(0xFFC9A227).withValues(alpha: 0.9),
+            width: 0.8,
+          ),
+        ),
+        child: Align(
+          alignment: const Alignment(0, -0.3),
+          child: Container(
+            height: 1.6,
+            color: const Color(0xFFC9A227).withValues(alpha: 0.95),
+          ),
+        ),
+      );
+    }
+    return Container(
+      width: 12,
+      height: 12,
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E6B3A),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(6),
+          bottom: Radius.circular(1),
+        ),
       ),
     );
   }
