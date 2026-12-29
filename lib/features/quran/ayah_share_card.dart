@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
+import '../../theme/app_theme.dart';
 import '../nawawi/nawawi_format.dart' show arabicDigits;
 import 'quran_repository.dart';
 
