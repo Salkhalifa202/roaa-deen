@@ -13,6 +13,7 @@ import 'quran_search.dart';
 import 'quran_search_screen.dart';
 import 'reciters.dart';
 import 'driving_mode_screen.dart';
+import 'quran_navigation.dart';
 import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
@@ -48,6 +49,8 @@ class _QuranScreenState extends State<QuranScreen> {
 
   bool _loading = true;
   bool _showJuz = false;
+  bool _showRubs = false;
+  QuranNavigation? _nav;
   List<JuzStart> _juzs = const <JuzStart>[];
 
   QuranDownloads? _downloads;
@@ -77,7 +80,15 @@ class _QuranScreenState extends State<QuranScreen> {
     if (!mounted) return;
     // الفهرس بيتعرض أول ما النص يتحمّل، وإعداد الصوت بييجي بعده: قراءة
     // مجلد التنزيلات ما بتعطّلش الشاشة.
+    QuranNavigation? nav;
+    try {
+      nav = await QuranNavigation.load();
+    } catch (_) {
+      nav = null;
+    }
+    if (!mounted) return;
     setState(() {
+      _nav = nav;
       _juzs = juzs;
       _downloads = widget.downloads;
       _player = widget.player;
@@ -685,7 +696,10 @@ class _QuranScreenState extends State<QuranScreen> {
     }
 
     final surahs = _repository.surahs;
-    final rows = _showJuz ? _juzs.length : surahs.length;
+    final List<QuranNavPoint> rubs = _nav?.rubs ?? const <QuranNavPoint>[];
+    final int rows = _showRubs
+        ? rubs.length
+        : (_showJuz ? _juzs.length : surahs.length);
     final lastSurah = _repository.lastSurah;
     final lastAyah = _repository.lastAyah;
 
@@ -800,16 +814,32 @@ class _QuranScreenState extends State<QuranScreen> {
                         children: <Widget>[
                           ChoiceChip(
                             label: const Text(S.surahsTab),
-                            selected: !_showJuz,
+                            selected: !_showJuz && !_showRubs,
                             showCheckmark: false,
-                            onSelected: (_) => setState(() => _showJuz = false),
+                            onSelected: (_) => setState(() {
+                              _showJuz = false;
+                              _showRubs = false;
+                            }),
                           ),
                           const SizedBox(width: 8),
                           ChoiceChip(
                             label: const Text(S.juzsTab),
                             selected: _showJuz,
                             showCheckmark: false,
-                            onSelected: (_) => setState(() => _showJuz = true),
+                            onSelected: (_) => setState(() {
+                              _showJuz = true;
+                              _showRubs = false;
+                            }),
+                          ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: const Text(S.rubsTab),
+                            selected: _showRubs,
+                            showCheckmark: false,
+                            onSelected: (_) => setState(() {
+                              _showRubs = true;
+                              _showJuz = false;
+                            }),
                           ),
                         ],
                       ),
@@ -865,7 +895,7 @@ class _QuranScreenState extends State<QuranScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      if (!_showJuz && lastSurah != null)
+                      if (!_showJuz && !_showRubs && lastSurah != null)
                         Card(
                           child: InkWell(
                             borderRadius: BorderRadius.circular(22),
@@ -921,7 +951,7 @@ class _QuranScreenState extends State<QuranScreen> {
                             ),
                           ),
                         ),
-                      if (!_showJuz && _recent.isNotEmpty) ...<Widget>[
+                      if (!_showJuz && !_showRubs && _recent.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 10),
                         _recentCard(theme, textTheme),
                       ],
@@ -956,6 +986,60 @@ class _QuranScreenState extends State<QuranScreen> {
                           ),
                         ),
                       ],
+                    ),
+                  );
+                }
+                if (_showRubs) {
+                  final QuranNavPoint rub = rubs[position - 1];
+                  final SurahMeta? start = _repository.surah(rub.surah)?.meta;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Card(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => _open(rub.surah, ayah: rub.ayah),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: 34,
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.secondary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${rub.index}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.secondary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  '${S.rubWord} ${rub.index} · '
+                                  '${start?.name ?? ''} ${rub.ayah}',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              RowChevron(
+                                size: 18,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   );
                 }

@@ -364,6 +364,8 @@ class S {
   static const duasOpen = 'جوامع الدعاء';
 
   static const quranRecentTitle = 'آخر مواضع القراءة';
+  static const rubsTab = 'الأرباع';
+  static const rubWord = 'الربع';
   static const drivingTitle = 'وضع القيادة';
   static const drivingPrevious = 'السورة السابقة';
   static const drivingNext = 'السورة التالية';
