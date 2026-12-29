@@ -42,7 +42,10 @@ import 'package:deen/features/quran/quran_audio_source.dart';
 import 'package:deen/features/quran/quran_downloads.dart';
 import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/quran_screen.dart';
+import 'package:deen/features/quran/memorisation_screen.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
+import 'package:deen/features/quran/tajweed.dart';
+import 'package:deen/features/quran/tajweed_screen.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
 import 'package:deen/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -744,6 +747,40 @@ void main() {
       name: 'quran_index_player',
     );
   });
+  testWidgets('quran tajweed - الفاتحة', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    // نص التجويد ملف كبير (٣.٧ ميجا) وبيتحمّل من الأصول: لازم زمن حقيقي.
+    await tester.runAsync(() => TajweedText.load(_FileAssetBundle('build/unit_test_assets')));
+    await _render(
+      tester,
+      screen: TajweedScreen(repository: repository, surahIndex: 0),
+      brightness: Brightness.light,
+      name: 'quran_tajweed_fatiha',
+    );
+  });
+
+  testWidgets('quran memorisation - وضع الحفظ', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final surah = repository.surah(1)!;
+    await _render(
+      tester,
+      screen: MemorisationScreen(
+        surahIndex: 1,
+        surahName: surah.meta.name,
+        ayahs: surah.ayahs,
+        startAyah: 1,
+      ),
+      brightness: Brightness.light,
+      name: 'quran_memorisation',
+    );
+  });
+
   testWidgets('adhan settings - early reminder', (tester) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(NotificationBridge.channel,
