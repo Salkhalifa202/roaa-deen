@@ -1,11 +1,18 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/brand.dart';
+import '../../core/capture.dart';
 import '../../core/settings_controller.dart';
+import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import 'prayer_service.dart';
+import 'prayer_share_card.dart';
 import '../../theme/app_theme.dart';
 
 /// كارت الصلاة القادمة مع العدّاد التنازلي، بيتحدّث كل 30 ثانية.
@@ -22,7 +29,23 @@ class NextPrayerCard extends StatefulWidget {
 }
 
 class _NextPrayerCardState extends State<NextPrayerCard> {
+  final GlobalKey _cardKey = GlobalKey();
   Timer? _timer;
+
+  /// مشاركة كارت الصلاة القادمة كصورة، بنفس طريقة باقي الكروت.
+  Future<void> _share() async {
+    await WidgetsBinding.instance.endOfFrame;
+    final Uint8List bytes = await captureWidget(_cardKey);
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File('${dir.path}/roaa_prayer.png');
+    await file.writeAsBytes(bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path)],
+        text: '${S.nextPrayer} · ${Brand.appNameAr}',
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -50,7 +73,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     );
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
+    return Stack(
+      children: <Widget>[
+        Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
@@ -84,6 +109,16 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     ),
                   ),
                   const Spacer(),
+                  IconButton(
+                    tooltip: S.prayerShare,
+                    onPressed: _share,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(
+                      Icons.ios_share_rounded,
+                      size: 18,
+                      color: Colors.white70,
+                    ),
+                  ),
                   if (location.isFallback)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -158,6 +193,17 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
           ),
         ),
       ),
+        ),
+        ShareCardLayer(
+          boundaryKey: _cardKey,
+          child: PrayerShareCard(
+            prayerName: next.slot.name,
+            prayerTime: formatClock(next.slot.time),
+            hijriDate: hijriLabel(widget.now ?? DateTime.now()),
+            cityName: location.label,
+          ),
+        ),
+      ],
     );
   }
 

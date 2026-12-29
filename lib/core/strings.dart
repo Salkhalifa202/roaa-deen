@@ -363,6 +363,9 @@ class S {
   static const duasSunnahTab = 'الأدعية النبوية';
   static const duasOpen = 'جوامع الدعاء';
 
+  // كارت الصلاة القادمة
+  static const prayerShare = 'مشاركة موعد الصلاة';
+
   // الأربعين النووية
   static const nawawiTitle = 'الأربعين النووية';
   static const nawawiSubtitle =
