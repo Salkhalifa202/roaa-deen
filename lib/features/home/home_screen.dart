@@ -19,6 +19,7 @@ import '../asma/asma_screen.dart';
 import '../daily/daily_card.dart';
 import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
+import '../nawawi/nawawi_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -162,6 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _RuqyaCard(),
           const _OccasionsCard(),
           const _DuasCard(),
+          const _NawawiCard(),
           const _StoriesCard(),
         ],
       ),
@@ -668,6 +670,39 @@ class _DuasCard extends StatelessWidget {
             builder: (BuildContext context) => Scaffold(
               appBar: AppBar(title: const Text(S.duasTitle)),
               body: const DuasScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت الأربعين النووية — بيفتح القسم.
+class _NawawiCard extends StatelessWidget {
+  const _NawawiCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.nawawiOpen),
+        subtitle: Text(
+          S.nawawiSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.menu_book_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.nawawiTitle)),
+              body: const NawawiScreen(),
             ),
           ),
         ),
