@@ -291,30 +291,6 @@ class _GoldenPlayer extends QuranPlayer {
 }
 
 
-AdhanSound _librarySound({
-  required String id,
-  required String name,
-  required String muezzin,
-  required int duration,
-}) {
-  return AdhanSound(
-    id: 'lib:$id',
-    name: name,
-    asset: '',
-    remote: true,
-    fileName: '$id.m4a',
-    bytes: 4983716,
-    sha256: 'a' * 64,
-    durationSeconds: duration,
-    muezzin: muezzin,
-    country: 'السعودية',
-    shortLine: 'السعودية · الشيخ $muezzin',
-    credit: '$muezzin — الملف قدّمه مالك التطبيق',
-    licence: 'لا رخصة من الناشر — مضمّن بقرار ومسؤولية مالك التطبيق',
-    sourceUrl: 'https://example.test/$id',
-  );
-}
-
 /// أصوات المكتبة من فهرس roaa-audio الحقيقي، محفوظ كما نزل من الشبكة.
 /// القايمة المكتوبة بالإيد في الاختبار بتشهد على نفسها؛ دي بتشهد على الفهرس
 /// اللي التطبيق بيقراه فعلاً.
