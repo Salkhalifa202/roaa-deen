@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/brand.dart';
 import '../../theme/app_theme.dart';
 import '../../core/strings.dart';
 import 'quran_repository.dart';
