@@ -17,6 +17,7 @@ import 'home_shell.dart';
 import '../../widgets/row_chevron.dart';
 import '../asma/asma_screen.dart';
 import '../daily/daily_card.dart';
+import '../occasions/occasions_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
@@ -158,6 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // 4) قصص رُؤى
           const _AsmaCard(),
           const _RuqyaCard(),
+          const _OccasionsCard(),
           const _StoriesCard(),
         ],
       ),
@@ -599,6 +601,39 @@ class _StoriesCard extends StatelessWidget {
                 color: theme.colorScheme.secondary,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت بطاقات المناسبات — بيفتح القسم.
+class _OccasionsCard extends StatelessWidget {
+  const _OccasionsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.occasionsOpen),
+        subtitle: Text(
+          S.occasionsSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.celebration_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.occasionsTitle)),
+              body: const OccasionsScreen(),
+            ),
           ),
         ),
       ),

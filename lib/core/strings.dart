@@ -348,4 +348,10 @@ class S {
   static const dailyVerseTitle = 'آية اليوم';
   static const dailyHadithTitle = 'حديث اليوم';
   static const dailyShare = 'مشاركة';
+
+  // بطاقات المناسبات
+  static const occasionsTitle = 'بطاقات المناسبات';
+  static const occasionsSubtitle =
+      'كروت تهنئة للجمعة ورمضان والعيدين، لكل واحدة آية من كتاب الله وحديث من الصحيحين بموضعهما.';
+  static const occasionsOpen = 'بطاقات المناسبات';
 }

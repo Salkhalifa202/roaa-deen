@@ -5,6 +5,9 @@ import 'package:deen/features/asma/asma_screen.dart';
 import 'package:deen/features/daily/daily_card.dart';
 import 'package:deen/features/daily/daily_content.dart';
 import 'package:deen/features/daily/daily_share_card.dart';
+import 'package:deen/features/occasions/occasions_content.dart';
+import 'package:deen/features/occasions/occasions_screen.dart';
+import 'package:deen/features/occasions/occasion_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';
 
@@ -1127,6 +1130,37 @@ void main() {
       'goldens/daily_share_card.png',
     );
   });
+
+  // بطاقات المناسبات — القائمة والكروت من assets/data/occasions.json الحقيقي.
+  testWidgets('occasions - list', (tester) async {
+    final OccasionsContent content = await _occasionsData();
+    await _render(
+      tester,
+      screen: Scaffold(body: OccasionsScreen(content: content)),
+      brightness: Brightness.light,
+      name: 'occasions_list',
+    );
+  });
+
+  testWidgets('occasions - friday card', (tester) async {
+    final OccasionsContent content = await _occasionsData();
+    await _renderFixed(
+      tester,
+      OccasionShareCard(occasion: content.occasions.first),
+      'goldens/occasion_friday.png',
+    );
+  });
+
+  testWidgets('occasions - eid card with note', (tester) async {
+    final OccasionsContent content = await _occasionsData();
+    final Occasion eid = content.occasions
+        .firstWhere((Occasion o) => o.id == 'eid_fitr');
+    await _renderFixed(
+      tester,
+      OccasionShareCard(occasion: eid),
+      'goldens/occasion_eid_fitr.png',
+    );
+  });
 }
 
 
@@ -1195,3 +1229,7 @@ Future<void> _renderFixed(
 /// محتوى «آية وحديث اليوم» من ملف الأصول الحقيقي.
 Future<DailyContent> _dailyData() =>
     DailyContent.load(_FileAssetBundle('build/unit_test_assets'));
+
+/// محتوى بطاقات المناسبات من ملف الأصول الحقيقي.
+Future<OccasionsContent> _occasionsData() =>
+    OccasionsContent.load(_FileAssetBundle('build/unit_test_assets'));
