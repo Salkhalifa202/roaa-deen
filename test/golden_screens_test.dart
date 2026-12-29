@@ -887,7 +887,7 @@ void main() {
       screen: AdhanScreen(
         prayerKey: 'fajr',
         prayerLabel: 'الفجر',
-        timeLabel: '5:17 ص',
+        timeLabel: '٥:١٧ ص',
         playSound: false,
         now: _fixedNow,
       ),

@@ -5,6 +5,7 @@ import 'package:deen/core/settings_controller.dart';
 import 'package:deen/core/storage.dart';
 import 'package:deen/data/models.dart';
 import 'package:deen/features/prayer/prayer_service.dart';
+import 'package:deen/core/arabic_digits.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,19 +113,19 @@ void main() {
     // لبدايات شهور 1448: 1 محرم = 16 يونيو 2026، 1 رجب = 10 ديسمبر 2026،
     // 1 رمضان = 8 فبراير 2027، 1 شوال = 9 مارس 2027، 1 ذو الحجة = 7 مايو 2027.
     test('بيطابق تقويم أم القرى الرسمي في شهور مختلفة من 1448', () {
-      expect(hijriLabel(DateTime(2026, 6, 16)), '1 محرم 1448 هـ');
-      expect(hijriLabel(DateTime(2026, 11, 11)), '1 جمادى الآخرة 1448 هـ');
-      expect(hijriLabel(DateTime(2026, 12, 10)), '1 رجب 1448 هـ');
-      expect(hijriLabel(DateTime(2027, 2, 8)), '1 رمضان 1448 هـ');
-      expect(hijriLabel(DateTime(2027, 3, 9)), '1 شوال 1448 هـ');
-      expect(hijriLabel(DateTime(2027, 5, 7)), '1 ذو الحجة 1448 هـ');
-      expect(hijriLabel(DateTime(2027, 5, 16)), '10 ذو الحجة 1448 هـ');
+      expect(hijriLabel(DateTime(2026, 6, 16)), '${arabicNumber(1)} محرم ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2026, 11, 11)), '${arabicNumber(1)} جمادى الآخرة ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2026, 12, 10)), '${arabicNumber(1)} رجب ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2027, 2, 8)), '${arabicNumber(1)} رمضان ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2027, 3, 9)), '${arabicNumber(1)} شوال ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2027, 5, 7)), '${arabicNumber(1)} ذو الحجة ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2027, 5, 16)), '${arabicNumber(10)} ذو الحجة ${arabicNumber(1448)} هـ');
     });
 
     test('النهاردة وبعد كام يوم على جهاز المستخدم', () {
       // نفس اليوم اللي الكارت اتصوّر فيه.
-      expect(hijriLabel(DateTime(2026, 12, 28)), '19 رجب 1448 هـ');
-      expect(hijriLabel(DateTime(2027, 1, 1)), '23 رجب 1448 هـ');
+      expect(hijriLabel(DateTime(2026, 12, 28)), '${arabicNumber(19)} رجب ${arabicNumber(1448)} هـ');
+      expect(hijriLabel(DateTime(2027, 1, 1)), '${arabicNumber(23)} رجب ${arabicNumber(1448)} هـ');
     });
 
     test('الصيغة عربية وفيها الشهر والسنة الهجرية', () {
@@ -132,9 +133,9 @@ void main() {
       expect(label.endsWith('هـ'), isTrue);
       final List<String> parts = label.split(' ');
       expect(parts.length, 4);
-      expect(int.parse(parts[0]), inInclusiveRange(1, 30));
+      expect(int.parse(arabicToInt(parts[0])), inInclusiveRange(1, 30));
       expect(hijriMonths, contains(parts[1]));
-      expect(int.parse(parts[2]), inInclusiveRange(1447, 1449));
+      expect(int.parse(arabicToInt(parts[2])), inInclusiveRange(1447, 1449));
     });
 
     test('اليوم بيتغيّر مع تغيّر التاريخ الميلادي', () {

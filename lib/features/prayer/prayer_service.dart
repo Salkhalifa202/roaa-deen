@@ -315,7 +315,7 @@ String formatClock(DateTime time) {
   final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   final minute = time.minute.toString().padLeft(2, '0');
   final period = time.hour < 12 ? 'ص' : 'م';
-  return '$hour:$minute $period';
+  return '${arabicNumber(hour)}:${arabicDigits(minute)} $period';
 }
 
 /// "ساعتان و28 دقيقة" — صياغة عربية فصيحة للوقت المتبقي.

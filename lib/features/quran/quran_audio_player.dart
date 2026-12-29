@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import 'quran_audio_source.dart';
 import 'quran_downloads.dart';
@@ -192,5 +193,6 @@ String formatAudioTime(Duration? duration) {
   if (duration == null) return '--:--';
   final int minutes = duration.inMinutes;
   final int seconds = duration.inSeconds.remainder(60);
-  return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  return '${arabicNumber(minutes)}:'
+      '${arabicDigits(seconds.toString().padLeft(2, '0'))}';
 }
