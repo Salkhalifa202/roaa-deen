@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 
+import 'nawawi_format.dart';
+
 /// مرجع حديث في مجموعة: المجموعة، الرقم، والطبعة اللي الرقم بيتحسب عليها.
 class NawawiReference {
   const NawawiReference({
@@ -15,7 +17,8 @@ class NawawiReference {
   final String edition;
 
   /// سطر المرجع كما يظهر على الكارت: «صحيح البخاري — ١».
-  String get short => number.isEmpty ? collection : '$collection — $number';
+  String get short =>
+      number.isEmpty ? collection : '$collection — ${arabicDigits(number)}';
 }
 
 /// حديث من الأربعين النووية: المتن مشكولًا كما في الصفحة، وسطر تخريج
