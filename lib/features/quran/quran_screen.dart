@@ -12,6 +12,7 @@ import 'quran_repository.dart';
 import 'quran_search.dart';
 import 'quran_search_screen.dart';
 import 'reciters.dart';
+import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
 
@@ -135,6 +136,13 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _open(int surah, {int? ayah}) async {
+    await QuranRecent.record(
+      surah: surah,
+      ayah: ayah ?? 1,
+      now: DateTime.now(),
+    );
+    if (!mounted) return;
+    setState(() {});
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurahReaderScreen(

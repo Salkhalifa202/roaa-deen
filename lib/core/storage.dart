@@ -79,6 +79,7 @@ class K {
   static String offset(String prayer) => 'settings.offset.$prayer';
 
   static const quranLastSurah = 'quran.lastSurah';
+  static const quranRecent = 'quran.recent';
   static const quranLastAyah = 'quran.lastAyah';
 
   static String dhikrCount(String period, String id, String day) =>
