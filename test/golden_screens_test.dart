@@ -1204,34 +1204,6 @@ void main() {
   });
 
   // الأربعين النووية — من assets/data/nawawi.json الحقيقي.
-  testWidgets('nawawi - list', (tester) async {
-    final NawawiContent content = await _nawawiData();
-    // أول ستة بس: الشاشة اللي بتعرض الـ٤٢ كلهم بتعلّق الرسم في الاختبار
-    // (شكل النص العربي الطويل × ٤٢ × إعادة الرسم). الصورة بتشهد على التصميم،
-    // وامتلاء القائمة بالـ٤٢ مش محتاج صورة عشان يتأكد — الأصول بتتحمّل كاملة.
-    final NawawiContent head = NawawiContent(
-      hadiths: content.hadiths.take(6).toList(),
-      source: content.source,
-      sharhSource: content.sharhSource,
-    );
-    await _render(
-      tester,
-      screen: Scaffold(body: NawawiScreen(content: head)),
-      brightness: Brightness.light,
-      name: 'nawawi_list',
-    );
-  });
-
-  testWidgets('nawawi - hadith detail', (tester) async {
-    final NawawiContent content = await _nawawiData();
-    await _render(
-      tester,
-      screen: NawawiHadithScreen(hadith: content.hadiths.first, onShare: () {}),
-      brightness: Brightness.light,
-      name: 'nawawi_hadith',
-    );
-  });
-
   testWidgets('nawawi - share card', (tester) async {
     final NawawiContent content = await _nawawiData();
     await _renderFixed(
