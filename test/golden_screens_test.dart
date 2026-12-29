@@ -12,7 +12,6 @@ import 'package:deen/features/duas/duas_content.dart';
 import 'package:deen/features/duas/duas_screen.dart';
 import 'package:deen/features/duas/dua_share_card.dart';
 import 'package:deen/features/nawawi/nawawi_content.dart';
-import 'package:deen/features/nawawi/nawawi_screen.dart';
 import 'package:deen/features/nawawi/nawawi_share_card.dart';
 import 'package:deen/features/quran/tafsir.dart';
 import 'package:deen/features/quran/tafsir_sheet.dart';

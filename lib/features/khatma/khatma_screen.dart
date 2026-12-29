@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/brand.dart';
 import '../../core/strings.dart';
 import 'khatma_state.dart';
 
@@ -31,13 +30,13 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     final TextTheme textTheme = theme.textTheme;
     return ValueListenableBuilder<int>(
       valueListenable: KhatmaState.read,
-      builder: (BuildContext context, int read, Widget? _) {
+      builder: (BuildContext context, int read, Widget? child) {
         return ValueListenableBuilder<int>(
           valueListenable: KhatmaState.days,
-          builder: (BuildContext context, int days, Widget? __) {
+          builder: (BuildContext context, int days, Widget? child) {
             return ValueListenableBuilder<DateTime?>(
               valueListenable: KhatmaState.start,
-              builder: (BuildContext context, DateTime? start, Widget? ___) {
+              builder: (BuildContext context, DateTime? start, Widget? child) {
                 final bool started = start != null;
                 final int perDay = KhatmaState.pagesPerDay(days);
                 final int from = KhatmaState.todayFrom(read);
