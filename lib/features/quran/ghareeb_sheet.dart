@@ -82,7 +82,7 @@ class _GhareebSheetState extends State<GhareebSheet> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: list.length,
-                    separatorBuilder: (_, __) => Divider(
+                    separatorBuilder: (_, _) => Divider(
                       height: 20,
                       color: theme.dividerColor,
                     ),
