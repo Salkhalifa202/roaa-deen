@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'quran_repository.dart';
+import 'quran_notes.dart';
 import 'tafsir_sheet.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
@@ -72,6 +73,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               title: const Text(S.ayahMarkAction),
               onTap: () => Navigator.of(context).pop('mark'),
             ),
+            ListTile(
+              leading: const Icon(Icons.edit_note_rounded),
+              title: const Text(S.ayahNoteAction),
+              onTap: () => Navigator.of(context).pop('note'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_rounded),
+              title: const Text(S.ayahColourMarkAction),
+              onTap: () => Navigator.of(context).pop('colour'),
+            ),
           ],
         ),
       ),
@@ -96,6 +107,106 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       );
     } else if (action == 'mark') {
       await _mark(ayah);
+    } else if (action == 'note') {
+      await _note(ayah);
+    } else if (action == 'colour') {
+      await _colour(ayah);
+    }
+  }
+
+  /// ملاحظة شخصية تحت الآية، محفوظة في «ملاحظاتي».
+  Future<void> _note(Ayah ayah) async {
+    final QuranNote? existing =
+        QuranNotes.get(widget.surahIndex + 1, ayah.number);
+    final TextEditingController controller =
+        TextEditingController(text: existing?.text ?? '');
+    final String? text = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.ayahNoteAction),
+        content: TextField(
+          controller: controller,
+          maxLines: 4,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: S.ayahNoteHint,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text(S.save),
+          ),
+        ],
+      ),
+    );
+    if (text == null) return;
+    await QuranNotes.save(
+      QuranNote(
+        surah: widget.surahIndex + 1,
+        ayah: ayah.number,
+        text: text.trim(),
+        mark: existing?.mark,
+        at: DateTime.now(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  /// علامة ملوّنة: حفظ أو ورد أو تدبّر.
+  Future<void> _colour(Ayah ayah) async {
+    final QuranNote? existing =
+        QuranNotes.get(widget.surahIndex + 1, ayah.number);
+    final AyahMark? chosen = await showModalBottomSheet<AyahMark>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final AyahMark mark in AyahMark.values)
+              ListTile(
+                leading: Icon(
+                  Icons.circle,
+                  size: 16,
+                  color: _markColour(mark),
+                ),
+                title: Text(mark.labelAr),
+                selected: existing?.mark == mark,
+                onTap: () => Navigator.of(context).pop(mark),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    await QuranNotes.save(
+      QuranNote(
+        surah: widget.surahIndex + 1,
+        ayah: ayah.number,
+        text: existing?.text ?? '',
+        mark: chosen,
+        at: DateTime.now(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Color _markColour(AyahMark mark) {
+    switch (mark) {
+      case AyahMark.memorise:
+        return const Color(0xFF2E7D32);
+      case AyahMark.wird:
+        return const Color(0xFFC9A227);
+      case AyahMark.reflect:
+        return const Color(0xFF1565C0);
     }
   }
 

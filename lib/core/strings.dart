@@ -250,6 +250,7 @@ class S {
   // عام
   static const ok = 'حسناً';
   static const cancel = 'إلغاء';
+  static const save = 'حفظ';
   static const retry = 'إعادة المحاولة';
 
   // الأذان — صوت لكل صلاة
@@ -365,6 +366,10 @@ class S {
 
   static const quranRecentTitle = 'آخر مواضع القراءة';
   static const rubsTab = 'الأرباع';
+  static const ayahNoteAction = 'ملاحظة';
+  static const ayahNoteHint = 'اكتب ملاحظتك تحت الآية';
+  static const ayahColourMarkAction = 'علامة ملوّنة';
+  static const notesTitle = 'ملاحظاتي';
   static const rubWord = 'الربع';
   static const drivingTitle = 'وضع القيادة';
   static const drivingPrevious = 'السورة السابقة';

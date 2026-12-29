@@ -80,6 +80,7 @@ class K {
 
   static const quranLastSurah = 'quran.lastSurah';
   static const quranRecent = 'quran.recent';
+  static const quranNotes = 'quran.notes';
   static const quranLastAyah = 'quran.lastAyah';
 
   static String dhikrCount(String period, String id, String day) =>
