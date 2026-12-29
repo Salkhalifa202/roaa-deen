@@ -368,6 +368,17 @@ class S {
   static const drivingPrevious = 'السورة السابقة';
   static const drivingNext = 'السورة التالية';
 
+  // النسخ الاحتياطي
+  static const backupTitle = 'نسخة احتياطية';
+  static const backupNote =
+      'ملف صغير فيه خطط الختمة وسجل العبادات وآخر مواضع القراءة والعدادات '
+      'والإعدادات. الموقع مش جواه، بيتحدد من جديد على أي جهاز.';
+  static const backupExport = 'تصدير';
+  static const backupRestore = 'استرجاع';
+  static const backupPasteHint = 'الصق نص النسخة هنا';
+  static const backupRestored = 'اترجعت مفاتيح:';
+  static const backupInvalid = 'النص ده مش نسخة صالحة من رُؤى.';
+
   // حاسبة الزكاة
   static const zakatTitle = 'حاسبة الزكاة';
   static const zakatSubtitle =

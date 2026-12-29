@@ -9,6 +9,7 @@ import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
+import 'backup_card.dart';
 import '../../widgets/row_chevron.dart';
 
 /// الإعدادات: المظهر، طريقة الحساب، مذهب العصر، والموقع.
@@ -34,6 +35,8 @@ class SettingsScreen extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 18),
+              const BackupCard(),
               const SizedBox(height: 18),
               _SectionTitle(S.appearance),
               Card(
