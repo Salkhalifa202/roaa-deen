@@ -756,7 +756,7 @@ void main() {
     await tester.runAsync(() => TajweedText.load(_FileAssetBundle('build/unit_test_assets')));
     await _render(
       tester,
-      screen: TajweedScreen(repository: repository, surahIndex: 0),
+      screen: TajweedScreen(repository: repository, surahIndex: 1),
       brightness: Brightness.light,
       name: 'quran_tajweed_fatiha',
     );

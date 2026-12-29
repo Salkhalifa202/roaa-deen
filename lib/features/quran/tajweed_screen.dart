@@ -20,6 +20,7 @@ class TajweedScreen extends StatefulWidget {
   });
 
   final QuranRepository repository;
+  /// رقم السورة (١..١١٤).
   final int surahIndex;
   final int? initialAyah;
 
@@ -211,7 +212,7 @@ class _TajweedScreenState extends State<TajweedScreen> {
           );
         }
         final Ayah ayah = surah.ayahs[index - 1];
-        final String? markup = text.markup(widget.surahIndex + 1, ayah.number);
+        final String? markup = text.markup(widget.surahIndex, ayah.number);
         final List<TajweedRun> runs =
             markup == null ? const <TajweedRun>[] : parseTajweed(markup);
         return Padding(

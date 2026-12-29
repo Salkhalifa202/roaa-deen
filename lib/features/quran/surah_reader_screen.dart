@@ -30,6 +30,7 @@ class SurahReaderScreen extends StatefulWidget {
   });
 
   final QuranRepository repository;
+  /// رقم السورة (١..١١٤) — نفس الترقيم اللي في `QuranRepository.surah`.
   final int surahIndex;
   final int? initialAyah;
 
@@ -128,7 +129,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             maxHeight: MediaQuery.of(context).size.height * 0.82,
           ),
           child: TafsirSheet(
-            surah: widget.surahIndex + 1,
+            surah: widget.surahIndex,
             ayah: ayah.number,
             surahName:
                 widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
@@ -151,7 +152,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             maxHeight: MediaQuery.of(context).size.height * 0.7,
           ),
           child: GhareebSheet(
-            surah: widget.surahIndex + 1,
+            surah: widget.surahIndex,
             ayah: ayah.number,
             surahName:
                 widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
@@ -168,7 +169,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// ملاحظة شخصية تحت الآية، محفوظة في «ملاحظاتي».
   Future<void> _note(Ayah ayah) async {
     final QuranNote? existing =
-        QuranNotes.get(widget.surahIndex + 1, ayah.number);
+        QuranNotes.get(widget.surahIndex, ayah.number);
     final TextEditingController controller =
         TextEditingController(text: existing?.text ?? '');
     final String? text = await showDialog<String>(
@@ -199,7 +200,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (text == null) return;
     await QuranNotes.save(
       QuranNote(
-        surah: widget.surahIndex + 1,
+        surah: widget.surahIndex,
         ayah: ayah.number,
         text: text.trim(),
         mark: existing?.mark,
@@ -213,7 +214,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// علامة ملوّنة: حفظ أو ورد أو تدبّر.
   Future<void> _colour(Ayah ayah) async {
     final QuranNote? existing =
-        QuranNotes.get(widget.surahIndex + 1, ayah.number);
+        QuranNotes.get(widget.surahIndex, ayah.number);
     final AyahMark? chosen = await showModalBottomSheet<AyahMark>(
       context: context,
       showDragHandle: true,
@@ -239,7 +240,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (chosen == null) return;
     await QuranNotes.save(
       QuranNote(
-        surah: widget.surahIndex + 1,
+        surah: widget.surahIndex,
         ayah: ayah.number,
         text: existing?.text ?? '',
         mark: chosen,
@@ -287,7 +288,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   }
 
   QuranNote? _noteFor(Ayah ayah) =>
-      QuranNotes.get(widget.surahIndex + 1, ayah.number);
+      QuranNotes.get(widget.surahIndex, ayah.number);
 
   Color _markColour(AyahMark mark) {
     switch (mark) {
