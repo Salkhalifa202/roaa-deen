@@ -364,6 +364,9 @@ class S {
   static const duasOpen = 'جوامع الدعاء';
 
   static const quranRecentTitle = 'آخر مواضع القراءة';
+  static const drivingTitle = 'وضع القيادة';
+  static const drivingPrevious = 'السورة السابقة';
+  static const drivingNext = 'السورة التالية';
 
   // حاسبة الزكاة
   static const zakatTitle = 'حاسبة الزكاة';
