@@ -1032,29 +1032,38 @@ void main() {
     );
   });
 
-  testWidgets('ruqya - real data, hadiths', (tester) async {
+
+  testWidgets('ruqya - passages', (tester) async {
+    final (List<RuqyaPassage> passages, List<RuqyaHadith> hadiths, String source) =
+        await _ruqyaData(tester);
     await _render(
       tester,
-      screen: const Scaffold(body: RuqyaScreen()),
+      screen: Scaffold(
+        body: RuqyaScreen(passages: passages, hadiths: const <RuqyaHadith>[], source: source),
+      ),
       brightness: Brightness.light,
-      name: 'ruqya_hadith',
+      name: 'ruqya_passages',
       after: (WidgetTester tester) async {
-        for (int i = 0; i < 9; i++) {
-          await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
+        for (int i = 0; i < 3; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
           await tester.pump();
         }
       },
     );
   });
-  testWidgets('ruqya - real data, bottom', (tester) async {
+  testWidgets('ruqya - hadiths and source', (tester) async {
+    final (List<RuqyaPassage> passages, List<RuqyaHadith> hadiths, String source) =
+        await _ruqyaData(tester);
     await _render(
       tester,
-      screen: const Scaffold(body: RuqyaScreen()),
+      screen: Scaffold(
+        body: RuqyaScreen(passages: const <RuqyaPassage>[], hadiths: hadiths, source: source),
+      ),
       brightness: Brightness.light,
-      name: 'ruqya_bottom',
+      name: 'ruqya_hadiths',
       after: (WidgetTester tester) async {
-        for (int i = 0; i < 20; i++) {
-          await tester.drag(find.byType(ListView).first, const Offset(0, -6000));
+        for (int i = 0; i < 6; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
           await tester.pump();
         }
       },
@@ -1129,6 +1138,38 @@ void main() {
   });
 
 
+}
+
+
+/// بيانات الرقية الحقيقية من ملف الأصول، مش نسخة مكتوبة في الاختبار.
+Future<(List<RuqyaPassage>, List<RuqyaHadith>, String)> _ruqyaData(
+  WidgetTester tester,
+) async {
+  final String raw = await _FileAssetBundle('build/unit_test_assets')
+      .loadString('assets/data/ruqya.json');
+  final Map<String, dynamic> root = jsonDecode(raw) as Map<String, dynamic>;
+  final List<RuqyaPassage> passages = <RuqyaPassage>[
+    for (final dynamic v in (root['verses'] as List<dynamic>))
+      RuqyaPassage(
+        surahName: (v as Map<String, dynamic>)['surah_name'] as String,
+        from: (v['from'] as num).toInt(),
+        to: (v['to'] as num).toInt(),
+        text: (v['text'] as String).trim(),
+      ),
+  ];
+  final List<RuqyaHadith> hadiths = <RuqyaHadith>[
+    for (final dynamic h in (root['hadiths'] as List<dynamic>))
+      RuqyaHadith(
+        matn: (h as Map<String, dynamic>)['matn'] as String,
+        collection: h['collection'] as String,
+        volume: h['volume'] as String,
+        page: h['page'] as String,
+        number: h['number'] as String,
+      ),
+  ];
+  final String source =
+      (root['hadith_source'] as String?) ?? (root['source'] as String?) ?? '';
+  return (passages, hadiths, source);
 }
 
 /// بيصوّر ويدجت بمقاس إخراجه بالظبط (1:1) — زي كارت المشاركة.
