@@ -12,6 +12,7 @@ import 'quran_repository.dart';
 import 'quran_search.dart';
 import 'quran_search_screen.dart';
 import 'reciters.dart';
+import 'driving_mode_screen.dart';
 import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
@@ -709,6 +710,26 @@ class _QuranScreenState extends State<QuranScreen> {
                             ),
                           ),
                           const Spacer(),
+                          IconButton(
+                            tooltip: S.drivingTitle,
+                            onPressed: _player == null
+                                ? null
+                                : () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => DrivingModeScreen(
+                                          player: _player!,
+                                          repository: _repository,
+                                          recitation: _recitation,
+                                          surah: _repository.lastSurah,
+                                        ),
+                                      ),
+                                    ),
+                            icon: Icon(
+                              Icons.directions_car_filled_rounded,
+                              size: 20,
+                              color: theme.colorScheme.secondary,
+                            ),
+                          ),
                           IconButton(
                             tooltip: S.quranDownloadsTitle,
                             onPressed: _downloads == null
