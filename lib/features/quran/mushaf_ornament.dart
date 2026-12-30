@@ -163,6 +163,7 @@ class SurahCartouche extends StatelessWidget {
     required this.ayahCount,
     required this.isMeccan,
     this.surahNumber,
+    this.compact = false,
   });
 
   final String name;
@@ -172,12 +173,18 @@ class SurahCartouche extends StatelessWidget {
   /// رقم السورة (١..١١٤). لو موجود، الاسم بيتكتب بشكل الخط الجاهز.
   final int? surahNumber;
 
+  /// نسخة مضغوطة: بتحط الخرطوشة في خانة سطر واحدة في صفحة المصحف.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+      margin: EdgeInsets.only(bottom: compact ? 2 : 10),
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? 2 : 6,
+        horizontal: 10,
+      ),
       decoration: BoxDecoration(
         color: MushafPalette.teal,
         border: Border.all(color: MushafPalette.gold.withValues(alpha: 0.9)),
@@ -193,10 +200,10 @@ class SurahCartouche extends StatelessWidget {
                 Text(
                   surahNameGlyph(surahNumber!),
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'SurahName',
-                    fontFamilyFallback: <String>['Amiri'],
-                    fontSize: 26,
+                    fontFamilyFallback: const <String>['Amiri'],
+                    fontSize: compact ? 22 : 26,
                     height: 1.0,
                     color: MushafPalette.gold,
                   ),
@@ -219,6 +226,7 @@ class SurahCartouche extends StatelessWidget {
             '${isMeccan ? 'مكية' : 'مدنية'} · ${arabicNumber(ayahCount)} آية',
             style: theme.textTheme.labelSmall?.copyWith(
               color: MushafPalette.gold.withValues(alpha: 0.9),
+              fontSize: compact ? 10 : null,
             ),
           ),
         ],

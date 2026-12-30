@@ -1186,17 +1186,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int index = surahNumber ?? widget.surahIndex;
     final Surah? surah = widget.repository.surah(index);
     if (surah == null) return const SizedBox.shrink();
-    final Widget cartouche = Padding(
-      padding: EdgeInsets.symmetric(vertical: size * 0.25),
+    // في صفحة المصحف الخرطوشة بتقعد في خانة سطر واحدة، فبتتضغط.
+    // FittedBox ما ينفعش هنا: بيدي الـRow جوه الخرطوشة عرض غير محدود
+    // وExpanded بينفجر.
+    final bool tight = pitch != null;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: tight ? 0 : size * 0.25),
       child: SurahCartouche(
         name: surah.meta.name,
         ayahCount: surah.meta.ayas,
         isMeccan: surah.meta.isMeccan,
         surahNumber: widget.surahIndex,
+        compact: tight,
       ),
     );
-    if (pitch == null) return cartouche;
-    return FittedBox(fit: BoxFit.scaleDown, child: cartouche);
   }
 
   /// البسملة في مكانها جوه الصفحة (سطر `basmallah` في التخطيط).
