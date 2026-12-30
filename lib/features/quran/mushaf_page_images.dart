@@ -50,26 +50,45 @@ class MushafPageSource {
 const int firstPage = 1;
 const int lastPage = 604;
 
-/// المصدر الحالي. **ده المكان الوحيد اللي بيتغيّر لما الصور توصل.**
+/// المصدر الحالي: صفحات المصحف الجاهزة — ورقة واحدة ١٠٨٠×٢١٦٠ لكل صفحة.
 ///
-/// أصل مجمع الملك فهد: كانفس موحّد ١٥٣٠×٢١٨٨ (نسبة ٠٫٦٩٩)، **حبر أسود
-/// على شفاف** — الورق والحبر والإطار كلهم على التطبيق.
+/// الورق والزخرفة وأرقام الآيات وتلوين التجويد كلهم جوه الصورة نفسها،
+/// فالصفحة بتتعرض زي ما هي من غير أي رسم فوقها غير الشريط ورقم الصفحة.
 const MushafPageSource pageSource = MushafPageSource(
-  directory: 'assets/quran-pages-kf',
+  directory: 'assets/quran-pages-sakina/light',
   extension: 'png',
-  width: 1530,
-  height: 2188,
+  width: 1080,
+  height: 2160,
+);
+
+/// نفس الصفحات على ورق غامق `#0D0F12`: نفس المقاس ونفس المواضع، والحبر
+/// بيبيضّ وألوان التجويد بتفضل زي ما هي.
+const MushafPageSource nightPageSource = MushafPageSource(
+  directory: 'assets/quran-pages-sakina/dark',
+  extension: 'png',
+  width: 1080,
+  height: 2160,
 );
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
-///
-/// **لحد ما المصدر المرخّص يوصل، دي `false`**، وشاشة القراءة بتفضل على
-/// الرسم من النص. لما الصور تتضاف، اقلبها `true` وخلاص.
-const bool pageImagesAvailable = false;
+const bool pageImagesAvailable = true;
+
+/// مصدر الصفحة حسب وضع الشاشة.
+MushafPageSource sourceFor(Brightness brightness) =>
+    brightness == Brightness.dark ? nightPageSource : pageSource;
 
 /// مسار صورة صفحة واحدة. [extension] بيتغيّر لو الصيغة مختلفة عن المصدر.
-String imagePathFor(int pageNumber, {String? extension}) =>
-    pageSource.pathFor(pageNumber, withExtension: extension);
+String imagePathFor(
+  int pageNumber, {
+  String? extension,
+  Brightness brightness = Brightness.light,
+}) =>
+    sourceFor(brightness).pathFor(pageNumber, withExtension: extension);
+
+/// ورق الصفحة الجاهزة: أبيض في النهار، `#0D0F12` في الليل — نفس لون الورقة
+/// اللي جوه الصورة، فالحد بين الصورة والشاشة مش باين.
+const Color kPagePaperDay = Color(0xFFFFFFFF);
+const Color kPagePaperNight = Color(0xFF0D0F12);
 
 /// نسبة عرض الصفحة لارتفاعها، من المصدر نفسه.
 double get pageAspectRatio => pageSource.aspectRatio;

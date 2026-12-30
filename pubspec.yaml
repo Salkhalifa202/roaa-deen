@@ -78,6 +78,8 @@ flutter:
     - assets/branding/
     - assets/quran/
     - assets/quran-pages-kf/
+    - assets/quran-pages-sakina/light/
+    - assets/quran-pages-sakina/dark/
   fonts:
     - family: Cairo
       fonts:

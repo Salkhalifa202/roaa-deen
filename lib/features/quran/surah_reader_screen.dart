@@ -28,6 +28,7 @@ import 'mushaf_frame.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
+import 'mushaf_ready_page.dart';
 import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
@@ -50,6 +51,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.layout,
     this.showFrame = true,
     this.showSideRail = true,
+    this.startImmersive = false,
   });
 
   final QuranRepository repository;
@@ -77,6 +79,10 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// الشريط الجانبي العايم جوه الإطار. ورا فلاج عشان لو طلع مزحوم يتقفل.
   final bool showSideRail;
+
+  /// تبدأ الشاشة على الصفحة لوحدها من غير شريط التطبيق ولا الشريط السفلي.
+  /// الصفحة الجاهزة شايلة شريطها ورقمها، فالوضع ده هو اللي بيملأ الشاشة.
+  final bool startImmersive;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -122,7 +128,36 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   double? _pageSizeCache;
   String _pageSizeKey = '';
   // ملء الشاشة: لمسة تخفي الشريطين، ولمسة ترجّعهم.
-  bool _immersive = false;
+  late bool _immersive = widget.startImmersive;
+
+  /// جدول بيانات الصفحات: الجزء والحزب واسم السورة لكل صفحة.
+  MushafPagesMeta? _pagesMeta;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pagesMeta != null) return;
+    MushafPagesMeta.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafPagesMeta meta) {
+        if (mounted) setState(() => _pagesMeta = meta);
+      },
+    );
+  }
+
+  /// بيانات الصفحة للشريط. لو الجدول لسه بيتحمّل، بنقع على اللي الشاشة
+  /// تعرفه أصلًا من التنقّل بدل ما الشريط يفضل فاضي.
+  MushafPageMeta _pageMeta(int page) {
+    final MushafPageMeta? meta = _pagesMeta?.of(page);
+    if (meta != null) return meta;
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    return MushafPageMeta(
+      page: page,
+      juz: 1,
+      hizb: 1,
+      surahs: <int>[widget.surahIndex],
+      names: <String>[surah?.meta.name ?? ''],
+    );
+  }
   // الشريط الجانبي: الوضع المختار، وعرضه المحجوز من نص الصفحة.
   int _railMode = 0;
   static const double _railWidth = 38;
@@ -1376,7 +1411,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final Color? paper = _tone.paper;
+    // الصفحة الجاهزة ورقتها جوه الصورة، فورق الشاشة لازم يطابقها بالظبط
+    // عشان الحد بين الصورة والشاشة ما يبانش. الوضع الليلي هو اللي بيختار.
+    final Color? paper = pageImagesAvailable
+        ? (theme.brightness == Brightness.dark
+            ? kPagePaperNight
+            : kPagePaperDay)
+        : _tone.paper;
     final Color? ink = _tone.ink;
     final List<List<Ayah>> pages = _pagesOf(surah);
     // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
@@ -1548,6 +1589,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   return MushafPageView(
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
+                    bare: pageImagesAvailable,
                     showFrame: widget.showFrame,
                     reservedRight:
                         widget.showSideRail && !_immersive ? _railWidth : 0,
@@ -1562,9 +1604,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
                     // من النص شغال زي ما هو.
                     child: pageImagesAvailable
-                        ? MushafPageImage(
+                        ? MushafReadyPage(
                             pageNumber: pageNumber,
-                            paper: paper ?? theme.colorScheme.surface,
+                            brightness: theme.brightness,
+                            meta: _pageMeta(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),
                   );

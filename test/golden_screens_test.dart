@@ -1752,33 +1752,28 @@ void main() {
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
-  // رندرات صفحة المصحف من خط V4: الزخرفة والمداليات والتجويد كلهم جلايف
-  // جوه خط الصفحة نفسه، فالصفحة بتطلع كاملة زي المطبوعة.
-  group('mushaf v4 renders', () {
-    for (final int page in <int>[2, 350]) {
+  // الصفحات الجاهزة: الصورة هي الصفحة كاملة (ورق وزخرفة وتجويد)، وفوقها
+  // شريط الجزء/الحزب والسورة ورقم الصفحة — نهار وليل، صفحة ٢ وصفحة ٣٥٠.
+  group('mushaf ready pages', () {
+    for (final int surah in <int>[2, 24]) {
+      final int page = surah == 2 ? 2 : 350;
       for (final bool night in <bool>[false, true]) {
-        final String name = 'v4_p$page${night ? '_night' : '_day'}';
+        final String name = 'ready_p$page${night ? '_night' : '_day'}';
         testWidgets(name, (tester) async {
-          final List<dynamic> pages =
-              jsonDecode(File('test/fixtures/v4/pages.json').readAsStringSync())
-                  as List<dynamic>;
-          final Map<String, dynamic> data = (pages.firstWhere(
-            (dynamic p) => (p as Map)['page_number'] == page,
-          ) as Map)
-              .cast<String, dynamic>();
-          final List<dynamic> names =
-              jsonDecode(File('test/fixtures/v4/surah_names.json')
-                      .readAsStringSync()) as List<dynamic>;
-          await _loadFont('QPC$page', 'test/fixtures/v4/p$page.ttf');
-          await _loadFont('SurahHeader', 'test/fixtures/v4/neoheader.ttf');
-          await _loadFont('Bismillah', 'test/fixtures/v4/bismillah.ttf');
+          final repository = QuranRepository(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          );
+          await tester.runAsync(() => repository.load());
+          final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+            () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+          );
           await _render(
             tester,
-            screen: _MushafV4Page(
-              page: page,
-              data: data,
-              names: names.cast<String>(),
-              night: night,
+            screen: SurahReaderScreen(
+              repository: repository,
+              surahIndex: surah,
+              layout: layout,
+              startImmersive: true,
             ),
             brightness: night ? Brightness.dark : Brightness.light,
             name: name,
@@ -2065,116 +2060,3 @@ Future<DuasContent> _duasData() =>
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
 
-
-Future<void> _loadFont(String family, String path) async {
-  final FontLoader loader = FontLoader(family);
-  final Uint8List bytes = File(path).readAsBytesSync();
-  loader.addFont(Future<ByteData>.value(
-    ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes),
-  ));
-  await loader.load();
-}
-
-/// صفحة مصحف V4: ١٥ سطر من بيانات QUL، بخط الصفحة نفسه. شريط السورة جلايف
-/// من خط `SurahHeader`، والبسملة من خط `Bismillah`، والمداليات جوه خط الصفحة.
-class _MushafV4Page extends StatelessWidget {
-  const _MushafV4Page({
-    required this.page,
-    required this.data,
-    required this.names,
-    required this.night,
-  });
-
-  final int page;
-  final Map<String, dynamic> data;
-  final List<String> names;
-  final bool night;
-
-  static const Color _dayInk = Color(0xFF1A1200);
-  static const Color _nightInk = Color(0xFFF5EFE2);
-
-  @override
-  Widget build(BuildContext context) {
-    final Color ink = night ? _nightInk : _dayInk;
-    final Color paper = night ? const Color(0xFF12100E) : Colors.white;
-    final List<dynamic> lines = (data['lines'] as List<dynamic>);
-    int activeSurah = page == 2 ? 2 : 24;
-    return Scaffold(
-      backgroundColor: paper,
-      body: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints c) {
-          final double fs = c.maxWidth * 0.055;
-          final List<Widget> rows = <Widget>[];
-          for (final dynamic raw in lines) {
-            final Map<String, dynamic> line = (raw as Map).cast<String, dynamic>();
-            final String type = (line['line_type'] ?? '') as String;
-            if (type == 'surah_name') {
-              final int n = (line['surah_number'] as num?)?.toInt() ?? activeSurah;
-              activeSurah = n;
-              rows.add(Text(
-                names[n - 1],
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'SurahHeader',
-                  fontSize: c.maxWidth * 0.24,
-                  height: 0.8,
-                  color: ink,
-                ),
-              ));
-            } else if (type == 'basmallah') {
-              rows.add(Text(
-                _basmallah(activeSurah),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Bismillah',
-                  fontSize: fs * 2.0,
-                  height: 1.2,
-                  color: ink,
-                ),
-              ));
-            } else {
-              final List<String> words =
-                  ((line['content'] ?? '') as String).split(' ');
-              final bool centered = (line['is_centered'] ?? false) as bool;
-              rows.add(Row(
-                textDirection: TextDirection.rtl,
-                mainAxisAlignment: centered
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  for (final String w in words)
-                    Text(
-                      w,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontFamily: 'QPC$page',
-                        fontSize: fs,
-                        height: 1.55,
-                        color: ink,
-                      ),
-                    ),
-                ],
-              ));
-            }
-          }
-          return SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: c.maxWidth * 0.035),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: rows,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  String _basmallah(int surah) {
-    if (surah == 2) return '\uFC9A\uFC9B\uFC9E\uFCA4';
-    if (surah == 95 || surah == 97) return '\uFB57\uFCAB\uFCAE\uFCB4';
-    return '\uFCAA\uFCAB\uFCAE\uFCB4';
-  }
-}
