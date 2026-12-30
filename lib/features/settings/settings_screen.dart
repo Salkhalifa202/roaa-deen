@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 import '../../widgets/brand_mark.dart';
 import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
@@ -31,12 +32,7 @@ class SettingsScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: <Widget>[
-              Text(
-                S.settingsTitle,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Center(child: RoyalCartouche(title: S.settingsTitle)),
               const SizedBox(height: 18),
               const BackupCard(),
               const SizedBox(height: 18),

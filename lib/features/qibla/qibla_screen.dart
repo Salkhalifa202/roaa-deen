@@ -5,6 +5,7 @@ import 'package:qibla_math/qibla_math.dart';
 
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 import '../prayer/prayer_service.dart';
 import 'qibla_accuracy.dart';
 import 'qibla_compass.dart';
@@ -110,12 +111,7 @@ class QiblaView extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text(
-                S.navQibla,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              RoyalCartouche(title: S.navQibla),
               const Spacer(),
               Flexible(
                 child: Row(

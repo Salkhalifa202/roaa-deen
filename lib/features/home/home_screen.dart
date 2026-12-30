@@ -124,10 +124,10 @@ class _HomeScreenState extends State<HomeScreen> {
           // 1) الصلاة القادمة
           NextPrayerCard(
             now: _now,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PrayerTimesScreen(),
-              ),
+            onTap: () => openSection(
+              context,
+              S.navPrayer,
+              const PrayerTimesScreen(),
             ),
           ),
           const SizedBox(height: 10),
