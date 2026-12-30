@@ -1094,7 +1094,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double size = _pageFontSize(constraints.maxWidth);
+        // السطور موزّعة على ارتفاع الصفحة كله: المصحف المطبوع سطوره بتاخد
+        // الصفحة من فوق لتحت، ولو سابناها متراكمة فوق بتبقى نص الصفحة فاضي
+        // والنص يبان صغير حتى لو مقاسه صح.
         return Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (final MushafLine line in layoutPage.lines)
