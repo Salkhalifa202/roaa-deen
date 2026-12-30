@@ -278,9 +278,13 @@ class MushafReadyPage extends StatelessWidget {
             final double pageH = window.width * kReadySheet.height /
                 kReadySheet.width;
             final double top = window.top + (window.height - pageH) / 2;
-            return Stack(
+            // Stack مع أطفال متمركزين بس بياخد أصغر مقاس لو القيود مرنة،
+            // والصفحة تختفي. SizedBox.expand بيثبّت المقاس على المساحة.
+            return SizedBox.expand(
+              child: Stack(
+              fit: StackFit.expand,
               children: <Widget>[
-                ColoredBox(color: _paper),
+                ColoredBox(color: _paper, child: const SizedBox.expand()),
                 Positioned.fromRect(
                   rect: window,
                   child: ClipRect(
@@ -324,6 +328,7 @@ class MushafReadyPage extends StatelessWidget {
                     ),
                   ),
               ],
+              ),
             );
           },
         ),
