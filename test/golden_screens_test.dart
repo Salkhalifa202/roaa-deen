@@ -177,7 +177,7 @@ Future<void> _expectNoLatinDigits(
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: bundle,
-      child: _app(home: screen, brightness: Brightness.light),
+      child: _app(home: Material(child: screen), brightness: Brightness.light),
     ),
   );
   await tester.runAsync(() async {

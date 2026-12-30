@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 
 /// حاسبة الزكاة: المال والذهب.
@@ -67,11 +68,11 @@ class _ZakatScreenState extends State<ZakatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _field(_cash, S.zakatCash, '0'),
+                _field(_cash, S.zakatCash, '٠'),
                 const SizedBox(height: 12),
-                _field(_goldPrice, S.zakatGoldPrice, '0'),
+                _field(_goldPrice, S.zakatGoldPrice, '٠'),
                 const SizedBox(height: 12),
-                _field(_goldGrams, S.zakatGoldGrams, '0'),
+                _field(_goldGrams, S.zakatGoldGrams, '٠'),
               ],
             ),
           ),
@@ -139,6 +140,6 @@ class _ZakatScreenState extends State<ZakatScreen> {
     final String s = v == v.roundToDouble()
         ? v.round().toString()
         : v.toStringAsFixed(2);
-    return '$s ${S.zakatCurrency}';
+    return '${arabicDigits(s)} ${S.zakatCurrency}';
   }
 }

@@ -120,7 +120,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  '$perDay ${S.khatmaPage}',
+                  '${arabicNumber(perDay)} ${S.khatmaPage}',
                   style: textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.secondary,
                     fontWeight: FontWeight.w700,
@@ -140,8 +140,10 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
             const SizedBox(height: 10),
             Text(
               started
-                  ? '${S.khatmaToday}: $from – $to · ${S.khatmaDay} $dayNumber'
-                  : '${S.khatmaToday}: $from – $to',
+                  ? '${S.khatmaToday}: ${arabicNumber(from)} – ${arabicNumber(to)}'
+                      ' · ${S.khatmaDay} ${arabicNumber(dayNumber)}'
+                  : '${S.khatmaToday}: ${arabicNumber(from)} – '
+                      '${arabicNumber(to)}',
               style: textTheme.bodyMedium?.copyWith(height: 1.6),
             ),
             if (finish != null) ...<Widget>[
@@ -209,7 +211,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
               children: <Widget>[
                 for (final int preset in KhatmaState.presets)
                   ChoiceChip(
-                    label: Text('$preset'),
+                    label: Text(arabicNumber(preset)),
                     selected: days == preset,
                     onSelected: (bool _) => KhatmaState.setDays(preset),
                   ),

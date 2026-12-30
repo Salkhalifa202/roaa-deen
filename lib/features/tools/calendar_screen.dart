@@ -1,6 +1,7 @@
 import 'package:hijri/hijri_calendar.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../prayer/prayer_service.dart';
 
@@ -204,7 +205,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       'نوفمبر',
       'ديسمبر',
     ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+    return '${arabicNumber(d.day)} ${months[d.month - 1]} '
+        '${arabicNumber(d.year)}';
   }
 }
 

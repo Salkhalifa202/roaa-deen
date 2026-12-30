@@ -319,7 +319,7 @@ class _TasbihQuickCard extends StatelessWidget {
                 child: ValueListenableBuilder<int>(
                   valueListenable: TasbihState.count,
                   builder: (context, value, _) => Text(
-                    '$value',
+                    arabicNumber(value),
                     style: textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.secondary,
