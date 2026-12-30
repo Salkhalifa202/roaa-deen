@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import 'mushaf_style.dart';
 import '../../core/brand.dart';
 
 /// زخرفة صفحة المصحف: إطار هندسي عريض، خرطوشة اسم السورة، وردة رقم الآية،
@@ -413,6 +414,7 @@ class MushafBottomBar extends StatelessWidget {
     required this.juz,
     required this.hizb,
     required this.legend,
+    this.style = MushafStyle.emerald,
   });
 
   final int pageNumber;
@@ -420,20 +422,22 @@ class MushafBottomBar extends StatelessWidget {
   final int juz;
   final int hizb;
   final List<MushafLegendItem> legend;
+  final MushafStyle style;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final TextStyle small = theme.textTheme.labelSmall?.copyWith(
-          color: MushafPalette.teal,
+          color: style.barText,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
         ) ??
-        const TextStyle(fontSize: 10);
+        TextStyle(fontSize: 10, color: style.barText);
     return Container(
       decoration: BoxDecoration(
-        color: MushafPalette.cream,
+        color: style.barColor,
         border: Border(
-          top: BorderSide(color: MushafPalette.gold.withValues(alpha: 0.8)),
+          top: BorderSide(color: style.hairline.withValues(alpha: 0.85)),
         ),
       ),
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
@@ -449,11 +453,22 @@ class MushafBottomBar extends StatelessWidget {
                   style: small,
                 ),
               ),
-              Text(
-                arabicNumber(pageNumber),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: MushafPalette.teal,
-                  fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+                decoration: BoxDecoration(
+                  border: Border.symmetric(
+                    horizontal: BorderSide(
+                      color: style.hairline.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ),
+                child: Text(
+                  arabicNumber(pageNumber),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: style.barAccent,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
               Expanded(

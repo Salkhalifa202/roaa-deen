@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/arabic_digits.dart';
 import 'mushaf_ayah_overlay.dart';
 import 'mushaf_page_images.dart';
+import 'mushaf_style.dart';
 
 /// ورقة الصفحة الجاهزة بالبكسل: نفس المقاس لكل الصفحات.
 const Size kReadySheet = Size(1080, 2160);
@@ -229,6 +230,7 @@ class MushafReadyPage extends StatelessWidget {
     this.imageOverride,
     this.bands = const <MushafBand>[],
     this.bandsIndex,
+    this.style = MushafStyle.emerald,
   });
 
   final int pageNumber;
@@ -249,9 +251,12 @@ class MushafReadyPage extends StatelessWidget {
   /// جدول الأشرطة: منه بياخد مستطيل الاسم جوه الشريط.
   final MushafBands? bandsIndex;
 
+  /// اللغة البصرية: الإطار والشريط وأرضية الشاشة.
+  final MushafStyle style;
+
   bool get _night => brightness == Brightness.dark;
 
-  Color get _paper => _night ? kPagePaperNight : kPagePaperDay;
+  Color get _paper => _night ? kPagePaperNight : style.paper;
 
   @override
   Widget build(BuildContext context) {
@@ -273,10 +278,10 @@ class MushafReadyPage extends StatelessWidget {
             final double ix = w * kFrameInsetX;
             final double iy = h * kFrameInsetY;
             final Rect window = Rect.fromLTRB(ix, iy, w - ix, h - iy);
-            // الورقة كاملة بنسبة ١:٢، بعرض النافذة. مفيش قص: كل صفحة
-            // بتتعرض بنفس المقاس ونفس الهوامش المطبوعة.
-            final double pageH = window.width * kReadySheet.height /
-                kReadySheet.width;
+            // الورقة بعرض النافذة بعد قص ثابت (٩٠ فوق و٥٠ تحت) — كل صفحة
+            // بنفس المقاس ونفس القص، فالشريط بيقع في نفس المكان في الشاشة.
+            final double pageH =
+                window.width * kVisibleSheetHeight / kReadySheet.width;
             final double top = window.top + (window.height - pageH) / 2;
             // Stack مع أطفال متمركزين بس بياخد أصغر مقاس لو القيود مرنة،
             // والصفحة تختفي. SizedBox.expand بيثبّت المقاس على المساحة.
@@ -305,7 +310,7 @@ class MushafReadyPage extends StatelessWidget {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Image.asset(
-                      kFrameAsset,
+                      style.frameAsset,
                       fit: BoxFit.fill,
                       filterQuality: FilterQuality.medium,
                       gaplessPlayback: true,
@@ -339,13 +344,18 @@ class MushafReadyPage extends StatelessWidget {
   Widget _page(double w) {
     final double k = w / kReadySheet.width;
     final double fullH = kReadySheet.height * k;
+    // قص ثابت لكل الصفحات: ٩٠ من فوق و٥٠ من تحت. أعلى حبر في أي صفحة من
+    // الـ٦٠٤ بيبدأ عند ٩٧ (صفحة ٦٠٤) و٦٤٣ في الفاتحة و٦٢٢ في البقرة و٢٤٧
+    // في النور — فمفيش قيمة تخلّي الشريط لازق في كل الصفحات، و٩٠ هي أقصى
+    // قص آمن (٧ بكسل فاصل عن أعلى حبر).
+    final double top = -kPageCropTop * k;
     return ClipRect(
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: <Widget>[
           Positioned(
             left: 0,
-            top: 0,
+            top: top,
             width: w,
             height: fullH,
             child: Image(
@@ -375,7 +385,7 @@ class MushafReadyPage extends StatelessWidget {
           for (final MushafBand band in bands)
             Positioned(
               left: band.box.left * k,
-              top: band.box.top * k,
+              top: (band.box.top - kPageCropTop) * k,
               width: band.box.width * k,
               height: band.box.height * k,
               child: _band(band, k),
@@ -398,7 +408,7 @@ class MushafReadyPage extends StatelessWidget {
           child: ColoredBox(color: _paper),
         ),
         Positioned.fill(
-          child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
+          child: Image.asset(style.bandAsset, fit: BoxFit.fill),
         ),
         // اسم السورة بلون واحد غامق من خط أسماء السور (غير ملوّن) — مش
         // رسم QUL الملوّن. FittedBox بيمنعه يطلع بره الكارتوش لو الاسم طويل.

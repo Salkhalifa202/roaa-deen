@@ -29,6 +29,7 @@ import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
 import 'mushaf_ready_page.dart';
+import 'mushaf_style.dart';
 import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
@@ -52,7 +53,11 @@ class SurahReaderScreen extends StatefulWidget {
     this.showFrame = true,
     this.showSideRail = true,
     this.startImmersive = false,
+    this.style = MushafStyle.emerald,
   });
+
+  /// اللغة البصرية للواجهة: الإطار والشريط والألوان.
+  final MushafStyle style;
 
   final QuranRepository repository;
   /// رقم السورة (١..١١٤) — نفس الترقيم اللي في `QuranRepository.surah`.
@@ -1442,6 +1447,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int juzNow = (hizbNow + 1) ~/ 2;
 
     final PreferredSizeWidget appBarWidget = AppBar(
+            backgroundColor: widget.style.barColor,
+            foregroundColor: widget.style.barText,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
             centerTitle: false,
             titleSpacing: 6,
             title: Column(
@@ -1558,6 +1567,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             children: <Widget>[
               _listenBar(),
               MushafBottomBar(
+                style: widget.style,
                 pageNumber: _visiblePage,
                 surahName: surah.meta.name,
                 juz: juzNow,
@@ -1613,6 +1623,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     // من النص شغال زي ما هو.
                     child: pageImagesAvailable
                         ? MushafReadyPage(
+                            style: widget.style,
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
@@ -1627,7 +1638,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             ),
           ),
         ),
-        if (widget.showSideRail && !_immersive)
+        // الشريط الجانبي بيقع فوق الإطار في وضع المصحف المصوّر، ومفيش
+        // مساحة برّه الإطار (سمكه ٢٤ بكسل). أوامره موجودة في البار العلوي.
+        if (widget.showSideRail && !_immersive && !pageImagesAvailable)
           Positioned(
             top: 52,
             bottom: 92,

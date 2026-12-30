@@ -58,6 +58,7 @@ import 'package:deen/features/quran/quran_downloads.dart';
 import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/quran_screen.dart';
 import 'package:deen/features/quran/memorisation_screen.dart';
+import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/quran/tajweed.dart';
 import 'package:deen/features/quran/tajweed_screen.dart';
@@ -1874,6 +1875,32 @@ void main() {
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
   // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
+  // ثلاث لغات بصرية: زمردي، تذهيب، فخم بسيط — صفحة ٣٥٠ كاملة لكل واحدة.
+  group('mushaf directions', () {
+    for (final MushafStyle style in MushafStyle.all) {
+      testWidgets('dir_${style.id}', (tester) async {
+        final repository = QuranRepository(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        );
+        await tester.runAsync(() => repository.load());
+        final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+          () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+        );
+        await _render(
+          tester,
+          screen: SurahReaderScreen(
+            repository: repository,
+            surahIndex: 24,
+            layout: layout,
+            style: style,
+          ),
+          brightness: Brightness.light,
+          name: 'dir_${style.id}',
+        );
+      });
+    }
+  });
+
   group('mushaf full screen', () {
     for (final int surah in <int>[1, 24]) {
       testWidgets('full_s$surah', (tester) async {
