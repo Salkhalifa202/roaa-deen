@@ -562,6 +562,7 @@ class S {
   static const listenWithinSurahNote =
       'النطاق يُشغَّل داخل هذه السورة؛ وإذا امتدت الصفحة أو الجزء بعدها، '
       'يتوقف التشغيل عند آخر آية فيها.';
+  static const listenSpeed = 'السرعة';
   static const listenRepeat = 'تكرار';
   static const listenPlaying = 'يُقرأ الآن';
   static const quranStarred = 'المفضّلة';

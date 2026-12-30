@@ -350,6 +350,12 @@ class _GoldenAudioSource implements QuranAudioSource {
 /// مشغّل مزيّف بحالة ثابتة: بيصوّر شكل شريط التشغيل بدون صوت حقيقي.
 class _GoldenPlayer extends QuranPlayer {
   @override
+  double get speed => 1;
+
+  @override
+  Future<void> setSpeed(double value) async {}
+
+  @override
   bool get isRange => false;
 
   @override

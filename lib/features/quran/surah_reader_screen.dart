@@ -340,6 +340,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     await AppStorage.setString(_toneKey, chosen.name);
   }
 
+  /// سرعة التلاوة بالأرقام العربية، زي ما بتتعرض في الشريط.
+  String _speedLabel(double speed) {
+    if (speed == 0.75) return '٠٫٧٥';
+    if (speed == 1.25) return '١٫٢٥';
+    if (speed == 1.5) return '١٫٥';
+    return '١';
+  }
+
   /// تمرير تلقائي بطيء لآخر الصفحة، والشاشة بتفضل صاحية طول ما هو شغّال.
   void _toggleAutoScroll() {
     if (_autoScroll != null) {
@@ -929,6 +937,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                           ? S.listenPlaying
                           : '${S.ayahWord} ${arabicNumber(ayah)}',
                       style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  // سرعة التلاوة: ٠٫٧٥ / ١ / ١٫٢٥ / ١٫٥ — الضغط بيلف بينهم،
+                  // والحفظ بيبدأ من الأبطأ.
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(46, 32),
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: () =>
+                        player.setSpeed(nextRecitationSpeed(player.speed)),
+                    child: Text(
+                      '×${_speedLabel(player.speed)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

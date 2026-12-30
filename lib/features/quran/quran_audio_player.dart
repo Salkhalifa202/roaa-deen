@@ -9,6 +9,17 @@ import '../../core/strings.dart';
 import 'quran_audio_source.dart';
 import 'quran_downloads.dart';
 
+/// سرعات التلاوة المسموح بها، بالترتيب اللي زرار السرعة بيلف بيه.
+const List<double> kRecitationSpeeds = <double>[0.75, 1, 1.25, 1.5];
+
+/// السرعة اللي بعد [current] في اللفة. أي قيمة مش في القايمة بترجع لأول
+/// سرعة، فمفيش حالة الزرار يعلّق على قيمة غريبة.
+double nextRecitationSpeed(double current) {
+  final int at = kRecitationSpeeds.indexOf(current);
+  if (at < 0) return kRecitationSpeeds.first;
+  return kRecitationSpeeds[(at + 1) % kRecitationSpeeds.length];
+}
+
 /// تشغيل التلاوات: من الملف المتنزّل لو موجود، وإلا بثّ من السيرفر.
 ///
 /// التشغيل في الخلفية بيتم عن طريق just_audio_background، فالإشعار فيه
@@ -60,6 +71,12 @@ abstract class QuranPlayer extends ChangeNotifier {
   Future<void> seek(Duration position);
 
   Future<void> stop();
+
+  /// سرعة التلاوة الحالية: ١ = عادي، وأقل منها أبطأ للحفظ.
+  double get speed;
+
+  /// تغيير السرعة (٠٫٧٥ / ١ / ١٫٢٥ / ١٫٥) — بيتطبّق على الشغّال فورًا.
+  Future<void> setSpeed(double value);
 }
 
 class QuranAudioPlayer extends QuranPlayer {
@@ -260,6 +277,22 @@ class QuranAudioPlayer extends QuranPlayer {
 @override
   Future<void> seek(Duration position) async {
     await _player.seek(position);
+  }
+
+  @override
+  double get speed => _speed;
+  double _speed = 1;
+
+  @override
+  Future<void> setSpeed(double value) async {
+    if (value <= 0) return;
+    _speed = value;
+    try {
+      await _player.setSpeed(value);
+    } catch (_) {
+      // السرعة مش مدعومة على المنصة دي: بنسيب الصوت زي ما هو.
+    }
+    notifyListeners();
   }
 
 @override

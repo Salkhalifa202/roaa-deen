@@ -636,6 +636,12 @@ Future<(List<RuqyaPassage>, List<RuqyaHadith>, String)> _ruqyaData() async {
 
 /// مشغّل مزيّف: الشريط السفلي لازم يبان في صورة الفهرس.
 class _IndexPlayer extends QuranPlayer {
+  @override
+  double get speed => 1;
+
+  @override
+  Future<void> setSpeed(double value) async {}
+
   _IndexPlayer({
     required this.track,
     required this.name,
