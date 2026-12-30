@@ -4,6 +4,7 @@ import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
+import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
 import 'package:deen/features/tools/zakat_screen.dart';
@@ -1486,6 +1487,39 @@ void main() {
   // الاختبارات دي كانت بتعلّق خطوة الرسم (مش بتفشل، بتقف). اتشالت من هنا
   // لحد ما تتكتب من جديد على نمط مثبت، والصور بتتراجع بالعين من التشغيل.
 
+
+  // كل أسماء السور الـ١١٤ في خط QUL. صورة واحدة تكفي للتأكد إن كل اسم
+  // بيرندر شكله الصح، مش مربّع فاضي ولا نص لاتيني.
+  testWidgets('mushaf surah names - all 114', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(
+        backgroundColor: const Color(0xFFF7F3E8),
+        body: Center(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (int n = 1; n <= 114; n++)
+                SizedBox(
+                  width: 205,
+                  child: SurahCartouche(
+                    name: '',
+                    ayahCount: 0,
+                    isMeccan: true,
+                    surahNumber: n,
+                    compact: true,
+                    slotHeight: 34,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_surah_names',
+    );
+  });
 
   testWidgets('mushaf page - DigitalKhatt V1', (tester) async {
     final repository = QuranRepository(

@@ -149,11 +149,15 @@ class MushafBorderPainter extends CustomPainter {
 
 /// خرطوشة اسم السورة: شريط زخرفي عريض من أول الإطار لآخره، الاسم في نصّه
 /// بين زخرفتين، وتحته سطر «مكية · عدد الآيات».
-/// حرف اسم السورة في خط QUL: كل اسم سورة شكل واحد على U+E000 + رقمها،
-/// و«سُورَةُ» جزء من الشكل. مش نص عربي، فمينفعش يتكتب بالاسم.
+/// كود اسم السورة في خط QUL. الخط مش خط نص عربي: كل اسم سورة شكل واحد،
+/// والخط بيوصله عن طريق «وصلة» (ligature) اسمها `surah001`..`surah114`،
+/// و«سُورَةُ» جزء من الشكل.
+///
+/// **مش** `U+E000 + الرقم`: منطقة PUA في الخط ده ناقصة وغير منتظمة
+/// (مثلاً E066 فاضي، والتكاثر عند E102)، فالوصلة هي الطريقة الكاملة.
 String surahNameGlyph(int surahNumber) {
   assert(surahNumber >= 1 && surahNumber <= 114, 'رقم سورة خارج ١..١١٤');
-  return String.fromCharCode(0xE000 + surahNumber);
+  return 'surah${surahNumber.toString().padLeft(3, '0')}';
 }
 
 class SurahCartouche extends StatelessWidget {
