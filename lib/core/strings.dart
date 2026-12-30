@@ -62,6 +62,11 @@ class S {
       'النص العثماني من مشروع تنزيل (tanzil.net) منقول كما هو دون أي تعديل. '
       'حقوق النشر ولاحظات الرخصة في ملف NOTICE داخل التطبيق.';
   static const continueReading = 'متابعة القراءة';
+  static const quranMore = 'المزيد';
+  static const quranJuz = 'الجزء';
+  static const quranHizb = 'الحزب';
+  static const quranRub = 'الربع';
+  static const quranPage = 'الصفحة';
   static const quranSearch = 'بحث في القرآن';
   static const quranSearchHint = 'اكتب كلمة أو جزءاً من آية — يتجاهل البحث التشكيل.';
   static const quranNoResults = 'لا توجد نتائج مطابقة.';

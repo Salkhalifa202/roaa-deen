@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -18,10 +19,13 @@ import 'ayah_audio.dart';
 import 'ayah_share_card.dart';
 import 'quran_audio_player.dart';
 import 'quran_navigation.dart';
+import 'quran_search.dart';
 import 'reciters.dart';
 import 'ghareeb_sheet.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
+import 'mushaf_frame.dart';
+import 'quran_navigation.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
@@ -88,6 +92,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   final ScrollController _scroll = ScrollController();
   final GlobalKey _cardKey = GlobalKey();
+  final Map<int, GlobalKey> _pageKeys = <int, GlobalKey>{};
+  final Map<int, TapGestureRecognizer> _taps = <int, TapGestureRecognizer>{};
+  QuranNavigation? _nav;
+  int _visiblePage = 1;
   double _fontSize = 26;
   Ayah? _shareAyah;
   ReaderTone _tone = ReaderTone.day;
@@ -103,11 +111,41 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         if (t.name == saved) _tone = t;
       }
     }
+    _scroll.addListener(_trackVisiblePage);
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
+    QuranNavigation.load().then((QuranNavigation nav) {
+      if (!mounted) return;
+      setState(() => _nav = nav);
+    });
+  }
+
+  /// الصفحة الظاهرة: بنقيس آخر إطار صفحة لسه طرفه فوق في الشاشة.
+  void _trackVisiblePage() {
+    if (!_scroll.hasClients) return;
+    int found = _visiblePage;
+    for (final MapEntry<int, GlobalKey> entry in _pageKeys.entries) {
+      final BuildContext? ctx = entry.value.currentContext;
+      if (ctx == null) continue;
+      final RenderObject? box = ctx.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      final double top = box.localToGlobal(Offset.zero).dy;
+      if (top <= 150) {
+        found = entry.key;
+      } else {
+        break;
+      }
+    }
+    if (found != _visiblePage && mounted) {
+      setState(() => _visiblePage = found);
+    }
   }
 
   @override
   void dispose() {
+    for (final TapGestureRecognizer tap in _taps.values) {
+      tap.dispose();
+    }
+    _taps.clear();
     _autoScroll?.cancel();
     ScreenAwake.set(false);
     _scroll.dispose();
@@ -812,6 +850,111 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       );
   }
 
+  /// آيات السورة مقسومة على صفحات المصحف (٦٠٤ صفحة) من فهرس التنقّل.
+  List<List<Ayah>> _pagesOf(Surah surah) {
+    final QuranNavigation? nav = _nav;
+    final List<int> starts = <int>[1];
+    if (nav != null) {
+      for (final QuranNavPoint page in nav.pages) {
+        if (page.surah == widget.surahIndex && page.ayah > 1) {
+          starts.add(page.ayah);
+        }
+      }
+    }
+    final List<List<Ayah>> out = <List<Ayah>>[];
+    for (int i = 0; i < starts.length; i++) {
+      final int from = starts[i];
+      final int to = i + 1 < starts.length ? starts[i + 1] - 1 : surah.ayahs.length;
+      final List<Ayah> block = <Ayah>[
+        for (final Ayah ayah in surah.ayahs)
+          if (ayah.number >= from && ayah.number <= to) ayah,
+      ];
+      if (block.isNotEmpty) out.add(block);
+    }
+    return out.isEmpty ? <List<Ayah>>[surah.ayahs] : out;
+  }
+
+  int _pageNumberFor(Ayah ayah) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return 1;
+    int page = 1;
+    for (final QuranNavPoint p in nav.pages) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayah.number)) {
+        page = p.index;
+      } else {
+        break;
+      }
+    }
+    return page;
+  }
+
+  int _indexAt(List<QuranNavPoint> points, Ayah ayah) {
+    int found = 1;
+    for (final QuranNavPoint p in points) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayah.number)) {
+        found = p.index;
+      } else {
+        break;
+      }
+    }
+    return found;
+  }
+
+  /// سطر الشريط العلوي: الجزء والحزب والربع والصفحة للآية اللي فوق.
+  String _navLine(Ayah ayah) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return '';
+    final int hizb = _indexAt(nav.hizbs, ayah);
+    final int rub = _indexAt(nav.rubs, ayah);
+    final int juz = (hizb + 1) ~/ 2;
+    return '${S.quranJuz} ${arabicNumber(juz)} · ${S.quranHizb} '
+        '${arabicNumber(hizb)} · ${S.quranRub} ${arabicNumber(rub)} · '
+        '${S.quranPage} ${arabicNumber(_pageNumberFor(ayah))}';
+  }
+
+  TapGestureRecognizer _tapFor(Ayah ayah) {
+    return _taps.putIfAbsent(
+      ayah.number,
+      () => TapGestureRecognizer()..onTap = () => _ayahActions(ayah),
+    );
+  }
+
+  /// نص الصفحة كنص واحد متصل مبرَّر، بفواصل آيات مزخرفة.
+  List<InlineSpan> _spans(List<Ayah> page, ThemeData theme, Color? ink) {
+    final Color gold = theme.colorScheme.secondary;
+    final int? current = widget.player?.currentAyah;
+    final List<InlineSpan> spans = <InlineSpan>[];
+    for (final Ayah ayah in page) {
+      final QuranNote? note = _noteFor(ayah);
+      final bool playing = current == ayah.number;
+      spans.add(
+        TextSpan(
+          text: '${ayah.text} ',
+          recognizer: _tapFor(ayah),
+          style: TextStyle(
+            backgroundColor: playing ? gold.withValues(alpha: 0.16) : null,
+            decoration: note != null && note.text.isNotEmpty
+                ? TextDecoration.underline
+                : null,
+            decorationColor: gold.withValues(alpha: 0.6),
+          ),
+        ),
+      );
+      spans.add(
+        TextSpan(
+          text: '\uFD3F${arabicNumber(ayah.number)}\uFD3E ',
+          style: TextStyle(
+            fontSize: _fontSize * 0.66,
+            color: note?.mark != null ? _markColour(note!.mark!) : gold,
+          ),
+        ),
+      );
+    }
+    return spans;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -824,187 +967,212 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
     final Color? paper = _tone.paper;
     final Color? ink = _tone.ink;
+    final List<List<Ayah>> pages = _pagesOf(surah);
+    final int pageIndex = (_visiblePage - 1).clamp(0, pages.length - 1);
+    final Ayah firstVisible = pages[pageIndex].first;
+
     return Stack(
       children: <Widget>[
         Scaffold(
-      backgroundColor: paper,
-      appBar: AppBar(
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            'سورة ${surah.meta.name}',
-            maxLines: 1,
-            softWrap: false,
-            style: textTheme.titleLarge?.copyWith(
-              fontFamily: AppTheme.textFont,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: S.tajweedTitle,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (BuildContext context) => TajweedScreen(
-                  repository: widget.repository,
-                  surahIndex: widget.surahIndex,
-                ),
-              ),
-            ),
-            icon: const Icon(Icons.palette_outlined),
-          ),
-          IconButton(
-            tooltip: S.memModeTitle,
-            onPressed: () => _memorise(
-              widget.repository.surah(widget.surahIndex)!.ayahs.first,
-            ),
-            icon: const Icon(Icons.school_outlined),
-          ),
-          IconButton(
-            tooltip: S.readerToneTitle,
-            onPressed: _chooseTone,
-            icon: const Icon(Icons.contrast_rounded),
-          ),
-          IconButton(
-            tooltip: _autoScroll == null
-                ? S.readerAutoScroll
-                : S.readerAutoScrollStop,
-            onPressed: _toggleAutoScroll,
-            icon: Icon(
-              _autoScroll == null
-                  ? Icons.swipe_down_rounded
-                  : Icons.pause_rounded,
-            ),
-          ),
-          if (widget.audioOffline)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Chip(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                avatar: Icon(
-                  Icons.offline_pin_rounded,
-                  size: 14,
-                  color: Theme.of(context).colorScheme.secondary,
-                ),
-                label: Text(
-                  S.quranOfflineBadge,
-                  style: textTheme.labelSmall,
-                ),
-              ),
-            ),
-          IconButton(
-            tooltip: S.textSmaller,
-            onPressed: () => setState(
-              () => _fontSize = (_fontSize - 2).clamp(18, 40),
-            ),
-            icon: const Icon(Icons.text_decrease_rounded),
-          ),
-          IconButton(
-            tooltip: S.textBigger,
-            onPressed: () => setState(
-              () => _fontSize = (_fontSize + 2).clamp(18, 40),
-            ),
-            icon: const Icon(Icons.text_increase_rounded),
-          ),
-        ],
-      ),
-      bottomNavigationBar: _listenBar(),
-      body: SafeArea(
-        child: ListView.builder(
-          controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          itemCount: surah.ayahs.length + 2,
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              // ملف تنزيل بيحط البسملة في أول آية من كل سورة (ما عدا التوبة)،
-              // فمفيش هيدر بسملة منفصل هنا — عرضها مرتين هيبقى غلط.
-              return Column(
-                children: <Widget>[
-                  Container(
-                    height: 1,
-                    color: theme.dividerColor,
-                    margin: const EdgeInsets.only(bottom: 16),
+          backgroundColor: paper,
+          appBar: AppBar(
+            centerTitle: false,
+            titleSpacing: 6,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'سورة ${surah.meta.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontFamily: AppTheme.textFont,
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
-              );
-            }
-            if (index == surah.ayahs.length + 1) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 18),
-                child: Text(
-                  S.quranNotice,
+                ),
+                Text(
+                  _navLine(firstVisible),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.7,
                   ),
                 ),
-              );
-            }
-            final ayah = surah.ayahs[index - 1];
-            return InkWell(
-              onTap: () => _ayahActions(ayah),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text.rich(
-                      TextSpan(
-                        children: <InlineSpan>[
-                          TextSpan(text: ayah.text),
-                          const TextSpan(text: ' '),
-                          TextSpan(
-                            text: '\uFD3F${arabicNumber(ayah.number)}\uFD3E',
-                            style: TextStyle(
-                              fontFamily: AppTheme.textFont,
-                              fontSize: _fontSize * 0.72,
-                              color: theme.colorScheme.secondary,
-                            ),
+              ],
+            ),
+            actions: <Widget>[
+              IconButton(
+                tooltip: S.quranSearch,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) => QuranSearchScreen(
+                      repository: widget.repository,
+                      search: QuranSearch(widget.repository),
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.search_rounded),
+              ),
+              IconButton(
+                tooltip: S.readerToneTitle,
+                onPressed: _chooseTone,
+                icon: const Icon(Icons.contrast_rounded),
+              ),
+              IconButton(
+                tooltip: _autoScroll == null
+                    ? S.readerAutoScroll
+                    : S.readerAutoScrollStop,
+                onPressed: _toggleAutoScroll,
+                icon: Icon(
+                  _autoScroll == null
+                      ? Icons.swipe_down_rounded
+                      : Icons.pause_rounded,
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: S.quranMore,
+                icon: const Icon(Icons.more_vert_rounded),
+                onSelected: (String value) {
+                  switch (value) {
+                    case 'tajweed':
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) => TajweedScreen(
+                            repository: widget.repository,
+                            surahIndex: widget.surahIndex,
                           ),
-                        ],
-                      ),
-                      textDirection: TextDirection.rtl,
-                      style: TextStyle(
-                        fontFamily: AppTheme.textFont,
-                        fontSize: _fontSize,
-                        height: 2.0,
-                        color: ink ?? theme.colorScheme.onSurface,
+                        ),
+                      );
+                    case 'memorise':
+                      _memorise(surah.ayahs.first);
+                    case 'bigger':
+                      setState(
+                        () => _fontSize = (_fontSize + 2).clamp(18, 40),
+                      );
+                    case 'smaller':
+                      setState(
+                        () => _fontSize = (_fontSize - 2).clamp(18, 40),
+                      );
+                  }
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'tajweed',
+                    child: Text(S.tajweedTitle),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'memorise',
+                    child: Text(S.memModeTitle),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'bigger',
+                    child: Text(S.textBigger),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'smaller',
+                    child: Text(S.textSmaller),
+                  ),
+                ],
+              ),
+              if (widget.audioOffline)
+                Padding(
+                  padding: const EdgeInsets.only(right: 2),
+                  child: Icon(
+                    Icons.offline_pin_rounded,
+                    size: 18,
+                    color: theme.colorScheme.secondary,
+                  ),
+                ),
+            ],
+          ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _listenBar(),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  border: Border(
+                    top: BorderSide(
+                      color: theme.colorScheme.secondary.withValues(alpha: 0.25),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(
+                      Icons.menu_book_rounded,
+                      size: 14,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${S.quranPage} ${arabicNumber(_visiblePage)}',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.secondary,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (_noteFor(ayah) != null) ...<Widget>[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: <Widget>[
-                          if (_noteFor(ayah)!.mark != null)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: Icon(
-                                Icons.circle,
-                                size: 10,
-                                color: _markColour(_noteFor(ayah)!.mark!),
-                              ),
-                            ),
-                          if (_noteFor(ayah)!.text.isNotEmpty)
-                            Icon(
-                              Icons.sticky_note_2_outlined,
-                              size: 14,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                        ],
-                      ),
-                    ],
                   ],
                 ),
               ),
-            );
-          },
+            ],
+          ),
+          body: SafeArea(
+            child: ListView.builder(
+              controller: _scroll,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+              itemCount: pages.length + 1,
+              itemBuilder: (BuildContext context, int index) {
+                if (index == pages.length) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+                    child: Text(
+                      S.quranNotice,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.7,
+                      ),
+                    ),
+                  );
+                }
+                final List<Ayah> page = pages[index];
+                final int pageNumber = _pageNumberFor(page.first);
+                return Padding(
+                  key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: MushafFrame(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (index == 0)
+                          SurahHeaderOrnament(
+                            name: surah.meta.name,
+                            ayahCount: surah.meta.ayas,
+                            isMeccan: surah.meta.isMeccan,
+                          ),
+                        Text.rich(
+                          TextSpan(children: _spans(page, theme, ink)),
+                          textAlign: TextAlign.justify,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            fontFamily: AppTheme.textFont,
+                            fontSize: _fontSize,
+                            height: 2.0,
+                            color: ink ?? theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ),
-    ),
         if (_shareAyah != null)
           ShareCardLayer(
             boundaryKey: _cardKey,
