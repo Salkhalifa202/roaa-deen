@@ -16,7 +16,11 @@ import 'quran_downloads.dart';
 enum AyahGap {
   none('بدون فاصل', null),
   two('ثانيتان', Duration(seconds: 2)),
-  five('خمس ثوانٍ', Duration(seconds: 5));
+  five('خمس ثوانٍ', Duration(seconds: 5)),
+
+  /// سكوت بمقدار الآية نفسها: بيتقاس بعد ما الآية تخلص، فبيتشغّل آية-آية
+  /// بدل قايمة واحدة (القايمة بتتقدم لوحدها قبل ما نعرف الطول).
+  ayah('بمقدار الآية', null);
 
   const AyahGap(this.labelAr, this.duration);
 
@@ -128,6 +132,7 @@ class QuranAudioPlayer extends QuranPlayer {
       if (state.processingState == ProcessingState.completed) {
         _playing = false;
         _position = Duration.zero;
+        if (_sequential) _afterAyahCompleted();
       }
       notifyListeners();
     });
@@ -160,6 +165,8 @@ class QuranAudioPlayer extends QuranPlayer {
   String _reciterName = '';
   String? _error;
   List<int> _queueAyahs = const <int>[];
+  List<String> _rangeUrls = const <String>[];
+  bool _sequential = false;
   int _queueIndex = 0;
 
 @override
@@ -271,8 +278,16 @@ class QuranAudioPlayer extends QuranPlayer {
     _position = Duration.zero;
     _duration = null;
     _queueAyahs = List<int>.unmodifiable(ayahs);
+    _rangeUrls = List<String>.unmodifiable(urls);
     _queueIndex = 0;
+    _sequential = _ayahGap == AyahGap.ayah;
     notifyListeners();
+    if (_sequential) {
+      await _playSequential(0);
+      _loading = false;
+      notifyListeners();
+      return;
+    }
     try {
       await _player.setAudioSources(
         withAyahGaps(
@@ -327,7 +342,56 @@ class QuranAudioPlayer extends QuranPlayer {
   @override
   Future<void> setAyahGap(AyahGap gap) async {
     _ayahGap = gap;
+    if (gap != AyahGap.ayah) _sequential = false;
     notifyListeners();
+  }
+
+  /// تشغيل آية واحدة من النطاق (وضع «بمقدار الآية»).
+  Future<void> _playSequential(int i) async {
+    if (i < 0 || i >= _rangeUrls.length) {
+      _sequential = false;
+      _playing = false;
+      notifyListeners();
+      return;
+    }
+    _queueIndex = i;
+    try {
+      await _player.setAudioSource(
+        AudioSource.uri(
+          Uri.parse(_rangeUrls[i]),
+          tag: MediaItem(
+            id: '${_rangeUrls[i]}#$i',
+            title: 'سورة $_surahName — ${S.ayahWord} '
+                '${arabicNumber(_queueAyahs[i])}',
+            artist: _reciterName,
+            album: 'رؤى — القرآن الكريم',
+          ),
+        ),
+      );
+      await _player.play();
+    } catch (_) {
+      _error = S.quranPlayFailed;
+      _sequential = false;
+      _playing = false;
+      notifyListeners();
+    }
+  }
+
+  /// بعد ما آية تخلص: سكوت بمقدارها، وبعدين اللي بعدها.
+  Future<void> _afterAyahCompleted() async {
+    if (!_sequential) return;
+    final Duration played = _player.duration ??
+        _duration ??
+        const Duration(seconds: 3);
+    final int next = _queueIndex + 1;
+    if (next >= _rangeUrls.length) {
+      _sequential = false;
+      notifyListeners();
+      return;
+    }
+    await Future<void>.delayed(played);
+    if (!_sequential) return;
+    await _playSequential(next);
   }
 
   @override
@@ -354,6 +418,8 @@ class QuranAudioPlayer extends QuranPlayer {
     _recitationCode = null;
     _position = Duration.zero;
     _queueAyahs = const <int>[];
+    _rangeUrls = const <String>[];
+    _sequential = false;
     _queueIndex = 0;
     notifyListeners();
   }

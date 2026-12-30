@@ -36,9 +36,19 @@ void main() {
     expect(withAyahGaps(one, const Duration(seconds: 5)).length, 1);
   });
 
-  test('لفة الفاصل: بدون ← ثانيتان ← خمس ← بدون', () {
+  test('لفة الفاصل: بدون ← ثانيتان ← خمس ← بمقدار الآية ← بدون', () {
     expect(nextAyahGap(AyahGap.none), AyahGap.two);
     expect(nextAyahGap(AyahGap.two), AyahGap.five);
-    expect(nextAyahGap(AyahGap.five), AyahGap.none);
+    expect(nextAyahGap(AyahGap.five), AyahGap.ayah);
+    expect(nextAyahGap(AyahGap.ayah), AyahGap.none);
+  });
+
+  test('«بمقدار الآية» مش فاصل ثابت: بيتشغّل آية-آية، فمفيش سكوت في القايمة', () {
+    expect(AyahGap.ayah.duration, isNull);
+    final List<AudioSource> inList = <AudioSource>[
+      _src('https://x/1.mp3'),
+      _src('https://x/2.mp3'),
+    ];
+    expect(withAyahGaps(inList, AyahGap.ayah.duration).length, 2);
   });
 }
