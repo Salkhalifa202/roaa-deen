@@ -13,6 +13,7 @@ import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import '../settings/settings_screen.dart';
 import 'adhan_controller.dart';
+import 'last_third.dart';
 import 'prayer_methods.dart';
 import 'prayer_share_card.dart';
 import 'prayer_service.dart';
@@ -104,6 +105,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       now: now,
     );
     final method = prayerMethodByKey(settings.methodKey);
+    final PrayerDay tomorrow = PrayerService.dayFor(
+      location: _location,
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+      date: DateTime(now.year, now.month, now.day + 1),
+    );
+    DateTime? maghribToday;
+    for (final PrayerSlot slot in day.slots) {
+      if (slot.key == 'maghrib') maghribToday = slot.time;
+    }
+    DateTime? fajrTomorrow;
+    for (final PrayerSlot slot in tomorrow.slots) {
+      if (slot.key == 'fajr') fajrTomorrow = slot.time;
+    }
+    final DateTime? lastThird = maghribToday == null || fajrTomorrow == null
+        ? null
+        : lastThirdStart(maghrib: maghribToday, fajr: fajrTomorrow);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -237,6 +255,44 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ),
           const SizedBox(height: 16),
           _OffsetsCard(onChanged: () => setState(() {})),
+          if (lastThird != null) ...<Widget>[
+            const SizedBox(height: 16),
+            Card(
+              child: Column(
+                children: <Widget>[
+                  ListTile(
+                    leading: Icon(
+                      Icons.nightlight_round,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    title: Text(
+                      S.qiyamTitle,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${formatClock(lastThird)} · ${S.qiyamMethod}',
+                      style: textTheme.labelSmall?.copyWith(height: 1.5),
+                    ),
+                  ),
+                  SwitchListTile(
+                    value: settings.qiyamAlarmEnabled,
+                    onChanged: (bool value) async {
+                      await settings.setQiyamAlarmEnabled(value);
+                      await AdhanController.sync();
+                      if (mounted) setState(() {});
+                    },
+                    title: Text(S.qiyamAlarm, style: textTheme.bodyMedium),
+                    subtitle: Text(
+                      S.qiyamAlarmHint,
+                      style: textTheme.labelSmall?.copyWith(height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Card(
             child: ListTile(

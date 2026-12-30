@@ -42,6 +42,9 @@ class SettingsController extends ChangeNotifier {
   /// عدّاد الصلاة القادمة في شريط الإشعارات.
   bool countdownEnabled = false;
 
+  /// منبّه الثلث الأخير من الليل.
+  bool qiyamAlarmEnabled = false;
+
   /// دقائق التعديل لكل صلاة (سالب أو موجب) لمطابقة المسجد.
   final Map<String, int> prayerOffsets = <String, int>{};
 
@@ -94,6 +97,7 @@ class SettingsController extends ChangeNotifier {
       }
     }
     countdownEnabled = AppStorage.getBool(K.countdownEnabled);
+    qiyamAlarmEnabled = AppStorage.getBool(K.qiyamAlarmEnabled);
     // الحالة بتبدأ من الافتراضي كل مرة: «كل الصلوات» لو مفيش حاجة محفوظة،
     // ونص فاضي معناه إن المستخدم قفلهم كلهم.
     final String? savedPrayers = AppStorage.getString(K.adhanPrayers);
@@ -166,6 +170,12 @@ class SettingsController extends ChangeNotifier {
   Future<void> setAdhanEarlyMinutes(int value) async {
     adhanEarlyMinutes = value;
     await AppStorage.setInt(K.adhanEarlyMinutes, value);
+    notifyListeners();
+  }
+
+  Future<void> setQiyamAlarmEnabled(bool value) async {
+    qiyamAlarmEnabled = value;
+    await AppStorage.setBool(K.qiyamAlarmEnabled, value);
     notifyListeners();
   }
 

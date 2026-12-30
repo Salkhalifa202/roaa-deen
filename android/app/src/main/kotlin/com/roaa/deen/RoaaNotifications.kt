@@ -120,6 +120,27 @@ object RoaaNotifications {
     }
 
     /** تنبيه مبكر: إشعار مستقل بقناته وصوته، والنص بيقول فاضل قد إيه. */
+    /** منبّه الثلث الأخير: قناة التذكيرات، من غير صوت أذان. */
+    fun showQiyam(context: Context, label: String) {
+        ensureChannels(
+            context,
+            AdhanScheduler.soundEnabled(context),
+            AdhanScheduler.vibrateEnabled(context),
+        )
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val body = "قام الليل: بدأ الثلث الأخير. قم فصلِّ ما تيسّر."
+        val notification = Notification.Builder(context, CHANNEL_EARLY)
+            .setSmallIcon(R.drawable.ic_stat_adhan)
+            .setContentTitle(label)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(ID_EARLY + 77, notification)
+    }
+
     fun showEarly(context: Context, label: String, minutes: Int) {
         ensureChannels(
             context,

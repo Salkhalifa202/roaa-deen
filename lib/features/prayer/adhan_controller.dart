@@ -2,6 +2,7 @@ import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import 'adhan_library.dart';
+import 'last_third.dart';
 import 'adhan_sounds.dart';
 import 'prayer_service.dart';
 
@@ -52,6 +53,48 @@ class AdhanController {
     // التنبيه المبكر: منبّه تاني لكل صلاة قبل الأذان بالدقايق المختارة،
     // بقناته وصوته في الجانب الأصلي.
     final List<Map<String, Object>> alarmMaps = <Map<String, Object>>[];
+
+    // منبّه الثلث الأخير: مستقل عن تنبيهات الأذان، وبيتجدول لأقرب ٧ ليالي
+    // عشان ياخد مكانه في الجدول قبل ما الحد الأقصى للمنبهات يمتلي.
+    if (settings.qiyamAlarmEnabled) {
+      final DateTime moment = DateTime.now();
+      for (int i = 0; i < 7; i++) {
+        final DateTime date =
+            DateTime(moment.year, moment.month, moment.day + i);
+        final PrayerDay today = PrayerService.dayFor(
+          location: location,
+          methodKey: settings.methodKey,
+          hanafi: settings.hanafi,
+          date: date,
+        );
+        final PrayerDay tomorrow = PrayerService.dayFor(
+          location: location,
+          methodKey: settings.methodKey,
+          hanafi: settings.hanafi,
+          date: DateTime(moment.year, moment.month, moment.day + i + 1),
+        );
+        DateTime? maghrib;
+        for (final PrayerSlot slot in today.slots) {
+          if (slot.key == 'maghrib') maghrib = slot.time;
+        }
+        DateTime? fajr;
+        for (final PrayerSlot slot in tomorrow.slots) {
+          if (slot.key == 'fajr') fajr = slot.time;
+        }
+        if (maghrib == null || fajr == null) continue;
+        final DateTime third = lastThirdStart(
+          maghrib: maghrib,
+          fajr: fajr,
+        );
+        if (!third.isAfter(moment)) continue;
+        alarmMaps.add(<String, Object>{
+          'prayer': 'qiyam',
+          'label': S.qiyamLabel,
+          'at': third.millisecondsSinceEpoch,
+          'kind': 'qiyam',
+        });
+      }
+    }
     for (final AdhanAlarm alarm in alarms) {
       alarmMaps.add(alarm.toMap());
       if (settings.adhanEarlyEnabled) {
@@ -66,7 +109,8 @@ class AdhanController {
     }
 
     await NotificationBridge.syncAdhan(
-      enabled: settings.adhanEnabled && alarms.isNotEmpty,
+      enabled: (settings.adhanEnabled && alarms.isNotEmpty) ||
+          settings.qiyamAlarmEnabled,
       sound: settings.adhanSound,
       vibrate: settings.adhanVibrate,
       asset: settings.adhanSound

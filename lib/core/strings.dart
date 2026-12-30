@@ -493,6 +493,13 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  static const qiyamLabel = 'الثلث الأخير';
+  static const qiyamTitle = 'الثلث الأخير من الليل';
+  static const qiyamAlarm = 'منبّه القيام';
+  static const qiyamAlarmHint =
+      'منبّه هادي وقت ما يبدأ الثلث الأخير، من غير صوت أذان.';
+  static const qiyamMethod =
+      'محسوب من المغرب للفجر: الفجر ناقص ثلث طول الليل.';
   static const listenTitle = 'استماع';
   static const listenThisAyah = 'هذه الآية';
   static const listenToEnd = 'من هنا لآخر السورة';

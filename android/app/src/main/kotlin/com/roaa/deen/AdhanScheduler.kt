@@ -133,6 +133,7 @@ object AdhanScheduler {
             intent.putExtra("at", obj.optLong("at"))
             intent.putExtra("early", obj.optBoolean("early"))
             intent.putExtra("minutes", obj.optInt("minutes"))
+            intent.putExtra("kind", obj.optString("kind"))
         }
         return PendingIntent.getBroadcast(
             context,

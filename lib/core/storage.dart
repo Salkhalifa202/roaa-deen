@@ -74,6 +74,7 @@ class K {
   static const adhanLocalUri = 'adhan.localUri';
   static const adhanLocalLabel = 'adhan.localLabel';
   static const countdownEnabled = 'adhan.countdown';
+  static const qiyamAlarmEnabled = 'adhan.qiyam';
 
   /// دقائق تعديل وقت كل صلاة لمطابقة المسجد (سالب أو موجب).
   static String offset(String prayer) => 'settings.offset.$prayer';
