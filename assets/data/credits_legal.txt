@@ -40,9 +40,11 @@ SOFTWARE.
 ٦) الأحاديث والتفسير والمتون: المصادر والطبعات مذكورة على كل بطاقة وفي
    ملف THIRD_PARTY.md داخل المستودع.
 
-٧) أسماء السور: رسوم أسماء السور (surah-NNN.svg) من Naveed Ahmad وMuath Ahmed
-   Ibn-Hassan، منشورة عبر مكتبة القرآن الشاملة Quranic Universal Library،
-   رخصة المشاع الإبداعي — الإسناد ٤٫٠ (CC BY 4.0).
+٧) أسماء السور: رسوم أسماء السور (surah-NNN.svg)، رخصة المشاع الإبداعي —
+   الإسناد ٤٫٠ (CC BY 4.0).
+   أصحاب الرسم:
+   Naveed Ahmad · Muath Ahmed Ibn-Hassan
+   الناشر: مكتبة القرآن الشاملة Quranic Universal Library — qul.tarteel.ai
    نص الرخصة: https://creativecommons.org/licenses/by/4.0/
    صفحة المصدر: https://qul.tarteel.ai/resources/font/surah-name-header-svg
    التعديل: لم يُعدَّل الرسم؛ يُعرض كما هو.

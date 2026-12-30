@@ -55,9 +55,11 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
     'مكتبة القرآن الشاملة (QUL)',
     'qul.tarteel.ai — رسوم أسماء السور — رخصة CC BY 4.0',
     url: 'qul.tarteel.ai',
-    note: 'Naveed Ahmad وMuath Ahmed Ibn-Hassan، من مكتبة القرآن الشاملة '
-        'Quranic Universal Library (qul.tarteel.ai)، رخصة CC BY 4.0. '
-        'الرسم بيتعرض كما هو من غير تعديل.',
+    // أسماء أصحاب الرسم لاتينية، ووضعها جوه سطر عربي بيكسر ترتيب الحروف
+    // (bidi). فالسطر العربي بيوصف المصدر بس، والأسماء في السطر الإنجليزي.
+    note: 'رسوم أسماء السور منشورة عبر مكتبة القرآن الشاملة Quranic '
+        'Universal Library (qul.tarteel.ai) برخصة CC BY 4.0، والرسم بيتعرض '
+        'كما هو من غير تعديل. أسماء أصحاب الرسم في السطر الإنجليزي تحت.',
     english: 'Surah name artwork: Naveed Ahmad and Muath Ahmed Ibn-Hassan for '
         'the Quranic Universal Library (qul.tarteel.ai), CC BY 4.0.',
   ),
