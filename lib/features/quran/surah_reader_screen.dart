@@ -521,7 +521,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
     if (kind == null || !mounted) return;
 
-    int to = last;
     AyahRange? range;
     switch (kind) {
       case 'ayah':
@@ -530,22 +529,44 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           from: ayah.number,
           to: ayah.number,
         );
+        break;
       case 'toEnd':
-        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: last);
+        range = AyahRange(
+          surah: widget.surahIndex,
+          from: ayah.number,
+          to: last,
+        );
+        break;
       case 'surah':
         range = AyahRange(surah: widget.surahIndex, from: 1, to: last);
+        break;
       case 'page':
-        final QuranNavigation nav = await QuranNavigation.load();
-        to = _blockEnd(nav.pages, ayah.number, last);
-        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: to);
+        {
+          final QuranNavigation nav = await QuranNavigation.load();
+          range = AyahRange(
+            surah: widget.surahIndex,
+            from: ayah.number,
+            to: _blockEnd(nav.pages, ayah.number, last),
+          );
+        }
+        break;
       case 'juz':
-        final QuranNavigation nav = await QuranNavigation.load();
-        to = _juzEnd(nav, ayah.number, last);
-        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: to);
+        {
+          final QuranNavigation nav = await QuranNavigation.load();
+          range = AyahRange(
+            surah: widget.surahIndex,
+            from: ayah.number,
+            to: _juzEnd(nav, ayah.number, last),
+          );
+        }
+        break;
       case 'custom':
-        final AyahRange? custom = await _customRange(ayah, last);
-        if (custom == null) return;
-        range = custom;
+        {
+          final AyahRange? custom = await _customRange(ayah, last);
+          if (custom == null) return;
+          range = custom;
+        }
+        break;
     }
     if (range == null || !range.isValid) return;
     await _playRange(player, recitation, surah.meta.name, range);
