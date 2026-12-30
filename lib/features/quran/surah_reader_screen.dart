@@ -1190,15 +1190,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     // FittedBox ما ينفعش هنا: بيدي الـRow جوه الخرطوشة عرض غير محدود
     // وExpanded بينفجر.
     final bool tight = pitch != null;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: tight ? 0 : size * 0.25),
-      child: SurahCartouche(
-        name: surah.meta.name,
-        ayahCount: surah.meta.ayas,
-        isMeccan: surah.meta.isMeccan,
-        surahNumber: widget.surahIndex,
-        compact: tight,
-      ),
+    return SurahCartouche(
+      name: surah.meta.name,
+      ayahCount: surah.meta.ayas,
+      isMeccan: surah.meta.isMeccan,
+      surahNumber: widget.surahIndex,
+      compact: tight,
+      slotHeight: pitch,
     );
   }
 

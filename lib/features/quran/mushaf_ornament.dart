@@ -164,6 +164,7 @@ class SurahCartouche extends StatelessWidget {
     required this.isMeccan,
     this.surahNumber,
     this.compact = false,
+    this.slotHeight,
   });
 
   final String name;
@@ -176,13 +177,17 @@ class SurahCartouche extends StatelessWidget {
   /// نسخة مضغوطة: بتحط الخرطوشة في خانة سطر واحدة في صفحة المصحف.
   final bool compact;
 
+  /// ارتفاع الخانة المتاحة. لو موجود، مقاسات الخرطوشة بتتحسب منه عشان
+  /// تدخل جوّاه بالظبط بدل ما تعمل طفح.
+  final double? slotHeight;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      margin: EdgeInsets.only(bottom: compact ? 2 : 10),
+      margin: EdgeInsets.only(bottom: compact ? 0 : 10),
       padding: EdgeInsets.symmetric(
-        vertical: compact ? 2 : 6,
+        vertical: compact ? 1 : 6,
         horizontal: 10,
       ),
       decoration: BoxDecoration(
@@ -203,7 +208,9 @@ class SurahCartouche extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'SurahName',
                     fontFamilyFallback: const <String>['Amiri'],
-                    fontSize: compact ? 22 : 26,
+                    fontSize: slotHeight != null
+                        ? slotHeight! * 0.42
+                        : (compact ? 22 : 26),
                     height: 1.0,
                     color: MushafPalette.gold,
                   ),
@@ -226,7 +233,9 @@ class SurahCartouche extends StatelessWidget {
             '${isMeccan ? 'مكية' : 'مدنية'} · ${arabicNumber(ayahCount)} آية',
             style: theme.textTheme.labelSmall?.copyWith(
               color: MushafPalette.gold.withValues(alpha: 0.9),
-              fontSize: compact ? 10 : null,
+              fontSize: slotHeight != null
+                  ? slotHeight! * 0.16
+                  : (compact ? 10 : null),
             ),
           ),
         ],
