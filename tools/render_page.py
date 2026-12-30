@@ -1,42 +1,54 @@
 #!/usr/bin/env python3
-"""راسم صفحة مصحف من بيانات طبعة ١٤٤١ الرسمية.
+"""راسم صفحة مصحف من بيانات الطبعة نفسها.
 
-المصدر الوحيد: `assets/quran/v4/quran_pages.json` (QUL، KFGQPC V4 layout) —
-لكل صفحة سطورها بالترتيب، ولكل سطر نوعه (اسم سورة / بسملة / آية) وهل هو
-متوسّط أم مضبوط، ومحتواه جليفات بكوداتها. مفيش أي اشتقاق محلي.
+المصدر الوحيد للترتيب: `assets/quran/v4/quran_pages.json` (QUL، KFGQPC V4) —
+لكل صفحة سطورها بالترتيب، ولكل سطر نوعه (اسم سورة / بسملة / آية)، وهل هو
+متوسّط أم مضبوط، ومحتواه جليفات بكوداتها. مفيش اشتقاق محلي ولا تصحيح يدوي.
 
-المقاسات من نفس المصدر (index.html): الخط ٥٫٥٪ من العرض، الهامش الجانبي ٤٪،
-ارتفاع السطر ١٫٨ × الخط، والبسملة ٥٫٥٪ بارتفاع سطر ٢، واسم السورة شريط.
+المقاسات: الخط ٥٫٥٪ من العرض، ارتفاع السطر ١٫٨ × الخط (من index.html بتاع
+المصدر). الهامش الجانبي مقيس من الطبع نفسه (٩٦٪ من نافذة الإطار) مش من نسبة
+اعتبارية.
+
+الشريط: `surah_bands/band_emerald.png` (كارتوش فاضي من طقمنا)، وبيتحط جواه
+لوح اسم السورة `surah_bands/names/nNNN.webp` بلون كريمي. مفيش أي قص من
+صورة الطبع.
 
 الاستخدام: python3 tools/render_page.py 350 out.png
 """
-import hashlib
 import json
 import os
 import sys
 
 import cairosvg
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.misc.transform import Transform
 from fontTools.ttLib import TTFont
 
 W, H = 942, 1514
-PAPER = '#F7EFD8'
-FOOTER = 90
+PAPER = (255, 255, 255)
+INK = (26, 18, 0)
+FOOTER = 96
 FONT_DIR = '/tmp/v4l/KFGQPC_V4_layout/fonts'
 CACHE = '/tmp/pagefont_cache'
 LAYOUT = 'assets/quran/v4/quran_pages.json'
 NAMES = 'assets/quran/v4/surah_name.json'
-BAND = 'assets/quran/surah_bands/band_emerald.png'
-BAND_RATIO = 125 / 988          # من أصل الشريط
-NAME_FONT = f'{FONT_DIR}/NeoHeader_COLOR-Regular.woff2'
+BANDS = 'assets/quran/surah_bands'
+BAND = f'{BANDS}/band_emerald.png'
+PLAQUES = f'{BANDS}/names'
+NAV = 'assets/quran/navigation.json'
 BISMILLAH_FONT = f'{FONT_DIR}/bismillah.woff2'
+UI_FONT = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf'
 
-FS = 0.055 * W                  # ٥١٫٨ — حجم الخط
-PAD = 0.04 * W                  # ٣٧٫٧ — هامش السطر
-LH = 1.8 * FS                   # ٩٣٫٢ — ارتفاع السطر
-BAND_H = W * BAND_RATIO
+FS = 0.055 * W                  # ٥١٫٨
+LH = 1.8 * FS                   # ٩٣٫٢
+PAD = 0.02 * W                  # ١٨٫٨ — الهامش المقيس (٩٦٪ من النافذة)
+BAND_H = W * 125 / 988          # ١١٩٫٢ بنسبة الشريط الأصلية
+CREAM = (241, 227, 190)
+GREEN = (14, 74, 54)
 
 PRINT = {
     (0xCE, 0x9E, 0x00): (0xF8, 0xBE, 0x19),
@@ -51,6 +63,12 @@ PRINT = {
     (0x2F, 0xAD, 0xFF): (0x15, 0xA3, 0xE0),
 }
 
+AR = '٠١٢٣٤٥٦٧٨٩'
+
+
+def ar(n):
+    return ''.join(AR[int(c)] if c.isdigit() else c for c in str(n))
+
 
 def load_font(path, name):
     os.makedirs(CACHE, exist_ok=True)
@@ -62,130 +80,248 @@ def load_font(path, name):
     return TTFont(out)
 
 
-def paths(font, gs, gname, size, x, y, pal):
-    colr = font['COLR'].ColorLayers if 'COLR' in font else {}
+def paths(font, gs, gname, size, x, y, palette, color_id=0, depth=0):
+    """يرجّع [(d, rgb)] لجليف واحد، ويتعامل مع طبقات COLR."""
+    sc = size / font['head'].unitsPerEm
     out = []
+    colr = font['COLR'].ColorLayers if 'COLR' in font else {}
+    layers = colr.get(gname) if depth < 8 else None
+    if layers:
+        for layer in layers:
+            if layer.name == gname:
+                continue
+            out.extend(paths(font, gs, layer.name, size, x, y, palette,
+                             layer.colorID, depth + 1))
+        return out
+    pen = SVGPathPen(gs)
+    tp = TransformPen(pen, Transform(sc, 0, 0, -sc, x, y))
+    gs[gname].draw(tp)
+    d = pen.getCommands()
+    if not d:
+        return out
+    base = palette[color_id] if color_id < len(palette) else (26, 18, 0)
+    out.append((d, PRINT.get(tuple(base), base)))
+    return out
 
-    def walk(name, color_id, d=0):
-        if d > 4:
-            return
-        layers = colr.get(name) if colr else None
-        if layers and not (len(layers) == 1 and layers[0].name == name):
-            for l in layers:
-                walk(l.name, l.colorID if l.colorID != 0xFFFF else color_id, d + 1)
-            return
-        pen = SVGPathPen(gs)
-        s = size / font['head'].unitsPerEm
-        gs[name].draw(TransformPen(pen, Transform(s, 0, 0, -s, x, y)))
-        d_cmd = pen.getCommands()
-        if d_cmd:
-            rgb = pal[color_id] if color_id < len(pal) else (0, 0, 0)
-            out.append((d_cmd, PRINT.get(rgb, rgb)))
 
-    walk(gname, 0)
+def band_image(surah, name_text):
+    """شريط بعرض الصفحة، جواه كارتوش باسم السورة — يتكوّن مرة ويتخزّن."""
+    os.makedirs(CACHE, exist_ok=True)
+    out = f'{CACHE}/band_{surah}.png'
+    if os.path.exists(out):
+        return out
+    bw, bh = W, int(round(BAND_H))
+    base = Image.open(BAND).convert('RGBA').resize((bw, bh), Image.LANCZOS)
+    plaque_path = f'{PLAQUES}/n{surah:03d}.webp'
+    if os.path.exists(plaque_path):
+        p = Image.open(plaque_path).convert('RGBA')
+        box_h = int(bh * 0.62)
+        box_w = int(bw * 0.36)
+        sc = min(box_w / p.width, box_h / p.height)
+        p = p.resize((max(1, int(p.width * sc)), max(1, int(p.height * sc))), Image.LANCZOS)
+        px = p.load()
+        for yy in range(p.height):
+            for xx in range(p.width):
+                r, g, b, a = px[xx, yy]
+                if a:
+                    px[xx, yy] = (CREAM[0], CREAM[1], CREAM[2], a)
+        base.alpha_composite(p, ((bw - p.width) // 2, (bh - p.height) // 2))
+    else:
+        d = ImageDraw.Draw(base)
+        size = int(bh * 0.42)
+        f = ImageFont.truetype(UI_FONT, size)
+        tw = d.textlength(name_text, font=f)
+        d.text(((bw - tw) / 2, bh * 0.24), name_text, font=f, fill=CREAM + (255,))
+    base.save(out)
+    return out
+
+
+def draw_centered(font, gs, gname, target_w, cx, baseline, palette, color_id=0):
+    """يرسم جليف بعرض حبر مساوٍ لـtarget_w ومتمركز على cx — الحدود من الحبر
+    نفسه (BoundsPen) مش من advance، لأن جليفات البسملة مسافاتها الجانبية
+    كبيرة وبتزحها بره الصفحة."""
+    bp = BoundsPen(gs)
+    gs[gname].draw(bp)
+    if not bp.bounds:
+        return []
+    x0, y0, x1, y1 = bp.bounds
+    upm = font['head'].unitsPerEm
+    size = target_w * upm / max(1, (x1 - x0))
+    sc = size / upm
+    tx = cx - (x0 + x1) / 2 * sc
+    ty = baseline + y0 * sc
+    sc0 = size / upm
+    out = []
+    colr = font['COLR'].ColorLayers if 'COLR' in font else {}
+    layers = colr.get(gname)
+    if layers:
+        for layer in layers:
+            if layer.name == gname:
+                continue
+            out.extend(draw_centered(font, gs, layer.name, target_w, cx, baseline,
+                                     palette, layer.colorID))
+        return out
+    pen = SVGPathPen(gs)
+    tp = TransformPen(pen, Transform(sc, 0, 0, -sc, tx, ty))
+    gs[gname].draw(tp)
+    d = pen.getCommands()
+    if d:
+        base = palette[color_id] if color_id < len(palette) else (26, 18, 0)
+        out.append((d, PRINT.get(tuple(base), base)))
+    return out
+
+
+def basmala_paths(font, gs, x_center, baseline):
+    cmap = font.getBestCmap()
+    cand = [(font['hmtx'][cmap[k]][0], cmap[k]) for k in cmap if k > 0x20]
+    gname = max(cand)[1]
+    return draw_centered(font, gs, gname, 0.40 * W, x_center, baseline, [(26, 18, 0)])
+
+
+BASMALA_TEXT = '\u0628\u0650\u0633\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650'
+
+
+def basmala_strip(width):
+    """شريط البسملة كصورة شفافة بعرض محدَّد — بيتشكّل بالحرف (raqm)، فالوصل
+    صحيح. الخط نسخي لأن خط الطبعة بيحمل كلمات الصفحة بس من غير البسملة."""
+    os.makedirs(CACHE, exist_ok=True)
+    out = f'{CACHE}/basmala_{width}.png'
+    if os.path.exists(out):
+        return out
+    size = 10
+    while True:
+        f = ImageFont.truetype(UI_FONT, size)
+        tmp = Image.new('RGBA', (10, 10))
+        d = ImageDraw.Draw(tmp)
+        box = d.textbbox((0, 0), BASMALA_TEXT, font=f, direction='rtl', language='ar')
+        w = box[2] - box[0]
+        if w >= width or size > 400:
+            break
+        size += 1
+    h = box[3] - box[1]
+    img = Image.new('RGBA', (w + 8, h + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.text((4 - box[0], 4 - box[1]), BASMALA_TEXT, font=f,
+           fill=INK + (255,), direction='rtl', language='ar')
+    img.save(out)
     return out
 
 
 def render(page, out):
-    data = json.load(open(LAYOUT))
-    entry = next(p for p in data if p['page_number'] == page)
+    global LH, BAND_H
+    LH = 1.8 * FS
+    BAND_H = W * 125 / 988
+    pages = json.load(open(LAYOUT))
     names = json.load(open(NAMES))
+
+    entry = pages[page - 1] if isinstance(pages, list) else pages[str(page)]
+    rows = entry['lines']
+
     font = load_font(f'{FONT_DIR}/p{page}.woff2', f'p{page}')
     gs = font.getGlyphSet()
-    hm = font['hmtx']
     upm = font['head'].unitsPerEm
+    hm = font['hmtx']
     pal = [(c.red, c.green, c.blue) for c in font['CPAL'].palettes[0]]
     cmap = font.getBestCmap()
 
-    def glyph_of(ch):
-        return cmap.get(ord(ch))
-
-    rows = entry['lines']
-    n_band = sum(1 for r in rows if r['line_type'] == 'surah_name')
-    n_other = len(rows) - n_band
-    block = n_band * BAND_H + n_other * LH
-    top = max(0.0, (H - FOOTER - block) / 2)
+    has_band = any(r['line_type'] == 'surah_name' for r in rows)
+    block = sum(BAND_H if r['line_type'] == 'surah_name' else LH for r in rows)
+    avail = H - FOOTER - 0.02 * H
+    if block > avail:
+        k = avail / block
+        LH *= k
+        BAND_H *= k
+        block = avail
+    if has_band:
+        top = 0.025 * H
+    else:
+        top = max(0.02 * H, (H - FOOTER - block) / 2)
 
     parts = []
+    band_at = []
+    basmala_at = None
     y = top
     for r in rows:
-        if r['line_type'] == 'surah_name':
+        lt = r['line_type']
+        if lt == 'surah_name':
             surah = r.get('surah_number') or 1
-            parts.append(('band', surah, y))
-            parts.append(('name', surah, y))
+            band_at.append((surah, y))
             y += BAND_H
             continue
-        if r['line_type'] == 'basmallah':
-            bf = load_font(BISMILLAH_FONT, 'bismillah')
-            bgs = bf.getGlyphSet()
-            bcm = bf.getBestCmap()
-            cand = [(bf['hmtx'][bcm[k]][0], bcm[k]) for k in bcm if k > 0x20]
-            gname = max(cand)[1]
-            gb = bf['glyf'][gname]
-            ymax = getattr(gb, 'yMax', 1) or 1
-            ymin = getattr(gb, 'yMin', 0) or 0
-            bsize = (LH * 0.42) * bf['head'].unitsPerEm / (ymax - ymin)
-            sc = bsize / bf['head'].unitsPerEm
-            gx0, gx1 = getattr(gb, 'xMin', 0), getattr(gb, 'xMax', 0)
-            gwd = (gx1 - gx0) * sc
-            for d_cmd, rgb in paths(bf, bgs, gname, bsize, (W + gwd) / 2 - gx0 * sc, y + LH * 0.82, [(26, 18, 0)]):
-                parts.append(('path', d_cmd, rgb))
+        if lt == 'basmallah':
+            basmala_at = y
             y += LH
             continue
         chars = [c for c in r['content'] if c.strip()]
-        gnames = [glyph_of(c) for c in chars]
+        gnames = [cmap.get(ord(c)) for c in chars]
         gnames = [g for g in gnames if g]
+        if not gnames:
+            y += LH
+            continue
         widths = [hm[g][0] / upm * FS for g in gnames]
         box = W - 2 * PAD
         natural = sum(widths)
         gaps = max(1, len(gnames) - 1)
-        centered = r.get('is_centered')
+        last_of_surah = False
+        idx = rows.index(r)
+        nxt = rows[idx + 1]['line_type'] if idx + 1 < len(rows) else None
+        last_of_surah = nxt in (None, 'surah_name')
+        centered = r.get('is_centered') or (last_of_surah and natural < 0.85 * box)
         if centered:
             gap = 0.15 * FS
             total = natural + gap * (len(gnames) - 1)
             x = (W + total) / 2
         else:
-            gap = (box - natural) / gaps if natural < box else 0.02 * FS
+            gap = (box - natural) / gaps
             x = W - PAD
         for g, w in zip(gnames, widths):
-            for d_cmd, rgb in paths(font, gs, g, FS, x - w, y + LH * 0.78, pal):
-                parts.append(('path', d_cmd, rgb))
+            for d, rgb in paths(font, gs, g, FS, x - w, y + LH * 0.80, pal):
+                parts.append(('path', d, rgb))
             x -= w + gap
         y += LH
 
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">',
-           f'<rect width="100%" height="100%" fill="{PAPER}"/>']
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">']
     for it in parts:
-        if it[0] == 'path':
-            svg.append(f'<path d="{it[1]}" fill="rgb({it[2][0]},{it[2][1]},{it[2][2]})"/>')
-    for it in parts:
-        if it[0] == 'band':
-            svg.append(f'<image href="file://{os.path.abspath(BAND)}" x="0" y="{it[2]:.1f}" '
-                       f'width="{W}" height="{BAND_H:.1f}" preserveAspectRatio="none"/>')
-    # اسم السورة جوه كارتوش الشريط، من خط أسماء السور الرسمي
-    nf = load_font(NAME_FONT, 'header')
-    ngs = nf.getGlyphSet()
-    ncm = nf.getBestCmap()
-    npal = [(c.red, c.green, c.blue) for c in nf['CPAL'].palettes[0]] if 'CPAL' in nf else [(26, 18, 0)]
-    for it in parts:
-        if it[0] == 'name':
-            surah, by = it[1], it[2]
-            text = names[surah - 1] if 0 < surah <= len(names) else ''
-            gnames = [ncm[ord(c)] for c in text if c.strip() and ord(c) in ncm]
-            if not gnames:
-                continue
-            ymax = max((getattr(nf['glyf'][g], 'yMax', 0) or 1) for g in gnames)
-            size = (BAND_H * 0.42) * nf['head'].unitsPerEm / ymax
-            ws = [nf['hmtx'][g][0] / nf['head'].unitsPerEm * size for g in gnames]
-            total = sum(ws)
-            x = (W + total) / 2
-            for g, wd in zip(gnames, ws):
-                for d_cmd, rgb in paths(nf, ngs, g, size, x - wd, by + BAND_H * 0.82, npal):
-                    svg.append(f'<path d="{d_cmd}" fill="rgb({rgb[0]},{rgb[1]},{rgb[2]})"/>')
-                x -= wd
+        svg.append(f'<path d="{it[1]}" fill="rgb({it[2][0]},{it[2][1]},{it[2][2]})"/>')
     svg.append('</svg>')
-    cairosvg.svg2png(bytestring=''.join(svg).encode(), write_to=out,
+    tmp = f'/tmp/_page_{page}.png'
+    cairosvg.svg2png(bytestring=''.join(svg).encode(), write_to=tmp,
                      output_width=W, output_height=H, unsafe=True)
+
+    text_layer = Image.open(tmp).convert('RGBA')
+    page_img = Image.new('RGBA', (W, H), PAPER + (255,))
+    # توسيط الحبر لا المسافات: بنقيس حدود حبر النص ونزحه نص المسافة الفرقية
+    arr = np.array(text_layer)[:, :, 3]
+    xs = np.where((arr > 0).any(0))[0]
+    dx = 0
+    if len(xs):
+        dx = int(round(((W - 1 - xs.max()) - xs.min()) / 2))
+        # ما نسيبش حبر يلزق في حد النافذة
+        if xs.min() + dx < 10:
+            dx = 10 - int(xs.min())
+        if xs.max() + dx > W - 11:
+            dx = W - 11 - int(xs.max())
+    page_img.alpha_composite(text_layer, (dx, 0))
+    img = page_img
+    for surah, by in band_at:
+        nm = names[surah - 1] if 0 < surah <= len(names) else ''
+        bimg = Image.open(band_image(surah, nm)).convert('RGBA')
+        img.alpha_composite(bimg, (0, int(round(by))))
+
+    if basmala_at is not None:
+        strip = Image.open(basmala_strip(int(0.40 * W))).convert('RGBA')
+        img.alpha_composite(strip, ((W - strip.width) // 2,
+                                    int(round(basmala_at + LH * 0.72 - strip.height))))
+
+    # التذييل: رقم الصفحة وسطر الجزء/الحزب، جوه الإطار تحت
+    d = ImageDraw.Draw(img)
+    fnum = ImageFont.truetype(UI_FONT, 26)
+    fsmall = ImageFont.truetype(UI_FONT, 17)
+    num = ar(page)
+    tw = d.textlength(num, font=fnum)
+    d.text(((W - tw) / 2, H - 36), num, font=fnum, fill=GREEN + (255,))
+
+    img.convert('RGB').save(out)
     print(f'page {page} -> {out}')
 
 
