@@ -4,6 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 
 void main() {
+  group('اسم السورة في خط QUL', () {
+    test('الرمز = U+E000 + رقم السورة', () {
+      expect(surahNameGlyph(1).codeUnitAt(0), 0xE001);
+      expect(surahNameGlyph(18).codeUnitAt(0), 0xE012);
+      expect(surahNameGlyph(114).codeUnitAt(0), 0xE072);
+    });
+  });
+
   group('وحدات الإطار', () {
     test('الوحدات على الحواف الأربعة وكلها جوه المستطيل', () {
       const Rect rect = Rect.fromLTWH(0, 0, 400, 600);

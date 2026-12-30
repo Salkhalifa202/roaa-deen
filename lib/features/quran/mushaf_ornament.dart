@@ -138,17 +138,28 @@ class MushafBorderPainter extends CustomPainter {
 
 /// خرطوشة اسم السورة: شريط زخرفي عريض من أول الإطار لآخره، الاسم في نصّه
 /// بين زخرفتين، وتحته سطر «مكية · عدد الآيات».
+/// حرف اسم السورة في خط QUL: كل اسم سورة شكل واحد على U+E000 + رقمها،
+/// و«سُورَةُ» جزء من الشكل. مش نص عربي، فمينفعش يتكتب بالاسم.
+String surahNameGlyph(int surahNumber) {
+  assert(surahNumber >= 1 && surahNumber <= 114, 'رقم سورة خارج ١..١١٤');
+  return String.fromCharCode(0xE000 + surahNumber);
+}
+
 class SurahCartouche extends StatelessWidget {
   const SurahCartouche({
     super.key,
     required this.name,
     required this.ayahCount,
     required this.isMeccan,
+    this.surahNumber,
   });
 
   final String name;
   final int ayahCount;
   final bool isMeccan;
+
+  /// رقم السورة (١..١١٤). لو موجود، الاسم بيتكتب بشكل الخط الجاهز.
+  final int? surahNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -167,14 +178,27 @@ class SurahCartouche extends StatelessWidget {
             children: <Widget>[
               _rule(),
               const SizedBox(width: 8),
-              Text(
-                name,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: MushafPalette.gold,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+              if (surahNumber != null)
+                Text(
+                  surahNameGlyph(surahNumber!),
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(
+                    fontFamily: 'SurahName',
+                    fontFamilyFallback: <String>['Amiri'],
+                    fontSize: 26,
+                    height: 1.0,
+                    color: MushafPalette.gold,
+                  ),
+                )
+              else
+                Text(
+                  name,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: MushafPalette.gold,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
                 ),
-              ),
               const SizedBox(width: 8),
               _rule(),
             ],

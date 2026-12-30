@@ -1166,6 +1166,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         name: surah.meta.name,
         ayahCount: surah.meta.ayas,
         isMeccan: surah.meta.isMeccan,
+        surahNumber: widget.surahIndex,
       ),
     );
   }
@@ -1504,6 +1505,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             name: surah.meta.name,
                             ayahCount: surah.meta.ayas,
                             isMeccan: surah.meta.isMeccan,
+                            surahNumber: widget.surahIndex,
                           )
                         : null,
                     child: _pageBody(page, pageNumber, theme, ink),
