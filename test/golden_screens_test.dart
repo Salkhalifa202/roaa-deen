@@ -1756,6 +1756,7 @@ void main() {
 
   // «عن التطبيق»: الهوية، الوصف، الشكر والتقدير، ومدخل التراخيص.
   testWidgets('about screen', (tester) async {
+    await _loadFonts();
     await _render(
       tester,
       screen: const AboutScreen(),
