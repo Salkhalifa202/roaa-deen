@@ -108,6 +108,7 @@ class MushafAyahOverlay extends StatelessWidget {
     this.playing,
     this.color,
     this.onAyahTap,
+    this.imageRect,
   });
 
   final List<MushafAyahShape> shapes;
@@ -120,6 +121,10 @@ class MushafAyahOverlay extends StatelessWidget {
   /// بيتنادى برقم الآية اللي تحت الإصبع، أو `null` لو الإصبع على فراغ.
   final ValueChanged<int?>? onAyahTap;
 
+  /// مكان الصورة جوه الطبقة. المضلّعات بنسب من الصورة، فالتحويل ده بيحطها
+  /// في مكانها بعد ما الصورة تتكبّر أو تتحرك.
+  final Rect? imageRect;
+
   @override
   Widget build(BuildContext context) {
     final Color tint = color ??
@@ -127,22 +132,31 @@ class MushafAyahOverlay extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Size size = Size(constraints.maxWidth, constraints.maxHeight);
+        final Rect area = imageRect ??
+            Rect.fromLTWH(0, 0, size.width, size.height);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapUp: onAyahTap == null
               ? null
               : (TapUpDetails details) {
                   final Offset p = Offset(
-                    size.width == 0 ? 0 : details.localPosition.dx / size.width,
-                    size.height == 0
+                    area.width == 0
                         ? 0
-                        : details.localPosition.dy / size.height,
+                        : (details.localPosition.dx - area.left) / area.width,
+                    area.height == 0
+                        ? 0
+                        : (details.localPosition.dy - area.top) / area.height,
                   );
                   onAyahTap!(ayahAtPoint(shapes, p));
                 },
           child: CustomPaint(
             size: size,
-            painter: _OverlayPainter(shapes: shapes, playing: playing, tint: tint),
+            painter: _OverlayPainter(
+              shapes: shapes,
+              playing: playing,
+              tint: tint,
+              area: area,
+            ),
           ),
         );
       },
@@ -155,11 +169,13 @@ class _OverlayPainter extends CustomPainter {
     required this.shapes,
     required this.playing,
     required this.tint,
+    required this.area,
   });
 
   final List<MushafAyahShape> shapes;
   final int? playing;
   final Color tint;
+  final Rect area;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -171,11 +187,26 @@ class _OverlayPainter extends CustomPainter {
     for (final MushafAyahShape shape in shapes) {
       if (shape.ayah != current) continue;
       if (shape.polygon.length < 3) continue;
-      canvas.drawPath(shape.pathFor(size), paint);
+      canvas.drawPath(_pathIn(shape, area), paint);
     }
+  }
+
+  Path _pathIn(MushafAyahShape shape, Rect area) {
+    return Path()
+      ..addPolygon(
+        <Offset>[
+          for (final Offset p in shape.polygon)
+            Offset(area.left + p.dx * area.width,
+                area.top + p.dy * area.height),
+        ],
+        true,
+      );
   }
 
   @override
   bool shouldRepaint(_OverlayPainter old) =>
-      old.playing != playing || old.tint != tint || old.shapes != shapes;
+      old.playing != playing ||
+      old.tint != tint ||
+      old.shapes != shapes ||
+      old.area != area;
 }

@@ -3,6 +3,8 @@
 //
 // كل الزخرفة من primitives `lib/theme/royal_ornament.dart`، والاسم من خط
 // `SurahName` بالوصلة `surahNNN`.
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
@@ -41,7 +43,7 @@ class RoyalSurahCartouche extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
-    final Color disc = dark ? const Color(0xFF121614) : RoyalPalette.teal;
+    final Color emerald = dark ? const Color(0xFF123230) : RoyalPalette.teal;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -49,62 +51,64 @@ class RoyalSurahCartouche extends StatelessWidget {
           widthFactor: widthFactor,
           child: SizedBox(
             height: height,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: dark
-                      ? const <Color>[Color(0xFF15302E), Color(0xFF0E2322)]
-                      : const <Color>[RoyalPalette.teal, RoyalPalette.tealSoft],
-                ),
-                border: Border.all(color: gold, width: 1.2),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: <Widget>[
-                  SizedBox(width: height * 0.10),
-                  OctagramMedallion(
-                    label: '',
-                    size: height * 0.66,
-                    gold: gold,
-                    disc: disc,
-                  ),
-                  Expanded(child: _rule(gold)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: height * 0.12),
-                    child: Text(
-                      surahNameGlyph(surahNumber),
-                      textDirection: TextDirection.rtl,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontFamily: 'SurahName',
-                        fontFamilyFallback: const <String>['Amiri'],
-                        fontSize: height * 0.52,
-                        height: 1.0,
-                        color: gold,
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final Path path = _cartouchePath(
+                  Size(c.maxWidth, height),
+                  tip: height * 0.62,
+                );
+                return Stack(
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _CartouchePainter(
+                          path: path,
+                          gold: gold,
+                          emerald: emerald,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(child: _rule(gold)),
-                  OctagramMedallion(
-                    label: '',
-                    size: height * 0.66,
-                    gold: gold,
-                    disc: disc,
-                  ),
-                  SizedBox(width: height * 0.10),
-                ],
-              ),
+                    Positioned.fill(
+                      child: ClipPath(
+                        clipper: _PathClipper(path),
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: height * 0.5,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                surahNameGlyph(surahNumber),
+                                textDirection: TextDirection.rtl,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                  fontFamily: 'SurahName',
+                                  fontFamilyFallback: const <String>['Amiri'],
+                                  fontSize: height * 0.56,
+                                  height: 1.0,
+                                  color: gold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
         if (showMeta) ...<Widget>[
-          SizedBox(height: height * 0.10),
+          SizedBox(height: height * 0.16),
           Text(
             '${isMeccan ? 'مكية' : 'مدنية'} · ${arabicNumber(ayahCount)} آية',
             style: TextStyle(
               fontFamily: AppTheme.uiFont,
-              fontSize: height * 0.20,
+              fontSize: height * 0.19,
               height: 1.0,
               letterSpacing: 0.3,
               color: gold.withValues(alpha: 0.9),
@@ -115,13 +119,23 @@ class RoyalSurahCartouche extends StatelessWidget {
     );
   }
 
-  Widget _rule(Color gold) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Container(
-          height: 0.8,
-          color: gold.withValues(alpha: 0.55),
-        ),
-      );
+  /// شكل الخرطوشة: مستطيل بطرفين مدبّبين مقوّسين — مش بلوك لون.
+  static Path _cartouchePath(Size s, {required double tip}) {
+    final double w = s.width;
+    final double h = s.height;
+    final double top = h * 0.08;
+    final double bottom = h * 0.92;
+    final Path p = Path();
+    p.moveTo(0, h / 2);
+    p.quadraticBezierTo(tip * 0.42, top, tip, top);
+    p.lineTo(w - tip, top);
+    p.quadraticBezierTo(w - tip * 0.42, top, w, h / 2);
+    p.quadraticBezierTo(w - tip * 0.42, bottom, w - tip, bottom);
+    p.lineTo(tip, bottom);
+    p.quadraticBezierTo(tip * 0.42, bottom, 0, h / 2);
+    return p..close();
+  }
+
 }
 
 /// سطر أسفل الصفحة: اسم الجزء، رقم الصفحة في نجمة ثمانية، وعلامة الحزب.
@@ -203,4 +217,94 @@ class _Diamond extends CustomPainter {
 
   @override
   bool shouldRepaint(_Diamond old) => old.color != color;
+}
+
+
+class _PathClipper extends CustomClipper<Path> {
+  const _PathClipper(this.path);
+
+  final Path path;
+
+  @override
+  Path getClip(Size size) => path;
+
+  @override
+  bool shouldReclip(_PathClipper old) => old.path != path;
+}
+
+/// رسم الخرطوشة: تدرّج زمردي، حدّ ذهبي مزدوج، ونجمتان على الطرفين المدبّبين.
+class _CartouchePainter extends CustomPainter {
+  const _CartouchePainter({
+    required this.path,
+    required this.gold,
+    required this.emerald,
+  });
+
+  final Path path;
+  final Color gold;
+  final Color emerald;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[emerald, emerald.withValues(alpha: 0.82)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = gold,
+    );
+    canvas.save();
+    canvas.clipPath(path);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = gold.withValues(alpha: 0.55),
+    );
+    canvas.restore();
+    // نجمتان على الطرفين.
+    for (final Offset c in <Offset>[
+      Offset(size.height * 0.30, size.height / 2),
+      Offset(size.width - size.height * 0.30, size.height / 2),
+    ]) {
+      canvas.drawPath(
+        _star(c, size.height * 0.20),
+        Paint()..color = gold.withValues(alpha: 0.9),
+      );
+      canvas.drawCircle(
+        c,
+        size.height * 0.07,
+        Paint()..color = emerald,
+      );
+    }
+  }
+
+  Path _star(Offset c, double r) {
+    final Path p = Path();
+    for (int i = 0; i < 16; i++) {
+      final double a = -math.pi / 2 + i * math.pi / 8;
+      final double rr = i.isEven ? r : r * 0.6;
+      final Offset pt = c + Offset(math.cos(a), math.sin(a)) * rr;
+      if (i == 0) {
+        p.moveTo(pt.dx, pt.dy);
+      } else {
+        p.lineTo(pt.dx, pt.dy);
+      }
+    }
+    return p..close();
+  }
+
+  @override
+  bool shouldRepaint(_CartouchePainter old) =>
+      old.gold != gold || old.emerald != emerald || old.path != path;
 }

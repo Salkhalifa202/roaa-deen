@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
+import 'dart:math' as math;
+
+import 'mushaf_ayah_overlay.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_frame.dart';
 
@@ -253,4 +256,120 @@ class MushafPaper {
 
   static Color of(Brightness brightness) =>
       brightness == Brightness.dark ? night : day;
+}
+
+
+/// صفحة بمقاسها الحقيقي: الصورة بتتكبّر وتتحرّك بحيث **كتلة الحبر** تملأ
+/// نسبة [fill] من المساحة المتاحة، مش الصورة كلها. هامش الصورة الفاضي
+/// بيطلع بره، فالبرواز بيبقى حوالين النص نفسه.
+///
+/// المضلّعات بنسب من الصورة، فبنتحسب نفس التحويل ونبعته للتظليل، عشان
+/// التظليل يفضل على الآية الصح بعد التكبير.
+class MushafInkPage extends StatelessWidget {
+  const MushafInkPage({
+    super.key,
+    required this.pageNumber,
+    required this.inkBox,
+    this.tone,
+    this.paper,
+    this.fill = 0.92,
+    this.shapes = const <MushafAyahShape>[],
+    this.playing,
+    this.highlight,
+  });
+
+  final int pageNumber;
+
+  /// حدود الحبر في الصورة، بنسب ٠..١.
+  final Rect inkBox;
+
+  final MushafTone? tone;
+  final Color? paper;
+
+  /// نسبة المساحة اللي كتلة النص بتاخدها.
+  final double fill;
+
+  final List<MushafAyahShape> shapes;
+  final int? playing;
+  final Color? highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color sheet = paper ?? Theme.of(context).colorScheme.surface;
+    return ColoredBox(
+      color: sheet,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          final double pad = (1 - fill) / 2;
+          final Rect target = Rect.fromLTWH(
+            c.maxWidth * pad,
+            c.maxHeight * pad,
+            c.maxWidth * fill,
+            c.maxHeight * fill,
+          );
+          final double baseW = pageSource.width.toDouble();
+          final double baseH = pageSource.height.toDouble();
+          final double k = math.min(
+            target.width / (inkBox.width * baseW),
+            target.height / (inkBox.height * baseH),
+          );
+          final double imgW = baseW * k;
+          final double imgH = baseH * k;
+          final double dx = target.center.dx - inkBox.center.dx * imgW;
+          final double dy = target.center.dy - inkBox.center.dy * imgH;
+          final Rect imageRect = Rect.fromLTWH(dx, dy, imgW, imgH);
+          final Widget image = Image.asset(
+            imagePathFor(pageNumber),
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.medium,
+          );
+          final MushafTone? t = tone;
+          // بنقصّ على مستطيل الـ92% نفسه: هامش الصورة وسطر اسم السورة
+          // القديم بيطلعوا بره، فالبرواز بيبقى حوالين كتلة النص.
+          return ClipRect(
+            clipper: _RectClipper(target),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                Positioned(
+                  left: dx,
+                  top: dy,
+                  width: imgW,
+                  height: imgH,
+                  child: t == null
+                      ? image
+                      : ColorFiltered(
+                          colorFilter: MushafToneMatrix.inkFilter(t),
+                          child: image,
+                        ),
+                ),
+                if (shapes.isNotEmpty)
+                  Positioned.fill(
+                    child: MushafAyahOverlay(
+                      shapes: shapes,
+                      playing: playing,
+                      color: highlight,
+                      imageRect: imageRect,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+class _RectClipper extends CustomClipper<Rect> {
+  const _RectClipper(this.rect);
+
+  final Rect rect;
+
+  @override
+  Rect getClip(Size size) => rect;
+
+  @override
+  bool shouldReclip(_RectClipper old) => old.rect != rect;
 }

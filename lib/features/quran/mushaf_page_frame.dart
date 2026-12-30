@@ -6,6 +6,8 @@
 //
 // كل الزخرفة من primitives `lib/theme/royal_ornament.dart` (ملك وكيل تاني،
 // مقروء ومش متعدّل هنا).
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/royal_ornament.dart';
@@ -213,46 +215,133 @@ class _RoyalFramePainter extends CustomPainter {
       size.width - inset * 2,
       size.height - inset * 2,
     );
-    // الشريط الزمردي.
+    // الشريط الزمردي العريض: الحافة الذهبية الخارجية، الحشو الزمردي،
+    // والحافة الذهبية الداخلية.
+    final double band = thickness;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(outer, const Radius.circular(7)),
+      RRect.fromRectAndRadius(outer, const Radius.circular(6)),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = thickness
+        ..strokeWidth = band
         ..color = emerald,
     );
-    // خطّان ذهبيان: واحد لاصق في الشريط وواحد جوّه.
     final Paint goldLine = Paint()
       ..style = PaintingStyle.stroke
       ..color = gold;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(outer.deflate(thickness / 2 + 2.5),
-          const Radius.circular(5)),
-      goldLine..strokeWidth = 1.4,
+      RRect.fromRectAndRadius(outer.deflate(band / 2), const Radius.circular(5)),
+      goldLine..strokeWidth = 1.6,
     );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(outer.deflate(thickness / 2 + 5.5),
-          const Radius.circular(4)),
+      RRect.fromRectAndRadius(outer.deflate(-band / 2), const Radius.circular(5)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = gold.withValues(alpha: 0.85),
+    );
+
+    // سلسلة نجومات ثمانية جوه الشريط على الأضلاع الأربعة، بتبديل مع معيّنات
+    // صغيرة: وحدة هندسية متكرّرة، مش خط سايح.
+    final double cy = inset;
+    final double step = band * 2.0;
+    void chain(double x0, double x1, double y0, double y1) {
+      final double len = (x1 - x0).abs() + (y1 - y0).abs();
+      final int n = (len / step).floor();
+      if (n < 2) return;
+      final double gap = len / n;
+      for (int i = 1; i < n; i++) {
+        final double t = i / n;
+        final Offset c = Offset(
+          x0 + (x1 - x0) * t,
+          y0 + (y1 - y0) * t,
+        );
+        if (i.isEven) {
+          canvas.drawPath(
+            _octagram(c, band * 0.30),
+            Paint()..color = gold.withValues(alpha: 0.85),
+          );
+        } else {
+          canvas.drawPath(
+            royalDiamondPath(c, band * 0.17),
+            Paint()..color = gold.withValues(alpha: 0.55),
+          );
+        }
+      }
+    }
+
+    final double r = band * 2.1; // نصف قطر وريدة الركن
+    chain(outer.left + r, outer.right - r, outer.top, outer.top);
+    chain(outer.left + r, outer.right - r, outer.bottom, outer.bottom);
+    chain(outer.left, outer.left, outer.top + r, outer.bottom - r);
+    chain(outer.right, outer.right, outer.top + r, outer.bottom - r);
+
+    // ورائدات في الأركان الأربعة.
+    for (final Offset c in <Offset>[
+      Offset(outer.left + band / 2, outer.top + band / 2),
+      Offset(outer.right - band / 2, outer.top + band / 2),
+      Offset(outer.left + band / 2, outer.bottom - band / 2),
+      Offset(outer.right - band / 2, outer.bottom - band / 2),
+    ]) {
+      _rosette(canvas, c, band * 1.45);
+    }
+
+    // خطّان ذهبيان جوّه الشريط: الإطار الداخلي للنص.
+    final Rect inner = outer.deflate(band + 3.0);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(inner, const Radius.circular(4)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = gold,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(inner.deflate(2.6), const Radius.circular(3)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.7
         ..color = gold.withValues(alpha: 0.6),
     );
-    // أركان مزدوجة الخط من الـprimitive المشترك.
-    RoyalCornersPainter(
-      color: gold,
-      inset: inset + thickness / 2 + 6,
-      arm: 34,
-    ).paint(canvas, size);
-    // معيّن صغير في منتصف كل ضلع.
-    final Paint dot = Paint()..color = gold;
-    for (final Offset c in <Offset>[
-      Offset(size.width / 2, inset),
-      Offset(size.width / 2, size.height - inset),
-      Offset(inset, size.height / 2),
-      Offset(size.width - inset, size.height / 2),
-    ]) {
-      canvas.drawPath(royalDiamondPath(c, 4.2), dot);
+  }
+
+  /// نجمة ثمانية: مربّعان متساويان، واحد مدوّر ٤٥°.
+  Path _octagram(Offset c, double r) {
+    final Path p = Path();
+    for (int i = 0; i < 16; i++) {
+      final double a = -math.pi / 2 + i * math.pi / 8;
+      final double rr = i.isEven ? r : r * 0.62;
+      final Offset pt = c + Offset(math.cos(a), math.sin(a)) * rr;
+      if (i == 0) {
+        p.moveTo(pt.dx, pt.dy);
+      } else {
+        p.lineTo(pt.dx, pt.dy);
+      }
+    }
+    return p..close();
+  }
+
+  /// وريدة الركن: نجمة ذهبية، قرص زمردي، ونقاط حوالينها.
+  void _rosette(Canvas canvas, Offset c, double r) {
+    canvas.drawPath(
+      _octagram(c, r),
+      Paint()..color = gold.withValues(alpha: 0.95),
+    );
+    canvas.drawCircle(
+      c,
+      r * 0.46,
+      Paint()..color = emerald,
+    );
+    canvas.drawCircle(
+      c,
+      r * 0.30,
+      Paint()..color = gold.withValues(alpha: 0.9),
+    );
+    for (int i = 0; i < 8; i++) {
+      final double a = i * math.pi / 4 + math.pi / 8;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * (r * 0.82),
+        r * 0.07,
+        Paint()..color = gold.withValues(alpha: 0.8),
+      );
     }
   }
 

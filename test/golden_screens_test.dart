@@ -2077,85 +2077,86 @@ class _MushafRealPage extends StatelessWidget {
   final MushafTone tone;
   final bool frame;
 
+  /// حدود كتلة الحبر في صورة الصفحة (بنسب ٠..١)، مقيسة من قناة الشفافية.
+  static const Map<int, Rect> inkBoxes = <int, Rect>{
+    // النور: تحت سطر اسم السورة اللي في الصورة القديمة، لآخر سطر.
+    350: Rect.fromLTRB(0.2386, 0.204, 0.881, 0.8638),
+    // الفاتحة: من البسملة لآخر سطر.
+    1: Rect.fromLTRB(0.10, 0.363, 0.8987, 0.8583),
+  };
+
   @override
   Widget build(BuildContext context) {
     final Color paper = MushafToneMatrix.paperFor(tone);
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
+    final Rect inkBox = inkBoxes[page] ?? const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9);
     return Scaffold(
       backgroundColor: paper,
       body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: Center(
-                // البرواز بيلفّ صندوق الصورة نفسه، مش الشاشة: كده هامش
-                // الصورة هو مساحة البرواز زي ما الصفحة مطبوعة.
-                child: AspectRatio(
-                  aspectRatio: pageSource.aspectRatio,
-                  child: MushafPageFrame(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+          child: Column(
+            children: <Widget>[
+              RoyalSurahCartouche(
+                surahNumber: page == 350 ? 24 : 1,
+                name: page == 350 ? 'النور' : 'الفاتحة',
+                ayahCount: page == 350 ? 64 : 7,
+                isMeccan: page != 350,
+                tone: tone,
+                height: 58,
+                widthFactor: 0.78,
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: MushafPageFrame(
                   overlay: true,
                   enabled: frame,
                   tone: tone,
-                  inset: 10,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      MushafPageImage(
-                        pageNumber: page,
-                        paper: paper,
-                        tone: tone,
-                      ),
-                      MushafAyahOverlay(
-                        shapes: _royalShapes(page),
-                        playing: 1,
-                        color: gold.withValues(alpha: 0.26),
-                      ),
-                    ],
-                  ),
+                  inset: 2,
+                  thickness: 12,
+                  child: MushafInkPage(
+                    pageNumber: page,
+                    inkBox: inkBox,
+                    tone: tone,
+                    paper: paper,
+                    fill: 0.92,
+                    shapes: _royalShapes(page),
+                    playing: 1,
+                    highlight: gold.withValues(alpha: 0.26),
                   ),
                 ),
               ),
-            ),
-            MushafPageFooter(
-              pageNumber: page,
-              juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
-              hizb: page == 350 ? 35 : 1,
-              tone: tone,
-              height: 36,
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+              MushafPageFooter(
+                pageNumber: page,
+                juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
+                hizb: page == 350 ? 35 : 1,
+                tone: tone,
+                height: 34,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// مضلّع تقريبي لآية ١ على الصفحتين — **مش إحداثيات المصدر**، للرندر بس.
+/// مضلّع آية ١ على صفحة ٣٥٠، مقيس من قناة الشفافية (سطرين).
 List<MushafAyahShape> _royalShapes(int page) {
-  if (page == 1) {
+  if (page == 350) {
     return const <MushafAyahShape>[
       MushafAyahShape(
         ayah: 1,
         polygon: <Offset>[
-          Offset(0.25, 0.352),
-          Offset(0.25, 0.312),
-          Offset(0.75, 0.312),
-          Offset(0.75, 0.352),
+          Offset(0.238, 0.328),
+          Offset(0.240, 0.232),
+          Offset(0.879, 0.232),
+          Offset(0.881, 0.328),
         ],
       ),
     ];
   }
-  return const <MushafAyahShape>[
-    MushafAyahShape(
-      ayah: 1,
-      polygon: <Offset>[
-        Offset(0.105, 0.192),
-        Offset(0.115, 0.130),
-        Offset(0.885, 0.130),
-        Offset(0.895, 0.192),
-      ],
-    ),
-  ];
+  return const <MushafAyahShape>[];
 }
