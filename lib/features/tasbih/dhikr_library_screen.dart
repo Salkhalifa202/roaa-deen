@@ -109,9 +109,8 @@ class _DhikrTile extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
+                // النص كامل من غير قص: النص الطويل بيمدّ الكارت.
                 dhikr.fadl,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontFamily: 'Amiri',
                   fontSize: 14,
