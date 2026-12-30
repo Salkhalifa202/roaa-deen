@@ -1573,6 +1573,18 @@ void main() {
       );
     });
 
+    testWidgets('كارت مشاركة الآية', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'كارت مشاركة الآية',
+        screen: const AyahShareCard(
+          surahName: 'البقرة',
+          ayahNumber: 255,
+          text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',
+        ),
+      );
+    });
+
     testWidgets('ورقة غريب الآية', (tester) async {
       await _expectNoLatinDigits(
         tester,
