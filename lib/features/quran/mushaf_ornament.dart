@@ -86,7 +86,7 @@ class MushafBorderPainter extends CustomPainter {
     // الشريط الأخضر على الحواف بس. الرسم بمسار even-odd عشان الداخل يفضل
     // شفاف وورق الصفحة يبان من تحته — لو اتلوّن مستطيل كامل، الصفحة كلها
     // تبقى خضراء والنص الأسود ما يتقريش.
-    final Path band = Path()
+    final Path bandPath = Path()
       ..fillType = PathFillType.evenOdd
       ..addRRect(outer)
       ..addRRect(
@@ -95,7 +95,7 @@ class MushafBorderPainter extends CustomPainter {
           const Radius.circular(2),
         ),
       );
-    canvas.drawPath(band, Paint()..color = MushafPalette.teal);
+    canvas.drawPath(bandPath, Paint()..color = MushafPalette.teal);
     // حدّ ذهبي خارجي وداخلي.
     canvas.drawRRect(
       outer.deflate(0.6),
