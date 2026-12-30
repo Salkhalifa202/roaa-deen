@@ -212,9 +212,9 @@ class MushafBands {
 /// الطبع جوه السعودية). حبره هو نفسه اللي في المطبعة — مش مرسوم بأيدينا.
 const String kFrameAsset = 'assets/quran/frame/frame_1080x2400.png';
 
-/// سمك الإطار في الصورة: ٦٤ بكسل من ١٠٨٠ عرض، و٦٤ من ٢٤٠٠ طول.
-const double kFrameInsetX = 64 / 1080;
-const double kFrameInsetY = 64 / 2400;
+/// سمك الإطار في الصورة: ٢٤ بكسل من ١٠٨٠ عرض، و٢٤ من ٢٤٠٠ طول.
+const double kFrameInsetX = 24 / 1080;
+const double kFrameInsetY = 24 / 2400;
 
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
@@ -365,8 +365,75 @@ class MushafReadyPage extends StatelessWidget {
               },
             ),
           ),
+          // شريط السورة: الشريط المطبوع بيتغطّى بلون الورق، وبعده شريط QUL
+          // التركوازي الجاهز، وبعده الاسم جوه كارتوشه.
+          for (final MushafBand band in bands)
+            Positioned(
+              left: band.box.left * k,
+              top: band.box.top * k,
+              width: band.box.width * k,
+              height: band.box.height * k,
+              child: _band(band, k),
+            ),
         ],
       ),
     );
   }
+
+  /// شريط سورة واحد: خلفية بلون الورق بتغطّي الشريط المطبوع القديم، وبعده
+  /// الشريط الجديد، وبعده الاسم جوه كارتوشه.
+  Widget _band(MushafBand band, double k) {
+    // الشريط نفسه بيتكبّر مع الصفحة، فالاسم لازم يتكبّر بنفس النسبة —
+    // من غير كده بيتحسب بوحدات الورقة ويطلع بره الشريط.
+    final double s = band.box.width * k / MushafBands.slot.width;
+    final Rect? name = bandsIndex?.nameBox(band.surah);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Positioned.fill(
+          child: ColoredBox(color: _paper),
+        ),
+        Positioned.fill(
+          child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
+        ),
+        if (name == null)
+          // مفيش رسم للفاتحة في الحزمة، فالاسم بيتكتب بخط أسماء السور
+          // نفسه جوه نفس الكارتوش — نفس الشكل، مصدر تاني.
+          Positioned(
+            left: 285.6 * s,
+            top: 16.4 * s,
+            width: 416.8 * s,
+            height: 93.1 * s,
+            child: Center(
+              child: Text(
+                String.fromCharCode(0xE000 + band.surah),
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'SurahName',
+                  // مقاس مضبوط على الرسوم الجاهزة بالقياس مش بالتخمين:
+                  // الرسوم ارتفاع حبرها ٥٣–٦٠ بكسل في الشريط، والخط ده عند
+                  // ١٠٥ بيطلع ٧٨ — فنزلنا لـ٧٦ عشان يبان بنفس الوزن.
+                  fontSize: 76 * s,
+                  height: 1.0,
+                  color: const Color(0xFF1A1200),
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ),
+        if (name != null)
+          Positioned(
+            left: name.left * s,
+            top: name.top * s,
+            width: name.width * s,
+            height: name.height * s,
+            child: Image.asset(
+              MushafBands.nameAsset(band.surah),
+              fit: BoxFit.fill,
+            ),
+          ),
+      ],
+    );
+  }
 }
+
