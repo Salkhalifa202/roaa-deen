@@ -90,6 +90,18 @@ class MushafToneMatrix {
 
   static Brightness brightnessFor(MushafTone tone) =>
       tone == MushafTone.night ? Brightness.dark : Brightness.light;
+
+  /// لون الحبر في كل وضع. الصفحة حبر أسود على شفاف، فبنلوّنها بالفلتر ده.
+  static Color inkFor(MushafTone tone) => switch (tone) {
+        MushafTone.white => const Color(0xFF141414),
+        MushafTone.cream => const Color(0xFF3B2A16),
+        MushafTone.night => const Color(0xFFF2EBDD),
+      };
+
+  /// فلتر الحبر: `srcIn` بيحافظ على شكل الحرف ونعومة الحواف بالظبط، لأن
+  /// الشفافية بتفضل شفافية واللون بس بيتغيّر.
+  static ColorFilter inkFilter(MushafTone tone) =>
+      ColorFilter.mode(inkFor(tone), BlendMode.srcIn);
 }
 
 /// البرواز الملكي حوالين صورة الصفحة: شريط زمردي، خطّان ذهبيان، وأركان

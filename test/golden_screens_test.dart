@@ -5,9 +5,8 @@ import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
-import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
 import 'package:deen/features/quran/mushaf_page_frame.dart';
-import 'package:deen/features/quran/mushaf_page_images.dart';
+import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
 import 'package:deen/theme/royal_ornament.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
@@ -1756,32 +1755,21 @@ void main() {
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
-  // رندرات صفحات مصحف المدينة: صفحة ١ و٣٥٠، بالبرواز وبدونه، في التلات
-  // أوضاع، والتظليل الذهبي على آية.
-  group('mushaf kf renders', () {
-    const Map<int, String> surahOf = <int, String>{
-      1: 'الفاتحة',
-      350: 'النور',
-    };
-    for (final int page in <int>[1, 350]) {
-      for (final MushafTone tone in MushafTone.values) {
-        for (final bool frame in <bool>[true, false]) {
-          final String name =
-              'kf_p${page}_${tone.name}_${frame ? 'framed' : 'bare'}';
-          testWidgets(name, (tester) async {
-            await _render(
-              tester,
-              screen: _MushafKfPage(
-                page: page,
-                tone: tone,
-                frame: frame,
-                surahName: surahOf[page]!,
-              ),
-              brightness: MushafToneMatrix.brightnessFor(tone),
-              name: name,
-            );
-          });
-        }
+  // رندرات التصميم: البرواز والخرطوشة والتذييل في التلات أوضاع، على ورق
+  // فاضي (الصفحة الشفافة لسه ما وصلتش) — عشان يُحكم على الزخرفة نفسها.
+  group('mushaf royal mock', () {
+    for (final MushafTone tone in MushafTone.values) {
+      for (final bool frame in <bool>[true, false]) {
+        final String name =
+            'royal_mock_${tone.name}_${frame ? 'framed' : 'bare'}';
+        testWidgets(name, (tester) async {
+          await _render(
+            tester,
+            screen: _MushafMockPage(page: 350, tone: tone, frame: frame),
+            brightness: MushafToneMatrix.brightnessFor(tone),
+            name: name,
+          );
+        });
       }
     }
   });
@@ -2063,120 +2051,77 @@ Future<DuasContent> _duasData() =>
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
 
-/// صفحة مصحف المدينة للرندر: شريط علوي بسيط، الصفحة (صورة + برواز + تظليل)،
-/// والشريط السفلي الحقيقي.
-class _MushafKfPage extends StatelessWidget {
-  const _MushafKfPage({
+/// صفحة تصميم: ورق بلون الوضع، خرطوشة السورة فوق، تذييل فيه رقم الصفحة
+/// والجزء والحزب، والبرواز الملكي حواليهم. من غير صورة — الصفحة الشفافة
+/// لسه ما وصلتش.
+class _MushafMockPage extends StatelessWidget {
+  const _MushafMockPage({
     required this.page,
     required this.tone,
     required this.frame,
-    required this.surahName,
   });
 
   final int page;
   final MushafTone tone;
   final bool frame;
-  final String surahName;
 
   @override
   Widget build(BuildContext context) {
     final Color paper = MushafToneMatrix.paperFor(tone);
-    final Color gold = tone == MushafTone.night
-        ? RoyalPalette.goldBright
-        : RoyalPalette.gold;
+    final bool dark = tone == MushafTone.night;
+    final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
     return Scaffold(
       backgroundColor: paper,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Row(
-                children: <Widget>[
-                  Text(
-                    'سورة $surahName',
-                    style: TextStyle(
-                      fontFamily: AppTheme.textFont,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: gold,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    'الصفحة ${arabicNumber(page)}',
-                    style: TextStyle(
-                      fontFamily: AppTheme.textFont,
-                      fontSize: 12,
-                      color: gold.withValues(alpha: 0.85),
-                    ),
-                  ),
-                ],
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+        child: MushafPageFrame(
+          enabled: frame,
+          tone: tone,
+          child: Column(
+            children: <Widget>[
+              const SizedBox(height: 12),
+              RoyalSurahCartouche(
+                surahNumber: 24,
+                name: 'النور',
+                ayahCount: 64,
+                isMeccan: false,
+                tone: tone,
+                height: 54,
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                child: MushafPageFrame(
-                  enabled: frame,
-                  tone: tone,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      MushafPageImage(
-                        pageNumber: page,
-                        paper: paper,
-                        tone: tone,
+              const SizedBox(height: 18),
+              // ورق فاضي: مكان الصفحة الشفافة.
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: gold.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      'مكان الصفحة',
+                      style: TextStyle(
+                        fontFamily: AppTheme.uiFont,
+                        fontSize: 13,
+                        color: gold.withValues(alpha: 0.35),
                       ),
-                      MushafAyahOverlay(
-                        shapes: _kfShapes(page),
-                        playing: 1,
-                        color: gold.withValues(alpha: 0.28),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            MushafBottomBar(
-              pageNumber: page,
-              surahName: surahName,
-              juz: 1,
-              hizb: 1,
-              legend: const <MushafLegendItem>[],
-            ),
-          ],
+              const SizedBox(height: 10),
+              MushafPageFooter(
+                pageNumber: page,
+                juzName: 'الجزء الثامن عشر',
+                hizb: 35,
+                tone: tone,
+                height: 38,
+              ),
+              const SizedBox(height: 6),
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-/// مضلّعات تقريبية لآية ١ على الصفحتين — **مش بيانات المصدر**، للرندر بس.
-/// لما إحداثيات المصدر توصل، دي بتتبدّل بـ`MushafPageShapes.fromJson`.
-List<MushafAyahShape> _kfShapes(int page) {
-  if (page == 1) {
-    return const <MushafAyahShape>[
-      MushafAyahShape(
-        ayah: 1,
-        polygon: <Offset>[
-          Offset(0.29, 0.335),
-          Offset(0.30, 0.288),
-          Offset(0.70, 0.288),
-          Offset(0.71, 0.335),
-        ],
-      ),
-    ];
-  }
-  return const <MushafAyahShape>[
-    MushafAyahShape(
-      ayah: 1,
-      polygon: <Offset>[
-        Offset(0.10, 0.355),
-        Offset(0.10, 0.250),
-        Offset(0.90, 0.250),
-        Offset(0.90, 0.355),
-      ],
-    ),
-  ];
 }
