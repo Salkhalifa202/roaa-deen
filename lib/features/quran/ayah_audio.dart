@@ -148,6 +148,39 @@ class AyahRange {
   String toString() => 'AyahRange($surah:$from-$to)';
 }
 
+/// قائمة تشغيل جاهزة للمشغّل: روابط وأرقام آيات بنفس الترتيب.
+class AyahQueue {
+  const AyahQueue({required this.urls, required this.ayahs});
+
+  final List<String> urls;
+  final List<int> ayahs;
+
+  bool get isEmpty => urls.isEmpty;
+}
+
+/// يبني قائمة التشغيل لنطاق: [repeat] تكرار للنطاق كله (١ = مرة واحدة).
+///
+/// التكرار هنا بيتبني بتكرار الآيات في القائمة نفسها، فالمشغّل مش محتاج
+/// يعرف حاجة عن التكرار — بيمشي على القائمة وخلاص.
+AyahQueue buildAyahQueue({
+  required AyahRange range,
+  required List<String> urls,
+  int repeat = 1,
+}) {
+  final List<String> queue = <String>[];
+  final List<int> ayahs = <int>[];
+  final int times = repeat < 1 ? 1 : repeat;
+  for (int r = 0; r < times; r++) {
+    for (final int ayah in range.ayahs) {
+      final int index = ayah - 1;
+      if (index < 0 || index >= urls.length) continue;
+      queue.add(urls[index]);
+      ayahs.add(ayah);
+    }
+  }
+  return AyahQueue(urls: queue, ayahs: ayahs);
+}
+
 /// يبني نطاق «من آية لآخر السورة».
 AyahRange rangeToEnd(int surah, int from, int lastAyah) =>
     AyahRange(surah: surah, from: from, to: lastAyah);

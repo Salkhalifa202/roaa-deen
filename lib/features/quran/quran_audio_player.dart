@@ -26,6 +26,25 @@ abstract class QuranPlayer extends ChangeNotifier {
 
   bool isCurrent(String recitationCode, int surah);
 
+  /// هل التشغيل الحالي نطاق آيات (مش سورة كاملة)؟
+  bool get isRange;
+
+  /// رقم الآية اللي بتتقرأ دلوقتي لو التشغيل نطاق، وإلا null.
+  int? get currentAyah;
+
+  /// يشغّل نطاق آيات: ملف لكل آية، بالترتيب اللي في [urls].
+  ///
+  /// [ayahs] أرقام الآيات المقابلة لنفس الترتيب — والتكرار بيتبني هنا
+  /// بتكرار نفس الآية في القائمة، فمفيش منطق خاص للتكرار في المشغّل.
+  Future<void> playRange(
+    String recitationCode, {
+    required int surah,
+    required String surahName,
+    required String reciterName,
+    required List<String> urls,
+    required List<int> ayahs,
+  });
+
   Future<void> play(
     String recitationCode,
     int surah, {
@@ -58,6 +77,11 @@ class QuranAudioPlayer extends QuranPlayer {
       _position = position;
       notifyListeners();
     });
+    _player.currentIndexStream.listen((int? index) {
+      if (index == null || index == _queueIndex) return;
+      _queueIndex = index;
+      notifyListeners();
+    });
     _player.durationStream.listen((Duration? duration) {
       _duration = duration;
       notifyListeners();
@@ -77,6 +101,8 @@ class QuranAudioPlayer extends QuranPlayer {
   String _surahName = '';
   String _reciterName = '';
   String? _error;
+  List<int> _queueAyahs = const <int>[];
+  int _queueIndex = 0;
 
 @override
   bool get playing => _playing;
@@ -95,6 +121,15 @@ class QuranAudioPlayer extends QuranPlayer {
   String? get error => _error;
 @override
   bool get hasTrack => _surah != null;
+
+  @override
+  bool get isRange => _queueAyahs.isNotEmpty;
+
+  @override
+  int? get currentAyah =>
+      _queueAyahs.isEmpty || _queueIndex >= _queueAyahs.length
+          ? null
+          : _queueAyahs[_queueIndex];
 
 @override
   bool isCurrent(String recitationCode, int surah) =>
@@ -125,6 +160,8 @@ class QuranAudioPlayer extends QuranPlayer {
     _reciterName = reciterName;
     _position = Duration.zero;
     _duration = null;
+    _queueAyahs = const <int>[];
+    _queueIndex = 0;
     notifyListeners();
 
     try {
@@ -141,6 +178,58 @@ class QuranAudioPlayer extends QuranPlayer {
             artist: reciterName,
             album: 'رُؤى — القرآن الكريم',
           ),
+        ),
+      );
+      await _player.play();
+    } on QuranAudioException catch (e) {
+      _error = e.message;
+      _playing = false;
+    } catch (_) {
+      _error = S.quranPlayFailed;
+      _playing = false;
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+@override
+  Future<void> playRange(
+    String recitationCode, {
+    required int surah,
+    required String surahName,
+    required String reciterName,
+    required List<String> urls,
+    required List<int> ayahs,
+  }) async {
+    if (urls.isEmpty || urls.length != ayahs.length) return;
+    _loading = true;
+    _error = null;
+    _recitationCode = recitationCode;
+    _surah = surah;
+    _surahName = surahName;
+    _reciterName = reciterName;
+    _position = Duration.zero;
+    _duration = null;
+    _queueAyahs = List<int>.unmodifiable(ayahs);
+    _queueIndex = 0;
+    notifyListeners();
+    try {
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(
+          children: <AudioSource>[
+            for (int i = 0; i < urls.length; i++)
+              AudioSource.uri(
+                Uri.parse(urls[i]),
+                tag: MediaItem(
+                  id: '${urls[i]}#$i',
+                  title: 'سورة $surahName — ${S.ayahWord} '
+                      '${arabicNumber(ayahs[i])}',
+                  artist: reciterName,
+                  album: 'رؤى — القرآن الكريم',
+                ),
+              ),
+          ],
         ),
       );
       await _player.play();
@@ -178,6 +267,8 @@ class QuranAudioPlayer extends QuranPlayer {
     _surah = null;
     _recitationCode = null;
     _position = Duration.zero;
+    _queueAyahs = const <int>[];
+    _queueIndex = 0;
     notifyListeners();
   }
 

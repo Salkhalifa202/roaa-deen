@@ -33,6 +33,36 @@ void main() {
     });
   });
 
+  group('buildAyahQueue', () {
+    test('بياخد روابط الآيات الصح بالترتيب', () {
+      final AyahQueue q = buildAyahQueue(
+        range: const AyahRange(surah: 2, from: 2, to: 3),
+        urls: <String>['a1', 'a2', 'a3', 'a4'],
+      );
+      expect(q.urls, <String>['a2', 'a3']);
+      expect(q.ayahs, <int>[2, 3]);
+    });
+
+    test('التكرار بيكرر الآية بالترتيب', () {
+      final AyahQueue q = buildAyahQueue(
+        range: const AyahRange(surah: 2, from: 2, to: 2),
+        urls: <String>['a1', 'a2'],
+        repeat: 3,
+      );
+      expect(q.ayahs, <int>[2, 2, 2]);
+      expect(q.urls.length, 3);
+    });
+
+    test('آية بره قائمة الروابط بتتخطى بدل ما تتحسب غلط', () {
+      final AyahQueue q = buildAyahQueue(
+        range: const AyahRange(surah: 2, from: 1, to: 3),
+        urls: <String>['a1'],
+      );
+      expect(q.ayahs, <int>[1]);
+      expect(q.urls.length, 1);
+    });
+  });
+
   group('AyahRange', () {
     test('العدد والآيات بالترتيب', () {
       const AyahRange r = AyahRange(surah: 2, from: 255, to: 257);

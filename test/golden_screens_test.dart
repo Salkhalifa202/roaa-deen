@@ -253,6 +253,22 @@ class _GoldenAudioSource implements QuranAudioSource {
 
 /// مشغّل مزيّف بحالة ثابتة: بيصوّر شكل شريط التشغيل بدون صوت حقيقي.
 class _GoldenPlayer extends QuranPlayer {
+  @override
+  bool get isRange => false;
+
+  @override
+  int? get currentAyah => null;
+
+  @override
+  Future<void> playRange(
+    String recitationCode, {
+    required int surah,
+    required String surahName,
+    required String reciterName,
+    required List<String> urls,
+    required List<int> ayahs,
+  }) async {}
+
   _GoldenPlayer({
     required this.track,
     required this.name,

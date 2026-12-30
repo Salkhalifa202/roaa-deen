@@ -493,6 +493,22 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  static const listenTitle = 'استماع';
+  static const listenThisAyah = 'هذه الآية';
+  static const listenToEnd = 'من هنا لآخر السورة';
+  static const listenWholeSurah = 'السورة كاملة';
+  static const listenPage = 'من هنا لآخر الصفحة';
+  static const listenJuz = 'من هنا لآخر الجزء';
+  static const listenCustom = 'نطاق مخصّص';
+  static const listenFrom = 'من الآية';
+  static const listenTo = 'إلى الآية';
+  static const listenUnavailable =
+      'التلاوة دي مش متاحة آية-آية؛ الاستماع ليها على مستوى السورة.';
+  static const listenWithinSurahNote =
+      'النطاق بيتشغّل جوّه السورة دي؛ لو الصفحة أو الجزء بيكمّل بعدها، '
+      'التشغيل بيقف عند آخر آية فيها.';
+  static const listenRepeat = 'تكرار';
+  static const listenPlaying = 'بيتقرأ الآن';
   static const quranStarred = 'المفضّلة';
   static const quranStarAdd = 'إضافة للمفضّلة';
   static const quranStarRemove = 'إزالة من المفضّلة';

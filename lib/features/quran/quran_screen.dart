@@ -251,6 +251,9 @@ class _QuranScreenState extends State<QuranScreen> {
           surahIndex: surah,
           initialAyah: ayah,
           audioOffline: _offline.contains(surah),
+          player: _player,
+          recitation: _recitation,
+          reciterName: _reciterName,
         ),
       ),
     );

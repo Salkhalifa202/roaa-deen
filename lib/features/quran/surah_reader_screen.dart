@@ -14,7 +14,11 @@ import '../../core/storage.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import 'ayah_audio.dart';
 import 'ayah_share_card.dart';
+import 'quran_audio_player.dart';
+import 'quran_navigation.dart';
+import 'reciters.dart';
 import 'ghareeb_sheet.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
@@ -32,6 +36,9 @@ class SurahReaderScreen extends StatefulWidget {
     required this.surahIndex,
     this.initialAyah,
     this.audioOffline = false,
+    this.player,
+    this.recitation,
+    this.reciterName,
   });
 
   final QuranRepository repository;
@@ -41,6 +48,11 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// التلاوة الصوتية للسورة دي متنزّلة على الجهاز للتلاوة المختارة.
   final bool audioOffline;
+
+  /// المشغّل والتلاوة المختارة: بيهم بنشغّل نطاقات الاستماع آية-آية.
+  final QuranPlayer? player;
+  final QuranRecitation? recitation;
+  final String? reciterName;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -219,6 +231,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               onTap: () => Navigator.of(context).pop('colour'),
             ),
             ListTile(
+              leading: const Icon(Icons.headphones_rounded),
+              title: const Text(S.listenTitle),
+              onTap: () => Navigator.of(context).pop('listen'),
+            ),
+            ListTile(
               leading: const Icon(Icons.copy_rounded),
               title: const Text(S.ayahCopyPlain),
               onTap: () => Navigator.of(context).pop('copyPlain'),
@@ -283,6 +300,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ),
       );
+    } else if (action == 'listen') {
+      await _listen(ayah);
     } else if (action == 'copyPlain') {
       await _copyAyah(ayah, withDiacritics: false);
     } else if (action == 'copyFull') {
@@ -414,6 +433,309 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
     if (!mounted) return;
     setState(() => _shareAyah = null);
+  }
+
+  /// نطاق استماع من الآية دي: آية / لآخر السورة / السورة / الصفحة / الجزء /
+  /// مخصّص. بيمشي على مصدر صوت الآيات، والتلاوات غير المربوطة بتقول للمستخدم
+  /// إن الاستماع ليها على مستوى السورة بدل ما تفضل ساكتة.
+  Future<void> _listen(Ayah ayah) async {
+    final QuranPlayer? player = widget.player;
+    final QuranRecitation? recitation = widget.recitation;
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (player == null || recitation == null || surah == null) return;
+    if (!AyahAudio.supports(recitation.code)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(S.listenUnavailable),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      return;
+    }
+
+    final int last = surah.ayahs.length;
+    final String? kind = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '${S.listenTitle} · ${S.ayahWord} '
+                  '${arabicNumber(ayah.number)}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.looks_one_rounded),
+              title: const Text(S.listenThisAyah),
+              onTap: () => Navigator.of(context).pop('ayah'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.south_rounded),
+              title: const Text(S.listenToEnd),
+              onTap: () => Navigator.of(context).pop('toEnd'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: const Text(S.listenWholeSurah),
+              onTap: () => Navigator.of(context).pop('surah'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_stories_rounded),
+              title: const Text(S.listenPage),
+              onTap: () => Navigator.of(context).pop('page'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.view_agenda_rounded),
+              title: const Text(S.listenJuz),
+              onTap: () => Navigator.of(context).pop('juz'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune_rounded),
+              title: const Text(S.listenCustom),
+              onTap: () => Navigator.of(context).pop('custom'),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Text(
+                S.listenWithinSurahNote,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.6,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (kind == null || !mounted) return;
+
+    int to = last;
+    AyahRange? range;
+    switch (kind) {
+      case 'ayah':
+        range = AyahRange(
+          surah: widget.surahIndex,
+          from: ayah.number,
+          to: ayah.number,
+        );
+      case 'toEnd':
+        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: last);
+      case 'surah':
+        range = AyahRange(surah: widget.surahIndex, from: 1, to: last);
+      case 'page':
+        final QuranNavigation nav = await QuranNavigation.load();
+        to = _blockEnd(nav.pages, ayah.number, last);
+        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: to);
+      case 'juz':
+        final QuranNavigation nav = await QuranNavigation.load();
+        to = _juzEnd(nav, ayah.number, last);
+        range = AyahRange(surah: widget.surahIndex, from: ayah.number, to: to);
+      case 'custom':
+        final AyahRange? custom = await _customRange(ayah, last);
+        if (custom == null) return;
+        range = custom;
+    }
+    if (range == null || !range.isValid) return;
+    await _playRange(player, recitation, surah.meta.name, range);
+  }
+
+  /// آخر آية في نفس الصفحة: بداية الصفحة اللي بعدها ناقص واحد.
+  int _blockEnd(List<QuranNavPoint> points, int ayah, int last) {
+    int start = 1;
+    int end = last;
+    for (int i = 0; i < points.length; i++) {
+      final QuranNavPoint p = points[i];
+      if (p.surah != widget.surahIndex) continue;
+      if (p.ayah <= ayah && p.ayah >= start) start = p.ayah;
+      if (p.ayah > ayah) {
+        end = p.ayah - 1;
+        break;
+      }
+    }
+    return end.clamp(start, last);
+  }
+
+  /// آخر آية في الجزء: الجزء بيبدأ عند كل حزب فردي (١، ٣، ٥…)، والحزب
+  /// نص الجزء، فبداية الجزء اللي بعدنا هي بداية الحزب الفردي اللي بعده.
+  int _juzEnd(QuranNavigation nav, int ayah, int last) {
+    for (final QuranNavPoint h in nav.hizbs) {
+      // بدايات الأجزاء هي الأحزاب الفردية: ١، ٣، ٥… والحزب نص الجزء.
+      if (!h.index.isOdd) continue;
+      if (h.surah == widget.surahIndex && h.ayah > ayah) {
+        return (h.ayah - 1).clamp(1, last);
+      }
+      if (h.surah > widget.surahIndex) return last;
+    }
+    return last;
+  }
+
+  Future<AyahRange?> _customRange(Ayah ayah, int last) async {
+    final TextEditingController from =
+        TextEditingController(text: '${ayah.number}');
+    final TextEditingController to =
+        TextEditingController(text: '${ayah.number}');
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.listenCustom),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            TextField(
+              controller: from,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: S.listenFrom),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: to,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: S.listenTo),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(S.save),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return null;
+    final int a = arabicToInt(from.text.trim());
+    final int b = arabicToInt(to.text.trim());
+    if (a < 1 || b < a) return null;
+    return AyahRange(
+      surah: widget.surahIndex,
+      from: a,
+      to: b.clamp(a, last),
+    );
+  }
+
+  Future<void> _playRange(
+    QuranPlayer player,
+    QuranRecitation recitation,
+    String surahName,
+    AyahRange range, {
+    int repeat = 1,
+  }) async {
+    final List<String>? urls =
+        await AyahAudio.urlsFor(recitation.code, widget.surahIndex);
+    if (urls == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(S.listenUnavailable)));
+      return;
+    }
+    final AyahQueue queue = buildAyahQueue(range: range, urls: urls, repeat: repeat);
+    if (queue.isEmpty) return;
+    await player.playRange(
+      recitation.code,
+      surah: widget.surahIndex,
+      surahName: surahName,
+      reciterName: widget.reciterName ?? recitation.riwayah,
+      urls: queue.urls,
+      ayahs: queue.ayahs,
+    );
+  }
+
+  /// شريط صغير تحت القراءة: الآية اللي بتتقرأ، تشغيل/إيقاف، وتكرارها.
+  Widget _listenBar() {
+    final QuranPlayer? player = widget.player;
+    final QuranRecitation? recitation = widget.recitation;
+    if (player == null || recitation == null) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: player,
+      builder: (BuildContext context, Widget? child) {
+        if (!player.isRange || player.surah != widget.surahIndex) {
+          return const SizedBox.shrink();
+        }
+        final ThemeData theme = Theme.of(context);
+        final int? ayah = player.currentAyah;
+        return Material(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+              child: Row(
+                children: <Widget>[
+                  IconButton(
+                    tooltip: player.playing ? S.quranPause : S.quranListen,
+                    onPressed: player.toggle,
+                    icon: Icon(
+                      player.playing
+                          ? Icons.pause_circle_filled_rounded
+                          : Icons.play_circle_fill_rounded,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      ayah == null
+                          ? S.listenPlaying
+                          : '${S.ayahWord} ${arabicNumber(ayah)}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    S.listenRepeat,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  for (final int times in <int>[3, 5, 7, 10])
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(38, 32),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: ayah == null
+                          ? null
+                          : () => _playRange(
+                                player,
+                                recitation,
+                                widget.repository
+                                        .surah(widget.surahIndex)
+                                        ?.meta
+                                        .name ??
+                                    '',
+                                AyahRange(
+                                  surah: widget.surahIndex,
+                                  from: ayah,
+                                  to: ayah,
+                                ),
+                                repeat: times,
+                              ),
+                      child: Text('×${arabicNumber(times)}'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   /// نسخ الآية: بالنص المشكول كما في المصحف، أو من غير تشكيل للبحث واللصق.
@@ -562,6 +884,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: _listenBar(),
       body: SafeArea(
         child: ListView.builder(
           controller: _scroll,
