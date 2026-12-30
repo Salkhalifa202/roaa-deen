@@ -292,13 +292,22 @@ void main() {
             const Positioned.fill(child: ColoredBox(color: Color(0x99000000))),
             Align(
               alignment: Alignment.bottomCenter,
-              child: Material(
+              // شريط التنقل السفلي في أندرويد: الورقة بتتزحزح فوقه،
+              // والصور لازم توضّح ده.
+              child: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(393, 873),
+                  devicePixelRatio: 2.75,
+                  padding: EdgeInsets.only(bottom: 34),
+                ),
+                child: Material(
                 color: const Color(0xFFFFFFFF),
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(24)),
-                child: const MaterialSheet(
-                  selected: TasbihMaterial.emerald,
-                  dark: false,
+                  child: const MaterialSheet(
+                    selected: TasbihMaterial.emerald,
+                    dark: false,
+                  ),
                 ),
               ),
             ),
