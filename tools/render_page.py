@@ -36,6 +36,9 @@ FONT_DIR = '/tmp/v4l/KFGQPC_V4_layout/fonts'
 CACHE = '/tmp/pagefont_cache'
 LAYOUT = 'assets/quran/v4/quran_pages.json'
 NAMES = 'assets/quran/v4/surah_name.json'
+FRAME = 'assets/quran/frame/frame_1441_1080x1660.png'
+PAGE_W, PAGE_H = 1080, 1660
+FRAME_X, FRAME_Y = 69, 73
 BANDS = 'assets/quran/surah_bands'
 BAND = f'{BANDS}/band_emerald.png'
 PLAQUES = f'{BANDS}/names'
@@ -46,12 +49,15 @@ UI_FONT = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf'
 # الحجم من الطبع: قِسنا فجوات الكلمات في سطر الطبع (وسيط ٧ بكسل على صفحة
 # ١٠٨٠) وقارنّاها برندرنا؛ الحجم اللي بيوصّل نفس الفجوة ٦٫٢٣٪ من العرض،
 # والمسافة بين السطور ٩٤ بكسل (وسيط أطوار الطبع) = ١٫٦ × الحجم.
+FULL = os.environ.get('FULL_PAGE') == '1'
 FS = 0.0608 * W                 # ٥٧٫٣
 LH = 1.6 * FS                   # ٩٣٫٩
 PAD = 0.02 * W                  # ١٨٫٨ — الهامش المقيس (٩٦٪ من النافذة)
 BAND_H = W * 125 / 988          # ١١٩٫٢ بنسبة الشريط الأصلية
 CREAM = (241, 227, 190)
 GREEN = (14, 74, 54)
+
+PAGE_FIT = {1: (0.12, 0.81)}
 
 PRINT = {
     (0xCE, 0x9E, 0x00): (0xF8, 0xBE, 0x19),
@@ -241,15 +247,27 @@ def render(page, out, _calib=True):
     pal = [(c.red, c.green, c.blue) for c in font['CPAL'].palettes[0]]
     cmap = font.getBestCmap()
 
+    # صفحة الفاتحة في الطبع أكبر وممتدة لتحت: حبرها من ١٢٪ لـ٨١٪ من نافذة
+    # الصفحة (مقيس من صفحة ١ المطبوعة)، مش زي صفحات النص العادية.
+    fit = PAGE_FIT.get(page)
     has_band = any(r['line_type'] == 'surah_name' for r in rows)
     block = sum(BAND_H if r['line_type'] == 'surah_name' else LH for r in rows)
     avail = H - FOOTER - 0.02 * H
+    if fit:
+        top_frac, bot_frac = fit
+        target = (bot_frac - top_frac) * H
+        k = target / block
+        LH *= k
+        BAND_H *= k
+        block = target
     if block > avail:
         k = avail / block
         LH *= k
         BAND_H *= k
         block = avail
-    if has_band:
+    if fit:
+        top = fit[0] * H
+    elif has_band:
         top = 0.025 * H
     else:
         top = max(0.02 * H, (H - FOOTER - block) / 2)
@@ -343,6 +361,12 @@ def render(page, out, _calib=True):
     d.text(((W - tw) / 2, H - 36), num, font=fnum, fill=GREEN + (255,))
 
     img.convert('RGB').save(out)
+    if FULL:
+        full = Image.new('RGBA', (PAGE_W, PAGE_H), (255, 255, 255, 255))
+        full.alpha_composite(img, (FRAME_X, FRAME_Y))
+        full.alpha_composite(Image.open(FRAME).convert('RGBA'), (0, 0))
+        full.convert('RGB').save(out.replace('.png', '_full.png'))
+        print(f'full page -> {out.replace(".png", "_full.png")}')
     # معايرة الحجم: الطبع بيوصل عرض السطر بعرض النافذة بحبره هو، مش بمدّ
     # المسافات. فبنقيس أعرض سطر في الرندر ونعيد ضبط الحجم مرة واحدة.
     if _calib:
