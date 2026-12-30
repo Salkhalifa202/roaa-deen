@@ -7,6 +7,7 @@ import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
 import 'package:deen/features/quran/mushaf_page_images.dart';
+import 'package:deen/features/quran/mushaf_player_bar.dart';
 import 'package:deen/features/quran/mushaf_page_frame.dart';
 import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
 import 'package:deen/theme/royal_ornament.dart';
@@ -2087,15 +2088,13 @@ class _MushafRealPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color paper = MushafToneMatrix.paperFor(tone);
     final bool dark = tone == MushafTone.night;
-    final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
     final Rect inkBox = inkBoxes[page] ?? const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9);
     final double inkAspect = (inkBox.width * 1530) / (inkBox.height * 2188);
     return Scaffold(
       backgroundColor: paper,
       body: Padding(
-        // ٤٨ بكسل من فوق ومن تحت بالظبط: التكوين كله جوه الشاشة، والفراغ
-        // كله رايح للصفحة.
-        padding: const EdgeInsets.only(top: 18, bottom: 18),
+        // كل حاجة جوه ٤٨ بكسل من حدود الشاشة.
+        padding: const EdgeInsets.only(top: 16, bottom: 16),
         child: Column(
           children: <Widget>[
             RoyalSurahCartouche(
@@ -2104,11 +2103,12 @@ class _MushafRealPage extends StatelessWidget {
               ayahCount: page == 350 ? 64 : 7,
               isMeccan: page != 350,
               tone: tone,
-              height: 56,
+              height: 54,
               widthFactor: 0.52,
               showMeta: false,
             ),
-            const SizedBox(height: 6),
+            // الخرطوشة على حد الإطار: ٨ بكسل بالكتير.
+            const SizedBox(height: 8),
             Expanded(
               child: Center(
                 child: AspectRatio(
@@ -2133,13 +2133,17 @@ class _MushafRealPage extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            MushafPageFooter(
+            // الفراغ تحت بقى شريط المشغّل.
+            const SizedBox(height: 8),
+            MushafPlayerBar(
               pageNumber: page,
-              juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
+              surahName: page == 350 ? 'النور' : 'الفاتحة',
+              ayah: 1,
+              juzName: page == 350 ? 'الجزء ١٨' : 'الجزء ١',
               hizb: page == 350 ? 35 : 1,
+              reciter: 'مشاري راشد العفاسي',
               tone: tone,
-              height: 34,
+              height: 80,
             ),
           ],
         ),
