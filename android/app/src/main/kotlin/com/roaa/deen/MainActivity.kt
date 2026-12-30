@@ -117,6 +117,15 @@ class MainActivity : AudioServiceActivity() {
                         AdhanPlaybackService.stop(this)
                         result.success(null)
                     }
+                    "keepScreenOn" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        if (on) {
+                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        } else {
+                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                        result.success(null)
+                    }
                     "openNotificationSettings" -> {
                         openNotificationSettings()
                         result.success(null)

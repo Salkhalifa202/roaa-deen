@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/brand.dart';
 import '../../core/capture.dart';
+import '../../core/screen_awake.dart';
+import '../../core/storage.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
@@ -19,6 +22,7 @@ import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
 import '../../core/arabic_digits.dart';
+import '../../core/arabic_text.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
 class SurahReaderScreen extends StatefulWidget {
@@ -42,23 +46,132 @@ class SurahReaderScreen extends StatefulWidget {
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
 }
 
+/// خلفية صفحة القراءة: بيضاء، كريمية ورقية، أو داكنة لليل.
+enum ReaderTone {
+  day('نهار — بيضاء'),
+  cream('ورقية — كريمية'),
+  night('ليل — داكنة');
+
+  const ReaderTone(this.labelAr);
+
+  final String labelAr;
+
+  /// لون الورق؛ `null` معناها إن الشاشة بتاخد لون السمة الافتراضي.
+  Color? get paper => switch (this) {
+        ReaderTone.day => null,
+        ReaderTone.cream => const Color(0xFFF6EEDC),
+        ReaderTone.night => const Color(0xFF0E1216),
+      };
+
+  /// لون الحبر؛ `null` معناه لون النص الافتراضي في السمة.
+  Color? get ink => switch (this) {
+        ReaderTone.day => null,
+        ReaderTone.cream => const Color(0xFF2A2118),
+        ReaderTone.night => const Color(0xFFE8E2D2),
+      };
+}
+
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
+  static const String _toneKey = 'quran.reader.tone';
+
   final ScrollController _scroll = ScrollController();
   final GlobalKey _cardKey = GlobalKey();
   double _fontSize = 26;
   Ayah? _shareAyah;
+  ReaderTone _tone = ReaderTone.day;
+  Timer? _autoScroll;
 
   @override
   void initState() {
     super.initState();
     QuranNotes.load();
+    final String? saved = AppStorage.getString(_toneKey);
+    if (saved != null) {
+      for (final ReaderTone t in ReaderTone.values) {
+        if (t.name == saved) _tone = t;
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
   }
 
   @override
   void dispose() {
+    _autoScroll?.cancel();
+    ScreenAwake.set(false);
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _chooseTone() async {
+    final ReaderTone? chosen = await showModalBottomSheet<ReaderTone>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  S.readerToneTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            for (final ReaderTone t in ReaderTone.values)
+              ListTile(
+                leading: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: t.paper ?? Theme.of(context).colorScheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).dividerColor,
+                    ),
+                  ),
+                ),
+                title: Text(t.labelAr),
+                selected: _tone == t,
+                trailing: _tone == t
+                    ? const Icon(Icons.check_rounded, size: 18)
+                    : null,
+                onTap: () => Navigator.of(context).pop(t),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || chosen == _tone) return;
+    setState(() => _tone = chosen);
+    await AppStorage.setString(_toneKey, chosen.name);
+  }
+
+  /// تمرير تلقائي بطيء لآخر الصفحة، والشاشة بتفضل صاحية طول ما هو شغّال.
+  void _toggleAutoScroll() {
+    if (_autoScroll != null) {
+      _autoScroll!.cancel();
+      setState(() => _autoScroll = null);
+      ScreenAwake.set(false);
+      return;
+    }
+    ScreenAwake.set(true);
+    setState(() {
+      _autoScroll = Timer.periodic(const Duration(milliseconds: 250), (Timer t) {
+        if (!_scroll.hasClients) return;
+        final double max = _scroll.position.maxScrollExtent;
+        final double next = (_scroll.offset + 6).clamp(0.0, max);
+        if (next >= max) {
+          t.cancel();
+          setState(() => _autoScroll = null);
+          ScreenAwake.set(false);
+          return;
+        }
+        _scroll.jumpTo(next);
+      });
+    });
   }
 
   void _restoreScroll() {
@@ -104,6 +217,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               leading: const Icon(Icons.flag_rounded),
               title: const Text(S.ayahColourMarkAction),
               onTap: () => Navigator.of(context).pop('colour'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: const Text(S.ayahCopyPlain),
+              onTap: () => Navigator.of(context).pop('copyPlain'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_all_rounded),
+              title: const Text(S.ayahCopyFull),
+              onTap: () => Navigator.of(context).pop('copyFull'),
             ),
             ListTile(
               leading: const Icon(Icons.ios_share_rounded),
@@ -160,6 +283,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           ),
         ),
       );
+    } else if (action == 'copyPlain') {
+      await _copyAyah(ayah, withDiacritics: false);
+    } else if (action == 'copyFull') {
+      await _copyAyah(ayah, withDiacritics: true);
     } else if (action == 'share') {
       await _shareAyahCard(ayah);
     } else if (action == 'memorise') {
@@ -289,6 +416,26 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     setState(() => _shareAyah = null);
   }
 
+  /// نسخ الآية: بالنص المشكول كما في المصحف، أو من غير تشكيل للبحث واللصق.
+  Future<void> _copyAyah(Ayah ayah, {required bool withDiacritics}) async {
+    final String text =
+        withDiacritics ? ayah.text : stripDiacritics(ayah.text);
+    await Clipboard.setData(
+      ClipboardData(
+        text: '$text ﴿${arabicNumber(ayah.number)}﴾',
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(S.ayahCopied),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   QuranNote? _noteFor(Ayah ayah) =>
       QuranNotes.get(widget.surahIndex, ayah.number);
 
@@ -314,7 +461,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${S.markSaved} · ${S.ayahWord} ${ayah.number}'),
+          content: Text(
+            '${S.markSaved} · ${S.ayahWord} ${arabicNumber(ayah.number)}',
+          ),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -330,9 +479,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final Color? paper = _tone.paper;
+    final Color? ink = _tone.ink;
     return Stack(
       children: <Widget>[
         Scaffold(
+      backgroundColor: paper,
       appBar: AppBar(
         title: Text(
           'سورة ${surah.meta.name}',
@@ -360,6 +512,22 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               widget.repository.surah(widget.surahIndex)!.ayahs.first,
             ),
             icon: const Icon(Icons.school_outlined),
+          ),
+          IconButton(
+            tooltip: S.readerToneTitle,
+            onPressed: _chooseTone,
+            icon: const Icon(Icons.contrast_rounded),
+          ),
+          IconButton(
+            tooltip: _autoScroll == null
+                ? S.readerAutoScroll
+                : S.readerAutoScrollStop,
+            onPressed: _toggleAutoScroll,
+            icon: Icon(
+              _autoScroll == null
+                  ? Icons.swipe_down_rounded
+                  : Icons.pause_rounded,
+            ),
           ),
           if (widget.audioOffline)
             Padding(
@@ -434,14 +602,27 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(
-                      ayah.text,
+                    Text.rich(
+                      TextSpan(
+                        children: <InlineSpan>[
+                          TextSpan(text: ayah.text),
+                          const TextSpan(text: ' '),
+                          TextSpan(
+                            text: '\uFD3F${arabicNumber(ayah.number)}\uFD3E',
+                            style: TextStyle(
+                              fontFamily: AppTheme.textFont,
+                              fontSize: _fontSize * 0.72,
+                              color: theme.colorScheme.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                         fontFamily: AppTheme.textFont,
                         fontSize: _fontSize,
                         height: 2.0,
-                        color: theme.colorScheme.onSurface,
+                        color: ink ?? theme.colorScheme.onSurface,
                       ),
                     ),
                     if (_noteFor(ayah) != null) ...<Widget>[
@@ -466,28 +647,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.secondary
-                              .withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${ayah.number}',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.secondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),

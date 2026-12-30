@@ -491,4 +491,15 @@ class S {
   static const nawawiShare = 'مشاركة';
   static const nawawiSourceTitle = 'المصدر';
   static const nawawiEditionsTitle = 'الطبعات';
+
+  // خلفية القراءة والتمرير التلقائي
+  static const ayahCopyPlain = 'نسخ الآية بدون تشكيل';
+  static const ayahCopyFull = 'نسخ الآية بالتشكيل';
+  static const ayahCopied = 'اتنسخت';
+  static const readerToneTitle = 'خلفية القراءة';
+  static const readerToneDay = 'نهار — بيضاء';
+  static const readerToneCream = 'ورقية — كريمية';
+  static const readerToneNight = 'ليل — داكنة';
+  static const readerAutoScroll = 'تمرير تلقائي';
+  static const readerAutoScrollStop = 'إيقاف التمرير';
 }
