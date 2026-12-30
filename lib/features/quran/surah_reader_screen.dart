@@ -829,11 +829,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         Scaffold(
       backgroundColor: paper,
       appBar: AppBar(
-        title: Text(
-          'سورة ${surah.meta.name}',
-          style: textTheme.titleLarge?.copyWith(
-            fontFamily: AppTheme.textFont,
-            fontWeight: FontWeight.w700,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            'سورة ${surah.meta.name}',
+            maxLines: 1,
+            softWrap: false,
+            style: textTheme.titleLarge?.copyWith(
+              fontFamily: AppTheme.textFont,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         actions: <Widget>[

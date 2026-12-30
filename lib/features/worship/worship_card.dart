@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import 'worship_log.dart';
 
@@ -51,7 +52,8 @@ class _WorshipCardState extends State<WorshipCard> {
                     ),
                     const Spacer(),
                     Text(
-                      '${WorshipLog.doneCount(done)}/${WorshipLog.total}',
+                      '${arabicNumber(WorshipLog.doneCount(done))}/'
+                      '${arabicNumber(WorshipLog.total)}',
                       style: textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.w700,

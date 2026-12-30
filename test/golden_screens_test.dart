@@ -1,5 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/quran/ghareeb_sheet.dart';
+import 'package:deen/features/tools/sujud_sahw_screen.dart';
+import 'package:deen/features/tools/sunan_screen.dart';
+import 'package:deen/features/tools/zakat_screen.dart';
+import 'package:deen/features/tools/calendar_screen.dart';
+import 'package:deen/features/worship/worship_card.dart';
+import 'package:deen/features/khatma/khatma_screen.dart';
 import 'package:deen/features/ruqya/ruqya_screen.dart';
 import 'package:deen/features/asma/asma_screen.dart';
 import 'package:deen/features/daily/daily_card.dart';
@@ -135,6 +142,62 @@ Widget _app({required Widget home, required Brightness brightness}) {
     ),
     home: home,
   );
+}
+
+
+/// حارس الأرقام: أي نص للمستخدم فيه رقم لاتيني بيفشل الاختبار.
+///
+/// العيب ده اتكرر أكتر من مرة وصور بتبعت وفيه «0/8» أو «7 آية»، فالحارس
+/// ده بيمسك الشاشة كلها: بيقرأ كل عناصر النص اللي المستخدم بيشوفها.
+final RegExp _latinDigit = RegExp(r'[0-9]');
+
+/// النصوص اللي فيها أرقام لاتينية بحق: روابط ونسخ ومصادر أجنبية.
+const List<String> _latinAllowed = <String>[
+  'tanzil.net',
+  'quran.com',
+  'mp3quran',
+  'https://',
+  'http://',
+  'com.roaa',
+  'ISBN',
+  'v1.',
+  'WMM',
+  'NOAA',
+];
+
+Future<void> _expectNoLatinDigits(
+  WidgetTester tester, {
+  required Widget screen,
+  required String label,
+}) async {
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+  final bundle = _FileAssetBundle('build/unit_test_assets');
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: bundle,
+      child: _app(home: screen, brightness: Brightness.light),
+    ),
+  );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+
+  final List<String> offenders = <String>[];
+  for (final Element element in find.byType(Text).evaluate()) {
+    final Text widget = element.widget as Text;
+    final String text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
+    if (!_latinDigit.hasMatch(text)) continue;
+    final String lower = text.toLowerCase();
+    if (_latinAllowed.any((String ok) => lower.contains(ok.toLowerCase()))) {
+      continue;
+    }
+    offenders.add(text);
+  }
+  expect(offenders, isEmpty, reason: '$label: نصوص فيها أرقام لاتينية');
 }
 
 Future<void> _render(
@@ -649,6 +712,80 @@ void main() {
     );
   });
 
+
+  testWidgets('khatma screen', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: KhatmaScreen(now: _fixedNow)),
+      brightness: Brightness.light,
+      name: 'khatma_screen',
+    );
+  });
+
+  testWidgets('worship log card', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: WorshipCard(now: _fixedNow),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'worship_card',
+    );
+  });
+
+  testWidgets('calendar screen', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: CalendarScreen(now: _fixedNow)),
+      brightness: Brightness.light,
+      name: 'calendar_screen',
+    );
+  });
+
+  testWidgets('zakat screen', (tester) async {
+    await _render(
+      tester,
+      screen: const Scaffold(body: ZakatScreen()),
+      brightness: Brightness.light,
+      name: 'zakat_screen',
+    );
+  });
+
+  testWidgets('sunan screen', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: SunanScreen()),
+      brightness: Brightness.light,
+      name: 'sunan_screen',
+    );
+  });
+
+  testWidgets('sujud screen', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: SujudSahwScreen()),
+      brightness: Brightness.light,
+      name: 'sujud_screen',
+    );
+  });
+
+  testWidgets('ghareeb sheet', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SizedBox(
+          height: 1200,
+          child: GhareebSheet(surah: 2, ayah: 255, surahName: 'البقرة'),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'ghareeb_sheet',
+    );
+  });
+
   testWidgets('prayer light', (tester) async {
     await _render(
       tester,
@@ -700,7 +837,7 @@ void main() {
       tester,
       PrayerShareCard(
         prayerName: 'المغرب',
-        prayerTime: '5:04 م',
+        prayerTime: formatClock(DateTime(2026, 12, 28, 17, 4)),
         // التاريخ الهجري بيتحسب من نفس الكود اللي التطبيق بيستخدمه،
         // مش نص مكتوب بالإيد: الصورة بتشهد على التحويل الحقيقي.
         hijriDate: hijriLabel(DateTime(2026, 12, 28)),
@@ -715,7 +852,7 @@ void main() {
       tester,
       PrayerShareCard(
         prayerName: 'العصر',
-        prayerTime: '3:27 م',
+        prayerTime: formatClock(DateTime(2026, 11, 20, 15, 27)),
         // أطول حالة: أطول اسم شهر هجري + أطول اسم مدينة.
         hijriDate: hijriLabel(DateTime(2026, 11, 20)),
         cityName: 'مدينة العاشر من رمضان، محافظة الشرقية',
@@ -1346,6 +1483,77 @@ void main() {
   //
   // الاختبارات دي كانت بتعلّق خطوة الرسم (مش بتفشل، بتقف). اتشالت من هنا
   // لحد ما تتكتب من جديد على نمط مثبت، والصور بتتراجع بالعين من التشغيل.
+
+  group('حارس الأرقام العربية', () {
+    testWidgets('الرئيسية', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الرئيسية',
+        screen: HomeScreen(
+          now: _fixedNow,
+          repository: AdhkarRepository(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('المواقيت', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'المواقيت',
+        screen: PrayerTimesScreen(now: _fixedNow),
+      );
+    });
+
+    testWidgets('فهرس القرآن', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'فهرس القرآن',
+        screen: const QuranScreen(),
+      );
+    });
+
+    testWidgets('الختمة', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الختمة',
+        screen: KhatmaScreen(now: _fixedNow),
+      );
+    });
+
+    testWidgets('التقويم', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'التقويم',
+        screen: CalendarScreen(now: _fixedNow),
+      );
+    });
+
+    testWidgets('الزكاة', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الزكاة',
+        screen: const ZakatScreen(),
+      );
+    });
+
+    testWidgets('السنن المهجورة', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'السنن المهجورة',
+        screen: SunanScreen(),
+      );
+    });
+
+    testWidgets('سجود السهو', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'سجود السهو',
+        screen: SujudSahwScreen(),
+      );
+    });
+  });
 }
 
 
@@ -1407,6 +1615,7 @@ Future<void> _renderFixed(
     find.byType(widget.runtimeType),
     matchesGoldenFile(name),
   );
+
 
 
 }

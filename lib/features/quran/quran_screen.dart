@@ -1276,7 +1276,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                '${meta.index}',
+                                arabicNumber(meta.index),
                                 style: textTheme.labelMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: theme.colorScheme.secondary,
@@ -1301,7 +1301,8 @@ class _QuranScreenState extends State<QuranScreen> {
                                       const SizedBox(width: 5),
                                       Text(
                                         '${meta.isMeccan ? S.meccan : S.medinan}'
-                                        ' · ${meta.ayas} ${S.ayahWord}',
+                                        ' · ${arabicNumber(meta.ayas)} '
+                                        '${S.ayahWord}',
                                         style: textTheme.labelSmall?.copyWith(
                                           color: theme
                                               .colorScheme.onSurfaceVariant,
