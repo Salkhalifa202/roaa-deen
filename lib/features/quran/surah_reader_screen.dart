@@ -48,6 +48,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.pageFontFamily,
     this.layout,
     this.showFrame = true,
+    this.showSideRail = true,
   });
 
   final QuranRepository repository;
@@ -72,6 +73,9 @@ class SurahReaderScreen extends StatefulWidget {
   /// الإطار الزخرفي حوالين الصفحة. لما يتقفل، النص بياخد العرض كله للحواف
   /// والشريط السفلي بيفضل زي ما هو.
   final bool showFrame;
+
+  /// الشريط الجانبي العايم جوه الإطار. ورا فلاج عشان لو طلع مزحوم يتقفل.
+  final bool showSideRail;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -118,6 +122,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   String _pageSizeKey = '';
   // ملء الشاشة: لمسة تخفي الشريطين، ولمسة ترجّعهم.
   bool _immersive = false;
+  // الشريط الجانبي: الوضع المختار، وعرضه المحجوز من نص الصفحة.
+  int _railMode = 0;
+  static const double _railWidth = 38;
   PageController? _pageController;
   int _pageControllerIndex = -1;
   int? _followedPage;
@@ -1490,6 +1497,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
                     showFrame: widget.showFrame,
+                    reservedRight:
+                        widget.showSideRail && !_immersive ? _railWidth : 0,
                     header: (index == 0 && _layout?.pages[pageNumber] == null)
                         ? SurahCartouche(
                             name: surah.meta.name,
@@ -1504,6 +1513,19 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             ),
           ),
         ),
+        if (widget.showSideRail && !_immersive)
+          Positioned(
+            top: 52,
+            bottom: 92,
+            right: 2,
+            child: Center(
+              child: MushafSideRail(
+                selected: _railMode,
+                onSelect: (int i) => setState(() => _railMode = i),
+                paper: paper,
+              ),
+            ),
+          ),
         if (_shareAyah != null)
           ShareCardLayer(
             boundaryKey: _cardKey,

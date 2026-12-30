@@ -326,6 +326,14 @@ class S {
   static const quranCreditsTitle = 'مصادر التلاوات وحقوقها';
   static const quranCreditsButton = 'المصادر والحقوق';
 
+  // الشريط الجانبي في صفحة المصحف
+  static const railMushaf = 'المصحف';
+  static const railText = 'النص';
+  static const railTafsir = 'التفسير';
+  static const railSearch = 'بحث';
+  static const railAutoScroll = 'تمرير تلقائي';
+  static const railSplit = 'مقسم';
+
   // التفسير
   static const tafsirTitle = 'تفسير الآية';
   static const tafsirEmpty = 'لا يوجد نص لهذه الآية في هذا التفسير.';
