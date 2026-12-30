@@ -17,6 +17,8 @@ import 'quran_navigation.dart';
 import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
+import '../../theme/royal_ornament.dart';
+import 'surah_index.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/storage.dart';
 
@@ -592,7 +594,16 @@ class _QuranScreenState extends State<QuranScreen> {
         player.isCurrent(_recitation.code, meta.index) &&
         player.playing;
 
-    return Row(
+    // أزرار الصف مضغوطة: مساحة الاسم في خط الثلث أهم من مساحة الأيقونات.
+    return IconButtonTheme(
+      data: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(34, 34),
+        ),
+      ),
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (downloading)
@@ -652,6 +663,7 @@ class _QuranScreenState extends State<QuranScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 
@@ -791,8 +803,9 @@ class _QuranScreenState extends State<QuranScreen> {
     final lastSurah = _repository.lastSurah;
     final lastAyah = _repository.lastAyah;
 
-    return SafeArea(
-      child: Column(
+    return RoyalPaper(
+      child: SafeArea(
+        child: Column(
         children: <Widget>[
           Expanded(
             child: ListView.builder(
@@ -805,13 +818,12 @@ class _QuranScreenState extends State<QuranScreen> {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Text(
-                            S.quranTitle,
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                          const Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: RoyalCartouche(title: S.surahIndexTitle),
                             ),
                           ),
-                          const Spacer(),
                           IconButton(
                             tooltip: S.drivingTitle,
                             onPressed: _player == null
@@ -898,51 +910,21 @@ class _QuranScreenState extends State<QuranScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: <Widget>[
-                          ChoiceChip(
-                            label: const Text(S.surahsTab),
-                            selected: !_showJuz && !_showRubs && !_showHizbs,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() {
-                              _showJuz = false;
-                              _showRubs = false;
-                              _showHizbs = false;
-                            }),
-                          ),
-                          ChoiceChip(
-                            label: const Text(S.juzsTab),
-                            selected: _showJuz,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() {
-                              _showJuz = true;
-                              _showRubs = false;
-                              _showHizbs = false;
-                            }),
-                          ),
-                          ChoiceChip(
-                            label: const Text(S.hizbsTab),
-                            selected: _showHizbs,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() {
-                              _showHizbs = true;
-                              _showJuz = false;
-                              _showRubs = false;
-                            }),
-                          ),
-                          ChoiceChip(
-                            label: const Text(S.rubsTab),
-                            selected: _showRubs,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() {
-                              _showRubs = true;
-                              _showJuz = false;
-                              _showHizbs = false;
-                            }),
-                          ),
+                      RoyalSegmented(
+                        labels: <String>[
+                          S.surahsTab,
+                          S.juzsTab,
+                          S.hizbsTab,
+                          S.rubsTab,
                         ],
+                        selected: _showHizbs
+                            ? 2
+                            : (_showRubs ? 3 : (_showJuz ? 1 : 0)),
+                        onSelected: (int picked) => setState(() {
+                          _showJuz = picked == 1;
+                          _showHizbs = picked == 2;
+                          _showRubs = picked == 3;
+                        }),
                       ),
                       const SizedBox(height: 10),
                       Card(
@@ -1093,280 +1075,48 @@ class _QuranScreenState extends State<QuranScreen> {
                 if (_showHizbs) {
                   final QuranNavPoint hizb = hizbs[position - 1];
                   final SurahMeta? start = _repository.surah(hizb.surah)?.meta;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => _open(hizb.surah, ayah: hizb.ayah),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              Container(
-                                width: 34,
-                                height: 34,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.secondary
-                                      .withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${hizb.index}',
-                                  style: textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.secondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  '${S.hizbWord} ${hizb.index} · '
-                                  '${start?.name ?? ''} ${hizb.ayah}',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              RowChevron(
-                                size: 18,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  return NavIndexTile(
+                    number: arabicNumber(hizb.index),
+                    title: '${S.hizbWord} ${arabicNumber(hizb.index)}',
+                    detail: '${S.indexStartsAt} ${start?.name ?? ''}'
+                        ' · ${S.ayahWord} ${arabicNumber(hizb.ayah)}',
+                    onTap: () => _open(hizb.surah, ayah: hizb.ayah),
                   );
                 }
                 if (_showRubs) {
                   final QuranNavPoint rub = rubs[position - 1];
                   final SurahMeta? start = _repository.surah(rub.surah)?.meta;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => _open(rub.surah, ayah: rub.ayah),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              Container(
-                                width: 34,
-                                height: 34,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.secondary
-                                      .withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${rub.index}',
-                                  style: textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.secondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  '${S.rubWord} ${rub.index} · '
-                                  '${start?.name ?? ''} ${rub.ayah}',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              RowChevron(
-                                size: 18,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  return NavIndexTile(
+                    number: arabicNumber(rub.index),
+                    title: '${S.rubWord} ${arabicNumber(rub.index)}',
+                    detail: '${S.indexStartsAt} ${start?.name ?? ''}'
+                        ' · ${S.ayahWord} ${arabicNumber(rub.ayah)}',
+                    onTap: () => _open(rub.surah, ayah: rub.ayah),
                   );
                 }
                 if (_showJuz) {
-                  final juz = _juzs[position - 1];
-                  final start = _repository.surah(juz.surah)?.meta;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => _open(juz.surah, ayah: juz.ayah),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              Container(
-                                width: 34,
-                                height: 34,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.secondary
-                                      .withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${juz.index}',
-                                  style: textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.secondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  '${S.juzWord} ${juz.index} · '
-                                  '${start?.name ?? ''} ${juz.ayah}',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              RowChevron(
-                                size: 18,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  final JuzStart juz = _juzs[position - 1];
+                  final SurahMeta? start = _repository.surah(juz.surah)?.meta;
+                  return NavIndexTile(
+                    number: arabicNumber(juz.index),
+                    title: '${S.juzWord} ${arabicNumber(juz.index)}',
+                    detail: '${S.indexStartsAt} ${start?.name ?? ''}'
+                        ' · ${S.ayahWord} ${arabicNumber(juz.ayah)}',
+                    onTap: () => _open(juz.surah, ayah: juz.ayah),
                   );
                 }
-                final meta = surahs[position - 1];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Card(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => _open(meta.index),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Container(
-                              width: 34,
-                              height: 34,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.secondary
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                arabicNumber(meta.index),
-                                style: textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.secondary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    meta.name,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontFamily: AppTheme.textFont,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  Row(
-                                    children: <Widget>[
-                                      _RevelationMark(isMeccan: meta.isMeccan),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        '${meta.isMeccan ? S.meccan : S.medinan}'
-                                        ' · ${arabicNumber(meta.ayas)} '
-                                        '${S.ayahWord}',
-                                        style: textTheme.labelSmall?.copyWith(
-                                          color: theme
-                                              .colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            _surahActions(meta),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                final SurahMeta meta = surahs[position - 1];
+                return SurahIndexTile(
+                  meta: meta,
+                  offline: _offline.contains(meta.index),
+                  onTap: () => _open(meta.index),
+                  trailing: _surahActions(meta),
                 );
               },
             ),
           ),
           _playerBar(),
         ],
-      ),
-    );
-  }
-}
-
-/// علامة مكان النزول: الكعبة للسور المكية، والقبة الخضراء للمدنية.
-class _RevelationMark extends StatelessWidget {
-  const _RevelationMark({required this.isMeccan});
-
-  final bool isMeccan;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isMeccan) {
-      return Container(
-        width: 12,
-        height: 12,
-        decoration: BoxDecoration(
-          color: const Color(0xFF141414),
-          borderRadius: BorderRadius.circular(2.5),
-          border: Border.all(
-            color: const Color(0xFFC9A227).withValues(alpha: 0.9),
-            width: 0.8,
-          ),
-        ),
-        child: Align(
-          alignment: const Alignment(0, -0.3),
-          child: Container(
-            height: 1.6,
-            color: const Color(0xFFC9A227).withValues(alpha: 0.95),
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: 12,
-      height: 12,
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E6B3A),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(6),
-          bottom: Radius.circular(1),
         ),
       ),
     );

@@ -29,6 +29,7 @@ import '../tools/sunan_screen.dart';
 import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 import '../../core/arabic_digits.dart';
+import '../../theme/royal_ornament.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -60,8 +61,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final hour = _now.hour;
     final greeting = hour >= 5 && hour < 18 ? S.greetingMorning : S.greetingEvening;
 
-    return SafeArea(
-      child: ListView(
+    return RoyalPaper(
+      child: SafeArea(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: <Widget>[
           Row(
@@ -93,7 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          const RoyalRule(height: 10),
+          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
@@ -139,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 22),
           // 2) المسبحة
-          _SectionHeader(
+          RoyalSectionHeader(
             title: S.sectionTasbih,
             action: S.openFull,
             onAction: () => Navigator.of(context).push(
@@ -151,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 22),
           // 3) الأذكار اليومية
-          _SectionHeader(
+          RoyalSectionHeader(
             title: S.sectionAdhkar,
             action: 'الكل',
             onAction: () => Navigator.of(context).push(
@@ -185,38 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const _MosqueCard(),
           const _StoriesCard(),
         ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    this.action,
-    this.onAction,
-  });
-
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      children: <Widget>[
-        Text(
-          title,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        const Spacer(),
-        if (action != null)
-          TextButton(
-            onPressed: onAction,
-            child: Text(action!),
-          ),
-      ],
+      ),
     );
   }
 }
@@ -491,29 +465,11 @@ class _RuqyaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.ruqyaOpen),
-        subtitle: Text(
-          S.ruqyaSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.shield_moon_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.ruqyaTitle)),
-              body: const RuqyaScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.ruqyaOpen,
+      subtitle: S.ruqyaSubtitle,
+      icon: Icons.shield_moon_rounded,
+      onTap: () => openSection(context, const RuqyaScreen()),
     );
   }
 }
@@ -523,29 +479,11 @@ class _AsmaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.asmaOpen),
-        subtitle: Text(
-          S.asmaSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.auto_awesome_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.asmaTitle)),
-              body: const AsmaScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.asmaOpen,
+      subtitle: S.asmaSubtitle,
+      icon: Icons.auto_awesome_rounded,
+      onTap: () => openSection(context, const AsmaScreen()),
     );
   }
 }
@@ -555,80 +493,21 @@ class _StoriesCard extends StatelessWidget {
   const _StoriesCard();
 
   Future<void> _open() async {
-    final uri = Uri.parse(Brand.youtubeUrl);
+    final Uri uri = Uri.parse(Brand.youtubeUrl);
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: _open,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: theme.colorScheme.secondary.withValues(alpha: 0.45),
-            ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: <Color>[
-                theme.colorScheme.secondary.withValues(alpha: 0.16),
-                theme.colorScheme.surface,
-              ],
-            ),
-          ),
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: theme.colorScheme.secondary,
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: theme.colorScheme.onSecondary,
-                  size: 30,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      Brand.storiesTitle,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Brand.storiesSubtitle,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.open_in_new_rounded,
-                size: 18,
-                color: theme.colorScheme.secondary,
-              ),
-            ],
-          ),
-        ),
+    return RoyalLinkCard(
+      title: Brand.storiesTitle,
+      subtitle: Brand.storiesSubtitle,
+      icon: Icons.play_circle_fill_rounded,
+      onTap: _open,
+      trailing: Icon(
+        Icons.open_in_new_rounded,
+        size: 18,
+        color: Theme.of(context).colorScheme.secondary,
       ),
     );
   }
@@ -640,29 +519,11 @@ class _OccasionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.occasionsOpen),
-        subtitle: Text(
-          S.occasionsSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.celebration_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.occasionsTitle)),
-              body: const OccasionsScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.occasionsOpen,
+      subtitle: S.occasionsSubtitle,
+      icon: Icons.celebration_rounded,
+      onTap: () => openSection(context, const OccasionsScreen()),
     );
   }
 }
@@ -673,29 +534,11 @@ class _DuasCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.duasOpen),
-        subtitle: Text(
-          S.duasSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.volunteer_activism_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.duasTitle)),
-              body: const DuasScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.duasOpen,
+      subtitle: S.duasSubtitle,
+      icon: Icons.volunteer_activism_rounded,
+      onTap: () => openSection(context, const DuasScreen()),
     );
   }
 }
@@ -706,29 +549,11 @@ class _NawawiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.nawawiOpen),
-        subtitle: Text(
-          S.nawawiSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.menu_book_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.nawawiTitle)),
-              body: const NawawiScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.nawawiOpen,
+      subtitle: S.nawawiSubtitle,
+      icon: Icons.menu_book_rounded,
+      onTap: () => openSection(context, const NawawiScreen()),
     );
   }
 }
@@ -739,29 +564,11 @@ class _KhatmaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.khatmaOpen),
-        subtitle: Text(
-          S.khatmaSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.auto_stories_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.khatmaTitle)),
-              body: const KhatmaScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.khatmaOpen,
+      subtitle: S.khatmaSubtitle,
+      icon: Icons.auto_stories_rounded,
+      onTap: () => openSection(context, const KhatmaScreen()),
     );
   }
 }
@@ -772,29 +579,11 @@ class _CalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.calendarOpen),
-        subtitle: Text(
-          S.calendarSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.calendar_month_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.calendarTitle)),
-              body: const CalendarScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.calendarOpen,
+      subtitle: S.calendarSubtitle,
+      icon: Icons.calendar_month_rounded,
+      onTap: () => openSection(context, const CalendarScreen()),
     );
   }
 }
@@ -805,29 +594,11 @@ class _SunanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.sunanOpen),
-        subtitle: Text(
-          S.sunanSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.auto_awesome_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.sunanTitle)),
-              body: const SunanScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.sunanOpen,
+      subtitle: S.sunanSubtitle,
+      icon: Icons.auto_awesome_rounded,
+      onTap: () => openSection(context, const SunanScreen()),
     );
   }
 }
@@ -839,29 +610,11 @@ class _BadgesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.badgesTitle),
-        subtitle: Text(
-          S.badgesSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.workspace_premium_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.badgesTitle)),
-              body: const BadgesScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.badgesTitle,
+      subtitle: S.badgesSubtitle,
+      icon: Icons.workspace_premium_rounded,
+      onTap: () => openSection(context, const BadgesScreen()),
     );
   }
 }
@@ -872,29 +625,11 @@ class _SujudCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.sujudOpen),
-        subtitle: Text(
-          S.sujudSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.self_improvement_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.sujudTitle)),
-              body: const SujudSahwScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.sujudOpen,
+      subtitle: S.sujudSubtitle,
+      icon: Icons.self_improvement_rounded,
+      onTap: () => openSection(context, const SujudSahwScreen()),
     );
   }
 }
@@ -905,29 +640,11 @@ class _ZakatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.zakatOpen),
-        subtitle: Text(
-          S.zakatSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.calculate_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => Scaffold(
-              appBar: AppBar(title: const Text(S.zakatTitle)),
-              body: const ZakatScreen(),
-            ),
-          ),
-        ),
-      ),
+    return RoyalLinkCard(
+      title: S.zakatOpen,
+      subtitle: S.zakatSubtitle,
+      icon: Icons.calculate_rounded,
+      onTap: () => openSection(context, const ZakatScreen()),
     );
   }
 }
@@ -946,22 +663,23 @@ class _MosqueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: ListTile(
-        title: const Text(S.mosqueOpen),
-        subtitle: Text(
-          S.mosqueSubtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: Icon(
-          Icons.mosque_rounded,
-          color: theme.colorScheme.secondary,
-        ),
-        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
-        onTap: _openMaps,
-      ),
+    return RoyalLinkCard(
+      title: S.mosqueOpen,
+      subtitle: S.mosqueSubtitle,
+      icon: Icons.mosque_rounded,
+      onTap: _openMaps,
     );
   }
+}
+
+/// يفتح قسماً داخل الهيكل الملكي الموحّد: ورق، أركان، خرطوشة، وفاصل.
+///
+/// الخرطوشة تحمل اسم التطبيق لا اسم القسم: كل شاشة قسم بتكتب عنوانها
+/// الكبير بنفسها، فاسم القسم في الخرطوشة كان بيتكرّر مرتين ورا بعض.
+void openSection(BuildContext context, Widget screen) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => RoyalSectionScaffold(title: S.appTitle, child: screen),
+    ),
+  );
 }

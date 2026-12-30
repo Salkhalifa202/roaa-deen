@@ -57,6 +57,9 @@ class S {
   static const qiblaKm = 'كم';
   static const qiblaReading = 'جارٍ قراءة المستشعرات…';
   static const quranTitle = 'القرآن الكريم';
+  static const surahIndexTitle = 'فهرس السور';
+  static const pageWord = 'صفحة';
+  static const indexStartsAt = 'يبدأ من سورة';
   static const quranSourceLine = 'النص: مشروع تنزيل —';
   static const quranNotice =
       'النص العثماني من مشروع تنزيل (tanzil.net) منقول كما هو دون أي تعديل. '
