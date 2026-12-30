@@ -1875,6 +1875,114 @@ void main() {
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
   // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
+  // ورقة الإثبات: كل لون حبر في صفحة ٣٥٠ (مرتّب بالعدد، الأغزر الأول) جنبه
+  // كلمة حقيقية من الصفحة نفسها ×٤، وجنبه اسم القاعدة من مفتاح سيد لو فيه
+  // مقابل، أو «بلا اسم» لو مفيش. وفي الآخر القواعد اللي مالهاش حبر في الصفحة.
+  testWidgets('proof_sheet', (tester) async {
+    // (الاسم، hex الحبر، العدد، ملف الكلمة، اسم القاعدة من مفتاح سيد)
+    const List<(String, String, int, String, String?)> inks =
+        <(String, String, int, String, String?)>[
+      ('رمادي', '#A5A5A5', 16781, 'grey', 'همزة وصل · لام شمسية · حرف لا يُنطق'),
+      ('أزرق', '#3F48E6', 8523, 'blue', null),
+      ('وردي', '#FF0080', 5744, 'pink', null),
+      ('تركوازي', '#2CA4AB', 4703, 'teal', 'إدغام شفوي · إدغام بغير غنة'),
+      ('أخضر', '#09B000', 4333, 'green', 'إدغام ببغنة'),
+      ('ذهبي', '#CE9E00', 2681, 'gold', 'غنة'),
+      ('برتقالي', '#FF7B00', 2493, 'orange', null),
+      ('أزرق فاتح', '#2FADFF', 1016, 'lightblue', null),
+      ('أحمر', '#F40000', 952, 'red', null),
+    ];
+    Color hex(String h) => Color(int.parse('FF${h.substring(1)}', radix: 16));
+
+    Widget row(String label, String h, int n, String file, String? rule) {
+      final ImageProvider img =
+          MemoryImage(File('test/fixtures/proof/$file.png').readAsBytesSync());
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: hex(h),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: const Color(0xFF999999)),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 128,
+              child: Text(
+                '$label\n$h · $n',
+                style: const TextStyle(fontFamily: 'Cairo', fontSize: 10),
+              ),
+            ),
+            Container(
+              width: 210,
+              height: 96,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFDDDDDD)),
+              ),
+              child: Image(image: img, fit: BoxFit.contain),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 150,
+              child: Text(
+                rule ?? 'بلا اسم في مفتاح سيد',
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: rule == null ? const Color(0xFFB00020) : const Color(0xFF1B5E20),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    await _render(
+      tester,
+      screen: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          color: const Color(0xFFFBF7EC),
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text('ألوان حبر صفحة ٣٥٠ مقابل مفتاح سيد — الأغزر الأول',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              for (final (String, String, int, String, String?) i in inks)
+                row(i.$1, i.$2, i.$3, i.$4, i.$5),
+              const Divider(height: 12),
+              const Text('قواعد في مفتاح سيد مالهاش حبر في الصفحة',
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                child: Row(
+                  children: <Widget>[
+                    Container(width: 26, height: 26, color: const Color(0xFF8C6E63)),
+                    const SizedBox(width: 8),
+                    const Text('إدغام متجانسين (#8C6E63) — مفيش بني في حبر الصفحة؛ أقرب مرشح رمادي #A5A5A5 أو تركوازي #2CA4AB',
+                        style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: Color(0xFFB00020))),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'proof_sheet',
+    );
+  });
+
   // مفتاح التجويد: ألواننا القديمة فوق، وألوان المصحف المطبوعة تحت، نفس
   // القواعد في نفس الصفوف — عشان الفرق يبان بالعين مش بالكلام.
   testWidgets('legend_compare', (tester) async {
