@@ -303,7 +303,7 @@ class MushafReadyPage extends StatelessWidget {
               top: (band.box.top - kPageCropTop) * k,
               width: band.box.width * k,
               height: band.box.height * k,
-              child: _band(band),
+              child: _band(band, k),
             ),
           if (shapes.isNotEmpty)
             Positioned.fill(
@@ -321,8 +321,10 @@ class MushafReadyPage extends StatelessWidget {
 
   /// شريط سورة واحد: خلفية بلون الورق بتغطّي الشريط المطبوع القديم، وبعده
   /// الشريط الجديد، وبعده الاسم جوه كارتوشه.
-  Widget _band(MushafBand band) {
-    final double s = band.box.width / MushafBands.slot.width;
+  Widget _band(MushafBand band, double k) {
+    // الشريط نفسه بيتكبّر مع الصفحة، فالاسم لازم يتكبّر بنفس النسبة —
+    // من غير كده بيتحسب بوحدات الورقة ويطلع بره الشريط.
+    final double s = band.box.width * k / MushafBands.slot.width;
     final Rect? name = bandsIndex?.nameBox(band.surah);
     return Stack(
       clipBehavior: Clip.none,
