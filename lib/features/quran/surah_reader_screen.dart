@@ -44,6 +44,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.player,
     this.recitation,
     this.reciterName,
+    this.pageFontFamily,
   });
 
   final QuranRepository repository;
@@ -58,6 +59,9 @@ class SurahReaderScreen extends StatefulWidget {
   final QuranPlayer? player;
   final QuranRecitation? recitation;
   final String? reciterName;
+
+  /// خط صفحات المصحف: بيتحدد من الاختبار أو من الإعدادات، وافتراضيًا خط التطبيق.
+  final String? pageFontFamily;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -1088,7 +1092,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   Widget _lineWidget(MushafLine line, ThemeData theme, Color? ink) {
     final Color gold = theme.colorScheme.secondary;
     final TextStyle wordStyle = TextStyle(
-      fontFamily: AppTheme.textFont,
+      fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
       fontSize: _fontSize,
       height: 1.9,
       color: ink ?? theme.colorScheme.onSurface,

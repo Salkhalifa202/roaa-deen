@@ -33,6 +33,31 @@ class MushafLine {
   /// سطر الترويسة أو البسملة: بيتوسّط بدل ما يتمدّد.
   final bool centered;
 
+  /// صيغة مختصرة: السطر إما قايمة كلمات، أو كائن `{"c":1,"w":[...]}`
+  /// للسطر المتوسّط (بسملة/ترويسة)، والكلمة إما نص أو `[نص, رقم الآية]`.
+  static MushafLine? fromCompact(Object? raw) {
+    bool centered = false;
+    Object? wordsRaw = raw;
+    if (raw is Map) {
+      centered = (raw['c'] as num?)?.toInt() == 1;
+      wordsRaw = raw['w'];
+    }
+    if (wordsRaw is! List) return null;
+    final List<MushafWord> words = <MushafWord>[];
+    for (final Object? item in wordsRaw) {
+      if (item is String) {
+        final String t = item.trim();
+        if (t.isNotEmpty) words.add(MushafWord(text: t));
+      } else if (item is List && item.isNotEmpty) {
+        final String t = (item.first as String? ?? '').trim();
+        if (t.isEmpty) continue;
+        final int? ayah = item.length > 1 ? (item[1] as num?)?.toInt() : null;
+        words.add(MushafWord(text: t, ayah: ayah));
+      }
+    }
+    return MushafLine(words: words, centered: centered);
+  }
+
   static MushafLine? fromJson(Object? raw) {
     if (raw is! Map) return null;
     final Object? words = raw['words'] ?? raw['w'];
@@ -101,14 +126,16 @@ class MushafLayout {
     final Map<int, MushafPage> out = <int, MushafPage>{};
     for (final Object? rawPage in pages) {
       if (rawPage is! Map) continue;
-      final int number = (rawPage['page'] as num?)?.toInt() ?? 0;
+      final int number =
+          (rawPage['p'] as num?)?.toInt() ?? (rawPage['page'] as num?)?.toInt() ?? 0;
       if (number < 1 || number > 604) continue;
-      final Object? rawLines = rawPage['lines'];
+      final Object? rawLines = rawPage['l'] ?? rawPage['lines'];
       if (rawLines is! List) continue;
-      final List<MushafLine> lines = <MushafLine>[
-        for (final Object? l in rawLines)
-          if (MushafLine.fromJson(l) != null) MushafLine.fromJson(l)!,
-      ];
+      final List<MushafLine> lines = <MushafLine>[];
+      for (final Object? rawLine in rawLines) {
+        final MushafLine? line = MushafLine.fromCompact(rawLine);
+        if (line != null) lines.add(line);
+      }
       if (lines.isEmpty) continue;
       out[number] = MushafPage(number: number, lines: lines);
     }

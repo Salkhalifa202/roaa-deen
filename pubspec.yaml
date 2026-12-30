@@ -95,6 +95,12 @@ flutter:
         - asset: assets/fonts/Amiri-Regular.ttf
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
+    - family: DigitalKhatt1
+      fonts:
+        - asset: assets/fonts/DigitalKhattV1.otf
+    - family: DigitalKhatt2
+      fonts:
+        - asset: assets/fonts/DigitalKhattV2.otf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

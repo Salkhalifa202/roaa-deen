@@ -104,12 +104,25 @@ def build_from_ids(rows, words):
                 page_first_verse[int(page)] = (surah, ayah)
         if line_words:
             entry["lines"].append({"centered": int(centered or 0) == 1, "words": line_words})
+    compact = []
+    for key in sorted(pages):
+        page = pages[key]
+        lines = []
+        for line in page["lines"]:
+            words = []
+            for word in line["words"]:
+                if "a" in word:
+                    words.append([word["t"], word["a"]])
+                else:
+                    words.append(word["t"])
+            lines.append({"c": 1, "w": words} if line.get("centered") else words)
+        compact.append({"p": key, "l": lines})
     payload = {
         "source": "QUL mushaf layout (CC BY 4.0) + Digital Khatt V2 word-by-word script (CC BY 4.0)",
         "licence": "CC BY 4.0 (qul.tarteel.ai)",
         "lines_per_page": 15,
         "page_count": len(pages),
-        "pages": [pages[key] for key in sorted(pages)],
+        "pages": compact,
     }
     return payload, page_first_verse, missing
 
@@ -220,7 +233,7 @@ def main():
         print(f"verses: {len(verses)}")
         print(f"words: {len(words)}")
     print(f"pages: {len(payload['pages'])}")
-    print(f"lines: {sum(len(page['lines']) for page in payload['pages'])}")
+    print(f"lines: {sum(len(page['l']) for page in payload['pages'])}")
     print(f"word ids out of range: {out_of_range}")
 
     failures = 0

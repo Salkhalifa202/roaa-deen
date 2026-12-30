@@ -1487,6 +1487,44 @@ void main() {
   // لحد ما تتكتب من جديد على نمط مثبت، والصور بتتراجع بالعين من التشغيل.
 
 
+  testWidgets('mushaf page - DigitalKhatt V1', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SurahReaderScreen(
+          repository: repository,
+          surahIndex: 2,
+          pageFontFamily: 'DigitalKhatt1',
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_page_dk1',
+    );
+  });
+
+  testWidgets('mushaf page - DigitalKhatt V2', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SurahReaderScreen(
+          repository: repository,
+          surahIndex: 2,
+          pageFontFamily: 'DigitalKhatt2',
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_page_dk2',
+    );
+  });
+
   testWidgets('badges screen', (tester) async {
     final DateTime base = DateTime(2026, 12, 1);
     final Map<DateTime, Set<String>> days = <DateTime, Set<String>>{
