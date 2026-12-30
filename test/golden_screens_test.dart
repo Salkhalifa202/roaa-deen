@@ -1,15 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
-import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
-import 'package:deen/features/quran/mushaf_page_images.dart';
-import 'package:deen/features/quran/mushaf_player_bar.dart';
-import 'package:deen/features/quran/mushaf_page_frame.dart';
-import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
@@ -1757,33 +1753,39 @@ void main() {
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
-  // رندرات التصميم على الصفحات الشفافة الحقيقية: التلات أوضاع، بالبرواز
-  // وبدونه، والتظليل الذهبي على آية.
-  group('mushaf royal renders', () {
-    for (final MushafTone tone in MushafTone.values) {
-      for (final bool frame in <bool>[true, false]) {
-        final String name =
-            'royal_p350_${tone.name}_${frame ? 'framed' : 'bare'}';
+  // رندرات صفحة المصحف من خط V4: الزخرفة والمداليات والتجويد كلهم جلايف
+  // جوه خط الصفحة نفسه، فالصفحة بتطلع كاملة زي المطبوعة.
+  group('mushaf v4 renders', () {
+    for (final int page in <int>[2, 350]) {
+      for (final bool night in <bool>[false, true]) {
+        final String name = 'v4_p$page${night ? '_night' : '_day'}';
         testWidgets(name, (tester) async {
+          final List<dynamic> pages =
+              jsonDecode(File('test/fixtures/v4/pages.json').readAsStringSync())
+                  as List<dynamic>;
+          final Map<String, dynamic> data = (pages.firstWhere(
+            (dynamic p) => (p as Map)['page_number'] == page,
+          ) as Map)
+              .cast<String, dynamic>();
+          final List<dynamic> names =
+              jsonDecode(File('test/fixtures/v4/surah_names.json')
+                      .readAsStringSync()) as List<dynamic>;
+          await _loadFont('QPC$page', 'test/fixtures/v4/p$page.ttf');
+          await _loadFont('SurahHeader', 'test/fixtures/v4/neoheader.ttf');
+          await _loadFont('Bismillah', 'test/fixtures/v4/bismillah.ttf');
           await _render(
             tester,
-            screen: _MushafRealPage(page: 350, tone: tone, frame: frame),
-            brightness: MushafToneMatrix.brightnessFor(tone),
+            screen: _MushafV4Page(
+              page: page,
+              data: data,
+              names: names.cast<String>(),
+              night: night,
+            ),
+            brightness: night ? Brightness.dark : Brightness.light,
             name: name,
           );
         });
       }
-    }
-    for (final MushafTone tone in MushafTone.values) {
-      final String name = 'royal_p001_${tone.name}_framed';
-      testWidgets(name, (tester) async {
-        await _render(
-          tester,
-          screen: _MushafRealPage(page: 1, tone: tone, frame: true),
-          brightness: MushafToneMatrix.brightnessFor(tone),
-          name: name,
-        );
-      });
     }
   });
 
@@ -2064,107 +2066,116 @@ Future<DuasContent> _duasData() =>
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
 
-/// صفحة حقيقية من مصحف المدينة الشفاف: ورق بلون الوضع، الحبر بفلتر،
-/// البرواز في هامش الصفحة، تظليل ذهبي على آية ١، وتذييل بجزء وحزب ورقم.
-class _MushafRealPage extends StatelessWidget {
-  const _MushafRealPage({
+
+Future<void> _loadFont(String family, String path) async {
+  final FontLoader loader = FontLoader(family);
+  final Uint8List bytes = File(path).readAsBytesSync();
+  loader.addFont(Future<ByteData>.value(
+    ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes),
+  ));
+  await loader.load();
+}
+
+/// صفحة مصحف V4: ١٥ سطر من بيانات QUL، بخط الصفحة نفسه. شريط السورة جلايف
+/// من خط `SurahHeader`، والبسملة من خط `Bismillah`، والمداليات جوه خط الصفحة.
+class _MushafV4Page extends StatelessWidget {
+  const _MushafV4Page({
     required this.page,
-    required this.tone,
-    required this.frame,
+    required this.data,
+    required this.names,
+    required this.night,
   });
 
   final int page;
-  final MushafTone tone;
-  final bool frame;
+  final Map<String, dynamic> data;
+  final List<String> names;
+  final bool night;
 
-  /// حدود كتلة الحبر في صورة الصفحة (بنسب ٠..١)، مقيسة من قناة الشفافية.
-  static const Map<int, Rect> inkBoxes = <int, Rect>{
-    350: Rect.fromLTRB(0.2386, 0.204, 0.881, 0.8638),
-    1: Rect.fromLTRB(0.10, 0.363, 0.8987, 0.8583),
-  };
+  static const Color _dayInk = Color(0xFF1A1200);
+  static const Color _nightInk = Color(0xFFF5EFE2);
 
   @override
   Widget build(BuildContext context) {
-    final Color paper = MushafToneMatrix.paperFor(tone);
-    final Rect inkBox = inkBoxes[page] ?? const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9);
-    final double inkAspect = (inkBox.width * 1530) / (inkBox.height * 2188);
+    final Color ink = night ? _nightInk : _dayInk;
+    final Color paper = night ? const Color(0xFF12100E) : Colors.white;
+    final List<dynamic> lines = (data['lines'] as List<dynamic>);
+    int activeSurah = page == 2 ? 2 : 24;
     return Scaffold(
       backgroundColor: paper,
-      body: Padding(
-        // كل حاجة جوه ٤٨ بكسل من حدود الشاشة.
-        padding: const EdgeInsets.only(top: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            RoyalSurahCartouche(
-              surahNumber: page == 350 ? 24 : 1,
-              name: page == 350 ? 'النور' : 'الفاتحة',
-              ayahCount: page == 350 ? 64 : 7,
-              isMeccan: page != 350,
-              tone: tone,
-              height: 72,
-              widthFactor: 0.56,
-              showMeta: false,
-            ),
-            // الخرطوشة على حد الإطار: ٨ بكسل بالكتير.
-            const SizedBox(height: 8),
-            // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
-            // شريط المشغّل.
-            Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: AspectRatio(
-                  aspectRatio: inkAspect,
-                  child: MushafPageFrame(
-                    overlay: true,
-                    enabled: frame,
-                    tone: tone,
-                    inset: 1,
-                    thickness: 6,
-                    child: MushafInkPage(
-                      pageNumber: page,
-                      inkBox: inkBox,
-                      tone: tone,
-                      paper: paper,
-                      fill: 0.96,
-                      shapes: _royalShapes(page),
-                      playing: 1,
-                      highlight: MushafToneMatrix.highlightFor(tone),
-                    ),
-                  ),
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          final double fs = c.maxWidth * 0.055;
+          final List<Widget> rows = <Widget>[];
+          for (final dynamic raw in lines) {
+            final Map<String, dynamic> line = (raw as Map).cast<String, dynamic>();
+            final String type = (line['line_type'] ?? '') as String;
+            if (type == 'surah_name') {
+              final int n = (line['surah_number'] as num?)?.toInt() ?? activeSurah;
+              activeSurah = n;
+              rows.add(Text(
+                names[n - 1],
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'SurahHeader',
+                  fontSize: c.maxWidth * 0.24,
+                  height: 0.8,
+                  color: ink,
                 ),
+              ));
+            } else if (type == 'basmallah') {
+              rows.add(Text(
+                _basmallah(activeSurah),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Bismillah',
+                  fontSize: fs * 2.0,
+                  height: 1.2,
+                  color: ink,
+                ),
+              ));
+            } else {
+              final List<String> words =
+                  ((line['content'] ?? '') as String).split(' ');
+              final bool centered = (line['is_centered'] ?? false) as bool;
+              rows.add(Row(
+                textDirection: TextDirection.rtl,
+                mainAxisAlignment: centered
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  for (final String w in words)
+                    Text(
+                      w,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontFamily: 'QPC$page',
+                        fontSize: fs,
+                        height: 1.55,
+                        color: ink,
+                      ),
+                    ),
+                ],
+              ));
+            }
+          }
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: c.maxWidth * 0.035),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: rows,
               ),
             ),
-            MushafPlayerBar(
-              pageNumber: page,
-              surahName: page == 350 ? 'النور' : 'الفاتحة',
-              ayah: 1,
-              juzName: page == 350 ? 'الجزء ١٨' : 'الجزء ١',
-              hizb: page == 350 ? 35 : 1,
-              reciter: 'مشاري راشد العفاسي',
-              tone: tone,
-              height: 106,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
-}
 
-/// آية ١ على صفحة ٣٥٠: مستطيل لكل سطر من سطريها (مقيسين من قناة الشفافية).
-List<MushafAyahShape> _royalShapes(int page) {
-  if (page == 350) {
-    return const <MushafAyahShape>[
-      MushafAyahShape(
-        ayah: 1,
-        polygon: <Offset>[],
-        lines: <Rect>[
-          Rect.fromLTRB(0.250, 0.238, 0.866, 0.273),
-          Rect.fromLTRB(0.250, 0.286, 0.866, 0.322),
-        ],
-      ),
-    ];
+  String _basmallah(int surah) {
+    if (surah == 2) return '\uFC9A\uFC9B\uFC9E\uFCA4';
+    if (surah == 95 || surah == 97) return '\uFB57\uFCAB\uFCAE\uFCB4';
+    return '\uFCAA\uFCAB\uFCAE\uFCB4';
   }
-  return const <MushafAyahShape>[];
 }
