@@ -1816,6 +1816,51 @@ void main() {
     }
   });
 
+  // الشاشة كاملة: الصفحة بشريط السورة الجديد، وتحتها الشريط السفلي
+  // (الجزء والحزب يمين، رقم الصفحة في النص، اسم السورة شمال) من غير مفتاح
+  // تجويد — المفتاح مرفوض.
+  group('mushaf ready screen', () {
+    for (final int page in <int>[1, 2, 350]) {
+      testWidgets('screen_p$page', (tester) async {
+        final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
+          () => MushafPagesMeta.load(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          ),
+        ))!;
+        final MushafBands bands = (await tester.runAsync<MushafBands>(
+          () => MushafBands.load(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          ),
+        ))!;
+        final MushafPageMeta m = meta.of(page)!;
+        await _render(
+          tester,
+          screen: Column(
+            children: <Widget>[
+              Expanded(
+                child: MushafReadyPage(
+                  pageNumber: page,
+                  meta: m,
+                  bands: bands.of(page),
+                  bandsIndex: bands,
+                ),
+              ),
+              MushafBottomBar(
+                pageNumber: page,
+                surahName: m.label,
+                juz: m.juz,
+                hizb: m.hizb,
+                legend: const <MushafLegendItem>[],
+              ),
+            ],
+          ),
+          brightness: Brightness.light,
+          name: 'screen_p$page',
+        );
+      });
+    }
+  });
+
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
   // الصفحات. الرقم بيتقاس من الـrects نفسها، مش من الكود.
   testWidgets('mushaf grid - one pitch for every page', (tester) async {
