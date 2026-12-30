@@ -1558,19 +1558,27 @@ void main() {
     final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
       () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
     );
+    tester.view.physicalSize = _physical;
+    tester.view.devicePixelRatio = _dpr;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        home: Scaffold(
-          body: SurahReaderScreen(
+      DefaultAssetBundle(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+        child: _app(
+          home: SurahReaderScreen(
             repository: repository,
             surahIndex: 2,
             layout: layout,
           ),
+          brightness: Brightness.light,
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('الصفحة ٢'), findsOneWidget);
     expect(find.text('الصفحة ١'), findsNothing);
   });
