@@ -19,6 +19,10 @@ class TasbihTexts {
   static const String on = 'مفعّل';
   static const String off = 'متوقف';
 
+  static const String material = 'الخامة';
+  static const String materialHint =
+      'الخامة بتغيّر ألوان الحبات والخلفية مع بعض، والعدّ زي ما هو.';
+
   static const String library = 'مكتبة الأذكار';
   static const String librarySubtitle =
       'أذكار المسبحة المأثورة، بفضل كل ذكر ومرجعه';

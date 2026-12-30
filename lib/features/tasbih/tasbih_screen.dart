@@ -115,6 +115,23 @@ class _TasbihScreenState extends State<TasbihScreen> {
     }
   }
 
+  Future<void> _pickMaterial() async {
+    final TasbihMaterial? picked = await showModalBottomSheet<TasbihMaterial>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (BuildContext context) => MaterialSheet(
+        selected: TasbihState.material.value,
+        dark: Theme.of(context).brightness == Brightness.dark,
+      ),
+    );
+    if (picked == null) return;
+    await TasbihState.setMaterial(picked);
+    if (mounted) setState(() {});
+  }
+
   void _openStats() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => TasbihStatsScreen(now: _now)),
@@ -125,6 +142,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
+    final TasbihMaterial material = TasbihState.material.value;
 
     return Scaffold(
       backgroundColor: isDark ? Brand.ink : Brand.cream,
@@ -146,6 +164,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
             icon: const Icon(Icons.menu_book_rounded),
           ),
           IconButton(
+            tooltip: TasbihTexts.material,
+            onPressed: _pickMaterial,
+            icon: const Icon(Icons.brush_rounded),
+          ),
+          IconButton(
             tooltip: TasbihTexts.stats,
             onPressed: _openStats,
             icon: const Icon(Icons.insights_rounded),
@@ -161,7 +184,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ],
       ),
       body: CustomPaint(
-        painter: TasbihNightPainter(material: TasbihMaterial.royalOnyx, dark: isDark),
+        painter: TasbihNightPainter(material: material, dark: isDark),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -184,6 +207,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                           reached: _reached,
                           dark: isDark,
                           dhikr: TasbihState.dhikr,
+                          material: material,
                         );
                       },
                     ),
@@ -217,6 +241,7 @@ class _MisbahaView extends StatelessWidget {
     required this.reached,
     required this.dark,
     required this.dhikr,
+    required this.material,
   });
 
   final int count;
@@ -225,6 +250,7 @@ class _MisbahaView extends StatelessWidget {
   final bool reached;
   final bool dark;
   final TasbihDhikr dhikr;
+  final TasbihMaterial material;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +276,7 @@ class _MisbahaView extends StatelessWidget {
                 painter: MisbahaPainter(
                   lit: lit,
                   beadCount: 33,
-                  material: TasbihMaterial.royalOnyx,
+                  material: material,
                   dark: dark,
                 ),
                 child: Align(
@@ -514,6 +540,135 @@ class _TodayStrip extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// ورقة اختيار الخامة: أربع خامات، كل واحدة بمعاينة صغيرة لألوان حباتها.
+class MaterialSheet extends StatelessWidget {
+  const MaterialSheet({super.key, required this.selected, required this.dark});
+
+  final TasbihMaterial selected;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color gold = dark ? Brand.goldBright : Brand.goldDeep;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(Icons.palette_rounded, size: 17, color: gold),
+                const SizedBox(width: 8),
+                Text(
+                  TasbihTexts.material,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              TasbihTexts.materialHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (final TasbihMaterial material in TasbihMaterial.values)
+              _MaterialRow(
+                material: material,
+                selected: material == selected,
+                dark: dark,
+                onTap: () => Navigator.of(context).pop(material),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MaterialRow extends StatelessWidget {
+  const _MaterialRow({
+    required this.material,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final TasbihMaterial material;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color gold = dark ? Brand.goldBright : Brand.goldDeep;
+    final BeadColors bead = material.palette(dark: dark).lit;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-0.35, -0.4),
+                  radius: 1.1,
+                  colors: <Color>[bead.highlight, bead.mid, bead.low],
+                  stops: const <double>[0.0, 0.42, 1.0],
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: dark ? 0.5 : 0.18),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    material.label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: selected ? gold : theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    material.description,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected) Icon(Icons.check_circle_rounded, size: 20, color: gold),
+          ],
+        ),
       ),
     );
   }

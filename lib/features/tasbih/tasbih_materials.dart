@@ -14,7 +14,7 @@ extension TasbihMaterialInfo on TasbihMaterial {
 
   /// وصف قصير للخامة في ورقة الاختيار.
   String get description => switch (this) {
-        TasbihMaterial.royalOnyx => 'حبات سوداء بلمعة ذهبية على خلفية ليلية',
+        TasbihMaterial.royalOnyx => 'حبات داكنة بلمعة ذهبية على خلفية ليلية',
         TasbihMaterial.whiteMarble => 'حبات عاجية باردة بضوء فضي',
         TasbihMaterial.emerald => 'حبات زمردية خضراء بلمعة ذهبية',
         TasbihMaterial.wood => 'حبات خشبية دافئة بضوء مصباح',

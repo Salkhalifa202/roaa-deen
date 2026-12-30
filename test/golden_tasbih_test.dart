@@ -6,6 +6,7 @@ import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/tasbih/dhikr_detail_screen.dart';
 import 'package:deen/features/tasbih/dhikr_library_screen.dart';
 import 'package:deen/features/tasbih/tasbih_dhikr_library.dart';
+import 'package:deen/features/tasbih/tasbih_materials.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
 import 'package:deen/features/tasbih/tasbih_stats.dart';
 import 'package:deen/features/tasbih/tasbih_stats_screen.dart';
@@ -243,6 +244,48 @@ void main() {
       screen: TasbihStatsScreen(now: _fixedNow),
       brightness: Brightness.dark,
       name: 'tasbih3d_stats_dark',
+    );
+  });
+
+  for (final TasbihMaterial material in TasbihMaterial.values) {
+    for (final bool dark in <bool>[false, true]) {
+      testWidgets('tasbih material ${material.id} ${dark ? 'dark' : 'light'}',
+          (WidgetTester tester) async {
+        await TasbihState.setMaterial(material);
+        await _render(
+          tester,
+          screen: TasbihScreen(now: _fixedNow),
+          brightness: dark ? Brightness.dark : Brightness.light,
+          name: 'tasbih3d_material_${material.id}_${dark ? 'dark' : 'light'}',
+        );
+      });
+    }
+  }
+
+  testWidgets('tasbih material sheet', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: ColoredBox(color: Color(0x99000000))),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Material(
+                color: const Color(0xFFFFFFFF),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
+                child: const MaterialSheet(
+                  selected: TasbihMaterial.emerald,
+                  dark: false,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tasbih3d_material_sheet',
     );
   });
 

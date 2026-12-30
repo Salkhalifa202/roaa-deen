@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../features/tasbih/tasbih_dhikr_library.dart';
+import '../features/tasbih/tasbih_materials.dart';
 import '../features/tasbih/tasbih_stats.dart';
 import 'storage.dart';
 
@@ -12,6 +13,7 @@ class TasbihState {
   static const String _kDhikr = 'tasbih.dhikr';
   static const String _kSound = 'tasbih.sound';
   static const String _kHaptic = 'tasbih.haptic';
+  static const String _kMaterial = 'tasbih.material';
 
   static const List<int> targets = <int>[33, 99, 100, 1000];
 
@@ -21,6 +23,8 @@ class TasbihState {
   static final ValueNotifier<int> dhikrIndex = ValueNotifier<int>(0);
   static final ValueNotifier<bool> sound = ValueNotifier<bool>(true);
   static final ValueNotifier<bool> haptic = ValueNotifier<bool>(true);
+  static final ValueNotifier<TasbihMaterial> material =
+      ValueNotifier<TasbihMaterial>(TasbihMaterial.royalOnyx);
 
   /// الذكر المختار من مكتبة الأذكار.
   static TasbihDhikr get dhikr => tasbihLibrary[
@@ -36,6 +40,7 @@ class TasbihState {
     dhikrIndex.value = tasbihLibrary.indexOf(savedDhikr);
     sound.value = AppStorage.getBool(_kSound, true);
     haptic.value = AppStorage.getBool(_kHaptic, true);
+    material.value = tasbihMaterialById(AppStorage.getString(_kMaterial));
   }
 
   static Future<void> setCount(int value) async {
@@ -80,6 +85,12 @@ class TasbihState {
   static Future<void> setSound(bool value) async {
     sound.value = value;
     await AppStorage.setBool(_kSound, value);
+  }
+
+  /// خامة المسبحة (أسود ملكي، رخام، زمردي، خشب).
+  static Future<void> setMaterial(TasbihMaterial value) async {
+    material.value = value;
+    await AppStorage.setString(_kMaterial, value.id);
   }
 
   static Future<void> setHaptic(bool value) async {
