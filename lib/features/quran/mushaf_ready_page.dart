@@ -18,7 +18,6 @@ import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
-import '../../core/strings.dart';
 import 'mushaf_ayah_overlay.dart';
 import 'mushaf_page_images.dart';
 
@@ -35,71 +34,6 @@ const double kPageCropBottom = 50;
 
 /// ارتفاع الصفحة الظاهر بعد القص، من الورقة (٢١٦٠ − ٢٠٠ − ٢٠٠).
 const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
-
-/// بند واحد في مفتاح التجويد: الاسم زي ما المطبوعة بتكتبه، واللون من
-/// باليت الخط.
-class TajweedLegendItem {
-  const TajweedLegendItem(this.label, this.day, this.night);
-
-  final String label;
-
-  /// لون اللوحة ٠ (النهار) — نفس قيم CPAL في خط الصفحة.
-  final Color day;
-
-  /// لون اللوحة ١ (الليل).
-  final Color night;
-
-  Color of(Brightness b) => b == Brightness.dark ? night : day;
-}
-
-/// مفتاح التجويد: تسع قواعد، بنفس ترتيب ونص المطبوعة.
-const List<TajweedLegendItem> kTajweedLegend = <TajweedLegendItem>[
-  TajweedLegendItem(
-    'مد ٦ حركات لزوماً',
-    Color(0xFFB50000),
-    Color(0xFFE30000),
-  ),
-  TajweedLegendItem(
-    'مد ٢ أو ٤ أو ٦ جوازاً',
-    Color(0xFF2FADFF),
-    Color(0xFF00DEFF),
-  ),
-  TajweedLegendItem(
-    'مد واجب ٤ أو ٥ حركات',
-    Color(0xFFF40000),
-    Color(0xFFE30000),
-  ),
-  TajweedLegendItem(
-    'مد جائز ٢ أو ٤ أو ٦',
-    Color(0xFF3F48E6),
-    Color(0xFF3C84D5),
-  ),
-  TajweedLegendItem(
-    'إخفاء ومواقع الغنة',
-    Color(0xFF09B000),
-    Color(0xFF26B55D),
-  ),
-  TajweedLegendItem(
-    'إدغام وما لا يُلفظ',
-    Color(0xFFA5A5A5),
-    Color(0xFF999999),
-  ),
-  TajweedLegendItem(
-    'مدّ حركتان',
-    Color(0xFFCC9E00),
-    Color(0xFFAA8A1C),
-  ),
-  TajweedLegendItem(
-    'قلقة',
-    Color(0xFFFF7B00),
-    Color(0xFFFF8E3B),
-  ),
-  TajweedLegendItem(
-    'تفخيم',
-    Color(0xFF2CA4AB),
-    Color(0xFF009B68),
-  ),
-];
 
 /// بيانات الصفحة اللي مش جوه الصورة: الجزء والحزب والربع والسور.
 class MushafPageMeta {
@@ -194,7 +128,6 @@ class MushafReadyPage extends StatelessWidget {
     required this.pageNumber,
     required this.meta,
     this.brightness = Brightness.light,
-    this.tajweed = true,
     this.shapes = const <MushafAyahShape>[],
     this.playing,
     this.highlight,
@@ -204,10 +137,6 @@ class MushafReadyPage extends StatelessWidget {
   final int pageNumber;
   final MushafPageMeta meta;
   final Brightness brightness;
-
-  /// التجويد شغال: المفتاح ظاهر. لما يتقفل، المفتاح بيختفي والصفحة بتاخد
-  /// المساحة بتاعته.
-  final bool tajweed;
 
   final List<MushafAyahShape> shapes;
   final int? playing;
@@ -221,10 +150,6 @@ class MushafReadyPage extends StatelessWidget {
 
   Color get _paper => _night ? kPagePaperNight : kPagePaperDay;
 
-  /// لون الشريط وسطر الحالة: ذهبي مطفي، مش أسود — يبان مطبوع مش واجهة.
-  Color get _chrome =>
-      _night ? const Color(0xFF9C8B6A) : const Color(0xFF8A7550);
-
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -234,194 +159,16 @@ class MushafReadyPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints c) {
             final double w = c.maxWidth;
             final double pageH = w * kVisibleSheetHeight / kReadySheet.width;
+            // الصفحة في نص الشاشة رأسيًا بالظبط: نفس المسافة فوق ونفس
+            // المسافة تحت. الصفحات القصيرة بتتوسّط، مش بتتمدّد.
             return Column(
               children: <Widget>[
-                _strip(w),
                 const Spacer(),
-                SizedBox(
-                  width: w,
-                  height: pageH,
-                  child: _page(w),
-                ),
+                SizedBox(width: w, height: pageH, child: _page(w)),
                 const Spacer(),
-                if (tajweed) _legend(w),
-                _status(w),
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-
-  /// الصورة كاملة، مقصوص منها [kPageCropTop] فوق و[kPageCropBottom] تحت،
-  /// والباقي مكبّر لحد ما يملأ العرض.
-  Widget _page(double w) {
-    final double k = w / kReadySheet.width;
-    final double fullH = kReadySheet.height * k;
-    return ClipRect(
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: <Widget>[
-          Positioned(
-            left: 0,
-            top: -kPageCropTop * k,
-            width: w,
-            height: fullH,
-            child: Image(
-              image: imageOverride ??
-                  AssetImage(imagePathFor(pageNumber, brightness: brightness)),
-              fit: BoxFit.fill,
-              filterQuality: FilterQuality.medium,
-              gaplessPlayback: true,
-              // صفحة ناقصة تبان كلام مكتوب، مش ورقة بيضا فاضية.
-              errorBuilder: (BuildContext context, Object error, StackTrace? s) {
-                return Center(
-                  child: Text(
-                    'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 12,
-                      color: _chrome,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          if (shapes.isNotEmpty)
-            Positioned.fill(
-              child: MushafAyahOverlay(
-                shapes: shapes,
-                playing: playing,
-                color: highlight,
-                imageRect: Rect.fromLTWH(0, -kPageCropTop * k, w, fullH),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// الشريط العلوي: الجزء والحزب يمين، اسم السورة شمال.
-  Widget _strip(double w) {
-    final TextStyle style = TextStyle(
-      fontFamily: 'Amiri',
-      fontSize: 13,
-      height: 1.0,
-      color: _chrome,
-      // السمة بترث خط تحته، والشريط لازم يبقى نضيف.
-      decoration: TextDecoration.none,
-    );
-    final String juzHizb = '${S.quranJuz} ${arabicNumber(meta.juz)}'
-        ' · ${S.quranHizb} ${arabicNumber(meta.hizb)}';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-      child: Row(
-        children: <Widget>[
-          Text(juzHizb, style: style),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              meta.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// مفتاح التجويد: سطرين، نقطة لون صغيرة واسم القاعدة. من غير خلفية ولا
-  /// إطار — الورق أبيض والمساحة بيضا.
-  Widget _legend(double w) {
-    Widget row(List<TajweedLegendItem> items) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          for (final TajweedLegendItem item in items) _legendItem(item),
-        ],
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-      child: Column(
-        children: <Widget>[
-          row(kTajweedLegend.sublist(0, 5)),
-          const SizedBox(height: 6),
-          row(kTajweedLegend.sublist(5)),
-        ],
-      ),
-    );
-  }
-
-  Widget _legendItem(TajweedLegendItem item) {
-    return Flexible(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                color: item.of(brightness),
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 3),
-            Flexible(
-              child: Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                softWrap: false,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 8,
-                  height: 1.0,
-                  color: _chrome,
-                  decoration: TextDecoration.none,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// رقم الصفحة لوحده في خرطوشة صغيرة تحت. الجزء والحزب والسورة فوق في
-  /// الشريط، فمفيش تكرار.
-  Widget _status(double w) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _chrome.withValues(alpha: 0.5),
-              width: 0.8,
-            ),
-          ),
-          child: Text(
-            arabicNumber(pageNumber),
-            style: TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 12,
-              height: 1.0,
-              color: _chrome,
-              decoration: TextDecoration.none,
-            ),
-          ),
         ),
       ),
     );
