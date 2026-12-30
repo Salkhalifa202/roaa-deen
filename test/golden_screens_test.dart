@@ -1500,6 +1500,9 @@ void main() {
           repository: repository,
           surahIndex: 2,
           pageFontFamily: 'DigitalKhatt1',
+          layout: await MushafLayout.load(
+            _FileAssetBundle('build/unit_test_assets'),
+          ),
         ),
       ),
       brightness: Brightness.light,
@@ -1519,6 +1522,9 @@ void main() {
           repository: repository,
           surahIndex: 2,
           pageFontFamily: 'DigitalKhatt2',
+          layout: await MushafLayout.load(
+            _FileAssetBundle('build/unit_test_assets'),
+          ),
         ),
       ),
       brightness: Brightness.light,

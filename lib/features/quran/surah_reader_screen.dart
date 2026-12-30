@@ -45,6 +45,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.recitation,
     this.reciterName,
     this.pageFontFamily,
+    this.layout,
   });
 
   final QuranRepository repository;
@@ -62,6 +63,9 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// خط صفحات المصحف: بيتحدد من الاختبار أو من الإعدادات، وافتراضيًا خط التطبيق.
   final String? pageFontFamily;
+
+  /// تخطيط الصفحات جاهزًا (للاختبار)، وإلا بيتحمّل من الأصول.
+  final MushafLayout? layout;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -125,6 +129,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       if (!mounted) return;
       setState(() => _nav = nav);
     });
+    if (widget.layout != null) {
+      _layout = widget.layout;
+      return;
+    }
     MushafLayout.load().then((MushafLayout? layout) {
       if (!mounted || layout == null) return;
       setState(() => _layout = layout);
