@@ -1122,11 +1122,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           : QuranNotes.get(widget.surahIndex, ayahNumber);
       final bool playing = ayahNumber != null && widget.player?.currentAyah == ayahNumber;
       parts.add(
+        // fit: loose — الكلمة تاخد عرضها الطبيعي، والمساحة الفاضية تتوزّع
+        // بين الكلمات. من غير كده كل كلمة بتاخد flex متساوي، فالكلمة الطويلة
+        // بتتكسّر جوه خانتها (الْكِتَابُ → الْكِتَـ + بُ) والسطر بيطلع مفكّك.
         Flexible(
+          fit: FlexFit.loose,
           child: GestureDetector(
             onTap: ayahNumber == null ? null : () => _ayahActionsOf(ayahNumber),
             child: Text(
               word.text,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
               style: wordStyle.copyWith(
                 backgroundColor: playing ? gold.withValues(alpha: 0.16) : null,
                 decoration: note != null ? TextDecoration.underline : null,
@@ -1140,6 +1147,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         parts.add(
           Text(
             '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
+            maxLines: 1,
+            softWrap: false,
             style: wordStyle.copyWith(
               fontSize: _fontSize * 0.62,
               color: note?.mark != null ? _markColour(note!.mark!) : gold,
