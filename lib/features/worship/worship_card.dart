@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import '../../theme/app_theme.dart';
 import '../../core/strings.dart';
 import 'worship_log.dart';
 
@@ -77,6 +78,9 @@ class _WorshipCardState extends State<WorshipCard> {
                     for (final String item in WorshipLog.all)
                       _WorshipTile(
                         label: _label(item),
+                        // الخمس صلوات بأميري زي الكارت؛ الأذكار والورد
+                        // بيفضلوا على خط الواجهة.
+                        prayer: _isPrayer(item),
                         done: done.contains(item),
                         onTap: () => WorshipLog.toggle(item, _now),
                       ),
@@ -100,6 +104,9 @@ class _WorshipCardState extends State<WorshipCard> {
       },
     );
   }
+
+  bool _isPrayer(String item) =>
+      const <String>{'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'}.contains(item);
 
   String _label(String item) {
     switch (item) {
@@ -128,11 +135,13 @@ class _WorshipCardState extends State<WorshipCard> {
 class _WorshipTile extends StatelessWidget {
   const _WorshipTile({
     required this.label,
+    required this.prayer,
     required this.done,
     required this.onTap,
   });
 
   final String label;
+  final bool prayer;
   final bool done;
   final VoidCallback onTap;
 
@@ -161,6 +170,7 @@ class _WorshipTile extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: theme.textTheme.labelMedium?.copyWith(
+                  fontFamily: prayer ? AppTheme.textFont : null,
                   fontWeight: FontWeight.w600,
                   color: done ? const Color(0xFFE0C158) : theme.colorScheme.onSurface,
                 ),

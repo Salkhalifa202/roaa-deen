@@ -30,6 +30,7 @@ import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 import '../../core/arabic_digits.dart';
 import '../../theme/royal_ornament.dart';
+import '../../theme/app_theme.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -231,7 +232,10 @@ class _TodayTimesRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       slot.name,
+                      // أسماء الصلوات بأميري (زي الكارت): القاهرة بتقرّي
+                      // «الظهر» كأنها «الظهور».
                       style: theme.textTheme.labelSmall?.copyWith(
+                        fontFamily: AppTheme.textFont,
                         color: next.slot.time == slot.time
                             ? theme.colorScheme.secondary
                             : theme.colorScheme.onSurfaceVariant,
