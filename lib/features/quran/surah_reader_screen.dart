@@ -1107,7 +1107,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // الصفحات. الصفحة اللي فيها ١٥ سطر بتملا الارتفاع بالظبط، واللي
         // فيها أقل (زي صفحة ٢) بتتوسّط بنفس المسافة بدل ما تتفرّق على
         // الصفحة كلها وتطلع مفرّقة.
-        final double pitch = constraints.maxHeight / 15;
         final List<Widget> rows = <Widget>[
           if (opensSurah) _surahHeader(widget.surahIndex, size),
           for (final MushafLine line in layoutPage.lines)
@@ -1118,6 +1117,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             else
               _lineWidget(line, theme, ink, size),
         ];
+        // الخرطوشة الزيادة بترفع عدد الصفوف لـ١٦ في الصفحات اللي بتبدأ بسورة،
+        // فالمسافة بتتحسب على أكتر من ١٥ وأكتر من عدد الصفوف — وإلا الصفحة
+        // بتطفح بخطوط صفرا سودا.
+        final double slots =
+            rows.length > 15 ? rows.length.toDouble() : 15.0;
+        final double pitch = constraints.maxHeight / slots;
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
