@@ -365,50 +365,8 @@ class MushafReadyPage extends StatelessWidget {
               },
             ),
           ),
-          // شريط السورة المطبوع جوه الورقة: أخضر بحد وردي، والإطار بتاعنا
-          // أخضر/زيتوني/ذهبي. إدارة اللون ٣٠° بتحوّل الأخضر لتركوازي والوردي
-          // لذهبي، فالشريط يدخل في عائلة الإطار من غير ما نرسم شريط جديد ولا
-          // نلمس الورقة نفسها.
-          for (final MushafBand band in bands)
-            Positioned(
-              left: band.box.left * k,
-              top: band.box.top * k,
-              width: band.box.width * k,
-              height: band.box.height * k,
-              child: ClipRect(
-                child: Transform.translate(
-                  offset: Offset(-band.box.left * k, -band.box.top * k),
-                  child: SizedBox(
-                    width: w,
-                    height: fullH,
-                    child: ColorFiltered(
-                      colorFilter: const ColorFilter.matrix(_bandHueMatrix),
-                      child: Image(
-                        image: imageOverride ??
-                            AssetImage(imagePathFor(
-                              pageNumber,
-                              brightness: brightness,
-                            )),
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.medium,
-                        gaplessPlayback: true,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
-
-/// إدارة لون +٣٥ درجة: الأخضر المطبوع (١٢٠°) يبقى تركوازي (١٥٠°) والوردي
-/// (٣٥٠°) يبقى ذهبي (٢٠°). القيم من مصفوفة HSL القياسية بتحويل sRGB.
-const List<double> _bandHueMatrix = <double>[
-  0.7355, -0.2808, 0.5453, 0, 0, //
-  0.1205, 1.0288, -0.1493, 0, 0, //
-  -0.4128, 0.5394, 0.8735, 0, 0, //
-  0, 0, 0, 1, 0, //
-];
