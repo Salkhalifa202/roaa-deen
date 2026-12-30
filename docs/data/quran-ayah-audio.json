@@ -1,0 +1,93 @@
+{
+ "meta": {
+  "source": "Quran.com API v4 — resources/recitations و recitations/{id}/by_chapter/{n}",
+  "base_url": "https://verses.quran.com/",
+  "url_shape": "https://verses.quran.com/<url من الـAPI> — مثال Alafasy/mp3/002001.mp3",
+  "rule": "بنربط بس لما القارئ ونوع التلاوة يتطابقوا بشكل وحيد. أي تلاوة مش متأكد منها بتفضل من غير ربط، والاستماع بيها يفضل على مستوى السورة.",
+  "verified_at": "٣٠ ديسمبر ٢٠٢٦",
+  "unmapped": [
+   {
+    "code": "muhammad-minshawi/r3",
+    "why": "«معلّم» للمنشاوي مش موجود في قائمة Quran.com (عندهم مجوّد ومرتل بس)."
+   },
+   {
+    "code": "muhammad-minshawi/r4",
+    "why": "تسجيل أرشيفي، مالوش مقابل."
+   },
+   {
+    "code": "mahmoud-husary/r2",
+    "why": "أكثر من تلاوة بنفس الاسم عند الحصري — مفيش تطابق وحيد."
+   },
+   {
+    "code": "mahmoud-husary/r3",
+    "why": "زي اللي قبله."
+   },
+   {
+    "code": "mahmoud-husary/r4",
+    "why": "زي اللي قبله."
+   },
+   {
+    "code": "mahmoud-husary/r5",
+    "why": "زي اللي قبله."
+   },
+   {
+    "code": "abdulbasit-abdulsamad/r3",
+    "why": "مرتل مكرر — مفيش تطابق وحيد."
+   },
+   {
+    "code": "mishary-alafasy/r2",
+    "why": "مرتل مكرر — مفيش تطابق وحيد."
+   },
+   {
+    "code": "maher-muaiqly/r1",
+    "why": "المعيقلي مش في قائمة Quran.com."
+   },
+   {
+    "code": "maher-muaiqly/r2",
+    "why": "المعيقلي مش في قائمة Quran.com."
+   },
+   {
+    "code": "maher-muaiqly/r3",
+    "why": "المعيقلي مش في قائمة Quran.com."
+   },
+   {
+    "code": "yasser-dosari/r1",
+    "why": "الدوسري مش في قائمة Quran.com."
+   }
+  ]
+ },
+ "map": {
+  "muhammad-minshawi/r1": {
+   "id": 9,
+   "style": "مرتل"
+  },
+  "muhammad-minshawi/r2": {
+   "id": 8,
+   "style": "مجوّد"
+  },
+  "mahmoud-husary/r1": {
+   "id": 6,
+   "style": "مرتل"
+  },
+  "mahmoud-husary/r6": {
+   "id": 12,
+   "style": "معلّم"
+  },
+  "abdulbasit-abdulsamad/r1": {
+   "id": 1,
+   "style": "مجوّد"
+  },
+  "abdulbasit-abdulsamad/r2": {
+   "id": 2,
+   "style": "مرتل"
+  },
+  "mishary-alafasy/r1": {
+   "id": 7,
+   "style": "مرتل"
+  },
+  "abdulrahman-sudais/r1": {
+   "id": 3,
+   "style": "مرتل"
+  }
+ }
+}

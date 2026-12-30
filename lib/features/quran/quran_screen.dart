@@ -18,6 +18,7 @@ import 'quran_recent.dart';
 import 'surah_reader_screen.dart';
 import '../../widgets/row_chevron.dart';
 import '../../core/arabic_digits.dart';
+import '../../core/storage.dart';
 
 /// تبويب القرآن: فهرس السور، متابعة القراءة، سطر المصدر والرخصة، والاستماع
 /// والتنزيل للتلاوات من MP3Quran.
@@ -59,6 +60,27 @@ class _QuranScreenState extends State<QuranScreen> {
   QuranPlayer? _player;
   QuranRecitation _recitation = quranReciters.first.recitations.first;
   Set<int> _offline = <int>{};
+  static const String _starKey = 'quran.reciters.stars';
+  final Set<String> _starred = <String>{};
+
+  /// القرّاء المفضّلين: رموز التلاوات اللي المستخدم نجّمها.
+  void _loadStars() {
+    final String? raw = AppStorage.getString(_starKey);
+    if (raw == null) return;
+    _starred
+      ..clear()
+      ..addAll(raw.split(',').where((String code) => code.isNotEmpty));
+  }
+
+  Future<void> _toggleStar(
+    String code,
+    void Function(void Function()) refresh,
+  ) async {
+    if (!_starred.remove(code)) _starred.add(code);
+    await AppStorage.setString(_starKey, _starred.join(','));
+    refresh(() {});
+    if (mounted) setState(() {});
+  }
 
   String get _reciterName {
     for (final QuranReciter reciter in quranReciters) {
@@ -73,6 +95,7 @@ class _QuranScreenState extends State<QuranScreen> {
   void initState() {
     super.initState();
     _recent = QuranRecent.load();
+    _loadStars();
     _load();
   }
 
@@ -363,45 +386,67 @@ class _QuranScreenState extends State<QuranScreen> {
           initialChildSize: 0.7,
           maxChildSize: 0.92,
           builder: (BuildContext context, ScrollController controller) =>
-              ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: <Widget>[
-              Text(
-                S.quranChooseReciter,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final QuranReciter reciter in quranReciters) ...<Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 2),
-                  child: Text(
-                    reciter.name,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.secondary,
+              StatefulBuilder(
+            builder: (
+              BuildContext context,
+              void Function(void Function()) refresh,
+            ) {
+              final List<QuranRecitation> starred = <QuranRecitation>[
+                for (final QuranReciter reciter in quranReciters)
+                  for (final QuranRecitation recitation in reciter.recitations)
+                    if (_starred.contains(recitation.code)) recitation,
+              ];
+              return ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: <Widget>[
+                  Text(
+                    S.quranChooseReciter,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                for (final QuranRecitation recitation in reciter.recitations)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(recitation.label),
-                    subtitle: Text('${arabicNumber(recitation.surahCount)} سورة'),
-                    trailing: recitation.code == _recitation.code
-                        ? Icon(
-                            Icons.check_circle_rounded,
+                  if (starred.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.star_rounded,
+                          size: 16,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          S.quranStarred,
+                          style: theme.textTheme.labelLarge?.copyWith(
                             color: theme.colorScheme.secondary,
-                            size: 20,
-                          )
-                        : null,
-                    onTap: () => Navigator.of(context).pop(recitation),
-                  ),
-              ],
-            ],
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    for (final QuranRecitation recitation in starred)
+                      _reciterTile(recitation, refresh),
+                    const Divider(height: 24),
+                  ],
+                  const SizedBox(height: 12),
+                  for (final QuranReciter reciter in quranReciters) ...<Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10, bottom: 2),
+                      child: Text(
+                        reciter.name,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.secondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    for (final QuranRecitation recitation in reciter.recitations)
+                      _reciterTile(recitation, refresh),
+                  ],
+                ],
+              );
+            },
           ),
         );
       },
@@ -415,6 +460,41 @@ class _QuranScreenState extends State<QuranScreen> {
       _recitation = picked;
       _offline = offline;
     });
+  }
+
+  /// صف تلاوة في قائمة القرّاء، ومعاه نجمة المفضّلة.
+  Widget _reciterTile(
+    QuranRecitation recitation,
+    void Function(void Function()) refresh,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final bool starred = _starred.contains(recitation.code);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      title: Text(recitation.label),
+      subtitle: Text('${arabicNumber(recitation.surahCount)} سورة'),
+      leading: IconButton(
+        tooltip: starred ? S.quranStarRemove : S.quranStarAdd,
+        visualDensity: VisualDensity.compact,
+        icon: Icon(
+          starred ? Icons.star_rounded : Icons.star_border_rounded,
+          size: 20,
+          color: starred
+              ? theme.colorScheme.secondary
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+        onPressed: () => _toggleStar(recitation.code, refresh),
+      ),
+      trailing: recitation.code == _recitation.code
+          ? Icon(
+              Icons.check_circle_rounded,
+              color: theme.colorScheme.secondary,
+              size: 20,
+            )
+          : null,
+      onTap: () => Navigator.of(context).pop(recitation),
+    );
   }
 
   Future<void> _showCredits() async {

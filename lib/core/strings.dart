@@ -493,6 +493,9 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  static const quranStarred = 'المفضّلة';
+  static const quranStarAdd = 'إضافة للمفضّلة';
+  static const quranStarRemove = 'إزالة من المفضّلة';
   static const ayahCopyPlain = 'نسخ الآية بدون تشكيل';
   static const ayahCopyFull = 'نسخ الآية بالتشكيل';
   static const ayahCopied = 'اتنسخت';
