@@ -1968,16 +1968,19 @@ void main() {
         child: Container(
           color: const Color(0xFFFBF7EC),
           padding: const EdgeInsets.all(8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const Text('ألوان حبر صفحة ٣٥٠ مقابل مفتاح دار المعرفة — الأغزر الأول',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              for (final (String, String, int, String, String?) i in inks)
-                row(i.$1, i.$2, i.$3, i.$4, i.$5),
-              const Divider(height: 12),
-            ],
+          // الورقة أطول من شاشة الاختبار، فبتت scroll بدل ما تفيض.
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Text('ألوان حبر صفحة ٣٥٠ مقابل مفتاح دار المعرفة — الأغزر الأول',
+                    style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                for (final (String, String, int, String, String?) i in inks)
+                  row(i.$1, i.$2, i.$3, i.$4, i.$5),
+                const Divider(height: 12),
+              ],
+            ),
           ),
         ),
       ),
@@ -2179,7 +2182,7 @@ void main() {
       return <Rect>[
         for (int i = 0; i < 15; i++)
           tester.getRect(
-            find.byKey(ValueKey<String>('-$page-$i')).first,
+            find.byKey(ValueKey<String>('mushaf-slot-$page-$i')).first,
           ),
       ];
     }
@@ -2189,14 +2192,14 @@ void main() {
     // خانة فاضية لأن الصفحة ٨ أسطر بس.
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey<String>('-2-0')),
+        of: find.byKey(const ValueKey<String>('mushaf-slot-2-0')),
         matching: find.byType(SurahCartouche),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey<String>('-2-14')),
+        of: find.byKey(const ValueKey<String>('mushaf-slot-2-14')),
         matching: find.byType(Text),
       ),
       findsNothing,
