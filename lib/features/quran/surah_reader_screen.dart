@@ -1450,8 +1450,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (pageIndex < 0) pageIndex = 0;
     final Ayah firstVisible = pages[pageIndex].first;
 
-    final QuranNavigation? navNow = _nav;
-    final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
 
     final PreferredSizeWidget appBarWidget = AppBar(
             backgroundColor: Colors.transparent,

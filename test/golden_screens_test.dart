@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:deen/features/badges/badges_screen.dart';
-import 'package:deen/features/worship/worship_log.dart';
-import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
+import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/features/settings/about_screen.dart';
@@ -58,7 +56,6 @@ import 'package:deen/features/quran/quran_downloads.dart';
 import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/quran_screen.dart';
 import 'package:deen/features/quran/memorisation_screen.dart';
-import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/tajweed_guide_screen.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/quran/tajweed.dart';
@@ -195,11 +192,7 @@ const List<String> _latinAllowed = <String>[
   'NOAA',
 ];
 
-Future<void> _expectNoLatinDigits(
-  WidgetTester tester, {
-  required Widget screen,
-  required String label,
-}) async {
+ async {
   tester.view.physicalSize = _physical;
   tester.view.devicePixelRatio = _dpr;
   addTearDown(tester.view.reset);
@@ -1950,7 +1943,7 @@ void main() {
             SizedBox(
               width: 150,
               child: Text(
-                rule ?? 'بلا اسم في مفتاح سيد',
+                rule ?? 'بلا اسم في مفتاح دار المعرفة',
                 style: TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 11,
@@ -1980,9 +1973,6 @@ void main() {
               for (final (String, String, int, String, String?) i in inks)
                 row(i.$1, i.$2, i.$3, i.$4, i.$5),
               const Divider(height: 12),
-            ],
-                ),
-              ),
             ],
           ),
         ),
@@ -2240,7 +2230,42 @@ void main() {
   });
 
   group('حارس الأرقام العربية', () {
-    testWidgets('الرئيسية', (tester) async {
+  Future<void> _expectNoLatinDigits(
+  WidgetTester tester, {
+  required Widget screen,
+  required String label,
+}) async {
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+  final bundle = _FileAssetBundle('build/unit_test_assets');
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: bundle,
+      child: _app(home: Material(child: screen), brightness: Brightness.light),
+    ),
+  );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+
+  final List<String> offenders = <String>[];
+  for (final Element element in find.byType(Text).evaluate()) {
+    final Text widget = element.widget as Text;
+    final String text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
+    if (!_latinDigit.hasMatch(text)) continue;
+    final String lower = text.toLowerCase();
+    if (_latinAllowed.any((String ok) => lower.contains(ok.toLowerCase()))) {
+      continue;
+    }
+    offenders.add(text);
+  }
+  expect(offenders, isEmpty, reason: '$label: نصوص فيها أرقام لاتينية');
+}
+
+  testWidgets('الرئيسية', (tester) async {
       await _expectNoLatinDigits(
         tester,
         label: 'الرئيسية',
