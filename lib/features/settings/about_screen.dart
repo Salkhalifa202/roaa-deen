@@ -55,6 +55,14 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
     url: 'mp3quran.net',
   ),
   AboutCredit(
+    'أسماء السور',
+    'Naveed Ahmad وMuath Ahmed Ibn-Hassan، من مكتبة القرآن الشاملة Quranic '
+        'Universal Library (qul.tarteel.ai)، رخصة CC BY 4.0.',
+    url: 'qul.tarteel.ai',
+    english: 'Surah name artwork: Naveed Ahmad and Muath Ahmed Ibn-Hassan for '
+        'the Quranic Universal Library (qul.tarteel.ai), CC BY 4.0.',
+  ),
+  AboutCredit(
     'حصن المسلم',
     'أذكار الكتاب — مستودع asellam/HisnElMuslim، رخصة MIT',
   ),
