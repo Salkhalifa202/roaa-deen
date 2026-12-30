@@ -4,6 +4,8 @@ import '../../../core/strings.dart';
 import '../../../data/adhkar_repository.dart';
 import '../../../data/models.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/royal_ornament.dart';
+
 
 /// بحث فوري في الأذكار: بيقرأ النص المخزّن، والتطبيع للمطابقة فقط.
 class AdhkarSearchScreen extends StatefulWidget {
@@ -81,7 +83,7 @@ class _AdhkarSearchScreenState extends State<AdhkarSearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text(S.adhkarSearch)),
+      appBar: royalAppBar(context, title: S.adhkarSearch),
       body: SafeArea(
         child: Column(
           children: <Widget>[

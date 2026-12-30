@@ -746,3 +746,28 @@ class RoyalSectionScaffold extends StatelessWidget {
     );
   }
 }
+
+/// شريط علوي ملكي للشاشات الداخلية (قارئ الذكر، المفضّلة، البحث، تفصيل
+/// الاسم والحديث، الإشعارات): خرطوشة العنوان وفاصل ذهبي تحت الشريط.
+PreferredSizeWidget royalAppBar(
+  BuildContext context, {
+  required String title,
+  List<Widget> actions = const <Widget>[],
+}) {
+  return AppBar(
+    backgroundColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: true,
+    actions: actions,
+    title: RoyalCartouche(title: title, dense: true),
+    bottom: const PreferredSize(
+      preferredSize: Size.fromHeight(12),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12),
+        child: RoyalRule(height: 10),
+      ),
+    ),
+  );
+}
