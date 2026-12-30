@@ -2097,6 +2097,7 @@ class _MushafRealPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               RoyalSurahCartouche(
                 surahNumber: page == 350 ? 24 : 1,
@@ -2108,7 +2109,7 @@ class _MushafRealPage extends StatelessWidget {
                 widthFactor: 0.78,
               ),
               const SizedBox(height: 16),
-              Expanded(
+              Flexible(
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints c) {
                     // البرواز بنسبة كتلة النص نفسها، فالنص بيملا ٩٢٪ من
