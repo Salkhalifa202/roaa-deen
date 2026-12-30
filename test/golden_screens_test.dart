@@ -1496,7 +1496,7 @@ void main() {
     await tester.runAsync(() => repository.load());
     // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
     // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
-    final MushafLayout? layout = await tester.runAsync(
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
       () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
     );
     await _render(
@@ -1521,7 +1521,7 @@ void main() {
     await tester.runAsync(() => repository.load());
     // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
     // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
-    final MushafLayout? layout = await tester.runAsync(
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
       () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
     );
     await _render(
