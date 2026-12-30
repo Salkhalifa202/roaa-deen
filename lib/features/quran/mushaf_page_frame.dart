@@ -1,0 +1,228 @@
+// برواز الصفحة الملكي، وأوضاع الصفحة التلاتة.
+//
+// الصفحة صورة مطبوعة معتمة من أصل مجمع الملك فهد، وورقها أخضر. فالبرواز
+// بيتحط **حوالين** الصورة، والأوضاع بتتعمل بمعالجة لونية وقت العرض
+// (مصفوفة ألوان) — مفيش طقم صور تاني.
+//
+// كل الزخرفة من primitives `lib/theme/royal_ornament.dart` (ملك وكيل تاني،
+// مقروء ومش متعدّل هنا).
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/royal_ornament.dart';
+
+/// أوضاع الصفحة: ورق أبيض، ورق كريمي، أو ليلي.
+enum MushafTone { white, cream, night }
+
+/// تحويل الألوان من ورق المصدر الأخضر لورق الوضع المختار.
+///
+/// المصفوفة خطية: كل قناة بتتحوّل بـ`a*c + b`. بنحلّها من نقطتين: ورق
+/// المصدر بيروح للورق المطلوب، والحبر الغامق بيروح للحبر المطلوب. النتيجة
+/// إن الصفحة كلها بتتقلب في الليلي: الورق غامق والنص فاتح، من غير طقم صور
+/// تاني ومن غير ما نفقد الشكل.
+class MushafToneMatrix {
+  const MushafToneMatrix._();
+
+  /// ورق أصل مجمع الملك فهد في الصور النضيفة.
+  static const Color sourcePaper = Color(0xFFBFE8C1);
+
+  /// الحبر الغامق التقريبي في نفس الصور.
+  static const Color sourceInk = Color(0xFF1E1E1E);
+
+  /// ورق الوضع وحبره.
+  static (Color, Color) target(MushafTone tone) => switch (tone) {
+        MushafTone.white => (const Color(0xFFFFFFFF), const Color(0xFF1B1B1B)),
+        MushafTone.cream => (const Color(0xFFF7F1E1), const Color(0xFF1B1B1B)),
+        MushafTone.night => (const Color(0xFF121614), const Color(0xFFE8ECE6)),
+      };
+
+  /// المصفوفة اللي بتحوّل ورق المصدر لورق الوضع.
+  static List<double> matrixFor(
+    MushafTone tone, {
+    Color from = sourcePaper,
+    Color ink = sourceInk,
+  }) {
+    final (Color to, Color toInk) = target(tone);
+    // ColorFilter.matrix بيشتغل على قيم ٠..٢٥٥، مش ٠..١.
+    final List<double> src = <double>[from.r * 255, from.g * 255, from.b * 255];
+    final List<double> dst = <double>[to.r * 255, to.g * 255, to.b * 255];
+    final List<double> srcInk = <double>[ink.r * 255, ink.g * 255, ink.b * 255];
+    final List<double> dstInk = <double>[
+      toInk.r * 255,
+      toInk.g * 255,
+      toInk.b * 255,
+    ];
+    final List<double> out = <double>[];
+    for (int i = 0; i < 3; i++) {
+      final double span = src[i] - srcInk[i];
+      final double a = span.abs() < 1e-6 ? 1.0 : (dst[i] - dstInk[i]) / span;
+      final double b = dstInk[i] - a * srcInk[i];
+      out.addAll(<double>[a, 0, 0, 0, b]);
+    }
+    out.addAll(<double>[0, 0, 0, 1, 0]);
+    return out;
+  }
+
+  static ColorFilter filterFor(MushafTone tone) =>
+      ColorFilter.matrix(matrixFor(tone));
+
+  /// تطبيق المصفوفة على لون — للاختبار، نفس حساب المتريكس.
+  static Color mapColor(List<double> m, Color c) {
+    double ch(int row) {
+      final int i = row * 5;
+      final double v = m[i] * (c.r * 255) +
+          m[i + 1] * (c.g * 255) +
+          m[i + 2] * (c.b * 255) +
+          m[i + 3] * (c.a * 255) +
+          m[i + 4];
+      final double clamped = v < 0 ? 0 : (v > 255 ? 255 : v);
+      return clamped / 255;
+    }
+
+    return Color.from(alpha: c.a, red: ch(0), green: ch(1), blue: ch(2));
+  }
+
+  /// ورق الشاشة حوالين الصفحة.
+  static Color paperFor(MushafTone tone) => switch (tone) {
+        MushafTone.white => const Color(0xFFFFFFFF),
+        MushafTone.cream => RoyalPalette.paper,
+        MushafTone.night => const Color(0xFF0C0F0E),
+      };
+
+  static Brightness brightnessFor(MushafTone tone) =>
+      tone == MushafTone.night ? Brightness.dark : Brightness.light;
+}
+
+/// البرواز الملكي حوالين صورة الصفحة: شريط زمردي، خطّان ذهبيان، وأركان
+/// مزدوجة الخط — هندسي، مش زخرفة متكرّرة على الطول.
+class MushafPageFrame extends StatelessWidget {
+  const MushafPageFrame({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.tone = MushafTone.cream,
+    this.inset = 10,
+    this.thickness = 3,
+  });
+
+  final Widget child;
+
+  /// مفتاح الإطفاء: النسخة من غير برواز بتعرض الصورة بحافة ذهبية رفيعة بس.
+  final bool enabled;
+
+  final MushafTone tone;
+
+  /// بعد الشريط عن حافة الشاشة.
+  final double inset;
+
+  /// سُمك الشريط الزمردي.
+  final double thickness;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = tone == MushafTone.night;
+    final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
+    final Color emerald = dark ? RoyalPalette.tealSoft : RoyalPalette.teal;
+    if (!enabled) {
+      // ورق نظيف بحافة ذهبية رفيعة.
+      return Padding(
+        padding: EdgeInsets.all(inset + thickness + 2),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: gold.withValues(alpha: 0.55)),
+          ),
+          child: child,
+        ),
+      );
+    }
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _RoyalFramePainter(
+              gold: gold,
+              emerald: emerald,
+              inset: inset,
+              thickness: thickness,
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.all(inset + thickness + 7),
+          child: child,
+        ),
+      ],
+    );
+  }
+}
+
+class _RoyalFramePainter extends CustomPainter {
+  const _RoyalFramePainter({
+    required this.gold,
+    required this.emerald,
+    required this.inset,
+    required this.thickness,
+  });
+
+  final Color gold;
+  final Color emerald;
+  final double inset;
+  final double thickness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect outer = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - inset * 2,
+      size.height - inset * 2,
+    );
+    // الشريط الزمردي.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(outer, const Radius.circular(7)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = thickness
+        ..color = emerald,
+    );
+    // خطّان ذهبيان: واحد لاصق في الشريط وواحد جوّه.
+    final Paint goldLine = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = gold;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(outer.deflate(thickness / 2 + 2.5),
+          const Radius.circular(5)),
+      goldLine..strokeWidth = 1.4,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(outer.deflate(thickness / 2 + 5.5),
+          const Radius.circular(4)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = gold.withValues(alpha: 0.6),
+    );
+    // أركان مزدوجة الخط من الـprimitive المشترك.
+    RoyalCornersPainter(
+      color: gold,
+      inset: inset + thickness / 2 + 6,
+      arm: 34,
+    ).paint(canvas, size);
+    // معيّن صغير في منتصف كل ضلع.
+    final Paint dot = Paint()..color = gold;
+    for (final Offset c in <Offset>[
+      Offset(size.width / 2, inset),
+      Offset(size.width / 2, size.height - inset),
+      Offset(inset, size.height / 2),
+      Offset(size.width - inset, size.height / 2),
+    ]) {
+      canvas.drawPath(royalDiamondPath(c, 4.2), dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RoyalFramePainter old) =>
+      old.gold != gold ||
+      old.emerald != emerald ||
+      old.inset != inset ||
+      old.thickness != thickness;
+}

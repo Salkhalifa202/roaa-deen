@@ -5,6 +5,10 @@ import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
+import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
+import 'package:deen/features/quran/mushaf_page_frame.dart';
+import 'package:deen/features/quran/mushaf_page_images.dart';
+import 'package:deen/theme/royal_ornament.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
@@ -1752,6 +1756,36 @@ void main() {
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
+  // رندرات صفحات مصحف المدينة: صفحة ١ و٣٥٠، بالبرواز وبدونه، في التلات
+  // أوضاع، والتظليل الذهبي على آية.
+  group('mushaf kf renders', () {
+    const Map<int, String> surahOf = <int, String>{
+      1: 'الفاتحة',
+      350: 'النور',
+    };
+    for (final int page in <int>[1, 350]) {
+      for (final MushafTone tone in MushafTone.values) {
+        for (final bool frame in <bool>[true, false]) {
+          final String name =
+              'kf_p${page}_${tone.name}_${frame ? 'framed' : 'bare'}';
+          testWidgets(name, (tester) async {
+            await _render(
+              tester,
+              screen: _MushafKfPage(
+                page: page,
+                tone: tone,
+                frame: frame,
+                surahName: surahOf[page]!,
+              ),
+              brightness: MushafToneMatrix.brightnessFor(tone),
+              name: name,
+            );
+          });
+        }
+      }
+    }
+  });
+
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
   // الصفحات. الرقم بيتقاس من الـrects نفسها، مش من الكود.
   testWidgets('mushaf grid - one pitch for every page', (tester) async {
@@ -2028,3 +2062,121 @@ Future<DuasContent> _duasData() =>
 /// محتوى الأربعين النووية من ملف الأصول الحقيقي.
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
+
+/// صفحة مصحف المدينة للرندر: شريط علوي بسيط، الصفحة (صورة + برواز + تظليل)،
+/// والشريط السفلي الحقيقي.
+class _MushafKfPage extends StatelessWidget {
+  const _MushafKfPage({
+    required this.page,
+    required this.tone,
+    required this.frame,
+    required this.surahName,
+  });
+
+  final int page;
+  final MushafTone tone;
+  final bool frame;
+  final String surahName;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color paper = MushafToneMatrix.paperFor(tone);
+    final Color gold = tone == MushafTone.night
+        ? RoyalPalette.goldBright
+        : RoyalPalette.gold;
+    return Scaffold(
+      backgroundColor: paper,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'سورة $surahName',
+                    style: TextStyle(
+                      fontFamily: AppTheme.textFont,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: gold,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'الصفحة ${arabicNumber(page)}',
+                    style: TextStyle(
+                      fontFamily: AppTheme.textFont,
+                      fontSize: 12,
+                      color: gold.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                child: MushafPageFrame(
+                  enabled: frame,
+                  tone: tone,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      MushafPageImage(
+                        pageNumber: page,
+                        paper: paper,
+                        tone: tone,
+                      ),
+                      MushafAyahOverlay(
+                        shapes: _kfShapes(page),
+                        playing: 1,
+                        color: gold.withValues(alpha: 0.28),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            MushafBottomBar(
+              pageNumber: page,
+              surahName: surahName,
+              juz: 1,
+              hizb: 1,
+              legend: const <MushafLegendItem>[],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مضلّعات تقريبية لآية ١ على الصفحتين — **مش بيانات المصدر**، للرندر بس.
+/// لما إحداثيات المصدر توصل، دي بتتبدّل بـ`MushafPageShapes.fromJson`.
+List<MushafAyahShape> _kfShapes(int page) {
+  if (page == 1) {
+    return const <MushafAyahShape>[
+      MushafAyahShape(
+        ayah: 1,
+        polygon: <Offset>[
+          Offset(0.29, 0.335),
+          Offset(0.30, 0.288),
+          Offset(0.70, 0.288),
+          Offset(0.71, 0.335),
+        ],
+      ),
+    ];
+  }
+  return const <MushafAyahShape>[
+    MushafAyahShape(
+      ayah: 1,
+      polygon: <Offset>[
+        Offset(0.10, 0.355),
+        Offset(0.10, 0.250),
+        Offset(0.90, 0.250),
+        Offset(0.90, 0.355),
+      ],
+    ),
+  ];
+}

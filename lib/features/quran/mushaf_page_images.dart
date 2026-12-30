@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import 'mushaf_ornament.dart';
+import 'mushaf_page_frame.dart';
 
 /// وصف مصدر صور الصفحات: مكانها، صيغتها، ومقاسها الحقيقي.
 class MushafPageSource {
@@ -48,14 +49,13 @@ const int lastPage = 604;
 
 /// المصدر الحالي. **ده المكان الوحيد اللي بيتغيّر لما الصور توصل.**
 ///
-/// المقاسين المتوقعين من المصدرين المرشّحين:
-/// · ١٠٣٥×١٦٥٠ (نسبة ٠٫٦٢٧)
-/// · ١٠٨٠×١٧٢٢ (نسبة ٠٫٦٢٧)
+/// أصل مجمع الملك فهد: كانفس موحّد ١٥٣٠×٢٢٠٤ (نسبة ٠٫٦٩٤)، ورق أخضر،
+/// وكل الصور معتمة.
 const MushafPageSource pageSource = MushafPageSource(
-  directory: 'assets/quran/pages',
-  extension: 'png',
-  width: 1080,
-  height: 1722,
+  directory: 'assets/quran-pages-kf',
+  extension: 'webp',
+  width: 1530,
+  height: 2204,
 );
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
@@ -82,9 +82,13 @@ class MushafPageImage extends StatelessWidget {
     required this.pageNumber,
     this.paper,
     this.aspectRatio,
+    this.tone,
   });
 
   final int pageNumber;
+
+  /// وضع الصفحة: الورق الأخضر بيتحوّل لورق الوضع بمصفوفة ألوان وقت العرض.
+  final MushafTone? tone;
 
   /// لون الورق اللي بيتحط تحت الصورة الشفافة.
   final Color? paper;
@@ -106,9 +110,10 @@ class MushafPageImage extends StatelessWidget {
             color: sheet,
             border: Border.all(color: gold.withValues(alpha: 0.18)),
           ),
-          child: Image.asset(
-            imagePathFor(pageNumber),
-            fit: BoxFit.contain,
+          child: _toned(
+            Image.asset(
+              imagePathFor(pageNumber),
+              fit: BoxFit.contain,
             // الصفحة الجديدة تتحل محل القديمة من غير وميض بين الاتنين.
             gaplessPlayback: true,
             filterQuality: FilterQuality.medium,
@@ -125,17 +130,28 @@ class MushafPageImage extends StatelessWidget {
                 pageNumber: pageNumber,
               );
             },
-            errorBuilder:
-                (BuildContext context, Object error, StackTrace? stack) {
-              return _Missing(
-                theme: theme,
-                gold: gold,
-                pageNumber: pageNumber,
-              );
-            },
+              errorBuilder:
+                  (BuildContext context, Object error, StackTrace? stack) {
+                return _Missing(
+                  theme: theme,
+                  gold: gold,
+                  pageNumber: pageNumber,
+                );
+              },
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  /// الصورة بفلتر الوضع، من غير ما يتأثر ورق الشاشة حوالين الصفحة.
+  Widget _toned(Widget image) {
+    final MushafTone? t = tone;
+    if (t == null) return image;
+    return ColorFiltered(
+      colorFilter: MushafToneMatrix.filterFor(t),
+      child: image,
     );
   }
 }
