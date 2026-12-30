@@ -1103,18 +1103,30 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // يبان فيها الاسم — الصفحة الواحدة بتتقري لوحدها.
         final bool opensSurah = layoutPage.lines.isNotEmpty &&
             layoutPage.lines.first.isBasmallah;
+        // سطر واحد لكل خانة من خانات الصفحة الـ١٥: نفس مسافة السطر في كل
+        // الصفحات. الصفحة اللي فيها ١٥ سطر بتملا الارتفاع بالظبط، واللي
+        // فيها أقل (زي صفحة ٢) بتتوسّط بنفس المسافة بدل ما تتفرّق على
+        // الصفحة كلها وتطلع مفرّقة.
+        final double pitch = constraints.maxHeight / 15;
+        final List<Widget> rows = <Widget>[
+          if (opensSurah) _surahHeader(widget.surahIndex, size),
+          for (final MushafLine line in layoutPage.lines)
+            if (line.isSurahName)
+              _surahHeader(line.surahNumber, size)
+            else if (line.isBasmallah)
+              _basmallahLine(theme, ink, size)
+            else
+              _lineWidget(line, theme, ink, size),
+        ];
         return Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (opensSurah) _surahHeader(widget.surahIndex, size),
-            for (final MushafLine line in layoutPage.lines)
-              if (line.isSurahName)
-                _surahHeader(line.surahNumber, size)
-              else if (line.isBasmallah)
-                _basmallahLine(theme, ink, size)
-              else
-                _lineWidget(line, theme, ink, size),
+            for (final Widget row in rows)
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: pitch),
+                child: Center(child: row),
+              ),
           ],
         );
       },
