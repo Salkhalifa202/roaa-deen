@@ -1097,10 +1097,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // السطور موزّعة على ارتفاع الصفحة كله: المصحف المطبوع سطوره بتاخد
         // الصفحة من فوق لتحت، ولو سابناها متراكمة فوق بتبقى نص الصفحة فاضي
         // والنص يبان صغير حتى لو مقاسه صح.
+        // سطر اسم السورة في التخطيط ممكن يقع آخر الصفحة اللي قبل بداية
+        // السورة (زي النور: آخر سطر في ٣٤٩). فلو الصفحة دي بتبدأ بالبسملة،
+        // الخرطوشة بتتحط فوقها هنا كمان، عشان أي صفحة فيها بداية سورة
+        // يبان فيها الاسم — الصفحة الواحدة بتتقري لوحدها.
+        final bool opensSurah = layoutPage.lines.isNotEmpty &&
+            layoutPage.lines.first.isBasmallah;
         return Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            if (opensSurah) _surahHeader(widget.surahIndex, size),
             for (final MushafLine line in layoutPage.lines)
               if (line.isSurahName)
                 _surahHeader(line.surahNumber, size)
