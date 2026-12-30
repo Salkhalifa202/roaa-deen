@@ -1106,7 +1106,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (final MushafLine line in layoutPage.lines)
-              _lineWidget(line, theme, ink, size),
+              if (line.isSurahName)
+                _surahHeader(line.surahNumber, size)
+              else if (line.isBasmallah)
+                _basmallahLine(theme, ink, size)
+              else
+                _lineWidget(line, theme, ink, size),
           ],
         );
       },
@@ -1139,6 +1144,48 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     _pageSizeCache = size;
     _pageSizeKey = key;
     return size;
+  }
+
+  /// ترويسة السورة في مكانها جوه الصفحة (سطر `surah_name` في التخطيط).
+  Widget _surahHeader(int? surahNumber, double size) {
+    final int index = surahNumber ?? widget.surahIndex;
+    final Surah? surah = widget.repository.surah(index);
+    if (surah == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: size * 0.25),
+      child: SurahHeaderOrnament(
+        name: surah.meta.name,
+        ayahCount: surah.meta.ayas,
+        isMeccan: surah.meta.isMeccan,
+      ),
+    );
+  }
+
+  /// البسملة في مكانها جوه الصفحة (سطر `basmallah` في التخطيط).
+  ///
+  /// النص من مصحفنا نفسه (أول آية في الفاتحة)، مش مكتوب هنا.
+  Widget _basmallahLine(ThemeData theme, Color? ink, double size) {
+    final Surah? fatiha = widget.repository.surah(1);
+    final String? text = (fatiha == null || fatiha.ayahs.isEmpty)
+        ? null
+        : fatiha.ayahs.first.text;
+    if (text == null || text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: size * 0.25),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+          fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
+          fontSize: size,
+          height: 1.9,
+          color: ink ?? theme.colorScheme.onSurface,
+        ),
+      ),
+    );
   }
 
   /// عرض الكلمة عند مقاس مرجعي (١٠٠). القياس بالـTextPainter غالي، فبنعمله
@@ -1465,7 +1512,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        if (index == 0)
+                        // الترويسة بقت جزءًا من سطور التخطيط نفسها (سطر
+                        // surah_name)، فمكانها جوه الصفحة مش فوق أول صفحة
+                        // في السورة. لو مفيش تخطيط، بنرسمها هنا زي الأول.
+                        if (index == 0 && _layout?.pages[pageNumber] == null)
                           SurahHeaderOrnament(
                             name: surah.meta.name,
                             ayahCount: surah.meta.ayas,

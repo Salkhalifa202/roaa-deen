@@ -72,12 +72,19 @@ def build_from_ids(rows, words):
     pages = {}
     page_first_verse = {}
     missing = 0
-    for page, line, line_type, centered, first, last in rows:
+    for page, line, line_type, centered, first, last, surah_no in rows:
         if page is None or line is None:
             continue
         entry = pages.setdefault(int(page), {"page": int(page), "lines": []})
         if line_type in ("surah_name", "basmallah"):
-            entry["lines"].append({"centered": True, "type": line_type, "words": []})
+            # نوع السطر ورقم السورة بيتحفظوا: الترويسة والبسملة لازم يترسموا
+            # في مكانهم جوه الصفحة، مش على أول صفحة من السورة.
+            entry["lines"].append({
+                "centered": True,
+                "type": line_type,
+                "surah": int(surah_no) if surah_no not in (None, "") else None,
+                "words": [],
+            })
             continue
         try:
             start, end = int(first), int(last)
@@ -129,7 +136,13 @@ def build_from_ids(rows, words):
                     words.append([word["t"], word["a"]])
                 else:
                     words.append(word["t"])
-            lines.append({"c": 1, "w": words} if line.get("centered") else words)
+            if line.get("type"):
+                compact_line = {"c": 1, "t": line["type"], "w": words}
+                if line.get("surah"):
+                    compact_line["s"] = line["surah"]
+                lines.append(compact_line)
+            else:
+                lines.append({"c": 1, "w": words} if line.get("centered") else words)
         compact.append({"p": key, "l": lines})
     payload = {
         "source": "QUL mushaf layout (CC BY 4.0) + Digital Khatt V2 word-by-word script (CC BY 4.0)",
@@ -154,7 +167,7 @@ def load_lines(path):
     connection = sqlite3.connect(path)
     rows = connection.execute(
         "select page_number, line_number, line_type, is_centered,"
-        " first_word_id, last_word_id from pages"
+        " first_word_id, last_word_id, surah_number from pages"
         " order by page_number, line_number"
     ).fetchall()
     connection.close()
@@ -165,14 +178,17 @@ def build(rows, words):
     pages = {}
     page_first_verse = {}
     out_of_range = 0
-    for page, line, line_type, centered, first, last in rows:
+    for page, line, line_type, centered, first, last, surah_no in rows:
         if page is None or line is None:
             continue
         entry = pages.setdefault(int(page), {"page": int(page), "lines": []})
         if line_type in ("surah_name", "basmallah"):
-            entry["lines"].append(
-                {"centered": True, "type": line_type, "words": []}
-            )
+            entry["lines"].append({
+                "centered": True,
+                "type": line_type,
+                "surah": int(surah_no) if surah_no not in (None, "") else None,
+                "words": [],
+            })
             continue
         try:
             start, end = int(first), int(last)

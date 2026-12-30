@@ -26,20 +26,41 @@ class MushafWord {
 
 /// سطر واحد في صفحة مطبوعة.
 class MushafLine {
-  const MushafLine({required this.words, required this.centered});
+  const MushafLine({
+    required this.words,
+    required this.centered,
+    this.type = 'ayah',
+    this.surahNumber,
+  });
 
   final List<MushafWord> words;
 
   /// سطر الترويسة أو البسملة: بيتوسّط بدل ما يتمدّد.
   final bool centered;
 
+  /// نوع السطر: `ayah` عادي، أو `surah_name` ترويسة سورة، أو `basmallah`.
+  /// الترويسة والبسملة ليهم مكانهم جوه الصفحة، مش أول صفحة من السورة.
+  final String type;
+
+  /// رقم السورة لسطر الترويسة.
+  final int? surahNumber;
+
+  bool get isSurahName => type == 'surah_name';
+
+  bool get isBasmallah => type == 'basmallah';
+
   /// صيغة مختصرة: السطر إما قايمة كلمات، أو كائن `{"c":1,"w":[...]}`
   /// للسطر المتوسّط (بسملة/ترويسة)، والكلمة إما نص أو `[نص, رقم الآية]`.
   static MushafLine? fromCompact(Object? raw) {
     bool centered = false;
+    String type = 'ayah';
+    int? surahNumber;
     Object? wordsRaw = raw;
     if (raw is Map) {
       centered = (raw['c'] as num?)?.toInt() == 1;
+      final String? rawType = (raw['t'] as String?)?.trim();
+      if (rawType != null && rawType.isNotEmpty) type = rawType;
+      surahNumber = (raw['s'] as num?)?.toInt();
       wordsRaw = raw['w'];
     }
     if (wordsRaw is! List) return null;
@@ -55,7 +76,12 @@ class MushafLine {
         words.add(MushafWord(text: t, ayah: ayah));
       }
     }
-    return MushafLine(words: words, centered: centered);
+    return MushafLine(
+      words: words,
+      centered: centered,
+      type: type,
+      surahNumber: surahNumber,
+    );
   }
 
   static MushafLine? fromJson(Object? raw) {
