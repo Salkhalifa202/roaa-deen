@@ -2089,11 +2089,15 @@ class _MushafRealPage extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Center(
-                child: MushafPageFrame(
+                // البرواز بيلفّ صندوق الصورة نفسه، مش الشاشة: كده هامش
+                // الصورة هو مساحة البرواز زي ما الصفحة مطبوعة.
+                child: AspectRatio(
+                  aspectRatio: pageSource.aspectRatio,
+                  child: MushafPageFrame(
                   overlay: true,
                   enabled: frame,
                   tone: tone,
-                  inset: 14,
+                  inset: 10,
                   child: Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
@@ -2108,6 +2112,7 @@ class _MushafRealPage extends StatelessWidget {
                         color: gold.withValues(alpha: 0.26),
                       ),
                     ],
+                  ),
                   ),
                 ),
               ),
@@ -2146,10 +2151,10 @@ List<MushafAyahShape> _royalShapes(int page) {
     MushafAyahShape(
       ayah: 1,
       polygon: <Offset>[
-        Offset(0.10, 0.322),
-        Offset(0.10, 0.244),
-        Offset(0.90, 0.244),
-        Offset(0.90, 0.322),
+        Offset(0.105, 0.192),
+        Offset(0.115, 0.130),
+        Offset(0.885, 0.130),
+        Offset(0.895, 0.192),
       ],
     ),
   ];
