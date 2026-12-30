@@ -298,6 +298,34 @@ void main() {
         },
       );
     });
+
+    testWidgets('تاب الأحزاب', (tester) async {
+      final QuranRepository repository = await _repository(tester);
+      await _render(
+        tester,
+        screen: Scaffold(body: QuranScreen(repository: repository)),
+        name: 'index_hizbs',
+        after: (WidgetTester tester) async {
+          await tester.tap(find.text(S.hizbsTab));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+        },
+      );
+    });
+
+    testWidgets('تاب الأرباع', (tester) async {
+      final QuranRepository repository = await _repository(tester);
+      await _render(
+        tester,
+        screen: Scaffold(body: QuranScreen(repository: repository)),
+        name: 'index_rubs',
+        after: (WidgetTester tester) async {
+          await tester.tap(find.text(S.rubsTab));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+        },
+      );
+    });
   });
 
   group('الرئيسية', () {

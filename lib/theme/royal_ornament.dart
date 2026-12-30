@@ -30,6 +30,7 @@ class _RoyalSet {
     required this.paperBottom,
     required this.paperBar,
     required this.paperDeep,
+    required this.metaInk,
   });
 
   final Color teal;
@@ -46,6 +47,11 @@ class _RoyalSet {
   /// خلفية شريط المشغّل أسفل الفهرس.
   final Color paperBar;
   final Color paperDeep;
+
+  /// لون السطر الصغير تحت اسم السورة (مكية · ٧ آيات · صفحة ١).
+  /// ذهبي غامق درجة أعمق من [goldDeep]: على الورق الكريمي السطر الصغير
+  /// بالذهبي العادي بيبهت، ودرجة أغمق بتفضل مقروءة وبتفضل من عيلة الذهبي.
+  final Color metaInk;
 }
 
 /// ورق كريمي + ذهبي.
@@ -59,6 +65,7 @@ const _RoyalSet _creamSet = _RoyalSet(
   paperBottom: Brand.cream,
   paperBar: Color(0xFFF0E7D9),
   paperDeep: Color(0xFFF0E7D2),
+  metaInk: Color(0xFF5D4714),
 );
 
 /// ورق أبيض + أخضر: الزخرفة والحدود والأرقام بقت أخضر غامق بدل الذهبي،
@@ -73,6 +80,7 @@ const _RoyalSet _whiteSet = _RoyalSet(
   paperBottom: Color(0xFFF4F6F5),
   paperBar: Color(0xFFF3F6F5),
   paperDeep: Color(0xFFF1F5F3),
+  metaInk: Color(0xFF0E2F2A),
 );
 
 /// أرضية بيضاء بزخرفة ذهبية زي الكريمي بالحرف — الفرق الوحيد هو لون الورق.
@@ -87,6 +95,7 @@ const _RoyalSet _whitePaperSet = _RoyalSet(
   paperBottom: Color(0xFFF7F8F7),
   paperBar: Color(0xFFFFFFFF),
   paperDeep: Color(0xFFF0F1F0),
+  metaInk: Color(0xFF5D4714),
 );
 
 class RoyalPalette {
@@ -110,6 +119,9 @@ class RoyalPalette {
   static Color get paperBottom => _set.paperBottom;
   static Color get paperBar => _set.paperBar;
   static Color get paperDeep => _set.paperDeep;
+
+  /// لون السطر الصغير: أغمق من الذهبي العادي عشان يبان على الورق الفاتح.
+  static Color get metaInk => _set.metaInk;
 
   /// الذهبي اللي يبان على خلفية الشاشة الحالية.
   static Color goldFor(BuildContext context) =>

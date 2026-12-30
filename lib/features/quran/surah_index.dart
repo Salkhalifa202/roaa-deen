@@ -133,7 +133,7 @@ class SurahIndexTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: RoyalPalette.metaInk,
                           ),
                         ),
                       ),
@@ -202,7 +202,7 @@ class NavIndexTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: RoyalPalette.metaInk,
                     ),
                   ),
                 ],
