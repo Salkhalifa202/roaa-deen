@@ -87,7 +87,7 @@ class MushafToneMatrix {
   static Color paperFor(MushafTone tone) => switch (tone) {
         MushafTone.white => const Color(0xFFFFFFFF),
         MushafTone.cream => RoyalPalette.paper,
-        MushafTone.night => const Color(0xFF0C0F0E),
+        MushafTone.night => const Color(0xFF12100E),
       };
 
   static Brightness brightnessFor(MushafTone tone) =>
@@ -97,8 +97,13 @@ class MushafToneMatrix {
   static Color inkFor(MushafTone tone) => switch (tone) {
         MushafTone.white => const Color(0xFF141414),
         MushafTone.cream => const Color(0xFF3B2A16),
-        MushafTone.night => const Color(0xFFF2EBDD),
+        MushafTone.night => const Color(0xFFF5EFE2),
       };
+
+  /// لون التظليل في كل وضع: ذهبي شفاف ناعم في النهاري، عنبري دافي في الليلي.
+  static Color highlightFor(MushafTone tone) => tone == MushafTone.night
+      ? const Color(0x33E8B75C)
+      : const Color(0x2EC9A227);
 
   /// فلتر الحبر: `srcIn` بيحافظ على شكل الحرف ونعومة الحواف بالظبط، لأن
   /// الشفافية بتفضل شفافية واللون بس بيتغيّر.

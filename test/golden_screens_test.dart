@@ -2092,62 +2092,57 @@ class _MushafRealPage extends StatelessWidget {
     final double inkAspect = (inkBox.width * 1530) / (inkBox.height * 2188);
     return Scaffold(
       backgroundColor: paper,
-      body: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints c) {
-          // الصفحة من الحرف للحرف: البرواز بنسبة كتلة النص، والنص بيملا
-          // البرواز كله (fill = ١). الفراغ الباقي بيروح للخرطوشة والتذييل.
-          double w = c.maxWidth;
-          double h = w / inkAspect;
-          if (h > c.maxHeight) {
-            h = c.maxHeight;
-            w = h * inkAspect;
-          }
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              RoyalSurahCartouche(
-                surahNumber: page == 350 ? 24 : 1,
-                name: page == 350 ? 'النور' : 'الفاتحة',
-                ayahCount: page == 350 ? 64 : 7,
-                isMeccan: page != 350,
-                tone: tone,
-                height: 52,
-                widthFactor: 0.62,
-                showMeta: false,
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: w,
-                height: h,
-                child: MushafPageFrame(
-                  overlay: true,
-                  enabled: frame,
-                  tone: tone,
-                  inset: 1,
-                  thickness: 6,
-                  child: MushafInkPage(
-                    pageNumber: page,
-                    inkBox: inkBox,
+      body: Padding(
+        // ٤٨ بكسل من فوق ومن تحت بالظبط: التكوين كله جوه الشاشة، والفراغ
+        // كله رايح للصفحة.
+        padding: const EdgeInsets.only(top: 48, bottom: 48),
+        child: Column(
+          children: <Widget>[
+            RoyalSurahCartouche(
+              surahNumber: page == 350 ? 24 : 1,
+              name: page == 350 ? 'النور' : 'الفاتحة',
+              ayahCount: page == 350 ? 64 : 7,
+              isMeccan: page != 350,
+              tone: tone,
+              height: 56,
+              widthFactor: 0.42,
+              showMeta: false,
+            ),
+            const SizedBox(height: 6),
+            Expanded(
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: inkAspect,
+                  child: MushafPageFrame(
+                    overlay: true,
+                    enabled: frame,
                     tone: tone,
-                    paper: paper,
-                    fill: 0.94,
-                    shapes: _royalShapes(page),
-                    playing: 1,
-                    highlight: gold.withValues(alpha: 0.26),
+                    inset: 1,
+                    thickness: 6,
+                    child: MushafInkPage(
+                      pageNumber: page,
+                      inkBox: inkBox,
+                      tone: tone,
+                      paper: paper,
+                      fill: 0.96,
+                      shapes: _royalShapes(page),
+                      playing: 1,
+                      highlight: MushafToneMatrix.highlightFor(tone),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              MushafPageFooter(
-                pageNumber: page,
-                juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
-                hizb: page == 350 ? 35 : 1,
-                tone: tone,
-                height: 32,
-              ),
-            ],
-          );
-        },
+            ),
+            const SizedBox(height: 6),
+            MushafPageFooter(
+              pageNumber: page,
+              juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
+              hizb: page == 350 ? 35 : 1,
+              tone: tone,
+              height: 34,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2161,8 +2156,8 @@ List<MushafAyahShape> _royalShapes(int page) {
         ayah: 1,
         polygon: <Offset>[],
         lines: <Rect>[
-          Rect.fromLTRB(0.238, 0.238, 0.881, 0.273),
-          Rect.fromLTRB(0.238, 0.286, 0.881, 0.322),
+          Rect.fromLTRB(0.250, 0.238, 0.866, 0.273),
+          Rect.fromLTRB(0.250, 0.286, 0.866, 0.322),
         ],
       ),
     ];

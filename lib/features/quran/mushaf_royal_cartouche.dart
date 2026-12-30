@@ -47,8 +47,8 @@ class RoyalSurahCartouche extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        FractionallySizedBox(
-          widthFactor: widthFactor,
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widthFactor * 400),
           child: SizedBox(
             height: height,
             child: LayoutBuilder(
@@ -79,15 +79,19 @@ class RoyalSurahCartouche extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                surahNameGlyph(surahNumber),
+                                // الاسم بخط عربي عادي بحجم كبير: شكل «سُورَةُ»
+                                // الملزوق في خط الأسماء بيتشابك مع الاسم في
+                                // الأحجام الكبيرة، فبنكتب الاسم لوحده.
+                                name,
                                 textDirection: TextDirection.rtl,
                                 maxLines: 1,
                                 softWrap: false,
                                 style: TextStyle(
-                                  fontFamily: 'SurahName',
+                                  fontFamily: AppTheme.titleFont,
                                   fontFamilyFallback: const <String>['Amiri'],
-                                  fontSize: height * 0.56,
+                                  fontSize: height * 1.05,
                                   height: 1.0,
+                                  fontWeight: FontWeight.w700,
                                   color: gold,
                                 ),
                               ),
@@ -175,9 +179,10 @@ class MushafPageFooter extends StatelessWidget {
           OctagramMedallion(
             label: arabicNumber(pageNumber),
             size: height,
-            filled: true,
+            filled: false,
             gold: gold,
-            disc: disc,
+            // من غير قرص غامق ورا النجمة: النجمة ذهبية نضيفة.
+            disc: Colors.transparent,
             labelColor: gold,
             labelSize: height * 0.34,
           ),
