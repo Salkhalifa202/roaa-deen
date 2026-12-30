@@ -1113,27 +1113,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
   }
 
-  /// مقاس خط واحد لكل صفحات السورة: بنقيس أوسع سطر في كل صفحاتها مرة واحدة
-  /// ونصغّر عليه. لو حسبناه لكل صفحة لوحدها، الصفحة اللي سطورها قصيرة
-  /// (زي البقرة ص٢ بسطورها الستة) بتطلع بخط أكبر من صفحة مليانة ١٥ سطرًا.
+  /// مقاس خط واحد للمصحف كله: بنقيس أوسع سطر في الـ٦٠٤ صفحة ونصغّر عليه.
+  /// المقاس لازم يبقى واحد في المصحف كله زي المطبوع، مش لكل سورة ولا لكل صفحة.
   double _pageFontSize(double width) {
     final String family = widget.pageFontFamily ?? AppTheme.textFont;
-    final String key = '${widget.surahIndex}|$family|${width.round()}|'
-        '${_fontSize.toStringAsFixed(2)}|${_nav == null}|${_layout == null}';
+    final String key = '$family|${width.round()}|'
+        '${_fontSize.toStringAsFixed(2)}|${_layout == null}';
     final double? cached = _pageSizeCache;
     if (cached != null && key == _pageSizeKey) return cached;
     final MushafLayout? layout = _layout;
-    final Surah? surah = widget.repository.surah(widget.surahIndex);
-    if (layout == null || surah == null) return _fontSize;
+    if (layout == null) return _fontSize;
     final double screen = MediaQuery.sizeOf(context).height;
     final double height = (screen - 220).clamp(240.0, 2400.0);
     double size = _fontSize;
     final double heightCap = (height - 30) / (1.9 * 15);
     if (heightCap > 0 && size > heightCap) size = heightCap;
     double widest = 0;
-    for (final List<Ayah> block in _pagesOf(surah)) {
-      final MushafPage? page = layout.pages[_pageNumberFor(block.first)];
-      if (page == null) continue;
+    for (final MushafPage page in layout.pages.values) {
       for (final MushafLine line in page.lines) {
         final double lineWidth = _lineWidth(line, size, family);
         if (lineWidth > widest) widest = lineWidth;
@@ -1145,28 +1141,43 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     return size;
   }
 
-  /// عرض السطر الطبيعي بالمقاس ده — بنقيس قبل الرسم عشان نعرف نصغّر بكام.
+  /// عرض الكلمة عند مقاس مرجعي (١٠٠). القياس بالـTextPainter غالي، فبنعمله
+  /// مرة واحدة لكل كلمة فريدة ونستخدم الناتج لكل المقاسات بالنسبة.
+  static final Map<String, double> _wordWidthCache = <String, double>{};
+
+  double _wordWidth(String text, String family, String? familyOverride) {
+    final String key = '${familyOverride ?? family}|$text';
+    final double? cached = _wordWidthCache[key];
+    if (cached != null) return cached;
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: familyOverride ?? family,
+          fontSize: 100,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    _wordWidthCache[key] = painter.width;
+    return painter.width;
+  }
+
+  /// عرض السطر الطبيعي بالمقاس ده — من غير قياس جديد لو الكلمة اتقاست قبل كده.
   double _lineWidth(MushafLine line, double size, String family) {
     double total = 0;
     for (final MushafWord word in line.words) {
-      final TextPainter wordPainter = TextPainter(
-        text: TextSpan(
-          text: word.text,
-          style: TextStyle(fontFamily: family, fontSize: size),
-        ),
-        textDirection: TextDirection.rtl,
-      )..layout();
-      total += wordPainter.width + size * 0.3;
+      total += _wordWidth(word.text, family, null) * size / 100 + size * 0.3;
       final int? ayahNumber = word.ayah;
       if (ayahNumber != null) {
-        final TextPainter markPainter = TextPainter(
-          text: TextSpan(
-            text: '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
-            style: TextStyle(fontFamily: 'Amiri', fontSize: size * 0.62),
-          ),
-          textDirection: TextDirection.rtl,
-        )..layout();
-        total += markPainter.width + size * 0.3;
+        total += _wordWidth(
+              '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
+              family,
+              'Amiri',
+            ) *
+                size /
+                100 +
+            size * 0.3;
       }
     }
     return total;
