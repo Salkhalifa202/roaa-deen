@@ -184,7 +184,7 @@ class NavIndexTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
         child: Row(
           children: <Widget>[
-            OctagramMedallion(label: number, size: 46, filled: false),
+            OctagramMedallion(label: number, size: 38, filled: false, labelSize: 14),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
