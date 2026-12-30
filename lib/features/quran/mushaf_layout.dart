@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 /// كلمة في سطر مصحف: نصها، ورقم الآية لو كانت آخر كلمة فيها.
 class MushafWord {

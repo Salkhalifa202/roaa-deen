@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:deen/features/quran/mushaf_layout.dart';
+import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
