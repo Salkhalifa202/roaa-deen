@@ -49,13 +49,13 @@ const int lastPage = 604;
 
 /// المصدر الحالي. **ده المكان الوحيد اللي بيتغيّر لما الصور توصل.**
 ///
-/// أصل مجمع الملك فهد: كانفس موحّد ١٥٣٠×٢٢٠٤ (نسبة ٠٫٦٩٤)، ورق أخضر،
-/// وكل الصور معتمة.
+/// أصل مجمع الملك فهد: كانفس موحّد ١٥٣٠×٢١٨٨ (نسبة ٠٫٦٩٩)، **حبر أسود
+/// على شفاف** — الورق والحبر والإطار كلهم على التطبيق.
 const MushafPageSource pageSource = MushafPageSource(
   directory: 'assets/quran-pages-kf',
-  extension: 'webp',
+  extension: 'png',
   width: 1530,
-  height: 2204,
+  height: 2188,
 );
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
@@ -149,8 +149,10 @@ class MushafPageImage extends StatelessWidget {
   Widget _toned(Widget image) {
     final MushafTone? t = tone;
     if (t == null) return image;
+    // الصورة RGB=0 وكل المعلومات في الـalpha، فـsrcIn بيلوّن الحبر ويسيب
+    // الشفافية ونعومة الحواف زي ما هي.
     return ColorFiltered(
-      colorFilter: MushafToneMatrix.filterFor(t),
+      colorFilter: MushafToneMatrix.inkFilter(t),
       child: image,
     );
   }

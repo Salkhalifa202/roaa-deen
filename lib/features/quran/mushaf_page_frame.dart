@@ -114,6 +114,7 @@ class MushafPageFrame extends StatelessWidget {
     this.tone = MushafTone.cream,
     this.inset = 10,
     this.thickness = 3,
+    this.overlay = false,
   });
 
   final Widget child;
@@ -129,11 +130,35 @@ class MushafPageFrame extends StatelessWidget {
   /// سُمك الشريط الزمردي.
   final double thickness;
 
+  /// البرواز بيترسم **فوق** الصفحة في هامشها، مش حوالين صندوق ليها.
+  /// الصور بتيجي والنص مش واصل للحواف، فالهامش ده مكان البرواز.
+  final bool overlay;
+
   @override
   Widget build(BuildContext context) {
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
     final Color emerald = dark ? RoyalPalette.tealSoft : RoyalPalette.teal;
+    if (overlay) {
+      if (!enabled) return child;
+      return Stack(
+        children: <Widget>[
+          child,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _RoyalFramePainter(
+                  gold: gold,
+                  emerald: emerald,
+                  inset: inset,
+                  thickness: thickness,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     if (!enabled) {
       // ورق نظيف بحافة ذهبية رفيعة.
       return Padding(

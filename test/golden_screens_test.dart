@@ -5,6 +5,7 @@ import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
+import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
 import 'package:deen/features/quran/mushaf_page_frame.dart';
 import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
 import 'package:deen/theme/royal_ornament.dart';
@@ -1755,22 +1756,33 @@ void main() {
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
-  // رندرات التصميم: البرواز والخرطوشة والتذييل في التلات أوضاع، على ورق
-  // فاضي (الصفحة الشفافة لسه ما وصلتش) — عشان يُحكم على الزخرفة نفسها.
-  group('mushaf royal mock', () {
+  // رندرات التصميم على الصفحات الشفافة الحقيقية: التلات أوضاع، بالبرواز
+  // وبدونه، والتظليل الذهبي على آية.
+  group('mushaf royal renders', () {
     for (final MushafTone tone in MushafTone.values) {
       for (final bool frame in <bool>[true, false]) {
         final String name =
-            'royal_mock_${tone.name}_${frame ? 'framed' : 'bare'}';
+            'royal_p350_${tone.name}_${frame ? 'framed' : 'bare'}';
         testWidgets(name, (tester) async {
           await _render(
             tester,
-            screen: _MushafMockPage(page: 350, tone: tone, frame: frame),
+            screen: _MushafRealPage(page: 350, tone: tone, frame: frame),
             brightness: MushafToneMatrix.brightnessFor(tone),
             name: name,
           );
         });
       }
+    }
+    for (final MushafTone tone in MushafTone.values) {
+      final String name = 'royal_p001_${tone.name}_framed';
+      testWidgets(name, (tester) async {
+        await _render(
+          tester,
+          screen: _MushafRealPage(page: 1, tone: tone, frame: true),
+          brightness: MushafToneMatrix.brightnessFor(tone),
+          name: name,
+        );
+      });
     }
   });
 
@@ -2051,11 +2063,10 @@ Future<DuasContent> _duasData() =>
 Future<NawawiContent> _nawawiData() =>
     NawawiContent.load(_FileAssetBundle('build/unit_test_assets'));
 
-/// صفحة تصميم: ورق بلون الوضع، خرطوشة السورة فوق، تذييل فيه رقم الصفحة
-/// والجزء والحزب، والبرواز الملكي حواليهم. من غير صورة — الصفحة الشفافة
-/// لسه ما وصلتش.
-class _MushafMockPage extends StatelessWidget {
-  const _MushafMockPage({
+/// صفحة حقيقية من مصحف المدينة الشفاف: ورق بلون الوضع، الحبر بفلتر،
+/// البرواز في هامش الصفحة، تظليل ذهبي على آية ١، وتذييل بجزء وحزب ورقم.
+class _MushafRealPage extends StatelessWidget {
+  const _MushafRealPage({
     required this.page,
     required this.tone,
     required this.frame,
@@ -2072,56 +2083,73 @@ class _MushafMockPage extends StatelessWidget {
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
     return Scaffold(
       backgroundColor: paper,
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-        child: MushafPageFrame(
-          enabled: frame,
-          tone: tone,
-          child: Column(
-            children: <Widget>[
-              const SizedBox(height: 12),
-              RoyalSurahCartouche(
-                surahNumber: 24,
-                name: 'النور',
-                ayahCount: 64,
-                isMeccan: false,
-                tone: tone,
-                height: 54,
-              ),
-              const SizedBox(height: 18),
-              // ورق فاضي: مكان الصفحة الشفافة.
-              Expanded(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: gold.withValues(alpha: 0.16),
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'مكان الصفحة',
-                      style: TextStyle(
-                        fontFamily: AppTheme.uiFont,
-                        fontSize: 13,
-                        color: gold.withValues(alpha: 0.35),
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: Center(
+                child: MushafPageFrame(
+                  overlay: true,
+                  enabled: frame,
+                  tone: tone,
+                  inset: 14,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      MushafPageImage(
+                        pageNumber: page,
+                        paper: paper,
+                        tone: tone,
                       ),
-                    ),
+                      MushafAyahOverlay(
+                        shapes: _royalShapes(page),
+                        playing: 1,
+                        color: gold.withValues(alpha: 0.26),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              MushafPageFooter(
-                pageNumber: page,
-                juzName: 'الجزء الثامن عشر',
-                hizb: 35,
-                tone: tone,
-                height: 38,
-              ),
-              const SizedBox(height: 6),
-            ],
-          ),
+            ),
+            MushafPageFooter(
+              pageNumber: page,
+              juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
+              hizb: page == 350 ? 35 : 1,
+              tone: tone,
+              height: 36,
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
     );
   }
+}
+
+/// مضلّع تقريبي لآية ١ على الصفحتين — **مش إحداثيات المصدر**، للرندر بس.
+List<MushafAyahShape> _royalShapes(int page) {
+  if (page == 1) {
+    return const <MushafAyahShape>[
+      MushafAyahShape(
+        ayah: 1,
+        polygon: <Offset>[
+          Offset(0.25, 0.352),
+          Offset(0.25, 0.312),
+          Offset(0.75, 0.312),
+          Offset(0.75, 0.352),
+        ],
+      ),
+    ];
+  }
+  return const <MushafAyahShape>[
+    MushafAyahShape(
+      ayah: 1,
+      polygon: <Offset>[
+        Offset(0.10, 0.322),
+        Offset(0.10, 0.244),
+        Offset(0.90, 0.244),
+        Offset(0.90, 0.322),
+      ],
+    ),
+  ];
 }
