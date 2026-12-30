@@ -176,7 +176,7 @@ class MushafPageView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          header?,
+          ?header,
           Expanded(child: child),
           const SizedBox(height: 4),
           Center(
