@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
+import 'khatm_dua_screen.dart';
 import 'khatma_state.dart';
 import '../../core/arabic_digits.dart';
 
@@ -68,6 +69,26 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                     ),
                     const SizedBox(height: 14),
                     _durationCard(context, days: days, started: started),
+                    const SizedBox(height: 18),
+                    // دعاء الختم: صفحة مستقلة، لأن نصها ودرجته محتاجين
+                    // مساحة وشرح، مش سطر جوه كارت.
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.volunteer_activism_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        title: const Text(S.khatmDuaOpen),
+                        subtitle: const Text('الثابت بسنده، وصيغة مقترحة بدرجتها'),
+                        trailing: const Icon(Icons.chevron_left_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext context) =>
+                                const KhatmDuaScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },

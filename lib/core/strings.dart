@@ -562,6 +562,8 @@ class S {
   static const listenWithinSurahNote =
       'النطاق يُشغَّل داخل هذه السورة؛ وإذا امتدت الصفحة أو الجزء بعدها، '
       'يتوقف التشغيل عند آخر آية فيها.';
+  static const khatmDuaTitle = 'دعاء ختم القرآن';
+  static const khatmDuaOpen = 'دعاء الختم';
   static const keepAwakeTitle = 'إبقاء الشاشة مضاءة أثناء القراءة';
   static const keepAwakeNote =
       'الشاشة لا تنطفئ وحدها وأنت تقرأ. يتوقف عند الخروج من صفحة المصحف.';

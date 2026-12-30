@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
+import 'package:deen/features/khatma/khatm_dua_screen.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_highlight.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
@@ -2214,6 +2215,16 @@ void main() {
         name: 'chrome_dark',
       );
     });
+  });
+
+  // دعاء الختم: الفعل الثابت بسنده، والتنبيه، والصيغة المقترحة بدرجتها.
+  testWidgets('دعاء الختم', (tester) async {
+    await _render(
+      tester,
+      screen: const KhatmDuaScreen(),
+      brightness: Brightness.light,
+      name: 'khatm_dua',
+    );
   });
 
   // التظليل وقت التلاوة: الآية اللي بتتقرأ بيتحطلها شريط ذهبي على سطورها
