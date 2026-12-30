@@ -91,6 +91,31 @@ void main() {
     expect(shape.lines[2].bottom, 0.35);
   });
 
+  test('صيغة shapes/pNNN.json بتتحوّل لنسب صح', () {
+    // أول آية في صفحة ٣٥٠ زي ما هي في الملف: بكسل على كانفس ١٥٣٠×٢١٨٨.
+    final Map<String, dynamic> raw = <String, dynamic>{
+      'surahNumber': 24,
+      'ayahNumber': 1,
+      'polygon': '1366.32,492.88 1366.32,610.39 345.44,610.39 345.44,492.88',
+      'bbox': <double>[345.44, 492.88, 1366.32, 610.39],
+      'lines': <dynamic>[
+        <dynamic>[417, 515, 1348, 617],
+      ],
+    };
+    final MushafAyahShape shape = MushafAyahShape.fromPageJson(
+      raw,
+      canvas: const Size(1530, 2188),
+    );
+    expect(shape.ayah, 1);
+    expect(shape.polygon.length, 4);
+    expect(shape.lines.length, 1);
+    // ٣٤٥٫٤٤ ÷ ١٥٣٠ = ٠٫٢٢٦، و٤٩٢٫٨٨ ÷ ٢١٨٨ = ٠٫٢٢٥
+    expect(shape.polygon.last.dx, closeTo(0.2258, 0.001));
+    expect(shape.polygon.last.dy, closeTo(0.2253, 0.001));
+    expect(shape.lines.first.left, closeTo(0.2725, 0.001));
+    expect(shape.lines.first.bottom, closeTo(0.2820, 0.001));
+  });
+
   testWidgets('الطبقة بتترسم وبتقول أي آية اتلمست', (tester) async {
     int? tapped;
     final List<MushafAyahShape> shapes = <MushafAyahShape>[
