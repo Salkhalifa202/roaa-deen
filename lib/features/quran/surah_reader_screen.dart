@@ -109,6 +109,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   // عشان كل صفحات المصحف تطلع بنفس المقاس.
   double? _pageSizeCache;
   String _pageSizeKey = '';
+  // ملء الشاشة: لمسة تخفي الشريطين، ولمسة ترجّعهم.
+  bool _immersive = false;
+  PageController? _pageController;
+  int _pageControllerIndex = -1;
   int? _followedPage;
   double _fontSize = 26;
   Ayah? _shareAyah;
@@ -137,7 +141,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // العلوي يقول ٢ في نفس الشاشة.
         final Surah? surah = widget.repository.surah(widget.surahIndex);
         if (surah != null && surah.ayahs.isNotEmpty) {
-          _visiblePage = _pageNumberForNumber(surah.ayahs.first.number);
+          _visiblePage = _pageNumberForNumber(
+            widget.initialAyah ?? surah.ayahs.first.number,
+          );
         }
       });
     });
@@ -163,14 +169,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int page = _pageNumberForNumber(ayah);
     if (page == _followedPage) return;
     _followedPage = page;
-    final BuildContext? ctx = _pageKeys[page]?.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutCubic,
-      alignment: 0.05,
-    );
+    // الصفحات بقت أفقية: بننقل الصفحة نفسها بدل ما نمرّر قائمة.
+    if (!mounted || page == _visiblePage) return;
+    setState(() => _visiblePage = page);
   }
 
   int _pageNumberForNumber(int ayahNumber) {
@@ -1095,6 +1096,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
   }
 
+  /// كونترولر الصفحات: بيتعمل مرة، ولو الصفحة المطلوبة اتغيّرت بنقفز ليها.
+  PageController _controllerFor(int index) {
+    final PageController? existing = _pageController;
+    if (existing == null) {
+      _pageController = PageController(initialPage: index);
+      _pageControllerIndex = index;
+      return _pageController!;
+    }
+    if (_pageControllerIndex != index) {
+      _pageControllerIndex = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (existing.hasClients) existing.jumpToPage(index);
+      });
+    }
+    return existing;
+  }
+
   /// مقاس خط واحد للمصحف كله: بنقيس أوسع سطر في الـ٦٠٤ صفحة ونصغّر عليه.
   /// المقاس لازم يبقى واحد في المصحف كله زي المطبوع، مش لكل سورة ولا لكل صفحة.
   double _pageFontSize(double width) {
@@ -1191,7 +1209,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   double _lineWidth(MushafLine line, double size, String family) {
     double total = 0;
     for (final MushafWord word in line.words) {
-      total += _wordWidth(word.text, family, null) * size / 100 + size * 0.3;
+      total += _wordWidth(word.text, family, null) * size / 100 + size * 0.08;
       final int? ayahNumber = word.ayah;
       if (ayahNumber != null) {
         total += _wordWidth(
@@ -1201,7 +1219,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             ) *
                 size /
                 100 +
-            size * 0.3;
+            size * 0.08;
       }
     }
     return total;
@@ -1255,7 +1273,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             // بخط أميري اللي فيه الجليف، والرقم جواه.
             style: wordStyle.copyWith(
               fontFamily: 'Amiri',
-              fontSize: size * 0.62,
+              fontSize: size * 0.85,
               color: note?.mark != null ? _markColour(note!.mark!) : gold,
             ),
           ),
@@ -1312,11 +1330,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (pageIndex < 0) pageIndex = 0;
     final Ayah firstVisible = pages[pageIndex].first;
 
-    return Stack(
-      children: <Widget>[
-        Scaffold(
-          backgroundColor: paper,
-          appBar: AppBar(
+    final Widget appBarWidget = AppBar(
             centerTitle: false,
             titleSpacing: 6,
             title: Column(
@@ -1426,8 +1440,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   ),
                 ),
             ],
-          ),
-          bottomNavigationBar: Column(
+          );
+
+    final Widget navBarWidget = Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _listenBar(),
@@ -1461,60 +1476,44 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 ),
               ),
             ],
-          ),
+          );
+
+    return Stack(
+      children: <Widget>[
+        Scaffold(
+          backgroundColor: paper,
+          extendBody: _immersive,
+          appBar: _immersive ? null : appBarWidget,
+          bottomNavigationBar: _immersive ? null : navBarWidget,
           body: SafeArea(
-            child: ListView.builder(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 76),
-              itemCount: pages.length + 1,
-              itemBuilder: (BuildContext context, int index) {
-                if (index == pages.length) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
-                    child: Text(
-                      S.quranNotice,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.7,
-                      ),
-                    ),
-                  );
-                }
-                final List<Ayah> page = pages[index];
-                final int pageNumber = _pageNumberFor(page.first);
-                return Padding(
-                  key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: MushafFrame(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        // الترويسة بقت جزءًا من سطور التخطيط نفسها (سطر
-                        // surah_name)، فمكانها جوه الصفحة مش فوق أول صفحة
-                        // في السورة. لو مفيش تخطيط، بنرسمها هنا زي الأول.
-                        if (index == 0 && _layout?.pages[pageNumber] == null)
-                          SurahHeaderOrnament(
+            top: !_immersive,
+            bottom: !_immersive,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _immersive = !_immersive),
+              child: PageView.builder(
+                controller: _controllerFor(pageIndex),
+                itemCount: pages.length,
+                onPageChanged: (int index) {
+                  setState(() => _visiblePage = pageNumbers[index]);
+                },
+                itemBuilder: (BuildContext context, int index) {
+                  final List<Ayah> page = pages[index];
+                  final int pageNumber = pageNumbers[index];
+                  return MushafPageView(
+                    key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
+                    pageNumber: pageNumber,
+                    header: (index == 0 && _layout?.pages[pageNumber] == null)
+                        ? SurahHeaderOrnament(
                             name: surah.meta.name,
                             ayahCount: surah.meta.ayas,
                             isMeccan: surah.meta.isMeccan,
-                          ),
-                        _pageBody(page, pageNumber, theme, ink),
-                        const SizedBox(height: 6),
-                        Center(
-                          child: Text(
-                            arabicNumber(pageNumber),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.secondary
-                                  .withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                          )
+                        : null,
+                    child: _pageBody(page, pageNumber, theme, ink),
+                  );
+                },
+              ),
             ),
           ),
         ),

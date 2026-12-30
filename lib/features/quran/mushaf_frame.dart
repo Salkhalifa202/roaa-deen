@@ -140,3 +140,111 @@ class SurahHeaderOrnament extends StatelessWidget {
     ),
   );
 }
+
+
+/// صفحة مصحف كاملة: إطار هندسي عريض ملاصق للحواف، ترويسة اختيارية،
+/// المحتوى في النص، ورقم الصفحة تحت. كل صفحة بتاخد الشاشة كلها.
+class MushafPageView extends StatelessWidget {
+  const MushafPageView({
+    super.key,
+    required this.pageNumber,
+    required this.child,
+    this.header,
+  });
+
+  final int pageNumber;
+  final Widget child;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color gold = theme.colorScheme.secondary;
+    return CustomPaint(
+      painter: _PageBorderPainter(gold),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(26, 22, 26, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (header != null) header!,
+            Expanded(child: child),
+            const SizedBox(height: 4),
+            Center(
+              child: Text(
+                arabicNumber(pageNumber),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: gold.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// إطار الصفحة: شريط عريض على الحواف الأربعة بزخرفة معيّنات متكرّرة،
+/// وخط رفيع جواه، وزخرفة في الأركان.
+class _PageBorderPainter extends CustomPainter {
+  const _PageBorderPainter(this.gold);
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect full = Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1);
+    final Paint band = Paint()..color = gold.withValues(alpha: 0.14);
+    final Paint bandEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = gold.withValues(alpha: 0.7);
+    final Paint thin = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = gold.withValues(alpha: 0.45);
+
+    const double bandWidth = 13;
+    final RRect outer = RRect.fromRectAndRadius(full, const Radius.circular(6));
+    canvas.drawRRect(outer.deflate(0.5), band);
+    canvas.drawRRect(outer.deflate(0.5), bandEdge);
+    canvas.drawRRect(outer.deflate(bandWidth), thin);
+
+    final Paint motif = Paint()..color = gold.withValues(alpha: 0.55);
+    const double d = 3.0;
+    const double inset = bandWidth / 2;
+    for (double x = full.left + 14; x < full.right - 14; x += 18) {
+      _diamond(canvas, Offset(x, full.top + inset), d, motif);
+      _diamond(canvas, Offset(x, full.bottom - inset), d, motif);
+    }
+    for (double y = full.top + 14; y < full.bottom - 14; y += 18) {
+      _diamond(canvas, Offset(full.left + inset, y), d, motif);
+      _diamond(canvas, Offset(full.right - inset, y), d, motif);
+    }
+
+    final Paint corner = Paint()..color = gold.withValues(alpha: 0.75);
+    for (final Offset o in <Offset>[
+      Offset(full.left + inset, full.top + inset),
+      Offset(full.right - inset, full.top + inset),
+      Offset(full.left + inset, full.bottom - inset),
+      Offset(full.right - inset, full.bottom - inset),
+    ]) {
+      _diamond(canvas, o, 4.6, corner);
+    }
+  }
+
+  void _diamond(Canvas canvas, Offset c, double d, Paint paint) {
+    final Path path = Path()
+      ..moveTo(c.dx, c.dy - d)
+      ..lineTo(c.dx + d, c.dy)
+      ..lineTo(c.dx, c.dy + d)
+      ..lineTo(c.dx - d, c.dy)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_PageBorderPainter oldDelegate) => oldDelegate.gold != gold;
+}
