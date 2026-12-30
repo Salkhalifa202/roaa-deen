@@ -84,24 +84,38 @@ def build_from_ids(rows, words):
         except (TypeError, ValueError):
             continue
         line_words = []
+        carried_ayah = None
         for word_id in range(start, end + 1):
             item = words.get(word_id)
             if item is None:
                 missing += 1
                 continue
-            surah, ayah, text = item
-            text = clean_word(text)
-            if not text:
-                missing += 1
-                continue
+            surah, ayah, raw_text = item
+            text = clean_word(raw_text)
             next_item = words.get(word_id + 1)
             is_end = next_item is None or next_item[0] != surah or next_item[1] != ayah
+            if int(page) not in page_first_verse:
+                page_first_verse[int(page)] = (surah, ayah)
+            if not text:
+                # كلمة كانت علامة نهاية آية (۝) وبقت فاضية: رقم الآية بيتنقل
+                # للكلمة اللي قبلها، ولو السطر لسه فاضي بيتأجّل للسطر اللي قبله
+                # في نفس الصفحة — وإلا الآية تضيع من التخطيط.
+                if is_end:
+                    if line_words:
+                        line_words[-1]["a"] = ayah
+                    else:
+                        carried_ayah = ayah
+                missing += 1
+                continue
             word = {"t": text}
             if is_end:
                 word["a"] = ayah
             line_words.append(word)
-            if int(page) not in page_first_verse:
-                page_first_verse[int(page)] = (surah, ayah)
+        if carried_ayah is not None and entry["lines"]:
+            previous = entry["lines"][-1]["words"]
+            if previous:
+                previous[-1]["a"] = carried_ayah
+            carried_ayah = None
         if line_words:
             entry["lines"].append({"centered": int(centered or 0) == 1, "words": line_words})
     compact = []
