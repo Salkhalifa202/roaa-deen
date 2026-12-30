@@ -12,6 +12,7 @@ import '../../core/brand.dart';
 import '../../core/strings.dart';
 import '../../widgets/brand_mark.dart';
 import 'legal_notices_screen.dart';
+import '../../theme/royal_ornament.dart';
 
 /// مصدر واحد في قائمة الشكر: الاسم، اللي بيقدّمه، والرابط.
 class AboutCredit {
@@ -55,11 +56,9 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
     'مكتبة القرآن الشاملة (QUL)',
     'qul.tarteel.ai — رسوم أسماء السور — رخصة CC BY 4.0',
     url: 'qul.tarteel.ai',
-    // أسماء أصحاب الرسم لاتينية، ووضعها جوه سطر عربي بيكسر ترتيب الحروف
-    // (bidi). فالسطر العربي بيوصف المصدر بس، والأسماء في السطر الإنجليزي.
-    note: 'رسوم أسماء السور منشورة عبر مكتبة القرآن الشاملة Quranic '
-        'Universal Library (qul.tarteel.ai) برخصة CC BY 4.0، والرسم بيتعرض '
-        'كما هو من غير تعديل. أسماء أصحاب الرسم في السطر الإنجليزي تحت.',
+    note: 'Naveed Ahmad وMuath Ahmed Ibn-Hassan، من مكتبة القرآن الشاملة '
+        'Quranic Universal Library (qul.tarteel.ai)، رخصة CC BY 4.0. '
+        'الرسم بيتعرض كما هو من غير تعديل.',
     english: 'Surah name artwork: Naveed Ahmad and Muath Ahmed Ibn-Hassan for '
         'the Quranic Universal Library (qul.tarteel.ai), CC BY 4.0.',
   ),
@@ -99,7 +98,7 @@ class AboutScreen extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final Color muted = theme.colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.about)),
+      appBar: royalAppBar(context, title: S.about),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
         children: <Widget>[
@@ -157,7 +156,7 @@ class AboutScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (BuildContext context) => Scaffold(
-                    appBar: AppBar(title: const Text(S.legalTitle)),
+                    appBar: royalAppBar(context, title: S.legalTitle),
                     body: const LegalNoticesScreen(),
                   ),
                 ),

@@ -12,6 +12,7 @@ import '../../core/strings.dart';
 import 'nawawi_content.dart';
 import 'nawawi_format.dart';
 import 'nawawi_share_card.dart';
+import '../../theme/royal_ornament.dart';
 
 /// الأربعين النووية: ٤٢ حديثًا، لكل واحد متنه مشكولًا كما في الصفحة،
 /// وتخريج النووي، ومراجعه بأرقامها وطبعاتها، وشرح ابن رجب منسوبًا له.
@@ -258,8 +259,9 @@ class NawawiHadithScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(S.nawawiHadithLabel(nawawiOrdinal(hadith.n))),
+      appBar: royalAppBar(
+        context,
+        title: S.nawawiHadithLabel(nawawiOrdinal(hadith.n)),
         actions: <Widget>[
           IconButton(
             tooltip: S.nawawiShare,
