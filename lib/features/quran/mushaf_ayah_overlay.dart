@@ -1,0 +1,181 @@
+// تظليل الآية فوق صورة الصفحة.
+//
+// المصدر المرخّص بيدي **مضلّع (polygon) لكل آية**، مش مستطيل، لأن سطر
+// المصحف ملتوي ومتداخل. فالطبقة دي بتستقبل `List<Offset>` لكل آية وترسم
+// الشكل زي ما هو، وبتعرف كمان أي آية تحت الإصبع.
+import 'package:material_ui/material_ui.dart';
+
+/// شكل آية واحدة على صفحة.
+class MushafAyahShape {
+  const MushafAyahShape({required this.ayah, required this.polygon});
+
+  /// رقم الآية في السورة.
+  final int ayah;
+
+  /// نقاط المضلّع، بنسب من ٠ لـ١ من عرض الصورة وارتفاعها.
+  ///
+  /// النسب مش بكسل، عشان نفس الشكل يشتغل على أي مقاس صفحة.
+  final List<Offset> polygon;
+
+  /// من صيغة المصدر: `{"ayah": 3, "polygon": [x0, y0, x1, y1, ...]}`.
+  factory MushafAyahShape.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> raw = (json['polygon'] as List<dynamic>?) ?? <dynamic>[];
+    final List<Offset> points = <Offset>[];
+    for (int i = 0; i + 1 < raw.length; i += 2) {
+      points.add(Offset(
+        (raw[i] as num).toDouble(),
+        (raw[i + 1] as num).toDouble(),
+      ));
+    }
+    return MushafAyahShape(
+      ayah: (json['ayah'] as num).toInt(),
+      polygon: points,
+    );
+  }
+
+  /// المضلّع بمقاس الرسم الفعلي.
+  Path pathFor(Size size) {
+    return Path()
+      ..addPolygon(
+        <Offset>[
+          for (final Offset p in polygon)
+            Offset(p.dx * size.width, p.dy * size.height),
+        ],
+        true,
+      );
+  }
+
+  bool contains(Offset normalized) => pointInPolygon(polygon, normalized);
+}
+
+/// أشكال صفحة كاملة.
+class MushafPageShapes {
+  const MushafPageShapes({required this.page, required this.ayahs});
+
+  final int page;
+  final List<MushafAyahShape> ayahs;
+
+  factory MushafPageShapes.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> raw = (json['ayahs'] as List<dynamic>?) ?? <dynamic>[];
+    return MushafPageShapes(
+      page: (json['page'] as num).toInt(),
+      ayahs: <MushafAyahShape>[
+        for (final dynamic item in raw)
+          MushafAyahShape.fromJson(item as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  MushafAyahShape? shapeFor(int ayah) {
+    for (final MushafAyahShape s in ayahs) {
+      if (s.ayah == ayah) return s;
+    }
+    return null;
+  }
+}
+
+/// النقطة جوّه المضلّع؟ (عدّ التقاطعات، بيشتغل مع أي شكل مقفول)
+bool pointInPolygon(List<Offset> polygon, Offset point) {
+  if (polygon.length < 3) return false;
+  bool inside = false;
+  int j = polygon.length - 1;
+  for (int i = 0; i < polygon.length; i++) {
+    final Offset a = polygon[i];
+    final Offset b = polygon[j];
+    final bool crosses = (a.dy > point.dy) != (b.dy > point.dy);
+    if (crosses) {
+      final double x = (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx;
+      if (point.dx < x) inside = !inside;
+    }
+    j = i;
+  }
+  return inside;
+}
+
+/// أي آية تحت نقطة (بنسب ٠..١)؟ آخر شكل بيغطي النقطة هو الأقرب للإصبع.
+int? ayahAtPoint(List<MushafAyahShape> shapes, Offset normalized) {
+  for (final MushafAyahShape shape in shapes.reversed) {
+    if (shape.contains(normalized)) return shape.ayah;
+  }
+  return null;
+}
+
+/// طبقة شفافة فوق الصورة: بتلوّن الآية الجارية وبتقول أي آية اتلمست.
+class MushafAyahOverlay extends StatelessWidget {
+  const MushafAyahOverlay({
+    super.key,
+    required this.shapes,
+    this.playing,
+    this.color,
+    this.onAyahTap,
+  });
+
+  final List<MushafAyahShape> shapes;
+
+  /// الآية اللي بتتلا دلوقتي.
+  final int? playing;
+
+  final Color? color;
+
+  /// بيتنادى برقم الآية اللي تحت الإصبع، أو `null` لو الإصبع على فراغ.
+  final ValueChanged<int?>? onAyahTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color tint = color ??
+        Theme.of(context).colorScheme.secondary.withValues(alpha: 0.22);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: onAyahTap == null
+              ? null
+              : (TapUpDetails details) {
+                  final Offset p = Offset(
+                    size.width == 0 ? 0 : details.localPosition.dx / size.width,
+                    size.height == 0
+                        ? 0
+                        : details.localPosition.dy / size.height,
+                  );
+                  onAyahTap!(ayahAtPoint(shapes, p));
+                },
+          child: CustomPaint(
+            size: size,
+            painter: _OverlayPainter(shapes: shapes, playing: playing, tint: tint),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OverlayPainter extends CustomPainter {
+  const _OverlayPainter({
+    required this.shapes,
+    required this.playing,
+    required this.tint,
+  });
+
+  final List<MushafAyahShape> shapes;
+  final int? playing;
+  final Color tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final int? current = playing;
+    if (current == null) return;
+    final Paint paint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = tint;
+    for (final MushafAyahShape shape in shapes) {
+      if (shape.ayah != current) continue;
+      if (shape.polygon.length < 3) continue;
+      canvas.drawPath(shape.pathFor(size), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OverlayPainter old) =>
+      old.playing != playing || old.tint != tint || old.shapes != shapes;
+}

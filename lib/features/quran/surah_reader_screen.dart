@@ -1562,7 +1562,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
                     // من النص شغال زي ما هو.
                     child: pageImagesAvailable
-                        ? MushafPageImage(pageNumber: pageNumber)
+                        ? MushafPageImage(
+                            pageNumber: pageNumber,
+                            paper: paper ?? theme.colorScheme.surface,
+                          )
                         : _pageBody(page, pageNumber, theme, ink),
                   );
                 },

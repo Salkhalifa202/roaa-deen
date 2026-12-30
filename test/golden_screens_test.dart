@@ -5,6 +5,8 @@ import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
+import 'package:deen/core/arabic_digits.dart';
+import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
 import 'package:deen/features/tools/zakat_screen.dart';
@@ -1725,8 +1727,29 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('الصفحة ٢'), findsOneWidget);
-    expect(find.text('الصفحة ١'), findsNothing);
+    // رقم الصفحة مش widget لوحده: هو جزء من سطر واحد مدمج في الشريط العلوي
+    // («الجزء ١ · الحزب ٢ · ... · الصفحة ٢»). فبنقرا السطر، بنستخرج الرقم
+    // اللي بعد كلمة «الصفحة»، وبنقارنه بالرقم اللي في الشريط السفلي.
+    final RegExp pageInNav = RegExp('${S.quranPage} ([٠-٩]+)');
+    final Iterable<Text> texts = tester.widgetList<Text>(find.byType(Text));
+    final String? navLine = texts
+        .map((Text t) => t.data ?? '')
+        .firstWhere(pageInNav.hasMatch, orElse: () => '');
+    expect(navLine, isNotEmpty, reason: 'سطر الشريط العلوي مش موجود');
+    final String? headerPage = pageInNav.firstMatch(navLine)?.group(1);
+
+    final Finder bottomBar = find.byType(MushafBottomBar);
+    expect(bottomBar, findsOneWidget);
+    final Iterable<Text> bottomTexts = tester.widgetList<Text>(
+      find.descendant(of: bottomBar, matching: find.byType(Text)),
+    );
+    final String? footerPage = bottomTexts
+        .map((Text t) => (t.data ?? '').trim())
+        .firstWhere((String v) => v == arabicNumber(2), orElse: () => '');
+
+    expect(headerPage, arabicNumber(2), reason: 'الشريط العلوي');
+    expect(footerPage, arabicNumber(2), reason: 'الشريط السفلي');
+    expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
