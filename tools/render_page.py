@@ -53,7 +53,8 @@ FULL = os.environ.get('FULL_PAGE') == '1'
 FS = 0.0608 * W                 # ٥٧٫٣
 LH = 1.6 * FS                   # ٩٣٫٩
 PAD = 0.02 * W                  # ١٨٫٨ — الهامش المقيس (٩٦٪ من النافذة)
-BAND_H = W * 125 / 988          # ١١٩٫٢ بنسبة الشريط الأصلية
+BAND_W = 0.79 * W               # من الطبع: الشريط ٧٩٪ من عرض النافذة
+BAND_H = 0.06 * H               # وارتفاعه ٦٪ من ارتفاعها
 CREAM = (241, 227, 190)
 GREEN = (14, 74, 54)
 
@@ -120,7 +121,7 @@ def band_image(surah, name_text):
     out = f'{CACHE}/band_{surah}.png'
     if os.path.exists(out):
         return out
-    bw, bh = W, int(round(BAND_H))
+    bw, bh = int(round(BAND_W)), int(round(BAND_H))
     base = Image.open(BAND).convert('RGBA').resize((bw, bh), Image.LANCZOS)
     plaque_path = f'{PLAQUES}/n{surah:03d}.webp'
     if os.path.exists(plaque_path):
@@ -194,46 +195,47 @@ def draw_centered(font, gs, gname, target_w, cx, baseline, palette, color_id=0):
     return out
 
 
-def basmala_paths(font, gs, x_center, baseline):
+def basmala_paths(font, gs, x_center, baseline, target_w=0.55 * W):
+    """البسملة من جليفات خط الطبعة: أول أربع كلمات في خط صفحة ١.
+    العرض من حبر الكلمات الأربع مجتمعة (مش من مسافاتها)، والتوسيط على الحبر."""
     cmap = font.getBestCmap()
-    cand = [(font['hmtx'][cmap[k]][0], cmap[k]) for k in cmap if k > 0x20]
-    gname = max(cand)[1]
-    return draw_centered(font, gs, gname, 0.40 * W, x_center, baseline, [(26, 18, 0)])
-
-
-BASMALA_TEXT = '\u0628\u0650\u0633\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650'
-
-
-def basmala_strip(width):
-    """شريط البسملة كصورة شفافة بعرض محدَّد — بيتشكّل بالحرف (raqm)، فالوصل
-    صحيح. الخط نسخي لأن خط الطبعة بيحمل كلمات الصفحة بس من غير البسملة."""
-    os.makedirs(CACHE, exist_ok=True)
-    out = f'{CACHE}/basmala_{width}.png'
-    if os.path.exists(out):
-        return out
-    size = 10
-    while True:
-        f = ImageFont.truetype(UI_FONT, size)
-        tmp = Image.new('RGBA', (10, 10))
-        d = ImageDraw.Draw(tmp)
-        box = d.textbbox((0, 0), BASMALA_TEXT, font=f, direction='rtl', language='ar')
-        w = box[2] - box[0]
-        if w >= width or size > 400:
-            break
-        size += 1
-    h = box[3] - box[1]
-    img = Image.new('RGBA', (w + 8, h + 8), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.text((4 - box[0], 4 - box[1]), BASMALA_TEXT, font=f,
-           fill=INK + (255,), direction='rtl', language='ar')
-    img.save(out)
+    codes = sorted(k for k in cmap if k >= 0xFC41)[:4]
+    if len(codes) < 4:
+        return []
+    upm = font['head'].unitsPerEm
+    hm = font['hmtx']
+    adv = [hm[cmap[c]][0] for c in codes]
+    boxes = []
+    for c in codes:
+        bp = BoundsPen(gs)
+        gs[cmap[c]].draw(bp)
+        boxes.append(bp.bounds or (0, 0, 0, 0))
+    pos, x = [], 0.0
+    for a in adv:
+        pos.append(x)
+        x += a
+    ink_l = min(pos[i] + boxes[i][0] for i in range(4))
+    ink_r = max(pos[i] + boxes[i][2] for i in range(4))
+    ink_w = max(1.0, ink_r - ink_l)
+    size = target_w * upm / ink_w
+    sc = size / upm
+    mid = (ink_l + ink_r) / 2.0
+    out = []
+    for i, c in enumerate(codes):
+        pen = SVGPathPen(gs)
+        tp = TransformPen(pen, Transform(sc, 0, 0, -sc,
+                                         x_center + (pos[i] - mid) * sc, baseline))
+        gs[cmap[c]].draw(tp)
+        d = pen.getCommands()
+        if d:
+            out.append((d, (26, 18, 0)))
     return out
 
 
 def render(page, out, _calib=True):
     global LH, BAND_H, FS
     LH = 1.6 * FS
-    BAND_H = W * 125 / 988
+    BAND_H = 0.06 * H
     pages = json.load(open(LAYOUT))
     names = json.load(open(NAMES))
     surah_ar = [x['name'] for x in json.load(open(SURAHS))['suras']]
@@ -242,6 +244,8 @@ def render(page, out, _calib=True):
     rows = entry['lines']
 
     font = load_font(f'{FONT_DIR}/p{page}.woff2', f'p{page}')
+    b1 = load_font(f'{FONT_DIR}/p1.woff2', 'p1')
+    b1gs = b1.getGlyphSet()
     gs = font.getGlyphSet()
     upm = font['head'].unitsPerEm
     hm = font['hmtx']
@@ -252,13 +256,27 @@ def render(page, out, _calib=True):
     # الصفحة (مقيس من صفحة ١ المطبوعة)، مش زي صفحات النص العادية.
     fit = PAGE_FIT.get(page)
     has_band = any(r['line_type'] == 'surah_name' for r in rows)
-    block = sum(BAND_H if r['line_type'] == 'surah_name' else LH for r in rows)
+    # صف البسملة له ارتفاعه الخاص: حجمها محدد بعرضها (نسبة من عرض النافذة)،
+    # فارتفاع حبرها ثابت تقريبًا ومش بيتغير مع تباعد سطور الصفحة.
+    BASM_H = 0.125 * W
+
+    def basm_row():
+        return max(LH * 1.3, BASM_H)
+
+    def rowh(r):
+        if r['line_type'] == 'surah_name':
+            return BAND_H
+        if r['line_type'] == 'basmallah':
+            return basm_row()
+        return LH
+    block = sum(rowh(r) for r in rows)
     avail = H - FOOTER - 0.02 * H
     if fit:
         # الشريط ثابت في مكانه من الإطار في كل صفحة؛ اللي بيتظبط هو النص تحته.
         top_frac, bot_frac = fit
         target = bot_frac * H - BAND_TOP
-        n_text = sum(1 for r in rows if r['line_type'] not in ('surah_name',))
+        n_text = sum(basm_row() / LH if r['line_type'] == 'basmallah' else 1.0
+                     for r in rows if r['line_type'] != 'surah_name')
         if n_text:
             LH = (target - BAND_H) / n_text
         block = BAND_H + n_text * LH
@@ -284,8 +302,11 @@ def render(page, out, _calib=True):
             y += BAND_H
             continue
         if lt == 'basmallah':
-            basmala_at = y
-            y += LH
+            # البسملة من خط الطبعة نفسه: خط صفحة ١ بيحملها كأول أربع كلمات
+            # (آية ١ في الفاتحة)، فبنرسمها بجليفاته هو، مش بخط نسخي تاني.
+            for d, rgb in basmala_paths(b1, b1gs, W / 2, y + basm_row() * 0.80):
+                parts.append(('path', d, rgb))
+            y += basm_row()
             continue
         chars = [c for c in r['content'] if c.strip()]
         gnames = [cmap.get(ord(c)) for c in chars]
@@ -345,7 +366,7 @@ def render(page, out, _calib=True):
         if 0 < surah <= len(surah_ar):
             nm = 'سُورَةُ ' + surah_ar[surah - 1]
         bimg = Image.open(band_image(surah, nm)).convert('RGBA')
-        img.alpha_composite(bimg, (0, int(round(by))))
+        img.alpha_composite(bimg, (int(round((W - bimg.width) / 2)), int(round(by))))
 
     if basmala_at is not None:
         strip = Image.open(basmala_strip(int(0.40 * W))).convert('RGBA')
