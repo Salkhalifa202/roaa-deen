@@ -1,0 +1,78 @@
+{
+ "set": "quran-pages-kf",
+ "version": "2.0 (text-only, transparent)",
+ "pages": 604,
+ "canvas": {
+  "width": 1530,
+  "height": 2188,
+  "ratio": 0.6995,
+  "background": "transparent (alpha only)"
+ },
+ "ink": "#000000 pure black; RGB channels are all zero; antialiasing carried in the alpha channel",
+ "format": "WebP lossless (RGBA), quality=100, method=4",
+ "total_bytes": 194629386,
+ "total_mb": 185.6,
+ "avg_page_kb": 315,
+ "source": {
+  "file": "1441-mushaf-hafs-ai.zip",
+  "url": "https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip",
+  "sha256": "c2fa8d93a7c4f689b58eb32756e1ae56cd1b7ce4826f63e09723be8b092224fb",
+  "pages": 604
+ },
+ "layers": {
+  "enabled": [
+   "Quran Text",
+   "Aya No."
+  ],
+  "geometry_only": [
+   "Ornaments"
+  ],
+  "disabled": [
+   "Header & Marks & Page No."
+  ],
+  "note": "Ornaments is not composited; it is used only to trace the aya-marker petal shape, which is redrawn as a thin black outline"
+ },
+ "render": {
+  "dpi": 300,
+  "engine": "pdftocairo -png -transp",
+  "downscale_to": "1530x2188"
+ },
+ "transform": {
+  "space": "canvas 1530x2188 px, origin top-left",
+  "body_pages": "x = ((u*1.040+360)*0.24)*(1530/382.68) ; y = ((u*1.040+282)*0.24)*(1530/382.68) ; u = source page coordinate (1035x1650 space)",
+  "pages_1_2": "text ink bbox (surah-name block excluded) fitted onto the final canvas ink bbox: uniform scale 1.909, page 1 offset (154,538), page 2 offset (153,536); text occupies 79.9% of canvas width"
+ },
+ "special_pages": {
+  "1": "title page: text enlarged to 79.9% width, vertically centred; shapes fitted with the same enlargement",
+  "2": "same as page 1",
+  "surah_name_lines": "removed on every page (masked inside the cartouche area); basmala kept"
+ },
+ "shapes": {
+  "dir": "shapes/",
+  "per_page": "ayah polygons + bbox in canvas coordinates, one file per page",
+  "note": "multi-line ayahs carry the full bounding box of the ayah (source polygons are line-group bboxes), so their rectangle spans all their lines",
+  "per_ayah": "lines: array of per-line rects [x0,y0,x1,y1] (top-left origin, 1530x2188 canvas); bbox: union",
+  "verification": {
+   "pages": 604,
+   "ayahs": 6236,
+   "ayahs_with_rects": 6236,
+   "ayahs_without_rects": 0,
+   "pages_with_line_count_mismatch": 0,
+   "method": "detected aya-marker petals per line vs quran.ws line structure (8820 lines / 77432 words)"
+  }
+ },
+ "verification": {
+  "pages_rendered": 604,
+  "aya_markers_matched": "604/604 pages: petal count == ayah count",
+  "centroid_residual_px": {
+   "100": 4.5,
+   "200": 2.2,
+   "300": 7.3,
+   "400": 11.9,
+   "500": 8.6,
+   "600": 14.5
+  }
+ },
+ "sha256_of_all_pages_concat": "e5af3291528b840cfec29bbfede2d30f8e6f972b1fad2eec38720743aec0628a",
+ "ayah_index": "ayah_index.json (6236 rows in mushaf order: page, surah, ayah, rect count, bbox)"
+}
