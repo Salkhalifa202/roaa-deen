@@ -28,18 +28,10 @@ void main() {
       'lines_per_page': 15,
       'pages': <Object>[
         <String, Object>{
-          'page': 1,
-          'lines': <Object>[
-            <String, Object>{
-              'centered': true,
-              'words': <Object>['بِسْمِ', 'اللَّهِ'],
-            },
-            <String, Object>{
-              'words': <Object>[
-                <String, Object>{'t': 'الْحَمْدُ', 'a': 2},
-                <String, Object>{'t': 'لِلَّهِ'},
-              ],
-            },
+          'p': 1,
+          'l': <Object>[
+            <String, Object>{'c': 1, 'w': <Object>[]},
+            <Object>['الْحَمْدُ', <Object>['لِلَّهِ', 2]],
           ],
         },
       ],
@@ -53,8 +45,8 @@ void main() {
     final MushafPage page = layout.pages[1]!;
     expect(page.lines.length, 2);
     expect(page.lines.first.centered, isTrue);
-    expect(page.lines.first.words.first.text, 'بِسْمِ');
-    expect(page.lines.last.words.first.ayah, 2);
+    expect(page.lines.last.words.first.text, 'الْحَمْدُ');
+    expect(page.lines.last.words.last.ayah, 2);
     expect(page.ayahs, <int>[2]);
   });
 
@@ -69,11 +61,9 @@ void main() {
     final String json = jsonEncode(<String, Object>{
       'pages': <Object>[
         <String, Object>{
-          'page': 900,
-          'lines': <Object>[
-            <String, Object>{
-              'words': <Object>['نص'],
-            },
+          'p': 900,
+          'l': <Object>[
+            <Object>['نص'],
           ],
         },
       ],
