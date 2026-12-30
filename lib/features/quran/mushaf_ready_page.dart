@@ -403,10 +403,10 @@ class MushafReadyPage extends StatelessWidget {
         // اسم السورة بلون واحد غامق من خط أسماء السور (غير ملوّن) — مش
         // رسم QUL الملوّن. FittedBox بيمنعه يطلع بره الكارتوش لو الاسم طويل.
         Positioned(
-          left: 285.6 * s,
-          top: 16.4 * s,
-          width: 416.8 * s,
-          height: 93.1 * s,
+          left: 312.9 * s,
+          top: 19.3 * s,
+          width: 362.3 * s,
+          height: 88.1 * s,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
