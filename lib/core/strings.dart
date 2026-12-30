@@ -493,6 +493,11 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  static const sujudTitle = 'سجود السهو';
+  static const sujudOpen = 'سجود السهو';
+  static const sujudSubtitle = 'متن المقنع لابن قدامة، بالنص وبصفحته.';
+  static const sujudSource = 'المقنع لابن قدامة، ت التركي';
+  static const sujudEmpty = 'مفيش نصوص محمّلة.';
   static const qiyamLabel = 'الثلث الأخير';
   static const qiyamTitle = 'الثلث الأخير من الليل';
   static const qiyamAlarm = 'منبّه القيام';
