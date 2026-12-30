@@ -1094,42 +1094,56 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double size = _pageFontSize(constraints.maxWidth);
-        // السطور موزّعة على ارتفاع الصفحة كله: المصحف المطبوع سطوره بتاخد
-        // الصفحة من فوق لتحت، ولو سابناها متراكمة فوق بتبقى نص الصفحة فاضي
-        // والنص يبان صغير حتى لو مقاسه صح.
-        // سطر اسم السورة في التخطيط ممكن يقع آخر الصفحة اللي قبل بداية
-        // السورة (زي النور: آخر سطر في ٣٤٩). فلو الصفحة دي بتبدأ بالبسملة،
-        // الخرطوشة بتتحط فوقها هنا كمان، عشان أي صفحة فيها بداية سورة
-        // يبان فيها الاسم — الصفحة الواحدة بتتقري لوحدها.
-        final bool opensSurah = layoutPage.lines.isNotEmpty &&
-            layoutPage.lines.first.isBasmallah;
-        // سطر واحد لكل خانة من خانات الصفحة الـ١٥: نفس مسافة السطر في كل
-        // الصفحات. الصفحة اللي فيها ١٥ سطر بتملا الارتفاع بالظبط، واللي
-        // فيها أقل (زي صفحة ٢) بتتوسّط بنفس المسافة بدل ما تتفرّق على
-        // الصفحة كلها وتطلع مفرّقة.
-        final int rowCount = layoutPage.lines.length + (opensSurah ? 1 : 0);
-        // مساحة السطر من ارتفاع الصفحة نفسه: ١٥ خانة، أو عدد الصفوف لو أكتر
-        // (الخرطوشة الزيادة في صفحة بتبدأ بسورة بتخليهم ١٦). وارتفاع السطر
-        // نفسه بيتظبط على الخانة، فالـ١٥ سطر بيملوا الصفحة بالظبط من غير
-        // ما تطفح — الطفح كان بيطلع خطوط صفرا سودا وسط الصفحة.
-        final double slots = rowCount > 15 ? rowCount.toDouble() : 15.0;
-        final double pitch = constraints.maxHeight / slots;
-        final List<Widget> rows = <Widget>[
-          if (opensSurah) _surahHeader(widget.surahIndex, size, pitch),
-          for (final MushafLine line in layoutPage.lines)
-            if (line.isSurahName)
-              _surahHeader(line.surahNumber, size, pitch)
-            else if (line.isBasmallah)
-              _basmallahLine(theme, ink, size, pitch)
-            else
-              _lineWidget(line, theme, ink, size, pitch),
-        ];
+        // شبكة ثابتة من ١٥ خانة، من فوق لتحت، ونفس ارتفاع السطر في كل
+        // صفحة: خانة = ارتفاع الصفحة ÷ ١٥. الصفحة اللي أسطرها أقل (زي
+        // صفحة ٢، ٨ أسطر) بتسيب الفراغ تحت، مش بتتوسّط ومش بتتفرّق.
+        final double pitch = constraints.maxHeight / 15.0;
+        final List<MushafLine> lines = layoutPage.lines;
+        // سطر اسم السورة في التخطيط بيقع آخر الصفحة اللي قبل بداية السورة
+        // (النور: آخر سطر في ٣٤٩)، فالصفحة اللي بتبدأ بسورة بيبان فيها
+        // الاسم برضه — الصفحة الواحدة بتتقري لوحدها.
+        final bool opensSurah =
+            lines.isNotEmpty && lines.first.isBasmallah;
+        // كل سطر في خانته برقمه في mushaf_layout.json، من غير أي إزاحة.
+        final List<Widget> slots =
+            List<Widget>.filled(15, const SizedBox.shrink());
+        for (int i = 0; i < lines.length && i < 15; i++) {
+          final MushafLine line = lines[i];
+          slots[i] = line.isSurahName
+              ? _surahHeader(line.surahNumber, size, pitch)
+              : line.isBasmallah
+                  ? _basmallahLine(theme, ink, size, pitch)
+                  : _lineWidget(line, theme, ink, size, pitch);
+        }
+        if (opensSurah) {
+          // الخرطوشة والبسملة في خانة واحدة، عشان الخانة الـ١٥ تفضل هي هي
+          // في كل الصفحات وارتفاع السطر ما يتغيّرش.
+          slots[0] = Column(
+            mainAxisSize: MainAxisSize.max,
+            children: <Widget>[
+              SizedBox(
+                height: pitch * 0.68,
+                child: _surahHeader(widget.surahIndex, size, pitch * 0.68),
+              ),
+              SizedBox(
+                height: pitch * 0.32,
+                child: Center(
+                  child: _basmallahLine(
+                      theme, ink, pitch * 0.24, pitch * 0.24),
+                ),
+              ),
+            ],
+          );
+        }
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            for (final Widget row in rows)
-              SizedBox(height: pitch, child: Center(child: row)),
+            for (int i = 0; i < 15; i++)
+              SizedBox(
+                key: ValueKey<String>('mushaf-slot-$pageNumber-$i'),
+                height: pitch,
+                child: Center(child: slots[i]),
+              ),
           ],
         );
       },

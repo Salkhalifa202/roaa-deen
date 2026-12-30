@@ -1502,14 +1502,14 @@ void main() {
             children: <Widget>[
               for (int n = 1; n <= 114; n++)
                 SizedBox(
-                  width: 205,
+                  width: 250,
                   child: SurahCartouche(
                     name: '',
                     ayahCount: 0,
                     isMeccan: true,
                     surahNumber: n,
                     compact: true,
-                    slotHeight: 34,
+                    slotHeight: 62,
                   ),
                 ),
             ],
@@ -1727,6 +1727,80 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('الصفحة ٢'), findsOneWidget);
     expect(find.text('الصفحة ١'), findsNothing);
+  });
+
+  // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
+  // الصفحات. الرقم بيتقاس من الـrects نفسها، مش من الكود.
+  testWidgets('mushaf grid - one pitch for every page', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    tester.view.physicalSize = _physical;
+    tester.view.devicePixelRatio = _dpr;
+    addTearDown(tester.view.reset);
+
+    Future<List<Rect>> slotsOf(int surah, int page) async {
+      await tester.pumpWidget(
+        DefaultAssetBundle(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+          child: _app(
+            home: SurahReaderScreen(
+              repository: repository,
+              surahIndex: surah,
+              layout: layout,
+            ),
+            brightness: Brightness.light,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      return <Rect>[
+        for (int i = 0; i < 15; i++)
+          tester.getRect(
+            find.byKey(ValueKey<String>('mushaf-slot-$page-$i')).first,
+          ),
+      ];
+    }
+
+    final List<Rect> page2 = await slotsOf(2, 2);
+    // أول خانة في صفحة ٢ هي الخرطوشة (سطر surah_name في التخطيط)، وآخر
+    // خانة فاضية لأن الصفحة ٨ أسطر بس.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('mushaf-slot-2-0')),
+        matching: find.byType(SurahCartouche),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('mushaf-slot-2-14')),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
+
+    final List<Rect> page350 = await slotsOf(24, 350);
+
+    // نفس ارتفاع السطر بالبكسل، مع إن ٣٥٠ فيها ١٥ سطر وصفحة ٢ فيها ٨.
+    expect(page2.first.height,
+        moreOrLessEquals(page350.first.height, epsilon: 0.5));
+    for (final List<Rect> rects in <List<Rect>>[page2, page350]) {
+      for (int i = 1; i < rects.length; i++) {
+        expect(rects[i].top,
+            moreOrLessEquals(rects[i - 1].bottom, epsilon: 0.5));
+      }
+    }
+    // من فوق مش متوسّطة: أول خانة في نفس المكان في الصفحتين.
+    expect(page2.first.top, moreOrLessEquals(page350.first.top, epsilon: 0.5));
   });
 
   testWidgets('badges screen', (tester) async {
