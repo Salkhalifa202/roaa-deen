@@ -186,7 +186,7 @@ void main() {
       tester,
       screen: TasbihScreen(now: _fixedNow),
       brightness: Brightness.light,
-      name: 'tasbih_light',
+      name: 'tasbih3d_light',
     );
   });
 
@@ -195,7 +195,7 @@ void main() {
       tester,
       screen: TasbihScreen(now: _fixedNow),
       brightness: Brightness.dark,
-      name: 'tasbih_dark',
+      name: 'tasbih3d_dark',
     );
   });
 
@@ -204,7 +204,7 @@ void main() {
       tester,
       screen: const DhikrLibraryScreen(),
       brightness: Brightness.light,
-      name: 'tasbih_library',
+      name: 'tasbih3d_library',
     );
   });
 
@@ -213,7 +213,7 @@ void main() {
       tester,
       screen: const DhikrLibraryScreen(),
       brightness: Brightness.dark,
-      name: 'tasbih_library_dark',
+      name: 'tasbih3d_library_dark',
     );
   });
 
@@ -224,7 +224,7 @@ void main() {
         dhikr: tasbihDhikrById('subhanallah-wabihamdih'),
       ),
       brightness: Brightness.light,
-      name: 'tasbih_dhikr_detail',
+      name: 'tasbih3d_dhikr_detail',
     );
   });
 
@@ -233,7 +233,7 @@ void main() {
       tester,
       screen: TasbihStatsScreen(now: _fixedNow),
       brightness: Brightness.light,
-      name: 'tasbih_stats',
+      name: 'tasbih3d_stats',
     );
   });
 
@@ -242,7 +242,7 @@ void main() {
       tester,
       screen: TasbihStatsScreen(now: _fixedNow),
       brightness: Brightness.dark,
-      name: 'tasbih_stats_dark',
+      name: 'tasbih3d_stats_dark',
     );
   });
 
