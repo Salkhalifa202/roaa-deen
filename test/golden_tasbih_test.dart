@@ -324,14 +324,8 @@ void main() {
   });
 
   testWidgets('tasbih my adhkar', (WidgetTester tester) async {
-    await MyAdhkarStore.save(<MyDhikr>[
-      const MyDhikr(id: 'a1', text: 'ربِّ اغفر لي ولوالديّ', count: 100),
-      const MyDhikr(
-        id: 'a2',
-        text: 'اللهم اجعل هذا اليوم خيرًا من أمسه',
-        count: 33,
-      ),
-    ]);
+    // القسم فاضي عن قصد: مفيش ذكر مزروع، ولا نص ديني مستعار للعرض.
+    await MyAdhkarStore.save(<MyDhikr>[]);
     await _render(
       tester,
       screen: const MyAdhkarScreen(),
@@ -340,9 +334,26 @@ void main() {
     );
   });
 
+  testWidgets('tasbih my adhkar card', (WidgetTester tester) async {
+    // نص مثال واضح إنه مثال — مش قرآن ولا حديث ولا ذكر مأثور.
+    await MyAdhkarStore.save(<MyDhikr>[
+      const MyDhikr(
+        id: 'sample',
+        text: 'مثال: ذكرٌ شخصي تكتبه أنت هنا',
+        count: 33,
+      ),
+    ]);
+    await _render(
+      tester,
+      screen: const MyAdhkarScreen(),
+      brightness: Brightness.light,
+      name: 'tasbih3d_my_adhkar_card',
+    );
+  });
+
   testWidgets('tasbih reminder sheet', (WidgetTester tester) async {
     // القيمة مباشرة من غير قناة التنبيهات: الاختبار مش مربوط بأندرويد.
-    TasbihState.reminder.value = '20:30';
+    TasbihState.reminder.value = '08:00';
     await _render(
       tester,
       size: const Size(1080, 500),

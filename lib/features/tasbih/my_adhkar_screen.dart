@@ -99,14 +99,18 @@ class _MyAdhkarScreenState extends State<MyAdhkarScreen> {
             const SizedBox(height: 12),
             if (_items.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Center(
-                  child: Text(
-                    TasbihTexts.myAdhkarEmpty,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                padding: const EdgeInsets.symmetric(vertical: 56),
+                child: Column(
+                  children: <Widget>[
+                    Icon(Icons.edit_note_rounded, size: 40, color: gold),
+                    const SizedBox(height: 12),
+                    Text(
+                      TasbihTexts.myAdhkarEmpty,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             for (final MyDhikr dhikr in _items)
@@ -147,6 +151,7 @@ class _MyDhikrTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onUse,
+        onLongPress: onDelete,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
@@ -155,6 +160,20 @@ class _MyDhikrTile extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  // القائمة على حرف الكارت، مش عنصر سايب في الفراغ.
+                  PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    iconSize: 18,
+                    tooltip: TasbihTexts.delete,
+                    icon: Icon(Icons.more_vert_rounded, color: gold),
+                    onSelected: (_) => onDelete(),
+                    itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                      const PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Text(TasbihTexts.delete),
+                      ),
+                    ],
+                  ),
                   Expanded(
                     child: Text(
                       dhikr.text,
@@ -199,13 +218,6 @@ class _MyDhikrTile extends StatelessWidget {
                         color: gold,
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: onDelete,
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 18,
-                    tooltip: TasbihTexts.delete,
-                    icon: const Icon(Icons.delete_outline_rounded),
                   ),
                 ],
               ),
