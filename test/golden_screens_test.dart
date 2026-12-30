@@ -1875,6 +1875,92 @@ void main() {
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
   // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
+  // مفتاح التجويد: ألواننا القديمة فوق، وألوان المصحف المطبوعة تحت، نفس
+  // القواعد في نفس الصفوف — عشان الفرق يبان بالعين مش بالكلام.
+  testWidgets('legend_compare', (tester) async {
+    const Map<String, Color> before = <String, Color>{
+      'همزة وصل': Color(0xFF8D8D8D),
+      'لام شمسية': Color(0xFFA6A6A6),
+      'حرف لا يُنطق': Color(0xFFBDBDBD),
+      'غنة': Color(0xFFE0A030),
+      'إدغام بغنة': Color(0xFF4CAF50),
+      'إدغام بغير غنة': Color(0xFF00897B),
+      'إدغام شفوي': Color(0xFF26A69A),
+      'إخفاء': Color(0xFFD2691E),
+      'إقلاب': Color(0xFF9C27B0),
+      'قلقلة': Color(0xFF2196F3),
+      'مد طبيعي': Color(0xFFC9A227),
+      'مد جائز': Color(0xFFD4A017),
+      'مد واجب': Color(0xFFB8860B),
+      'مد لازم': Color(0xFF8B0000),
+    };
+    const Map<String, Color?> after = <String, Color?>{
+      'همزة وصل': null,
+      'لام شمسية': null,
+      'حرف لا يُنطق': null,
+      'غنة': Color(0xFF09B000),
+      'إدغام بغنة': null,
+      'إدغام بغير غنة': null,
+      'إدغام شفوي': null,
+      'إخفاء': null,
+      'إقلاب': null,
+      'قلقلة': Color(0xFF2CA4AB),
+      'مد طبيعي': Color(0xFFD5AE2B),
+      'مد جائز': Color(0xFFE4A034),
+      'مد واجب': Color(0xFFF46742),
+      'مد لازم': Color(0xFFF40000),
+    };
+    Widget dot(Color? c) => Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: c ?? const Color(0xFFEFEFEF),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFCCCCCC)),
+          ),
+        );
+    final List<Widget> rows = <Widget>[];
+    before.forEach((String name, Color old) {
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
+        child: Row(
+          children: <Widget>[
+            SizedBox(width: 130, child: Text(name, style: const TextStyle(fontFamily: 'Cairo', fontSize: 13))),
+            dot(old),
+            const SizedBox(width: 60),
+            dot(after[name]),
+            const SizedBox(width: 8),
+            Text(
+              after[name] == null ? 'مش من مصدر' : 'مقيس من الصفحة',
+              style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: after[name] == null ? const Color(0xFF999999) : const Color(0xFF2E7D32)),
+            ),
+          ],
+        ),
+      ));
+    });
+    await _render(
+      tester,
+      screen: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          color: Colors.white,
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text('مفتاح التجويد: قبل (يمين) / بعد (شمال)', style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              ...rows,
+            ],
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'legend_compare',
+    );
+  });
+
   // ثلاث لغات بصرية: زمردي، تذهيب، فخم بسيط — صفحة ٣٥٠ كاملة لكل واحدة.
   group('mushaf directions', () {
     for (final MushafStyle style in MushafStyle.all) {

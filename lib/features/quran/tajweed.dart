@@ -42,7 +42,7 @@ const List<TajweedRule> tajweedRules = <TajweedRule>[
   TajweedRule(
     id: 'ghunnah',
     labelAr: 'غنة',
-    color: Color(0xFFE0A030),
+    color: Color(0xFF09B000),
   ),
   TajweedRule(
     id: 'idgham_ghunnah',
@@ -87,29 +87,37 @@ const List<TajweedRule> tajweedRules = <TajweedRule>[
   TajweedRule(
     id: 'qalaqah',
     labelAr: 'قلقلة',
-    color: Color(0xFF2196F3),
+    color: Color(0xFF2CA4AB),
   ),
   TajweedRule(
     id: 'madda_normal',
     labelAr: 'مد طبيعي',
-    color: Color(0xFFC9A227),
+    color: Color(0xFFD5AE2B),
   ),
   TajweedRule(
     id: 'madda_permissible',
     labelAr: 'مد جائز منفصل',
-    color: Color(0xFFD4A017),
+    color: Color(0xFFE4A034),
   ),
   TajweedRule(
     id: 'madda_obligatory',
     labelAr: 'مد واجب متصل',
-    color: Color(0xFFB8860B),
+    color: Color(0xFFF46742),
   ),
   TajweedRule(
     id: 'madda_necessary',
     labelAr: 'مد لازم',
-    color: Color(0xFF8B0000),
+    color: Color(0xFFF40000),
   ),
 ];
+
+/// ألوان التجويد الستة اللي أعلاه مقيسة من بكسلات الصفحات المطبوعة نفسها
+/// (عيّنة ٣ صفحات، ٧٣ ألف بكسل مشبع) ومطابقة لمفتاح QUL/Tarteel لخط V4:
+/// مد لازم #F40000، مد واجب متصل #F46742، مد جائز/عارض #E4A034،
+/// مد طبيعي #D5AE2B، غنة #09B000، قلقلة #2CA4AB.
+/// الباقي (إخفاء/إدغام/إقلاب/تفخيم) لسه بألوان مؤقتة: الصفحة المطبوعة فيها
+/// أربع ألوان كمان (#3F48E6، #F53C89، #37BC57، #E70074) مفيش مصدر منشور
+/// بيسمّيها، ومش تخمين هنا.
 
 /// القواعد اللي بتظهر في مفتاح الألوان: اللي بتتلفظ فعلًا.
 List<TajweedRule> get tajweedLegendRules => <TajweedRule>[
