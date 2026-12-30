@@ -65,23 +65,30 @@ class AyahShareCard extends StatelessWidget {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width * 0.028,
-                            vertical: width * 0.012,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Brand.gold.withValues(alpha: 0.55),
+                        // اسم السورة ممكن يطول (آل عمران، الأنعام…)، والكارت
+                        // بيتصغّر لعرض صغير في بعض الاستخدامات. Flexible +
+                        // ellipsis بيمنعوا overflow بدل ما النص يتقطع برّه.
+                        Flexible(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width * 0.028,
+                              vertical: width * 0.012,
                             ),
-                            borderRadius: BorderRadius.circular(width),
-                          ),
-                          child: Text(
-                            'سورة $surahName · ${arabicDigits('$ayahNumber')}',
-                            style: TextStyle(
-                              fontSize: width * 0.03,
-                              color: Brand.gold,
-                              fontWeight: FontWeight.w600,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Brand.gold.withValues(alpha: 0.55),
+                              ),
+                              borderRadius: BorderRadius.circular(width),
+                            ),
+                            child: Text(
+                              'سورة $surahName · ${arabicDigits('$ayahNumber')}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: width * 0.03,
+                                color: Brand.gold,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),

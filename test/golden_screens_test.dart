@@ -1494,6 +1494,11 @@ void main() {
       bundle: _FileAssetBundle('build/unit_test_assets'),
     );
     await tester.runAsync(() => repository.load());
+    // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
+    // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
+    final MushafLayout? layout = await tester.runAsync(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
     await _render(
       tester,
       screen: Scaffold(
@@ -1501,9 +1506,7 @@ void main() {
           repository: repository,
           surahIndex: 2,
           pageFontFamily: 'DigitalKhatt1',
-          layout: await MushafLayout.load(
-            _FileAssetBundle('build/unit_test_assets'),
-          ),
+          layout: layout,
         ),
       ),
       brightness: Brightness.light,
@@ -1516,6 +1519,11 @@ void main() {
       bundle: _FileAssetBundle('build/unit_test_assets'),
     );
     await tester.runAsync(() => repository.load());
+    // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
+    // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
+    final MushafLayout? layout = await tester.runAsync(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
     await _render(
       tester,
       screen: Scaffold(
@@ -1523,9 +1531,7 @@ void main() {
           repository: repository,
           surahIndex: 2,
           pageFontFamily: 'DigitalKhatt2',
-          layout: await MushafLayout.load(
-            _FileAssetBundle('build/unit_test_assets'),
-          ),
+          layout: layout,
         ),
       ),
       brightness: Brightness.light,
