@@ -58,6 +58,7 @@ CREAM = (241, 227, 190)
 GREEN = (14, 74, 54)
 
 PAGE_FIT = {1: (0.12, 0.81)}
+BAND_TOP = 0.008 * 1514      # من الطبع: شريط الصفحة ٣٥٠ في ١٤٤١ يبدأ عند ٠٫٨٪ من النافذة
 
 PRINT = {
     (0xCE, 0x9E, 0x00): (0xF8, 0xBE, 0x19),
@@ -254,21 +255,20 @@ def render(page, out, _calib=True):
     block = sum(BAND_H if r['line_type'] == 'surah_name' else LH for r in rows)
     avail = H - FOOTER - 0.02 * H
     if fit:
+        # الشريط ثابت في مكانه من الإطار في كل صفحة؛ اللي بيتظبط هو النص تحته.
         top_frac, bot_frac = fit
-        target = (bot_frac - top_frac) * H
-        k = target / block
-        LH *= k
-        BAND_H *= k
-        block = target
+        target = bot_frac * H - BAND_TOP
+        n_text = sum(1 for r in rows if r['line_type'] not in ('surah_name',))
+        if n_text:
+            LH = (target - BAND_H) / n_text
+        block = BAND_H + n_text * LH
     if block > avail:
         k = avail / block
         LH *= k
         BAND_H *= k
         block = avail
-    if fit:
-        top = fit[0] * H
-    elif has_band:
-        top = 0.025 * H
+    if has_band:
+        top = BAND_TOP
     else:
         top = max(0.02 * H, (H - FOOTER - block) / 2)
 
