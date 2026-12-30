@@ -60,7 +60,7 @@ const MushafPageSource pageSource = MushafPageSource(
   directory: 'assets/quran-pages-1441/light',
   extension: 'png',
   width: 1080,
-  height: 1736,
+  height: 1742,
 );
 
 /// الوضع الليلي: نفس الصفحة المطبوعة. الورق ورق، والغامق في الشاشة حوالين
@@ -69,7 +69,7 @@ const MushafPageSource nightPageSource = MushafPageSource(
   directory: 'assets/quran-pages-1441/light',
   extension: 'png',
   width: 1080,
-  height: 1736,
+  height: 1742,
 );
 
 /// لون ورق الصفحة المطبوعة، مقيس من الصور نفسها: أكتر لون متكرر في الـ٦٠٤
