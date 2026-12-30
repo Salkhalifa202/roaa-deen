@@ -2094,7 +2094,7 @@ class _MushafRealPage extends StatelessWidget {
       backgroundColor: paper,
       body: Padding(
         // كل حاجة جوه ٤٨ بكسل من حدود الشاشة.
-        padding: const EdgeInsets.only(top: 16, bottom: 16),
+        padding: const EdgeInsets.only(top: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -2104,8 +2104,8 @@ class _MushafRealPage extends StatelessWidget {
               ayahCount: page == 350 ? 64 : 7,
               isMeccan: page != 350,
               tone: tone,
-              height: 54,
-              widthFactor: 0.52,
+              height: 72,
+              widthFactor: 0.56,
               showMeta: false,
             ),
             // الخرطوشة على حد الإطار: ٨ بكسل بالكتير.
@@ -2145,7 +2145,7 @@ class _MushafRealPage extends StatelessWidget {
               hizb: page == 350 ? 35 : 1,
               reciter: 'مشاري راشد العفاسي',
               tone: tone,
-              height: 80,
+              height: 106,
             ),
           ],
         ),
