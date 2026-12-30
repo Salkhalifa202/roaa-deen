@@ -247,13 +247,11 @@ class _RoyalFramePainter extends CustomPainter {
 
     // سلسلة نجومات ثمانية جوه الشريط على الأضلاع الأربعة، بتبديل مع معيّنات
     // صغيرة: وحدة هندسية متكرّرة، مش خط سايح.
-    final double cy = inset;
     final double step = band * 2.0;
     void chain(double x0, double x1, double y0, double y1) {
       final double len = (x1 - x0).abs() + (y1 - y0).abs();
       final int n = (len / step).floor();
       if (n < 2) return;
-      final double gap = len / n;
       for (int i = 1; i < n; i++) {
         final double t = i / n;
         final Offset c = Offset(

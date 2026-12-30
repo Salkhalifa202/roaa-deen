@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/arabic_digits.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/royal_ornament.dart';
-import 'mushaf_ornament.dart';
 import 'mushaf_page_frame.dart';
 
 /// خرطوشة السورة: شريط زمردي بإطار ذهبي، ونجمة ثمانية على كل طرف، والاسم
@@ -163,7 +162,6 @@ class MushafPageFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
-    final Color disc = dark ? const Color(0xFF121614) : RoyalPalette.paper;
     final TextStyle small = TextStyle(
       fontFamily: AppTheme.uiFont,
       fontSize: height * 0.28,

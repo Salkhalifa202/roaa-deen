@@ -10,7 +10,6 @@ import 'package:deen/features/quran/mushaf_page_images.dart';
 import 'package:deen/features/quran/mushaf_player_bar.dart';
 import 'package:deen/features/quran/mushaf_page_frame.dart';
 import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
-import 'package:deen/theme/royal_ornament.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
@@ -2087,7 +2086,6 @@ class _MushafRealPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color paper = MushafToneMatrix.paperFor(tone);
-    final bool dark = tone == MushafTone.night;
     final Rect inkBox = inkBoxes[page] ?? const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9);
     final double inkAspect = (inkBox.width * 1530) / (inkBox.height * 2188);
     return Scaffold(
@@ -2112,8 +2110,7 @@ class _MushafRealPage extends StatelessWidget {
             const SizedBox(height: 8),
             // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
             // شريط المشغّل.
-            SizedBox(
-              height: 576,
+            Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
                 child: AspectRatio(
@@ -2138,17 +2135,15 @@ class _MushafRealPage extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: MushafPlayerBar(
+            MushafPlayerBar(
               pageNumber: page,
               surahName: page == 350 ? 'النور' : 'الفاتحة',
               ayah: 1,
               juzName: page == 350 ? 'الجزء ١٨' : 'الجزء ١',
               hizb: page == 350 ? 35 : 1,
-                reciter: 'مشاري راشد العفاسي',
-                tone: tone,
-              ),
+              reciter: 'مشاري راشد العفاسي',
+              tone: tone,
+              height: 106,
             ),
           ],
         ),
@@ -2157,15 +2152,19 @@ class _MushafRealPage extends StatelessWidget {
   }
 }
 
-/// إحداثيات الآيات الحقيقية لصفحة ٣٥٠ من `shapes/p350.json` (بكسل الكانفس).
+/// آية ١ على صفحة ٣٥٠: مستطيل لكل سطر من سطريها (مقيسين من قناة الشفافية).
 List<MushafAyahShape> _royalShapes(int page) {
-  final File file = File('test/fixtures/shapes/p$page.json');
-  if (!file.existsSync()) return const <MushafAyahShape>[];
-  final List<dynamic> list =
-      jsonDecode(file.readAsStringSync()) as List<dynamic>;
-  return MushafPageShapes.fromPageList(
-    list,
-    canvas: const Size(1530, 2188),
-    page: page,
-  ).ayahs;
+  if (page == 350) {
+    return const <MushafAyahShape>[
+      MushafAyahShape(
+        ayah: 1,
+        polygon: <Offset>[],
+        lines: <Rect>[
+          Rect.fromLTRB(0.250, 0.238, 0.866, 0.273),
+          Rect.fromLTRB(0.250, 0.286, 0.866, 0.322),
+        ],
+      ),
+    ];
+  }
+  return const <MushafAyahShape>[];
 }
