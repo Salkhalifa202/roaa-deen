@@ -29,9 +29,8 @@ const Size kReadySheet = Size(1080, 2160);
 const double kPageCropTop = 200;
 const double kPageCropBottom = 200;
 
-/// ارتفاع الصفحة الظاهر بعد القص، من الورقة.
-const double kVisibleSheetHeight =
-    kReadySheet.height - kPageCropTop - kPageCropBottom;
+/// ارتفاع الصفحة الظاهر بعد القص، من الورقة (٢١٦٠ − ٢٠٠ − ٢٠٠).
+const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
 
 /// بند واحد في مفتاح التجويد: الاسم زي ما المطبوعة بتكتبه، واللون من
 /// باليت الخط.
