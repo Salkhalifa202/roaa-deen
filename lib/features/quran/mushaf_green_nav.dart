@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
@@ -31,57 +33,75 @@ class MushafGreenNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color ink = style.barText;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // شريط التقدّم: رفيع، فوق البار مباشرة.
-        SizedBox(
-          height: 14,
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
-              overlayShape: SliderComponentShape.noOverlay,
-              activeTrackColor: ink,
-              inactiveTrackColor: ink.withValues(alpha: 0.35),
-              thumbColor: ink,
-            ),
-            child: Slider(value: progress.clamp(0.0, 1.0), onChanged: (_) {}),
-          ),
-        ),
-        Container(
-          color: style.barColor,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // البار شبه شفاف وبيمشي فوق الصفحة (extendBody) — الضباب بيخلّي الحبر
+    // اللي تحته يبان كظلّ، مش كشريط مصمت زي الأول.
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          color: style.barColor.withValues(alpha: 0.84),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _IconButton(icon: Icons.play_arrow_rounded, onTap: onPlay, ink: ink),
-              _IconButton(
-                  icon: Icons.bookmark_border_rounded, onTap: onBookmark, ink: ink),
-              _IconButton(
-                icon: Icons.auto_stories_rounded,
-                onTap: onBookmark,
-                ink: ink,
-                badge: arabicNumber(pageNumber),
+              // شريط التقدّم جوه البار نفسه، مش فوقه: كريمي على أخضر باين
+              // ومقروء، ومقبضه ٨ نقط يتلقط بالإصبع.
+              SizedBox(
+                height: 26,
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 4,
+                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                    activeTrackColor: ink,
+                    inactiveTrackColor: ink.withValues(alpha: 0.30),
+                    thumbColor: ink,
+                    overlayColor: ink.withValues(alpha: 0.16),
+                  ),
+                  child: Slider(
+                    value: progress.clamp(0.0, 1.0),
+                    onChanged: (_) {},
+                  ),
+                ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  _IconButton(
-                      icon: Icons.keyboard_arrow_down_rounded,
-                      onTap: onNext,
-                      ink: ink),
-                  _IconButton(
-                      icon: Icons.keyboard_arrow_up_rounded,
-                      onTap: onPrevious,
-                      ink: ink),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    _IconButton(
+                        icon: Icons.play_arrow_rounded, onTap: onPlay, ink: ink),
+                    _IconButton(
+                        icon: Icons.bookmark_border_rounded,
+                        onTap: onBookmark,
+                        ink: ink),
+                    _IconButton(
+                      icon: Icons.auto_stories_rounded,
+                      onTap: onBookmark,
+                      ink: ink,
+                      badge: arabicNumber(pageNumber),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _IconButton(
+                            icon: Icons.keyboard_arrow_down_rounded,
+                            onTap: onNext,
+                            ink: ink),
+                        _IconButton(
+                            icon: Icons.keyboard_arrow_up_rounded,
+                            onTap: onPrevious,
+                            ink: ink),
+                      ],
+                    ),
+                    _IconButton(
+                        icon: Icons.search_rounded, onTap: onSearch, ink: ink),
+                  ],
+                ),
               ),
-              _IconButton(icon: Icons.search_rounded, onTap: onSearch, ink: ink),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

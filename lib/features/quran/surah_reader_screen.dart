@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -1452,7 +1454,15 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
 
     final PreferredSizeWidget appBarWidget = AppBar(
-            backgroundColor: widget.style.barColor.withValues(alpha: 0.94),
+            backgroundColor: Colors.transparent,
+            flexibleSpace: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                child: Container(
+                  color: widget.style.barColor.withValues(alpha: 0.84),
+                ),
+              ),
+            ),
             foregroundColor: widget.style.barText,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
@@ -1605,10 +1615,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           backgroundColor: paper,
           // الصفحة بتمشي تحت الأشرطة، والأشرطة شبه شفافة فوقها — زي المرجع.
           extendBody: true,
+          // الصفحة بتمشي تحت الشريط العلوي كمان، فالضباب بيبان على الحبر.
+          extendBodyBehindAppBar: !_immersive,
           appBar: _immersive ? null : appBarWidget,
           bottomNavigationBar: _immersive ? null : navBarWidget,
           body: SafeArea(
-            top: !_immersive,
+            top: false,
             bottom: !_immersive,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
