@@ -1,17 +1,17 @@
-// صفحة المصحف الجاهزة: الصورة هي الصفحة، واللي حواليها بيدار حولها.
+// صفحة المصحف الجاهزة: الورقة المطبوعة جوه إطارها المطبوع.
 //
 // الورقة مقاسها ثابت ١٠٨٠×٢١٦٠ لكل الصفحات، والزخرفة والتجويد وأرقام
 // الآيات كلهم جوه الصورة. الشاشة من فوق لتحت:
 //
-//   ١. شريط رفيع في المساحة البيضا فوق الصفحة: الجزء والحزب يمين، واسم
-//      السورة شمال. صغير وهادي — مش شريط تطبيق.
-//   ٢. الصفحة: مقصوص ٢٠٠ بكسل من فوق ومن تحت، والباقي مكبّر لحد ما يملأ
-//      العرض. نفس المقاس لكل الصفحات.
-//   ٣. مفتاح ألوان التجويد، سطرين — بيظهر بس لما التجويد شغال.
-//   ٤. سطر الحالة: سورة النور · ٣٥٠ · جزء ١٨ · الحزب ٣٥.
+//   ١. إطار الصفحة المطبوع (صورة واحدة، نصها شفاف) بيملأ المساحة كلها من
+//      الحرف للحرف. متتبَّع من مصحف المدينة الممتازة بتاع مجمع الملك فهد.
+//   ٢. الورقة كاملة جوه نافذة الإطار، بعرضها بالظبط، ومتوسّطة رأسيًا.
+//      مفيش قص ومفيش تكبير: كل الصفحات بنفس المقاس ونفس الهوامش المطبوعة،
+//      والصفحات القصيرة (الفاتحة، البقرة ١–٥) بتتوسّط زي المطبوعة.
+//   ٣. سطر الحالة تحت الإطار: الجزء والحزب ورقم الصفحة واسم السورة.
 //
-// ألوان المفتاح هي قيم CPAL اللي جوه خط الصفحة نفسه (COLR/CPAL)، مش ألوان
-// مخترعة: النهار من اللوحة ٠ والليل من اللوحة ١، ونفس اللي بيترسم بيه النص.
+// الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
+// الشريط المطبوع اللي جوه الورقة نفسها.
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
@@ -205,6 +205,17 @@ class MushafBands {
   Rect? nameBox(int surah) => _names[surah];
 }
 
+/// إطار الصفحة المطبوع: صورة واحدة بحجم ١٠٨٠×٢٤٠٠، نصها شفاف.
+///
+/// الإطار متتبَّع من مصحف المدينة الممتازة اللي طبعه مجمع الملك فهد،
+/// من مكتبة `quran-ws/quran-assets` (ترخيص المجمع: كل الاستخدام ما عدا
+/// الطبع جوه السعودية). حبره هو نفسه اللي في المطبعة — مش مرسوم بأيدينا.
+const String kFrameAsset = 'assets/quran/frame/frame_1080x2400.png';
+
+/// سمك الإطار في الصورة: ٦٤ بكسل من ١٠٨٠ عرض، و٦٤ من ٢٤٠٠ طول.
+const double kFrameInsetX = 64 / 1080;
+const double kFrameInsetY = 64 / 2400;
+
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
   const MushafReadyPage({
@@ -250,14 +261,62 @@ class MushafReadyPage extends StatelessWidget {
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints c) {
             final double w = c.maxWidth;
-            final double pageH = w * kVisibleSheetHeight / kReadySheet.width;
-            // الصفحة في نص الشاشة رأسيًا بالظبط: نفس المسافة فوق ونفس
-            // المسافة تحت. الصفحات القصيرة بتتوسّط، مش بتتمدّد.
-            return Column(
+            final double h = c.maxHeight;
+            // نافذة الإطار: نفس نسبة السمك في الصورة، فالإطار بيتحط على
+            // المساحة كلها والصفحة جواه بالظبط.
+            final double ix = w * kFrameInsetX;
+            final double iy = h * kFrameInsetY;
+            final Rect window = Rect.fromLTRB(ix, iy, w - ix, h - iy);
+            // الورقة كاملة بنسبة ١:٢، بعرض النافذة. مفيش قص: كل صفحة
+            // بتتعرض بنفس المقاس ونفس الهوامش المطبوعة.
+            final double pageH = window.width * kReadySheet.height /
+                kReadySheet.width;
+            final double top = window.top + (window.height - pageH) / 2;
+            return Stack(
               children: <Widget>[
-                const Spacer(),
-                SizedBox(width: w, height: pageH, child: _page(w)),
-                const Spacer(),
+                ColoredBox(color: _paper),
+                Positioned.fromRect(
+                  rect: window,
+                  child: ClipRect(
+                    child: Stack(
+                      clipBehavior: Clip.hardEdge,
+                      children: <Widget>[
+                        Positioned(
+                          left: 0,
+                          top: top - window.top,
+                          width: window.width,
+                          height: pageH,
+                          child: _page(window.width),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Image.asset(
+                      kFrameAsset,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+                ),
+                if (shapes.isNotEmpty)
+                  Positioned.fromRect(
+                    rect: window,
+                    child: MushafAyahOverlay(
+                      shapes: shapes,
+                      playing: playing,
+                      color: highlight,
+                      imageRect: Rect.fromLTWH(
+                        0,
+                        top - window.top,
+                        window.width,
+                        pageH,
+                      ),
+                    ),
+                  ),
               ],
             );
           },
@@ -266,28 +325,16 @@ class MushafReadyPage extends StatelessWidget {
     );
   }
 
-  /// الصورة كاملة، مقصوص منها [kPageCropTop] فوق و[kPageCropBottom] تحت،
-  /// والباقي مكبّر لحد ما يملأ العرض.
-  /// أعلى الورقة اللي بيتقص عنده: فوق شريط الصفحة دي بمقدار ثابت، فالشريط
-  /// بيبان في نفس المكان على الشاشة في كل الصفحات.
-  double get _cropTop {
-    final List<MushafBand> b = bands;
-    if (b.isEmpty) return kPageCropTop;
-    final double top = b.first.box.top - kBandTopMargin;
-    return top < 0 ? 0 : top;
-  }
-
   Widget _page(double w) {
     final double k = w / kReadySheet.width;
     final double fullH = kReadySheet.height * k;
-    final double cropTop = _cropTop;
     return ClipRect(
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: <Widget>[
           Positioned(
             left: 0,
-            top: -cropTop * k,
+            top: 0,
             width: w,
             height: fullH,
             child: Image(
@@ -312,81 +359,8 @@ class MushafReadyPage extends StatelessWidget {
               },
             ),
           ),
-          for (final MushafBand band in bands)
-            Positioned(
-              left: band.box.left * k,
-              top: (band.box.top - cropTop) * k,
-              width: band.box.width * k,
-              height: band.box.height * k,
-              child: _band(band, k),
-            ),
-          if (shapes.isNotEmpty)
-            Positioned.fill(
-              child: MushafAyahOverlay(
-                shapes: shapes,
-                playing: playing,
-                color: highlight,
-                imageRect: Rect.fromLTWH(0, -cropTop * k, w, fullH),
-              ),
-            ),
         ],
       ),
-    );
-  }
-
-  /// شريط سورة واحد: خلفية بلون الورق بتغطّي الشريط المطبوع القديم، وبعده
-  /// الشريط الجديد، وبعده الاسم جوه كارتوشه.
-  Widget _band(MushafBand band, double k) {
-    // الشريط نفسه بيتكبّر مع الصفحة، فالاسم لازم يتكبّر بنفس النسبة —
-    // من غير كده بيتحسب بوحدات الورقة ويطلع بره الشريط.
-    final double s = band.box.width * k / MushafBands.slot.width;
-    final Rect? name = bandsIndex?.nameBox(band.surah);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Positioned.fill(
-          child: ColoredBox(color: _paper),
-        ),
-        Positioned.fill(
-          child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
-        ),
-        if (name == null)
-          // مفيش رسم للفاتحة في الحزمة، فالاسم بيتكتب بخط أسماء السور
-          // نفسه جوه نفس الكارتوش — نفس الشكل، مصدر تاني.
-          Positioned(
-            left: 285.6 * s,
-            top: 16.4 * s,
-            width: 416.8 * s,
-            height: 93.1 * s,
-            child: Center(
-              child: Text(
-                String.fromCharCode(0xE000 + band.surah),
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'SurahName',
-                  // مقاس مضبوط على الرسوم الجاهزة بالقياس مش بالتخمين:
-                  // الرسوم ارتفاع حبرها ٥٣–٦٠ بكسل في الشريط، والخط ده عند
-                  // ١٠٥ بيطلع ٧٨ — فنزلنا لـ٧٦ عشان يبان بنفس الوزن.
-                  fontSize: 76 * s,
-                  height: 1.0,
-                  color: const Color(0xFF1A1200),
-                  decoration: TextDecoration.none,
-                ),
-              ),
-            ),
-          ),
-        if (name != null)
-          Positioned(
-            left: name.left * s,
-            top: name.top * s,
-            width: name.width * s,
-            height: name.height * s,
-            child: Image.asset(
-              MushafBands.nameAsset(band.surah),
-              fit: BoxFit.fill,
-            ),
-          ),
-      ],
     );
   }
 }
