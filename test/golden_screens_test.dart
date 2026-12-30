@@ -59,6 +59,7 @@ import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/quran_screen.dart';
 import 'package:deen/features/quran/memorisation_screen.dart';
 import 'package:deen/features/quran/tajweed_guide_screen.dart';
+import 'package:deen/features/quran/reciters.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/quran/tajweed.dart';
 import 'package:deen/features/quran/tajweed_screen.dart';
@@ -362,10 +363,10 @@ class _GoldenPlayer extends QuranPlayer {
   Future<void> setSpeed(double value) async {}
 
   @override
-  bool get isRange => false;
+  bool get isRange => ayah != null;
 
   @override
-  int? get currentAyah => null;
+  int? get currentAyah => ayah;
 
   @override
   Future<void> playRange(
@@ -381,7 +382,11 @@ class _GoldenPlayer extends QuranPlayer {
     required this.track,
     required this.name,
     required this.reciter,
+    this.ayah,
   });
+
+  /// الآية الشغالة لما يكون التشغيل نطاق آيات.
+  final int? ayah;
 
   final int track;
   final String name;
@@ -2208,6 +2213,41 @@ void main() {
         name: 'chrome_dark',
       );
     });
+  });
+
+  // التظليل وقت التلاوة: الآية اللي بتتقرأ بيتحطلها شريط ذهبي على سطورها
+  // في الصفحة المطبوعة (صفحة ٣٥٠، الآية ٥).
+  testWidgets('mushaf highlight - آية ٥', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    await _render(
+      tester,
+      screen: SurahReaderScreen(
+        repository: repository,
+        surahIndex: 24,
+        layout: layout,
+        player: _GoldenPlayer(
+          track: 24,
+          name: 'النور',
+          reciter: 'محمد صديق المنشاوي',
+          ayah: 5,
+        ),
+        recitation: const QuranRecitation(
+          code: 'muhammad-minshawi/r1',
+          riwayah: 'حفص',
+          style: 'مرتل',
+          surahCount: 114,
+        ),
+        reciterName: 'محمد صديق المنشاوي',
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_highlight_ayah5',
+    );
   });
 
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
