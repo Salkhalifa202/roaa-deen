@@ -2130,7 +2130,7 @@ class _MushafRealPage extends StatelessWidget {
                     inkBox: inkBox,
                     tone: tone,
                     paper: paper,
-                    fill: 0.995,
+                    fill: 0.94,
                     shapes: _royalShapes(page),
                     playing: 1,
                     highlight: gold.withValues(alpha: 0.26),
