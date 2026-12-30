@@ -1872,6 +1872,32 @@ void main() {
     }
   });
 
+  // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
+  // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
+  group('mushaf full screen', () {
+    for (final int surah in <int>[1, 24]) {
+      testWidgets('full_s$surah', (tester) async {
+        final repository = QuranRepository(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        );
+        await tester.runAsync(() => repository.load());
+        final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+          () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+        );
+        await _render(
+          tester,
+          screen: SurahReaderScreen(
+            repository: repository,
+            surahIndex: surah,
+            layout: layout,
+          ),
+          brightness: Brightness.light,
+          name: 'full_s$surah',
+        );
+      });
+    }
+  });
+
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
   // الصفحات. الرقم بيتقاس من الـrects نفسها، مش من الكود.
   testWidgets('mushaf grid - one pitch for every page', (tester) async {
