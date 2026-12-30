@@ -102,6 +102,11 @@ Future<void> _loadFonts() async {
   await load('DigitalKhatt2', <String>[
     'assets/fonts/DigitalKhattV2.otf',
   ]);
+  // خط أسماء السور (QUL): كل اسم سورة شكل واحد على U+E000 + رقمها.
+  // من غير تحميله هنا، الخرطوشة بتطلع مربّع فاضي في الصور.
+  await load('SurahName', <String>[
+    'assets/fonts/SurahName-Regular.ttf',
+  ]);
 
   // خط أيقونات Material من داخل Flutter SDK (مش من أصول التطبيق).
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
