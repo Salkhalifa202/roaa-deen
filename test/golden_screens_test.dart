@@ -301,6 +301,9 @@ class _GoldenPlayer extends QuranPlayer {
   String? get error => null;
 
   @override
+  int? get surah => track;
+
+  @override
   bool isCurrent(String recitationCode, int surahIndex) => surahIndex == track;
 
   @override

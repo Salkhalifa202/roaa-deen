@@ -26,6 +26,9 @@ abstract class QuranPlayer extends ChangeNotifier {
 
   bool isCurrent(String recitationCode, int surah);
 
+  /// رقم السورة الشغالة، أو null لو مفيش تشغيل.
+  int? get surah;
+
   /// هل التشغيل الحالي نطاق آيات (مش سورة كاملة)؟
   bool get isRange;
 
@@ -112,6 +115,7 @@ class QuranAudioPlayer extends QuranPlayer {
 @override
   Duration? get duration => _duration;
   String? get recitationCode => _recitationCode;
+  @override
   int? get surah => _surah;
 @override
   String get surahName => _surahName;
@@ -215,22 +219,20 @@ class QuranAudioPlayer extends QuranPlayer {
     _queueIndex = 0;
     notifyListeners();
     try {
-      await _player.setAudioSource(
-        ConcatenatingAudioSource(
-          children: <AudioSource>[
-            for (int i = 0; i < urls.length; i++)
-              AudioSource.uri(
-                Uri.parse(urls[i]),
-                tag: MediaItem(
-                  id: '${urls[i]}#$i',
-                  title: 'سورة $surahName — ${S.ayahWord} '
-                      '${arabicNumber(ayahs[i])}',
-                  artist: reciterName,
-                  album: 'رؤى — القرآن الكريم',
-                ),
+      await _player.setAudioSources(
+        <AudioSource>[
+          for (int i = 0; i < urls.length; i++)
+            AudioSource.uri(
+              Uri.parse(urls[i]),
+              tag: MediaItem(
+                id: '${urls[i]}#$i',
+                title: 'سورة $surahName — ${S.ayahWord} '
+                    '${arabicNumber(ayahs[i])}',
+                artist: reciterName,
+                album: 'رؤى — القرآن الكريم',
               ),
-          ],
-        ),
+            ),
+        ],
       );
       await _player.play();
     } on QuranAudioException catch (e) {

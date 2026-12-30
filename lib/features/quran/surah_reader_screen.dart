@@ -640,8 +640,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       ),
     );
     if (ok != true) return null;
-    final int a = arabicToInt(from.text.trim());
-    final int b = arabicToInt(to.text.trim());
+    final int a = int.tryParse(arabicToInt(from.text.trim())) ?? 0;
+    final int b = int.tryParse(arabicToInt(to.text.trim())) ?? 0;
     if (a < 1 || b < a) return null;
     return AyahRange(
       surah: widget.surahIndex,
