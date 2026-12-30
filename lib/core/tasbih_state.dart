@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../features/tasbih/tasbih_dhikr_library.dart';
+import '../features/tasbih/tasbih_my_adhkar.dart';
 import '../features/tasbih/tasbih_materials.dart';
 import '../features/tasbih/tasbih_stats.dart';
+import 'notifications.dart';
 import 'storage.dart';
 
 /// حالة المسبحة: العدّاد والهدف والذكر المختار، مشتركة بين الشاشة الرئيسية
@@ -14,6 +18,7 @@ class TasbihState {
   static const String _kSound = 'tasbih.sound';
   static const String _kHaptic = 'tasbih.haptic';
   static const String _kMaterial = 'tasbih.material';
+  static const String _kReminder = 'tasbih.reminder';
 
   static const List<int> targets = <int>[33, 99, 100, 1000];
 
@@ -26,9 +31,18 @@ class TasbihState {
   static final ValueNotifier<TasbihMaterial> material =
       ValueNotifier<TasbihMaterial>(TasbihMaterial.royalOnyx);
 
+  /// ذكر شخصي من «أذكاري» — بياخد الأولوية على ذكر المكتبة لما يكون مختارًا.
+  static final ValueNotifier<TasbihDhikr?> custom = ValueNotifier<TasbihDhikr?>(
+    null,
+  );
+
+  /// وقت التذكير اليومي «HH:mm»، ونص فاضي معناه متوقف.
+  static final ValueNotifier<String> reminder = ValueNotifier<String>('');
+
   /// الذكر المختار من مكتبة الأذكار.
-  static TasbihDhikr get dhikr => tasbihLibrary[
-      dhikrIndex.value.clamp(0, tasbihLibrary.length - 1)];
+  static TasbihDhikr get dhikr =>
+      custom.value ??
+      tasbihLibrary[dhikrIndex.value.clamp(0, tasbihLibrary.length - 1)];
 
   static void load() {
     count.value = AppStorage.getInt(K.tasbihCount);
@@ -36,11 +50,17 @@ class TasbihState {
     target.value = savedTarget > 0 ? savedTarget : 33;
     phraseIndex.value = AppStorage.getInt(K.tasbihPhrase)
         .clamp(0, AppStorage.getInt('tasbih.phraseCount', 4) - 1);
-    final TasbihDhikr savedDhikr = tasbihDhikrById(AppStorage.getString(_kDhikr));
+    final String? savedId = AppStorage.getString(_kDhikr);
+    final TasbihDhikr? savedCustom = MyAdhkarStore.byFullId(savedId);
+    custom.value = savedCustom;
+    final TasbihDhikr savedDhikr = tasbihDhikrById(savedId);
     dhikrIndex.value = tasbihLibrary.indexOf(savedDhikr);
     sound.value = AppStorage.getBool(_kSound, true);
     haptic.value = AppStorage.getBool(_kHaptic, true);
     material.value = tasbihMaterialById(AppStorage.getString(_kMaterial));
+    reminder.value = AppStorage.getString(_kReminder) ?? '';
+    // التذكير المحفوظ بيتسلّم للجانب الأصلي تاني بعد أي إعادة تشغيل للتطبيق.
+    unawaited(_syncReminder(reminder.value));
   }
 
   static Future<void> setCount(int value) async {
@@ -71,6 +91,13 @@ class TasbihState {
 
   /// بيختار ذكر من المكتبة ويظبط الهدف على عدده المستحب.
   static Future<void> setDhikr(TasbihDhikr dhikr) async {
+    if (dhikr.id.startsWith('my:')) {
+      custom.value = dhikr;
+      await AppStorage.setString(_kDhikr, dhikr.id);
+      await setTarget(dhikr.count);
+      return;
+    }
+    custom.value = null;
     final int index = tasbihLibrary.indexOf(dhikr);
     dhikrIndex.value = index < 0 ? 0 : index;
     await AppStorage.setString(_kDhikr, dhikr.id);
@@ -96,5 +123,29 @@ class TasbihState {
   static Future<void> setHaptic(bool value) async {
     haptic.value = value;
     await AppStorage.setBool(_kHaptic, value);
+  }
+
+  /// يضبط التذكير اليومي («HH:mm») أو يوقفه بالنص الفاضي.
+  static Future<void> setReminder(String value) async {
+    reminder.value = value;
+    await AppStorage.setString(_kReminder, value);
+    await _syncReminder(value);
+  }
+
+  static Future<void> _syncReminder(String value) async {
+    if (value.isEmpty) {
+      await NotificationBridge.syncTasbihReminder(enabled: false);
+      return;
+    }
+    final List<String> parts = value.split(':');
+    if (parts.length != 2) return;
+    final int? hour = int.tryParse(parts[0]);
+    final int? minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return;
+    await NotificationBridge.syncTasbihReminder(
+      enabled: true,
+      hour: hour,
+      minute: minute,
+    );
   }
 }

@@ -7,7 +7,9 @@ import 'package:deen/features/tasbih/dhikr_detail_screen.dart';
 import 'package:deen/features/tasbih/dhikr_library_screen.dart';
 import 'package:deen/features/tasbih/tasbih_calendar_screen.dart';
 import 'package:deen/features/tasbih/tasbih_dhikr_library.dart';
+import 'package:deen/features/tasbih/my_adhkar_screen.dart';
 import 'package:deen/features/tasbih/tasbih_materials.dart';
+import 'package:deen/features/tasbih/tasbih_my_adhkar.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
 import 'package:deen/features/tasbih/tasbih_stats.dart';
 import 'package:deen/features/tasbih/tasbih_stats_screen.dart';
@@ -318,6 +320,50 @@ void main() {
       ),
       brightness: Brightness.light,
       name: 'tasbih3d_material_sheet',
+    );
+  });
+
+  testWidgets('tasbih my adhkar', (WidgetTester tester) async {
+    await MyAdhkarStore.save(<MyDhikr>[
+      const MyDhikr(id: 'a1', text: 'ربِّ اغفر لي ولوالديّ', count: 100),
+      const MyDhikr(
+        id: 'a2',
+        text: 'اللهم اجعل هذا اليوم خيرًا من أمسه',
+        count: 33,
+      ),
+    ]);
+    await _render(
+      tester,
+      screen: const MyAdhkarScreen(),
+      brightness: Brightness.light,
+      name: 'tasbih3d_my_adhkar',
+    );
+  });
+
+  testWidgets('tasbih reminder sheet', (WidgetTester tester) async {
+    // القيمة مباشرة من غير قناة التنبيهات: الاختبار مش مربوط بأندرويد.
+    TasbihState.reminder.value = '20:30';
+    await _render(
+      tester,
+      size: const Size(1080, 500),
+      screen: Scaffold(
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: ColoredBox(color: Color(0xFFFAF7F1))),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Material(
+                color: const Color(0xFFFFFFFF),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
+                child: const ReminderSheet(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tasbih3d_reminder_sheet',
     );
   });
 

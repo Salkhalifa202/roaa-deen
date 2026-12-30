@@ -26,6 +26,27 @@ class TasbihTexts {
   static const String library = 'مكتبة الأذكار';
   static const String librarySubtitle =
       'أذكار المسبحة المأثورة، بفضل كل ذكر ومرجعه';
+  static const String myAdhkar = 'أذكاري';
+  static const String myAdhkarSubtitle =
+      'أذكار تكتبها بنفسك. شخصية، ليست منقولة عن مصدر، ولا يُنسب لها فضل.';
+  static const String myAdhkarBadge = 'شخصي — ليس منقولًا عن مصدر';
+  static const String myAdhkarEmpty = 'لم تُضف ذكرًا بعد.';
+  static const String myAdhkarAdd = 'أضف ذكرًا';
+  static const String myDhikrText = 'الذكر';
+  static const String myDhikrCount = 'عدد المرات';
+  static const String myDhikrHint = 'اكتب الذكر كما تريد أن تسبّح به';
+  static const String save = 'حفظ';
+  static const String cancel = 'إلغاء';
+  static const String delete = 'حذف';
+  static const String deleteQuestion = 'أتحذف هذا الذكر من أذكارك؟';
+
+  static const String reminder = 'التذكير اليومي';
+  static const String reminderHint = 'إشعار واحد كل يوم يذكّرك بأذكارك.';
+  static const String reminderTime = 'الوقت';
+  static const String reminderDenied =
+      'لم يُسمح بالإشعارات، فلم يُفعّل التذكير. يمكن السماح بها من إعدادات النظام.';
+  static const String reminderSet = 'تم ضبط التذكير اليومي.';
+
   static const String virtue = 'الفضل';
   static const String source = 'المصدر';
   static const String recommended = 'العدد المستحب';

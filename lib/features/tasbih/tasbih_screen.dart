@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import '../../core/notifications.dart';
 import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
@@ -115,6 +116,19 @@ class _TasbihScreenState extends State<TasbihScreen> {
     }
   }
 
+  /// التذكير اليومي: مفتاح ووقت، في ورقة جوه شاشة المسبحة.
+  Future<void> _openReminder() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const ReminderSheet(),
+    );
+    if (mounted) setState(() {});
+  }
+
   Future<void> _pickMaterial() async {
     final TasbihMaterial? picked = await showModalBottomSheet<TasbihMaterial>(
       context: context,
@@ -162,6 +176,18 @@ class _TasbihScreenState extends State<TasbihScreen> {
             tooltip: TasbihTexts.library,
             onPressed: _openLibrary,
             icon: const Icon(Icons.menu_book_rounded),
+          ),
+          IconButton(
+            tooltip: TasbihTexts.reminder,
+            onPressed: _openReminder,
+            icon: ValueListenableBuilder<String>(
+              valueListenable: TasbihState.reminder,
+              builder: (BuildContext context, String value, _) => Icon(
+                value.isEmpty
+                    ? Icons.notifications_none_rounded
+                    : Icons.notifications_active_rounded,
+              ),
+            ),
           ),
           IconButton(
             tooltip: TasbihTexts.material,
@@ -691,6 +717,146 @@ class _MaterialRow extends StatelessWidget {
               ),
             ),
             if (selected) Icon(Icons.check_circle_rounded, size: 20, color: gold),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ورقة التذكير اليومي: مفتاح + وقت. إذن الإشعارات بيتطلب وقت التفعيل بس.
+class ReminderSheet extends StatefulWidget {
+  const ReminderSheet({super.key});
+
+  @override
+  State<ReminderSheet> createState() => _ReminderSheetState();
+}
+
+class _ReminderSheetState extends State<ReminderSheet> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool on) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (!on) {
+      await TasbihState.setReminder('');
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    // الإذن بيتطلب هنا، وقت ما المستخدم بيفعّل التذكير — مش أول ما يفتح التطبيق.
+    final bool granted = await NotificationBridge.requestNotifications();
+    if (!granted) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text(TasbihTexts.reminderDenied)),
+      );
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    final String value = TasbihState.reminder.value.isEmpty
+        ? '08:00'
+        : TasbihState.reminder.value;
+    await TasbihState.setReminder(value);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _pickTime() async {
+    final String current = TasbihState.reminder.value.isEmpty
+        ? '08:00'
+        : TasbihState.reminder.value;
+    final List<String> parts = current.split(':');
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts[0]) ?? 8,
+        minute: parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0,
+      ),
+    );
+    if (picked == null) return;
+    final String value =
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    await TasbihState.setReminder(value);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color gold = isDark ? Brand.goldBright : Brand.goldDeep;
+    final String value = TasbihState.reminder.value;
+    final bool on = value.isNotEmpty;
+    final List<String> parts = (on ? value : '08:00').split(':');
+    final int hour = int.tryParse(parts[0]) ?? 8;
+    final int minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    final String label =
+        '${arabicNumber(hour % 12 == 0 ? 12 : hour % 12)}:${arabicNumber(minute).padLeft(2, '٠')}';
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(Icons.notifications_active_rounded, size: 18, color: gold),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    TasbihTexts.reminder,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: on,
+                  onChanged: _busy ? null : _toggle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              TasbihTexts.reminderHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 14),
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: on ? _pickTime : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: gold.withValues(alpha: on ? 0.10 : 0.04),
+                  border: Border.all(color: gold.withValues(alpha: 0.30)),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.schedule_rounded, size: 18, color: gold),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        TasbihTexts.reminderTime,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(
+                      on ? '$label · ${hour < 12 ? 'صباحًا' : 'مساءً'}' : TasbihTexts.off,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: gold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

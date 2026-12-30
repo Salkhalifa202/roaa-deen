@@ -208,6 +208,24 @@ class NotificationBridge {
     }
   }
 
+  /// تذكير المسبحة اليومي: إشعار واحد في الوقت المختار، أو إلغاؤه.
+  /// بيتسلّم للجانب الأصلي اللي بيحسب الوقت الجاي ويجدوله.
+  static Future<void> syncTasbihReminder({
+    required bool enabled,
+    int hour = 0,
+    int minute = 0,
+  }) async {
+    try {
+      await channel.invokeMethod<void>('syncTasbihReminder', <String, Object?>{
+        'enabled': enabled,
+        'hour': hour,
+        'minute': minute,
+      });
+    } catch (_) {
+      // منصة مش أندرويد أو قناة مش متاحة — مفيش تذكير يتظبط.
+    }
+  }
+
   static Future<void> openNotificationSettings() async {
     try {
       await channel.invokeMethod<void>('openNotificationSettings');

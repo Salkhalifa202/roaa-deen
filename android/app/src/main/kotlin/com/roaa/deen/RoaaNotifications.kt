@@ -21,10 +21,12 @@ object RoaaNotifications {
     const val CHANNEL_ADHAN = "roaa_adhan"
     const val CHANNEL_COUNTDOWN = "roaa_countdown"
     const val CHANNEL_EARLY = "roaa_early"
+    const val CHANNEL_TASBIH = "roaa_tasbih"
 
     private const val ID_ADHAN = 2001
     private const val ID_COUNTDOWN = 1001
     private const val ID_EARLY = 2002
+    private const val ID_TASBIH = 2003
     private const val KEY_CHANNEL_SOUND = "channelSound"
     private const val KEY_CHANNEL_VIBRATE = "channelVibrate"
 
@@ -89,6 +91,40 @@ object RoaaNotifications {
             countdown.setSound(null, null)
             countdown.enableVibration(false)
             manager.createNotificationChannel(countdown)
+        }
+
+        // تذكير المسبحة: قناة هادية، إشعار واحد في اليوم.
+        if (manager.getNotificationChannel(CHANNEL_TASBIH) == null) {
+            val tasbih = NotificationChannel(
+                CHANNEL_TASBIH,
+                "تذكير المسبحة",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            )
+            tasbih.setShowBadge(true)
+            manager.createNotificationChannel(tasbih)
+        }
+    }
+
+    /** إشعار تذكير المسبحة: عنوان ونص قصير، من غير صوت أذان. */
+    fun showTasbih(context: Context, title: String, text: String) {
+        ensureChannels(
+            context,
+            AdhanScheduler.soundEnabled(context),
+            AdhanScheduler.vibrateEnabled(context),
+        )
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notification = Notification.Builder(context, CHANNEL_TASBIH)
+            .setSmallIcon(R.drawable.ic_stat_adhan)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(contentIntent(context))
+            .build()
+        try {
+            manager.notify(ID_TASBIH, notification)
+        } catch (_: SecurityException) {
         }
     }
 

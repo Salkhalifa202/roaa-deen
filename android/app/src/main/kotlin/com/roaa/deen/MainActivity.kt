@@ -76,6 +76,13 @@ class MainActivity : AudioServiceActivity() {
                         )
                         result.success(null)
                     }
+                    "syncTasbihReminder" -> {
+                        val enabled = call.argument<Boolean>("enabled") ?: false
+                        val hour = call.argument<Number>("hour")?.toInt() ?: 8
+                        val minute = call.argument<Number>("minute")?.toInt() ?: 0
+                        TasbihReminder.saveAndSchedule(this, enabled, hour, minute)
+                        result.success(null)
+                    }
                     "showCountdown" -> {
                         val title = call.argument<String>("title") ?: ""
                         val text = call.argument<String>("text") ?: ""

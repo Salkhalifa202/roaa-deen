@@ -10,6 +10,12 @@ class AdhanReceiver : BroadcastReceiver() {
         val label = intent.getStringExtra("label") ?: "الصلاة"
         val prayer = intent.getStringExtra("prayer") ?: ""
         val at = intent.getLongExtra("at", System.currentTimeMillis())
+        if (intent.getStringExtra("kind") == "tasbih") {
+            // تذكير المسبحة: إشعار هادي، وبنجدول تذكير بكره.
+            RoaaNotifications.showTasbih(context, TasbihReminder.TITLE, TasbihReminder.TEXT)
+            TasbihReminder.schedule(context)
+            return
+        }
         if (intent.getStringExtra("kind") == "qiyam") {
             // منبّه الثلث الأخير: إشعار هادي، مش أذان.
             RoaaNotifications.showQiyam(context, label)
