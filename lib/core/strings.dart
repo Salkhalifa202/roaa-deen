@@ -494,6 +494,7 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  // السنن المهجورة
   static const sunanTitle = 'سنن مهجورة';
   static const sunanOpen = 'سنن مهجورة';
   static const sunanSubtitle = 'سنن يومية بنصوصها من صحيح البخاري، برقمها وطبعتها.';
