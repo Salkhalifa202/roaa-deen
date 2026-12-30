@@ -84,12 +84,6 @@ class AdhkarScreenState extends State<AdhkarScreen>
             padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
             child: Row(
               children: <Widget>[
-                Text(
-                  S.adhkarTitle,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
                 const Spacer(),
                 AnimatedBuilder(
                   animation: AdhkarRepository.favourites,

@@ -469,7 +469,7 @@ class _RuqyaCard extends StatelessWidget {
       title: S.ruqyaOpen,
       subtitle: S.ruqyaSubtitle,
       icon: Icons.shield_moon_rounded,
-      onTap: () => openSection(context, const RuqyaScreen()),
+      onTap: () => openSection(context, S.ruqyaTitle, const RuqyaScreen()),
     );
   }
 }
@@ -483,7 +483,7 @@ class _AsmaCard extends StatelessWidget {
       title: S.asmaOpen,
       subtitle: S.asmaSubtitle,
       icon: Icons.auto_awesome_rounded,
-      onTap: () => openSection(context, const AsmaScreen()),
+      onTap: () => openSection(context, S.asmaTitle, const AsmaScreen()),
     );
   }
 }
@@ -523,7 +523,7 @@ class _OccasionsCard extends StatelessWidget {
       title: S.occasionsOpen,
       subtitle: S.occasionsSubtitle,
       icon: Icons.celebration_rounded,
-      onTap: () => openSection(context, const OccasionsScreen()),
+      onTap: () => openSection(context, S.occasionsTitle, const OccasionsScreen()),
     );
   }
 }
@@ -538,7 +538,7 @@ class _DuasCard extends StatelessWidget {
       title: S.duasOpen,
       subtitle: S.duasSubtitle,
       icon: Icons.volunteer_activism_rounded,
-      onTap: () => openSection(context, const DuasScreen()),
+      onTap: () => openSection(context, S.duasTitle, const DuasScreen()),
     );
   }
 }
@@ -553,7 +553,7 @@ class _NawawiCard extends StatelessWidget {
       title: S.nawawiOpen,
       subtitle: S.nawawiSubtitle,
       icon: Icons.menu_book_rounded,
-      onTap: () => openSection(context, const NawawiScreen()),
+      onTap: () => openSection(context, S.nawawiTitle, const NawawiScreen()),
     );
   }
 }
@@ -568,7 +568,7 @@ class _KhatmaCard extends StatelessWidget {
       title: S.khatmaOpen,
       subtitle: S.khatmaSubtitle,
       icon: Icons.auto_stories_rounded,
-      onTap: () => openSection(context, const KhatmaScreen()),
+      onTap: () => openSection(context, S.khatmaTitle, const KhatmaScreen()),
     );
   }
 }
@@ -583,7 +583,7 @@ class _CalendarCard extends StatelessWidget {
       title: S.calendarOpen,
       subtitle: S.calendarSubtitle,
       icon: Icons.calendar_month_rounded,
-      onTap: () => openSection(context, const CalendarScreen()),
+      onTap: () => openSection(context, S.calendarTitle, const CalendarScreen()),
     );
   }
 }
@@ -598,7 +598,7 @@ class _SunanCard extends StatelessWidget {
       title: S.sunanOpen,
       subtitle: S.sunanSubtitle,
       icon: Icons.auto_awesome_rounded,
-      onTap: () => openSection(context, const SunanScreen()),
+      onTap: () => openSection(context, S.sunanTitle, const SunanScreen()),
     );
   }
 }
@@ -614,7 +614,7 @@ class _BadgesCard extends StatelessWidget {
       title: S.badgesTitle,
       subtitle: S.badgesSubtitle,
       icon: Icons.workspace_premium_rounded,
-      onTap: () => openSection(context, const BadgesScreen()),
+      onTap: () => openSection(context, S.badgesTitle, const BadgesScreen()),
     );
   }
 }
@@ -629,7 +629,7 @@ class _SujudCard extends StatelessWidget {
       title: S.sujudOpen,
       subtitle: S.sujudSubtitle,
       icon: Icons.self_improvement_rounded,
-      onTap: () => openSection(context, const SujudSahwScreen()),
+      onTap: () => openSection(context, S.sujudTitle, const SujudSahwScreen()),
     );
   }
 }
@@ -644,7 +644,7 @@ class _ZakatCard extends StatelessWidget {
       title: S.zakatOpen,
       subtitle: S.zakatSubtitle,
       icon: Icons.calculate_rounded,
-      onTap: () => openSection(context, const ZakatScreen()),
+      onTap: () => openSection(context, S.zakatTitle, const ZakatScreen()),
     );
   }
 }
@@ -674,12 +674,12 @@ class _MosqueCard extends StatelessWidget {
 
 /// يفتح قسماً داخل الهيكل الملكي الموحّد: ورق، أركان، خرطوشة، وفاصل.
 ///
-/// الخرطوشة تحمل اسم التطبيق لا اسم القسم: كل شاشة قسم بتكتب عنوانها
-/// الكبير بنفسها، فاسم القسم في الخرطوشة كان بيتكرّر مرتين ورا بعض.
-void openSection(BuildContext context, Widget screen) {
+/// الخرطوشة في رأس القسم بتحمل اسم القسم، والشاشات ما بتكتبش عنواناً
+/// كبيراً بنفسها عشان الاسم ما يتكرّرش مرتين ورا بعض.
+void openSection(BuildContext context, String title, Widget screen) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => RoyalSectionScaffold(title: S.appTitle, child: screen),
+      builder: (_) => RoyalSectionScaffold(title: title, child: screen),
     ),
   );
 }

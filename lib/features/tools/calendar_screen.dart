@@ -37,11 +37,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: <Widget>[
         Text(
-          S.calendarTitle,
-          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        Text(
           S.calendarSubtitle,
           style: textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

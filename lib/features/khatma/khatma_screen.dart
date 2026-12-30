@@ -48,13 +48,6 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                   children: <Widget>[
                     Text(
-                      S.khatmaTitle,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
                       S.khatmaSubtitle,
                       style: textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

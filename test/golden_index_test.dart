@@ -292,7 +292,7 @@ void main() {
       await _render(
         tester,
         screen: _section(
-          S.appTitle,
+          S.navAdhkar,
           AdhkarScreen(
             repository: AdhkarRepository(
               bundle: _FileAssetBundle('build/unit_test_assets'),
@@ -309,7 +309,7 @@ void main() {
       await _render(
         tester,
         screen: _section(
-          S.appTitle,
+          S.ruqyaTitle,
           RuqyaScreen(
             passages: data.$1,
             hadiths: const <RuqyaHadith>[],
@@ -327,7 +327,7 @@ void main() {
       });
       await _render(
         tester,
-        screen: _section(S.appTitle, AsmaScreen(data: data)),
+        screen: _section(S.asmaTitle, AsmaScreen(data: data)),
         name: 'index_asma',
       );
     });
@@ -338,7 +338,7 @@ void main() {
       );
       await _render(
         tester,
-        screen: _section(S.appTitle, DuasScreen(content: content)),
+        screen: _section(S.duasTitle, DuasScreen(content: content)),
         name: 'index_duas',
       );
     });
@@ -349,7 +349,7 @@ void main() {
       );
       await _render(
         tester,
-        screen: _section(S.appTitle, NawawiScreen(content: content)),
+        screen: _section(S.nawawiTitle, NawawiScreen(content: content)),
         name: 'index_nawawi',
       );
     });
@@ -360,7 +360,7 @@ void main() {
       );
       await _render(
         tester,
-        screen: _section(S.appTitle, OccasionsScreen(content: content)),
+        screen: _section(S.occasionsTitle, OccasionsScreen(content: content)),
         name: 'index_occasions',
       );
     });
@@ -368,7 +368,7 @@ void main() {
     testWidgets('الختمة', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, KhatmaScreen(now: _fixedNow)),
+        screen: _section(S.khatmaTitle, KhatmaScreen(now: _fixedNow)),
         name: 'index_khatma',
       );
     });
@@ -376,7 +376,7 @@ void main() {
     testWidgets('المواقيت', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, PrayerTimesScreen(now: _fixedNow)),
+        screen: _section(S.navPrayer, PrayerTimesScreen(now: _fixedNow)),
         name: 'index_prayer',
       );
     });
@@ -384,7 +384,7 @@ void main() {
     testWidgets('التقويم', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, CalendarScreen(now: _fixedNow)),
+        screen: _section(S.calendarTitle, CalendarScreen(now: _fixedNow)),
         name: 'index_calendar',
       );
     });
@@ -392,7 +392,7 @@ void main() {
     testWidgets('الزكاة', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, const ZakatScreen()),
+        screen: _section(S.zakatTitle, const ZakatScreen()),
         name: 'index_zakat',
       );
     });
@@ -400,7 +400,7 @@ void main() {
     testWidgets('السنن المهجورة', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, const SunanScreen()),
+        screen: _section(S.sunanTitle, const SunanScreen()),
         name: 'index_sunan',
       );
     });
@@ -408,7 +408,7 @@ void main() {
     testWidgets('سجود السهو', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, const SujudSahwScreen()),
+        screen: _section(S.sujudTitle, const SujudSahwScreen()),
         name: 'index_sujud',
       );
     });
@@ -424,7 +424,7 @@ void main() {
       await _render(
         tester,
         screen: _section(
-          S.appTitle,
+          S.badgesTitle,
           BadgesScreen(days: days, pagesRead: 302),
         ),
         name: 'index_badges',
@@ -434,7 +434,7 @@ void main() {
     testWidgets('الإعدادات', (tester) async {
       await _render(
         tester,
-        screen: _section(S.appTitle, const SettingsScreen()),
+        screen: _section(S.settingsTitle, const SettingsScreen()),
         name: 'index_settings',
       );
     });

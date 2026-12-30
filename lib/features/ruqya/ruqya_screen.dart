@@ -147,13 +147,6 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: <Widget>[
           Text(
-            S.ruqyaTitle,
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
             S.ruqyaSubtitle,
             style: textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

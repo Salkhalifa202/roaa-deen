@@ -75,13 +75,6 @@ class _NawawiScreenState extends State<NawawiScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    S.nawawiTitle,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
                     S.nawawiSubtitle,
                     style: textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

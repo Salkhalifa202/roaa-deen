@@ -169,13 +169,6 @@ class _AsmaScreenState extends State<AsmaScreen> {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: <Widget>[
           Text(
-            S.asmaTitle,
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
             S.asmaSubtitle,
             style: textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

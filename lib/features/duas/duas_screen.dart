@@ -91,13 +91,6 @@ class _DuasScreenState extends State<DuasScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      S.duasTitle,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
                       S.duasSubtitle,
                       style: textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

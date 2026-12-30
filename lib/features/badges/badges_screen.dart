@@ -39,11 +39,6 @@ class BadgesScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: <Widget>[
         Text(
-          S.badgesTitle,
-          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        Text(
           S.badgesSubtitle,
           style: textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
