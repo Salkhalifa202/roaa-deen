@@ -364,7 +364,9 @@ class MushafReadyPage extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'SurahName',
-                  fontSize: 80 * s,
+                  // خط أسماء السور ارتفاع شكله ٠٫٧٦ من مقاس الخط، والرسوم
+                  // الجاهزة ارتفاعها ٨٠ — فالمقاس اللي يطابقها ٨٠ ÷ ٠٫٧٦.
+                  fontSize: 105 * s,
                   height: 1.0,
                   color: const Color(0xFF1A1200),
                   decoration: TextDecoration.none,
