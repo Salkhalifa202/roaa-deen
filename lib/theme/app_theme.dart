@@ -10,8 +10,10 @@ class AppTheme {
   static const String uiFont = 'Cairo';
   static const String textFont = 'Amiri';
 
-  /// خط العناوين: كوفي حديث. النصوص الطويلة تفضل Amiri.
-  static const String titleFont = 'ReemKufi';
+  /// خط العناوين: Cairo Bold. اختاره سيد من ورقة مقارنة بين ReemKufi
+  /// وAmiri وCairo، لأن ReemKufi كانت تلزق حاء «الحسنى» في سينها،
+  /// وCairo هي الخط اللي شايل باقي الواجهة فمافيش خط تالت في الشاشة.
+  static const String titleFont = 'Cairo';
 
   /// خط نصوص الأذكار. في التطبيق Amiri، وبيتغيّر في الاختبار لمقارنة الخطوط.
   static String adhkarFont = textFont;
@@ -65,11 +67,11 @@ class AppTheme {
           ),
         );
 
-    // العناوين بخط كوفي حديث، والنصوص الطويلة بخط Amiri.
+    // العناوين بخط Cairo Bold، والنصوص الطويلة بخط Amiri.
     final TextTheme titled = textTheme.copyWith(
       headlineSmall: textTheme.headlineSmall?.copyWith(
         fontFamily: titleFont,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
       titleLarge: textTheme.titleLarge?.copyWith(fontFamily: titleFont),
     );

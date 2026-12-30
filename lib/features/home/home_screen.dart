@@ -495,9 +495,6 @@ class _AsmaCard extends StatelessWidget {
         // «الحسنى» بخط أميري: خط العناوين بيلزق حاءها في سينها.
         // أميري بوزن ونِسَبِه أصغر بصرياً من خط الأقسام، فبنكبّره وبنثقّله
         // عشان يقعد مع باقي الخراطيش.
-        titleFont: 'Amiri',
-        titleSize: 27,
-        titleWeight: FontWeight.w700,
       ),
     );
   }

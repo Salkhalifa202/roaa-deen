@@ -443,9 +443,6 @@ void main() {
         screen: _section(
           S.asmaTitle,
           AsmaScreen(data: data),
-          titleFont: 'Amiri',
-          titleSize: 27,
-          titleWeight: FontWeight.w700,
         ),
         name: 'index_asma',
       );

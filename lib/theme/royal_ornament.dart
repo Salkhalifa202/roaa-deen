@@ -573,7 +573,7 @@ class RoyalCartouche extends StatelessWidget {
           fontFamily: fontFamily ?? AppTheme.titleFont,
           fontSize: fontSize ?? (dense ? 17 : 23),
           height: 1.25,
-          fontWeight: fontWeight ?? FontWeight.w600,
+          fontWeight: fontWeight ?? FontWeight.w700,
           letterSpacing: 0,
           color: dark ? RoyalPalette.paper : RoyalPalette.teal,
         ),
