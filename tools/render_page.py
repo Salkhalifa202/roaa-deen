@@ -52,7 +52,7 @@ UI_FONT = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf'
 FULL = os.environ.get('FULL_PAGE') == '1'
 FS = 0.0608 * W                 # ٥٧٫٣
 LH = 1.6 * FS                   # ٩٣٫٩
-PAD = 0.02 * W                  # ١٨٫٨ — الهامش المقيس (٩٦٪ من النافذة)
+PAD = 0.003 * W                  # ٢٫٨ — الطبع بيمدّ السطر لحد حد النافذة نفسه (٠٪ حشو)
 BAND_W = 0.79 * W               # من الطبع: الشريط ٧٩٪ من عرض النافذة
 BAND_H = 0.06 * H               # وارتفاعه ٦٪ من ارتفاعها
 CREAM = (241, 227, 190)
@@ -330,12 +330,21 @@ def render(page, out, _calib=True):
         else:
             gap = (box - natural) / gaps
             cursor = W - PAD
+        if os.environ.get('DBG'):
+            print(f'LINE idx={idx} n={len(gnames)} nat={natural:.0f} gap={gap:.1f} '
+                  f'span={natural + gap * gaps:.0f} centered={centered}')
+        _lft, _rgt = None, None
         for g, (w, x0, x1) in zip(gnames, metrics):
             sc = FS / upm
             gx = cursor - x1 * sc
+            if os.environ.get('DBG'):
+                _lft = gx + x0 * sc if _lft is None else min(_lft, gx + x0 * sc)
+                _rgt = gx + x1 * sc if _rgt is None else max(_rgt, gx + x1 * sc)
             for d, rgb in paths(font, gs, g, FS, gx, y + LH * 0.80, pal):
                 parts.append(('path', d, rgb))
             cursor -= w * sc + gap
+        if os.environ.get('DBG') and _lft is not None:
+            print(f'   ink {_lft:.0f}..{_rgt:.0f} w {_rgt - _lft:.0f} fill {(_rgt - _lft) / box:.3f}')
         y += LH
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">']
