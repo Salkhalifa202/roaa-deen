@@ -108,7 +108,7 @@ class MushafPlayerBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: AppTheme.titleFont,
+                        fontFamily: AppTheme.uiFont,
                         fontSize: height * 0.21,
                         height: 1.15,
                         fontWeight: FontWeight.w700,

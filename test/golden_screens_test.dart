@@ -2096,6 +2096,7 @@ class _MushafRealPage extends StatelessWidget {
         // كل حاجة جوه ٤٨ بكسل من حدود الشاشة.
         padding: const EdgeInsets.only(top: 16, bottom: 16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             RoyalSurahCartouche(
               surahNumber: page == 350 ? 24 : 1,
@@ -2109,7 +2110,10 @@ class _MushafRealPage extends StatelessWidget {
             ),
             // الخرطوشة على حد الإطار: ٨ بكسل بالكتير.
             const SizedBox(height: 8),
-            Expanded(
+            // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
+            // شريط المشغّل.
+            SizedBox(
+              height: 690,
               child: Center(
                 child: AspectRatio(
                   aspectRatio: inkAspect,
@@ -2133,8 +2137,7 @@ class _MushafRealPage extends StatelessWidget {
                 ),
               ),
             ),
-            // الفراغ تحت بقى شريط المشغّل.
-            const SizedBox(height: 8),
+            const Spacer(),
             MushafPlayerBar(
               pageNumber: page,
               surahName: page == 350 ? 'النور' : 'الفاتحة',
