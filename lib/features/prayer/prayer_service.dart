@@ -30,8 +30,8 @@ class PrayerLocation {
   );
 
   String get coords =>
-      'خط العرض \u202A${latitude.toStringAsFixed(3)}\u202C · '
-      'خط الطول \u202A${longitude.toStringAsFixed(3)}\u202C';
+      'خط العرض ${arabicDigits(latitude.toStringAsFixed(3))} · '
+      'خط الطول ${arabicDigits(longitude.toStringAsFixed(3))}';
 }
 
 class PrayerSlot {

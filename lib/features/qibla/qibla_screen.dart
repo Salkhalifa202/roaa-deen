@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:qibla_math/qibla_math.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../prayer/prayer_service.dart';
 import 'qibla_accuracy.dart';
@@ -475,6 +476,6 @@ class _GuideCard extends StatelessWidget {
     );
   }
 
-  static String _signed(double value) =>
-      value >= 0 ? '+${value.toStringAsFixed(1)}' : value.toStringAsFixed(1);
+  static String _signed(double value) => arabicDigits(
+      value >= 0 ? '+${value.toStringAsFixed(1)}' : value.toStringAsFixed(1));
 }

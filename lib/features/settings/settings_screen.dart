@@ -109,8 +109,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   subtitle: Text(
                     settings.hasLocation
-                        ? '${settings.latitude!.toStringAsFixed(3)}, '
-                            '${settings.longitude!.toStringAsFixed(3)}\n'
+                        ? '${arabicDigits(settings.latitude!.toStringAsFixed(3))}، '
+                            '${arabicDigits(settings.longitude!.toStringAsFixed(3))}\n'
                             '${S.locationHint}'
                         : S.locationHint,
                     style: textTheme.labelSmall?.copyWith(height: 1.6),
