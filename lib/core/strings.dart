@@ -430,7 +430,7 @@ class S {
   static const zakatSubtitle =
       'زكاة المال والذهب. النصاب ٨٥ جرامًا من الذهب بسعر اليوم الذي تدخله، والزكاة ٢٫٥٪.';
   static const zakatCash = 'المال السائل (نقد + حساب بنكي)';
-  static const zakatGoldPrice = 'سعر جرام الذهب النهاردة';
+  static const zakatGoldPrice = 'سعر جرام الذهب اليوم';
   static const zakatGoldGrams = 'وزن الذهب الذي تملكه (جرام)';
   static const zakatResult = 'النتيجة';
   static const zakatNisab = 'النصاب';
@@ -447,7 +447,7 @@ class S {
   static const calendarTitle = 'التقويم';
   static const calendarSubtitle =
       'التاريخ الهجري والميلادي، وأيام الصيام المستحبة الجاية.';
-  static const calendarToday = 'النهاردة';
+  static const calendarToday = 'اليوم';
   static const calendarFasting = 'صيام مستحب جاي';
   static const calendarNoFasting = 'لا توجد أيام صيام قريبة.';
   static const calendarMonday = 'صيام الاثنين';
@@ -463,7 +463,7 @@ class S {
   static const mosqueSubtitle = 'يفتح خرائط جوجل على المساجد القريبة منك.';
 
   // سجل العبادات اليومي
-  static const worshipTitle = 'سجل العبادات النهاردة';
+  static const worshipTitle = 'سجل العبادات اليومي';
   static const worshipMorning = 'أذكار الصباح';
   static const worshipEvening = 'أذكار المساء';
   static const worshipQuran = 'الورد القرآني';
@@ -475,7 +475,7 @@ class S {
   static const khatmaOpen = 'ختمة القرآن';
   static const khatmaPlanDays = 'المدة (أيام)';
   static const khatmaPerDay = 'وردك اليومي';
-  static const khatmaToday = 'ورد النهاردة';
+  static const khatmaToday = 'ورد اليوم';
   static const khatmaDone = 'تم ورد اليوم';
   static const khatmaStart = 'ابدأ الختمة';
   static const khatmaReset = 'إعادة الضبط';
