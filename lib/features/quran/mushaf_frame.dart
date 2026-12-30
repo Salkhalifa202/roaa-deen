@@ -232,45 +232,51 @@ class MushafSideRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color gold = theme.colorScheme.secondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
-      decoration: BoxDecoration(
-        color: (paper ?? theme.colorScheme.surface).withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: gold.withValues(alpha: 0.30)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (int i = 0; i < items.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Semantics(
-                button: true,
-                selected: i == selected,
-                label: items[i].label,
-                child: InkResponse(
-                  radius: 17,
-                  onTap: () => onSelect(i),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: i == selected
-                          ? gold.withValues(alpha: 0.16)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      items[i].icon,
-                      size: 19,
-                      color: i == selected ? gold : gold.withValues(alpha: 0.62),
+    return Material(
+      type: MaterialType.transparency,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
+        decoration: BoxDecoration(
+          color: (paper ?? theme.colorScheme.surface).withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: gold.withValues(alpha: 0.30)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (int i = 0; i < items.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  label: items[i].label,
+                  child: InkResponse(
+                    radius: 17,
+                    onTap: () => onSelect(i),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: i == selected
+                            ? gold.withValues(alpha: 0.16)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        items[i].icon,
+                        size: 19,
+                        color: i == selected
+                            ? gold
+                            : gold.withValues(alpha: 0.62),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

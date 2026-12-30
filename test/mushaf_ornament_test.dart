@@ -56,10 +56,18 @@ void main() {
       expect(path.contains(center), isTrue);
     });
 
-    test('عدد البتلات بيغيّر المسار', () {
-      final Path eight = rosettePath(const Offset(10, 10), 10);
-      final Path twelve = rosettePath(const Offset(10, 10), 10, petals: 12);
-      expect(eight.getBounds(), isNot(equals(twelve.getBounds())));
+    test('عدد البتلات بيغيّر شكل المسار', () {
+      // المستطيل المحيط واحد في الحالتين (دواير بنفس نصف القطر)، فالمقارنة
+      // لازم تكون على نقطة بعينها: عند ٤٥° الوردة التمانية عندها قمة بتلة
+      // والاتناشر عندها قاع، فالنقطة اللي على نصف قطر ٩ جوه الأولى وبرّه
+      // التانية.
+      const Offset center = Offset(10, 10);
+      final Path eight = rosettePath(center, 10);
+      final Path twelve = rosettePath(center, 10, petals: 12);
+      final Offset probe = center +
+          const Offset(0.7071067811865476, 0.7071067811865476) * 9.0;
+      expect(eight.contains(probe), isTrue);
+      expect(twelve.contains(probe), isFalse);
     });
 
     test('المعيّن متمركز حول نقطته', () {

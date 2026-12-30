@@ -1518,6 +1518,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             top: 52,
             bottom: 92,
             right: 2,
+            width: _railWidth,
             child: Center(
               child: MushafSideRail(
                 selected: _railMode,
