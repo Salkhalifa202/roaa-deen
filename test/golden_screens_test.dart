@@ -249,7 +249,7 @@ Future<void> _render(
 
   // ملف الأذكار وصورة العلامة بيتحمّلوا من الأصول: لازم زمن حقيقي في الاختبار.
   await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
   });
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
@@ -1820,7 +1820,7 @@ void main() {
   // (الجزء والحزب يمين، رقم الصفحة في النص، اسم السورة شمال) من غير مفتاح
   // تجويد — المفتاح مرفوض.
   group('mushaf ready screen', () {
-    for (final int page in <int>[1, 2, 350]) {
+    for (final int page in <int>[1, 2, 350, 355]) {
       testWidgets('screen_p$page', (tester) async {
         final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
           () => MushafPagesMeta.load(
@@ -1833,6 +1833,13 @@ void main() {
           ),
         ))!;
         final MushafPageMeta m = meta.of(page)!;
+        // الصورة من الملف مباشرة: تحميلها من الأصول جوه الاختبار بياخد
+        // وقت أطول من نافذة الرندر، فالصفحة كانت بتطلع بيضا في اللقطة.
+        final ImageProvider image = MemoryImage(
+          File('assets/quran-pages-sakina/light/'
+                  'p${page.toString().padLeft(3, '0')}.png')
+              .readAsBytesSync(),
+        );
         await _render(
           tester,
           screen: Column(
@@ -1841,6 +1848,7 @@ void main() {
                 child: MushafReadyPage(
                   pageNumber: page,
                   meta: m,
+                  imageOverride: image,
                   bands: bands.of(page),
                   bandsIndex: bands,
                 ),
