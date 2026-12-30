@@ -1547,6 +1547,54 @@ void main() {
     );
   });
 
+  // صفحتان من سورتين مختلفتين بنفس الخط: المقاس لازم يطلع واحد، لأن مقاس
+  // خط المصحف واحد للـ٦٠٤ صفحة كلها مش لكل سورة.
+  testWidgets('mushaf page - al-kahf', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SurahReaderScreen(
+          repository: repository,
+          surahIndex: 18,
+          pageFontFamily: 'DigitalKhatt1',
+          layout: layout,
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_page_kahf',
+    );
+  });
+
+  testWidgets('mushaf page - an-nas', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SurahReaderScreen(
+          repository: repository,
+          surahIndex: 114,
+          pageFontFamily: 'DigitalKhatt1',
+          layout: layout,
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_page_nas',
+    );
+  });
+
   // حارس: رقم الصفحة ما ينفعش يتناقض في نفس الشاشة. البقرة بتبدأ في صفحة ٢،
   // فالشريط العلوي والفوتر لازم يتفقوا على ٢ — قبل الإصلاح الفوتر كان بيقول ١
   // لأن الصفحة الظاهرة كانت بتبدأ من ١ بدل أول صفحة فيها السورة.
