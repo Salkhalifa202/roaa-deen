@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart' hide Badge;
 import '../../core/arabic_digits.dart';
 import '../../core/storage.dart';
 import '../../core/strings.dart';
-import '../khatma/khatma_state.dart';
 import '../worship/worship_log.dart';
 import 'badges.dart';
 
