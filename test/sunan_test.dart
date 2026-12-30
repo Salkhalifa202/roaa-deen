@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:deen/core/arabic_text.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,8 +36,10 @@ void main() {
       expect(first.title, 'السواك عند القيام من الليل');
       expect(first.number, '٢٤٥');
       expect(first.page, 58);
-      expect(first.matn, contains('يَشُوصُ'));
-      expect(first.matn, contains('بِالسِّوَاكِ'));
+      // المقارنة على النص من غير تشكيل: التشكيل في المطبوع ممكن يختلف في
+      // موضع الشدّة عن اللي بيتكتب في الاختبار، والمقصود هو الكلمة نفسها.
+      expect(stripDiacritics(first.matn), contains('يشوص'));
+      expect(stripDiacritics(first.matn), contains('بالسواك'));
     });
 
     test('سطر المصدر بيركّب الجزء والصفحة والرقم', () {

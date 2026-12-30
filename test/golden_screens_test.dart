@@ -638,7 +638,11 @@ void main() {
       brightness: Brightness.light,
       name: 'home_light_bottom',
       after: (WidgetTester tester) async {
-        await tester.drag(find.byType(ListView).first, const Offset(0, -1400));
+        await tester.scrollUntilVisible(
+          find.text('سنن مهجورة'),
+          400,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
       },
