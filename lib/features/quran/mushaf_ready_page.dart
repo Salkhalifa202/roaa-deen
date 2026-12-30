@@ -121,7 +121,7 @@ class MushafPagesMeta {
   MushafPageMeta? of(int page) => _pages[page];
 }
 
-/// الشاشة كاملة: الشريط، الصفحة، مفتاح التجويد، وسطر الحالة.
+/// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
   const MushafReadyPage({
     super.key,
@@ -170,6 +170,56 @@ class MushafReadyPage extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// الصورة كاملة، مقصوص منها [kPageCropTop] فوق و[kPageCropBottom] تحت،
+  /// والباقي مكبّر لحد ما يملأ العرض.
+  Widget _page(double w) {
+    final double k = w / kReadySheet.width;
+    final double fullH = kReadySheet.height * k;
+    return ClipRect(
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: <Widget>[
+          Positioned(
+            left: 0,
+            top: -kPageCropTop * k,
+            width: w,
+            height: fullH,
+            child: Image(
+              image: imageOverride ??
+                  AssetImage(imagePathFor(pageNumber, brightness: brightness)),
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
+              // صفحة ناقصة تبان كلام مكتوب، مش ورقة بيضا فاضية.
+              errorBuilder: (BuildContext context, Object error, StackTrace? s) {
+                return Center(
+                  child: Text(
+                    'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          if (shapes.isNotEmpty)
+            Positioned.fill(
+              child: MushafAyahOverlay(
+                shapes: shapes,
+                playing: playing,
+                color: highlight,
+                imageRect: Rect.fromLTWH(0, -kPageCropTop * k, w, fullH),
+              ),
+            ),
+        ],
       ),
     );
   }
