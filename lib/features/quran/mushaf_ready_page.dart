@@ -248,11 +248,14 @@ class MushafBands {
 /// الإطار متتبَّع من مصحف المدينة الممتازة اللي طبعه مجمع الملك فهد،
 /// من مكتبة `quran-ws/quran-assets` (ترخيص المجمع: كل الاستخدام ما عدا
 /// الطبع جوه السعودية). حبره هو نفسه اللي في المطبعة — مش مرسوم بأيدينا.
-const String kFrameAsset = 'assets/quran/frame/frame_1080x2400.png';
+const String kFrameAsset = 'assets/quran/frame/frame_1441_1080x1660.png';
 
-/// سمك الإطار في الصورة: ٢٤ بكسل من ١٠٨٠ عرض، و٢٤ من ٢٤٠٠ طول.
-const double kFrameInsetX = 24 / 1080;
-const double kFrameInsetY = 24 / 2400;
+/// الإطار ده إطار طبعة ١٤٤١ بنسبته الحقيقية ١٠٨٠×١٦٦٠ (٠٫٦٥٠٨) — متتبَّع من
+/// `MushafMadinaHafsGreen1441HQ.pdf` ص٨، وخانة النص فيه مقيسة من الـSVG:
+/// يسار ٦٩، فوق ٧٣، عرض ٩٤٢، ارتفاع ١٥١٤. الإطار القديم كان ١٠٨٠×٢٤٠٠
+/// (نسبة ٠٫٤٥) فكان بيسيب نص الصفحة فاضي.
+const double kFrameInsetX = 69 / 1080;
+const double kFrameInsetY = 73 / 1660;
 
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
@@ -298,6 +301,9 @@ class MushafReadyPage extends StatelessWidget {
   final MushafStyle style;
 
   bool get _night => brightness == Brightness.dark;
+
+  /// حبر الكروم المطبوع جوه الصفحة (رقم الصفحة والجزء): أخضر غامق زي الطبع.
+  Color get _inkSoft => _night ? const Color(0xFF9DBFA8) : const Color(0xFF0E4A36);
 
   Color get _paper => _night ? kPagePaperNight : style.paper;
 
@@ -357,6 +363,39 @@ class MushafReadyPage extends StatelessWidget {
                       filterQuality: FilterQuality.medium,
                       gaplessPlayback: true,
                     ),
+                  ),
+                ),
+                // رقم الصفحة وسطر الجزء/الحزب جوه الإطار، زي الطبع — مش في
+                // شريط سفلي بره الصفحة.
+                Positioned(
+                  left: window.left,
+                  right: w - window.right,
+                  bottom: 6,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'الجزء ${arabicNumber(meta.juz)} · الحزب ${arabicNumber(meta.hizb)}',
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11,
+                          color: _inkSoft,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                      Text(
+                        arabicNumber(pageNumber),
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: _inkSoft,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (shapes.isNotEmpty)

@@ -57,18 +57,23 @@ def compose(page, out):
     page_img = recolor(raw)
 
     x, y, w, h = SLOT
-    s = min(w / page_img.width, (h - 150) / page_img.height)
+    reserve = 100          # مساحة رقم الصفحة وسطر الجزء/الحزب تحت
+    avail = h - reserve
+    # نكبّر لأكبر مقاس يخلي كل السطور تبان: العرض أو الارتفاع، الأصغر.
+    s = min(w / page_img.width, avail / page_img.height)
     page_img = page_img.resize((round(page_img.width * s), round(page_img.height * s)), Image.LANCZOS)
 
     canvas = Image.new('RGB', (PAGE_W, PAGE_H), PAPER)
-    top = y + 10
+    # الصفحات القصيرة (الفاتحة، آخر المصحف) بتتوسّط رأسيًا في خانة النص،
+    # والرقم وسطر الجزء بيفضلوا ملزوقين في قاع الإطار.
+    top = y + max(6, (avail - page_img.height) // 2)
     canvas.paste(page_img, (x + (w - page_img.width) // 2, top))
 
     juz, hizb = JUZ.get(page, (1, 1))
     line = text_png(f'الجزء {str(juz).translate(AR)} · الحزب {str(hizb).translate(AR)}', 20, f'/tmp/line_{page}.png')
-    canvas.paste(line, (x + (w - line.width) // 2, y + h - 76), line)
+    canvas.paste(line, (x + (w - line.width) // 2, y + h - 92), line)
     num = text_png(str(page).translate(AR), 34, f'/tmp/num_{page}.png')
-    canvas.paste(num, (x + (w - num.width) // 2, y + h - 48), num)
+    canvas.paste(num, (x + (w - num.width) // 2, y + h - 66), num)
 
     canvas = canvas.convert('RGBA')
     canvas.alpha_composite(Image.open(FRAME).convert('RGBA'), (0, 0))
