@@ -195,7 +195,7 @@ def draw_centered(font, gs, gname, target_w, cx, baseline, palette, color_id=0):
     return out
 
 
-def basmala_paths(font, gs, x_center, baseline, target_w=0.55 * W):
+def basmala_paths(font, gs, x_center, baseline, target_w=0.56 * W):
     """البسملة من جليفات خط الطبعة: أول أربع كلمات في خط صفحة ١.
     العرض من حبر الكلمات الأربع مجتمعة (مش من مسافاتها)، والتوسيط على الحبر."""
     cmap = font.getBestCmap()
@@ -258,7 +258,7 @@ def render(page, out, _calib=True):
     has_band = any(r['line_type'] == 'surah_name' for r in rows)
     # صف البسملة له ارتفاعه الخاص: حجمها محدد بعرضها (نسبة من عرض النافذة)،
     # فارتفاع حبرها ثابت تقريبًا ومش بيتغير مع تباعد سطور الصفحة.
-    BASM_H = 0.125 * W
+    BASM_H = 0.163 * W
 
     def basm_row():
         return max(LH * 1.3, BASM_H)
@@ -304,7 +304,7 @@ def render(page, out, _calib=True):
         if lt == 'basmallah':
             # البسملة من خط الطبعة نفسه: خط صفحة ١ بيحملها كأول أربع كلمات
             # (آية ١ في الفاتحة)، فبنرسمها بجليفاته هو، مش بخط نسخي تاني.
-            for d, rgb in basmala_paths(b1, b1gs, W / 2, y + basm_row() * 0.80):
+            for d, rgb in basmala_paths(b1, b1gs, W / 2, y + basm_row() * 0.669):
                 parts.append(('path', d, rgb))
             y += basm_row()
             continue
