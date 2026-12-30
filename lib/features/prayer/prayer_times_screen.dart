@@ -254,9 +254,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _OffsetsCard(onChanged: () => setState(() {})),
           if (lastThird != null) ...<Widget>[
-            const SizedBox(height: 16),
             Card(
               child: Column(
                 children: <Widget>[
@@ -316,6 +314,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
             ),
           ),
+          _OffsetsCard(onChanged: () => setState(() {})),
           const SizedBox(height: 12),
           Text(
             'المواقيت محسوبة فلكيًا بالموقع الحالي. لو لاحظت فرقًا عن مسجدك، '

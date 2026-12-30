@@ -642,6 +642,34 @@ void main() {
     );
   });
 
+  testWidgets('prayer light bottom', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: PrayerTimesScreen(now: _fixedNow)),
+      brightness: Brightness.light,
+      name: 'prayer_light_bottom',
+      after: (WidgetTester tester) async {
+        await tester.drag(find.byType(ListView), const Offset(0, -900));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+
+  testWidgets('prayer dark bottom', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(body: PrayerTimesScreen(now: _fixedNow)),
+      brightness: Brightness.dark,
+      name: 'prayer_dark_bottom',
+      after: (WidgetTester tester) async {
+        await tester.drag(find.byType(ListView), const Offset(0, -900));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+
   testWidgets('prayer share card - short', (tester) async {
     await _renderFixed(
       tester,
