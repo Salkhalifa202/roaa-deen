@@ -106,7 +106,7 @@ class AdhkarScreenState extends State<AdhkarScreen>
                     icon: const Icon(Icons.star_rounded, size: 18),
                     label: Text(
                       '${S.favourites} '
-                      '${AdhkarRepository.favourites.length}',
+                      '${arabicNumber(AdhkarRepository.favourites.length)}',
                     ),
                   ),
                 ),
@@ -314,13 +314,15 @@ class _CategoryListState extends State<_CategoryList> {
                                       color: theme.colorScheme.secondary,
                                     )
                                   : Text(
-                                      '$index',
+                                      arabicNumber(index),
                                       style: theme.textTheme.labelSmall,
                                     ),
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          dhikr.isGuidance ? S.guidance : '×${dhikr.repeat}',
+                          dhikr.isGuidance
+                              ? S.guidance
+                              : '×${arabicNumber(dhikr.repeat)}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),

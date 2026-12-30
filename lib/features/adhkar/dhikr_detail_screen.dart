@@ -116,7 +116,8 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                   Row(
                     children: <Widget>[
                       Text(
-                        '${_index + 1} / ${widget.category.items.length}',
+                        '${arabicNumber(_index + 1)} / '
+                        '${arabicNumber(widget.category.items.length)}',
                         style: textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -132,7 +133,8 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          '${S.adhkarRepeat} ×${_dhikr.repeat}',
+                          '${S.adhkarRepeat} ×'
+                          '${arabicNumber(_dhikr.repeat)}',
                           style: textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.secondary,
                             fontWeight: FontWeight.w700,

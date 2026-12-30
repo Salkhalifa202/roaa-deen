@@ -1573,6 +1573,18 @@ void main() {
       );
     });
 
+    testWidgets('الأذكار', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الأذكار',
+        screen: AdhkarScreen(
+          repository: AdhkarRepository(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          ),
+        ),
+      );
+    });
+
     testWidgets('الأوسمة', (tester) async {
       await _expectNoLatinDigits(
         tester,

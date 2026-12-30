@@ -54,7 +54,7 @@ void main() {
     expect(page.lines.length, 2);
     expect(page.lines.first.centered, isTrue);
     expect(page.lines.first.words.first.text, 'بِسْمِ');
-    expect(page.lines.last.words.last.ayah, 2);
+    expect(page.lines.last.words.first.ayah, 2);
     expect(page.ayahs, <int>[2]);
   });
 
