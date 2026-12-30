@@ -27,6 +27,7 @@ import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
+import 'mushaf_page_images.dart';
 import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
@@ -1538,6 +1539,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 itemCount: pages.length,
                 onPageChanged: (int index) {
                   setState(() => _visiblePage = pageNumbers[index]);
+                  // الصفحة والتي قبلها والتي بعدها بس.
+                  precacheMushafPages(context, pageNumbers[index]);
                 },
                 itemBuilder: (BuildContext context, int index) {
                   final List<Ayah> page = pages[index];
@@ -1556,7 +1559,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             surahNumber: widget.surahIndex,
                           )
                         : null,
-                    child: _pageBody(page, pageNumber, theme, ink),
+                    // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
+                    // من النص شغال زي ما هو.
+                    child: pageImagesAvailable
+                        ? MushafPageImage(pageNumber: pageNumber)
+                        : _pageBody(page, pageNumber, theme, ink),
                   );
                 },
               ),
