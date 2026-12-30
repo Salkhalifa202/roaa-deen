@@ -280,6 +280,7 @@ class MushafReadyPage extends StatelessWidget {
                       fontFamily: 'Cairo',
                       fontSize: 12,
                       color: _chrome,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 );
@@ -307,6 +308,8 @@ class MushafReadyPage extends StatelessWidget {
       fontSize: 13,
       height: 1.0,
       color: _chrome,
+      // السمة بترث خط تحته، والشريط لازم يبقى نضيف.
+      decoration: TextDecoration.none,
     );
     final String juzHizb = '${S.quranJuz} ${arabicNumber(meta.juz)}'
         ' · ${S.quranHizb} ${arabicNumber(meta.hizb)}';
@@ -333,10 +336,8 @@ class MushafReadyPage extends StatelessWidget {
   /// إطار — الورق أبيض والمساحة بيضا.
   Widget _legend(double w) {
     Widget row(List<TajweedLegendItem> items) {
-      return Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 12,
-        runSpacing: 4,
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           for (final TajweedLegendItem item in items) _legendItem(item),
         ],
@@ -344,11 +345,11 @@ class MushafReadyPage extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
       child: Column(
         children: <Widget>[
           row(kTajweedLegend.sublist(0, 5)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           row(kTajweedLegend.sublist(5)),
         ],
       ),
@@ -356,28 +357,39 @@ class MushafReadyPage extends StatelessWidget {
   }
 
   Widget _legendItem(TajweedLegendItem item) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(
-            color: item.of(brightness),
-            shape: BoxShape.circle,
-          ),
+    return Flexible(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                color: item.of(brightness),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                softWrap: false,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 8,
+                  height: 1.0,
+                  color: _chrome,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 4),
-        Text(
-          item.label,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 9,
-            height: 1.0,
-            color: _chrome,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -400,6 +412,7 @@ class MushafReadyPage extends StatelessWidget {
           fontSize: 11,
           height: 1.0,
           color: _chrome,
+          decoration: TextDecoration.none,
         ),
       ),
     );
