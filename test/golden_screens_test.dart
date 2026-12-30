@@ -2109,22 +2109,42 @@ class _MushafRealPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Expanded(
-                child: MushafPageFrame(
-                  overlay: true,
-                  enabled: frame,
-                  tone: tone,
-                  inset: 2,
-                  thickness: 12,
-                  child: MushafInkPage(
-                    pageNumber: page,
-                    inkBox: inkBox,
-                    tone: tone,
-                    paper: paper,
-                    fill: 0.92,
-                    shapes: _royalShapes(page),
-                    playing: 1,
-                    highlight: gold.withValues(alpha: 0.26),
-                  ),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints c) {
+                    // البرواز بنسبة كتلة النص نفسها، فالنص بيملا ٩٢٪ من
+                    // العرض والارتفاع مع بعض، مش العرض بس.
+                    final double aspect = (inkBox.width * 1530) /
+                        (inkBox.height * 2188);
+                    double w = c.maxWidth;
+                    double h = w / aspect;
+                    if (h > c.maxHeight) {
+                      h = c.maxHeight;
+                      w = h * aspect;
+                    }
+                    return Center(
+                      child: SizedBox(
+                        width: w,
+                        height: h,
+                        child: MushafPageFrame(
+                          overlay: true,
+                          enabled: frame,
+                          tone: tone,
+                          inset: 2,
+                          thickness: 12,
+                          child: MushafInkPage(
+                            pageNumber: page,
+                            inkBox: inkBox,
+                            tone: tone,
+                            paper: paper,
+                            fill: 0.92,
+                            shapes: _royalShapes(page),
+                            playing: 1,
+                            highlight: gold.withValues(alpha: 0.26),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 8),

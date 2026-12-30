@@ -326,34 +326,43 @@ class MushafInkPage extends StatelessWidget {
           final MushafTone? t = tone;
           // بنقصّ على مستطيل الـ92% نفسه: هامش الصورة وسطر اسم السورة
           // القديم بيطلعوا بره، فالبرواز بيبقى حوالين كتلة النص.
-          return ClipRect(
-            clipper: _RectClipper(target),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                Positioned(
-                  left: dx,
-                  top: dy,
-                  width: imgW,
-                  height: imgH,
-                  child: t == null
-                      ? image
-                      : ColorFiltered(
-                          colorFilter: MushafToneMatrix.inkFilter(t),
-                          child: image,
+          return Stack(
+            children: <Widget>[
+              Positioned(
+                left: target.left,
+                top: target.top,
+                width: target.width,
+                height: target.height,
+                child: ClipRect(
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: <Widget>[
+                      Positioned(
+                        left: dx - target.left,
+                        top: dy - target.top,
+                        width: imgW,
+                        height: imgH,
+                        child: t == null
+                            ? image
+                            : ColorFiltered(
+                                colorFilter: MushafToneMatrix.inkFilter(t),
+                                child: image,
+                              ),
+                      ),
+                      if (shapes.isNotEmpty)
+                        Positioned.fill(
+                          child: MushafAyahOverlay(
+                            shapes: shapes,
+                            playing: playing,
+                            color: highlight,
+                            imageRect: imageRect.shift(-target.topLeft),
+                          ),
                         ),
-                ),
-                if (shapes.isNotEmpty)
-                  Positioned.fill(
-                    child: MushafAyahOverlay(
-                      shapes: shapes,
-                      playing: playing,
-                      color: highlight,
-                      imageRect: imageRect,
-                    ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -361,15 +370,3 @@ class MushafInkPage extends StatelessWidget {
   }
 }
 
-
-class _RectClipper extends CustomClipper<Rect> {
-  const _RectClipper(this.rect);
-
-  final Rect rect;
-
-  @override
-  Rect getClip(Size size) => rect;
-
-  @override
-  bool shouldReclip(_RectClipper old) => old.rect != rect;
-}
