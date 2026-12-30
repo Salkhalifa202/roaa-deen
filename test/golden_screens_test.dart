@@ -2112,9 +2112,9 @@ class _MushafRealPage extends StatelessWidget {
             const SizedBox(height: 8),
             // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
             // شريط المشغّل.
-            SizedBox(
-              height: 690,
-              child: Center(
+            Flexible(
+              child: Align(
+                alignment: Alignment.topCenter,
                 child: AspectRatio(
                   aspectRatio: inkAspect,
                   child: MushafPageFrame(
