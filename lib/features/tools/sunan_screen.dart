@@ -46,7 +46,7 @@ class Sunnah {
   /// سطر المصدر: «صحيح البخاري · ج١ ص٥٨ · حديث ٢٤٥».
   String get reference =>
       '$collection · ج${arabicNumber(volume)} ص${arabicNumber(page)} · '
-      '${S.sunnahHadithWord} ${arabicDigits(number)}';
+      '${S.sunanHadithWord} ${arabicDigits(number)}';
 }
 
 /// السنن المهجورة: سنن يومية بنصوصها من صحيح البخاري، برقم كل حديث وطبعته.
