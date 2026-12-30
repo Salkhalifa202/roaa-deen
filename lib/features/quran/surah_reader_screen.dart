@@ -1082,35 +1082,82 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// جسم الصفحة: تخطيط سطور من QUL لو موجود، وإلا نص مبرَّر واحد.
   Widget _pageBody(List<Ayah> page, int pageNumber, ThemeData theme, Color? ink) {
     final MushafPage? layoutPage = _layout?.pages[pageNumber];
-    if (layoutPage != null) {
-      final List<Widget> lines = <Widget>[];
-      for (final MushafLine line in layoutPage.lines) {
-        lines.add(_lineWidget(line, theme, ink));
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: lines,
+    if (layoutPage == null) {
+      return Text.rich(
+        TextSpan(children: _spans(page, theme, ink)),
+        textAlign: TextAlign.justify,
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          fontFamily: AppTheme.textFont,
+          fontSize: _fontSize,
+          height: 2.0,
+          color: ink ?? theme.colorScheme.onSurface,
+        ),
       );
     }
-    return Text.rich(
-      TextSpan(children: _spans(page, theme, ink)),
-      textAlign: TextAlign.justify,
-      textDirection: TextDirection.rtl,
-      style: TextStyle(
-        fontFamily: AppTheme.textFont,
-        fontSize: _fontSize,
-        height: 2.0,
-        color: ink ?? theme.colorScheme.onSurface,
-      ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final String family = widget.pageFontFamily ?? AppTheme.textFont;
+        // مقاس واحد للسطر بيتحسب مرة واحدة للصفحة كلها: عرضًا وارتفاعًا.
+        // لازم كل سطور الصفحة تبقى بنفس الحجم، والسطر ما يطفحش بره الإطار،
+        // والصفحة كلها تدخل في الشاشة زي المطبوع.
+        final double width = constraints.maxWidth;
+        final double screen = MediaQuery.sizeOf(context).height;
+        final double height = (screen - 220).clamp(240.0, 2400.0);
+        double size = _fontSize;
+        double widest = 0;
+        for (final MushafLine line in layoutPage.lines) {
+          final double lineWidth = _lineWidth(line, size, family);
+          if (lineWidth > widest) widest = lineWidth;
+        }
+        if (widest > width && widest > 0) size = size * width / widest;
+        final double perLine = size * 1.9 + 2;
+        final double total = perLine * layoutPage.lines.length;
+        if (total > height && total > 0) size = size * height / total;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final MushafLine line in layoutPage.lines)
+              _lineWidget(line, theme, ink, size),
+          ],
+        );
+      },
     );
   }
 
+  /// عرض السطر الطبيعي بالمقاس ده — بنقيس قبل الرسم عشان نعرف نصغّر بكام.
+  double _lineWidth(MushafLine line, double size, String family) {
+    double total = 0;
+    for (final MushafWord word in line.words) {
+      final TextPainter wordPainter = TextPainter(
+        text: TextSpan(
+          text: word.text,
+          style: TextStyle(fontFamily: family, fontSize: size),
+        ),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      total += wordPainter.width + size * 0.3;
+      final int? ayahNumber = word.ayah;
+      if (ayahNumber != null) {
+        final TextPainter markPainter = TextPainter(
+          text: TextSpan(
+            text: '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
+            style: TextStyle(fontFamily: 'Amiri', fontSize: size * 0.62),
+          ),
+          textDirection: TextDirection.rtl,
+        )..layout();
+        total += markPainter.width + size * 0.3;
+      }
+    }
+    return total;
+  }
+
   /// سطر مطبوع: الكلمات موزّعة على عرض الصفحة، ورقم الآية مزخرف.
-  Widget _lineWidget(MushafLine line, ThemeData theme, Color? ink) {
+  Widget _lineWidget(MushafLine line, ThemeData theme, Color? ink, double size) {
     final Color gold = theme.colorScheme.secondary;
     final TextStyle wordStyle = TextStyle(
       fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
-      fontSize: _fontSize,
+      fontSize: size,
       height: 1.9,
       color: ink ?? theme.colorScheme.onSurface,
     );
@@ -1153,7 +1200,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             // بخط أميري اللي فيه الجليف، والرقم جواه.
             style: wordStyle.copyWith(
               fontFamily: 'Amiri',
-              fontSize: _fontSize * 0.62,
+              fontSize: size * 0.62,
               color: note?.mark != null ? _markColour(note!.mark!) : gold,
             ),
           ),
@@ -1162,22 +1209,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
-      // السطر ممكن يطلع أعرض من الصفحة لو الخط كبير: من غير التصغير الكلمات
-      // بتتراكب على بعضها. scaleDown بيصغّر السطر الزايد بس، وبيسيب الباقي.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.center,
-        child: Row(
+      child: Row(
         textDirection: TextDirection.rtl,
         // خط أساس واحد لكل كلمات السطر. من غيره كل كلمة بتقف على ارتفاع
         // حسب صندوقها، والسطر بيطلع مبعثر رأسيًا بدل ما يبقى سطر مطبوع.
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
-          mainAxisAlignment: line.centered
-              ? MainAxisAlignment.center
-              : MainAxisAlignment.spaceBetween,
-          children: parts,
-        ),
+        mainAxisAlignment: line.centered
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
+        children: parts,
       ),
     );
   }
@@ -1369,7 +1410,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           body: SafeArea(
             child: ListView.builder(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 76),
               itemCount: pages.length + 1,
               itemBuilder: (BuildContext context, int index) {
                 if (index == pages.length) {
