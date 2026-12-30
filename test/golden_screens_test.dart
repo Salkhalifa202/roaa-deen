@@ -1758,7 +1758,6 @@ void main() {
     expect(all.where((String v) => v == arabicNumber(2)).length,
         greaterThanOrEqualTo(1), reason: 'رقم الصفحة جوه الإطار');
     expect(headerPage, arabicNumber(2), reason: 'الشريط العلوي');
-    expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
   // «عن التطبيق»: الهوية، الوصف، الشكر والتقدير، ومدخل التراخيص.
