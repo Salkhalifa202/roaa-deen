@@ -182,6 +182,7 @@ class S {
       'والمساء، ومواقيت الصلاة والقبلة، ومسبحة إلكترونية، وأدعية وأحاديث '
       'مختارة.';
   static const aboutThanks = 'شكر وتقدير';
+  static const aboutThanksTitle = 'شكر وتقدير (مصادر التطبيق):';
   static const aboutLegalHint = 'نص التراخيص الكامل وإشعارات المصادر';
   static const qiblaCreditsTitle = 'حسابات القبلة';
   static const qiblaCreditsSubtitle = 'qibla_math · MIT · WMM2025 (NOAA)';
