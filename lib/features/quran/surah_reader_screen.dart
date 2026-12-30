@@ -1107,31 +1107,29 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // الصفحات. الصفحة اللي فيها ١٥ سطر بتملا الارتفاع بالظبط، واللي
         // فيها أقل (زي صفحة ٢) بتتوسّط بنفس المسافة بدل ما تتفرّق على
         // الصفحة كلها وتطلع مفرّقة.
+        final int rowCount = layoutPage.lines.length + (opensSurah ? 1 : 0);
+        // مساحة السطر من ارتفاع الصفحة نفسه: ١٥ خانة، أو عدد الصفوف لو أكتر
+        // (الخرطوشة الزيادة في صفحة بتبدأ بسورة بتخليهم ١٦). وارتفاع السطر
+        // نفسه بيتظبط على الخانة، فالـ١٥ سطر بيملوا الصفحة بالظبط من غير
+        // ما تطفح — الطفح كان بيطلع خطوط صفرا سودا وسط الصفحة.
+        final double slots = rowCount > 15 ? rowCount.toDouble() : 15.0;
+        final double pitch = constraints.maxHeight / slots;
         final List<Widget> rows = <Widget>[
-          if (opensSurah) _surahHeader(widget.surahIndex, size),
+          if (opensSurah) _surahHeader(widget.surahIndex, size, pitch),
           for (final MushafLine line in layoutPage.lines)
             if (line.isSurahName)
-              _surahHeader(line.surahNumber, size)
+              _surahHeader(line.surahNumber, size, pitch)
             else if (line.isBasmallah)
-              _basmallahLine(theme, ink, size)
+              _basmallahLine(theme, ink, size, pitch)
             else
-              _lineWidget(line, theme, ink, size),
+              _lineWidget(line, theme, ink, size, pitch),
         ];
-        // الخرطوشة الزيادة بترفع عدد الصفوف لـ١٦ في الصفحات اللي بتبدأ بسورة،
-        // فالمسافة بتتحسب على أكتر من ١٥ وأكتر من عدد الصفوف — وإلا الصفحة
-        // بتطفح بخطوط صفرا سودا.
-        final double slots =
-            rows.length > 15 ? rows.length.toDouble() : 15.0;
-        final double pitch = constraints.maxHeight / slots;
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (final Widget row in rows)
-              ConstrainedBox(
-                constraints: BoxConstraints(minHeight: pitch),
-                child: Center(child: row),
-              ),
+              SizedBox(height: pitch, child: Center(child: row)),
           ],
         );
       },
@@ -1184,11 +1182,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   }
 
   /// ترويسة السورة في مكانها جوه الصفحة (سطر `surah_name` في التخطيط).
-  Widget _surahHeader(int? surahNumber, double size) {
+  Widget _surahHeader(int? surahNumber, double size, [double? pitch]) {
     final int index = surahNumber ?? widget.surahIndex;
     final Surah? surah = widget.repository.surah(index);
     if (surah == null) return const SizedBox.shrink();
-    return Padding(
+    final Widget cartouche = Padding(
       padding: EdgeInsets.symmetric(vertical: size * 0.25),
       child: SurahCartouche(
         name: surah.meta.name,
@@ -1197,19 +1195,22 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         surahNumber: widget.surahIndex,
       ),
     );
+    if (pitch == null) return cartouche;
+    return FittedBox(fit: BoxFit.scaleDown, child: cartouche);
   }
 
   /// البسملة في مكانها جوه الصفحة (سطر `basmallah` في التخطيط).
   ///
   /// النص من مصحفنا نفسه (أول آية في الفاتحة)، مش مكتوب هنا.
-  Widget _basmallahLine(ThemeData theme, Color? ink, double size) {
+  Widget _basmallahLine(
+      ThemeData theme, Color? ink, double size, [double? pitch]) {
     final Surah? fatiha = widget.repository.surah(1);
     final String? text = (fatiha == null || fatiha.ayahs.isEmpty)
         ? null
         : fatiha.ayahs.first.text;
     if (text == null || text.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: size * 0.25),
+      padding: EdgeInsets.symmetric(vertical: size * 0.1),
       child: Text(
         text,
         textAlign: TextAlign.center,
@@ -1219,7 +1220,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         style: TextStyle(
           fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
           fontSize: size,
-          height: 1.9,
+          height: pitch == null ? 1.9 : (pitch / size).clamp(1.0, 2.5),
           color: ink ?? theme.colorScheme.onSurface,
         ),
       ),
@@ -1269,12 +1270,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   }
 
   /// سطر مطبوع: الكلمات موزّعة على عرض الصفحة، ورقم الآية مزخرف.
-  Widget _lineWidget(MushafLine line, ThemeData theme, Color? ink, double size) {
+  Widget _lineWidget(
+      MushafLine line, ThemeData theme, Color? ink, double size,
+      [double? pitch]) {
     final Color gold = theme.colorScheme.secondary;
     final TextStyle wordStyle = TextStyle(
       fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
       fontSize: size,
-      height: 1.9,
+      // ارتفاع السطر مشغول من خانته في الصفحة، مش رقم ثابت: كده ١٥ سطر
+      // بيدخلوا في الارتفاع المتاح بدل ما يطفحوا.
+      height: pitch == null ? 1.9 : (pitch / size).clamp(1.05, 3.0),
       color: ink ?? theme.colorScheme.onSurface,
     );
     final List<Widget> parts = <Widget>[];
