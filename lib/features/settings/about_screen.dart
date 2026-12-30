@@ -47,6 +47,11 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
         'Muslims, to be used in computer applications.',
   ),
   AboutCredit(
+    'Ayman Siddiqui',
+    'نسخة التجويد الملوّنة من خطوط V4، على رسم مجمع الملك فهد ومخطط ألوان '
+        'دار المعرفة',
+  ),
+  AboutCredit(
     'مكتبة القرآن الشاملة (QUL)',
     'qul.tarteel.ai — رسوم أسماء السور — رخصة CC BY 4.0',
     url: 'qul.tarteel.ai',
