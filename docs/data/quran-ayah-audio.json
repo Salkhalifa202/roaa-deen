@@ -54,7 +54,18 @@
     "code": "yasser-dosari/r1",
     "why": "الدوسري مش في قائمة Quran.com."
    }
-  ]
+  ],
+  "observed": {
+   "9": "Minshawi/Murattal/mp3/001001.mp3",
+   "8": "Minshawi/Mujawwad/mp3/001001.mp3",
+   "6": "//mirrors.quranicaudio.com/everyayah/Husary_64kbps/001001.mp3",
+   "12": "//mirrors.quranicaudio.com/everyayah/Husary_Muallim_128kbps/001001.mp3",
+   "1": "AbdulBaset/Mujawwad/mp3/001001.mp3",
+   "2": "AbdulBaset/Murattal/mp3/001001.mp3",
+   "7": "Alafasy/mp3/001001.mp3",
+   "3": "Sudais/mp3/001001.mp3"
+  },
+  "resolve_rule": "الرابط الكامل يفضل زي ما هو؛ اللي بيبدأ // يتحول https؛ غير كده بيتقدم بـhttps://verses.quran.com/."
  },
  "map": {
   "muhammad-minshawi/r1": {
