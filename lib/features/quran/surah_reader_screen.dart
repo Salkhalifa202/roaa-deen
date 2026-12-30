@@ -133,6 +133,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// جدول بيانات الصفحات: الجزء والحزب واسم السورة لكل صفحة.
   MushafPagesMeta? _pagesMeta;
 
+  /// أشرطة السور: مكان كل شريط واسمه.
+  MushafBands? _bands;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -140,6 +143,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     MushafPagesMeta.load(bundle: DefaultAssetBundle.of(context)).then(
       (MushafPagesMeta meta) {
         if (mounted) setState(() => _pagesMeta = meta);
+      },
+    );
+    MushafBands.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafBands bands) {
+        if (mounted) setState(() => _bands = bands);
       },
     );
   }
@@ -1608,6 +1616,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
+                            bands: _bands?.of(pageNumber) ??
+                                const <MushafBand>[],
+                            bandsIndex: _bands,
                           )
                         : _pageBody(page, pageNumber, theme, ink),
                   );

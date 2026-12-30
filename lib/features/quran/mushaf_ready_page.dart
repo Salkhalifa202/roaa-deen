@@ -121,6 +121,85 @@ class MushafPagesMeta {
   MushafPageMeta? of(int page) => _pages[page];
 }
 
+/// شريط سورة واحد على الصفحة: أي سورة، وفين بالظبط على الورقة.
+class MushafBand {
+  const MushafBand({required this.surah, required this.box});
+
+  final int surah;
+
+  /// مستطيل الشريط بالبكسل على ورقة ١٠٨٠×٢١٦٠.
+  final Rect box;
+}
+
+/// أشرطة السور على الصفحات: مكان كل شريط واسمه.
+///
+/// الشريط نفسه رسم مجمع الملك فهد (مصحف المدينة، الحجم الكبير)، والاسم من
+/// QUL برخصة CC BY 4.0 — الاتنين مسارات، مفيش خط بيتحمّل.
+///
+/// المواضع **مقيسة من الصفحة نفسها**: الشريط المطبوع في كل صفحة اتحدد
+/// مستطيله، فالشريط الجديد بيقع فوقه بالظبط. الصفحات اللي مبتفتحش سورة
+/// مالهاش شريط، وصفحة الفاتحة سايبينها زي ما هي.
+class MushafBands {
+  MushafBands._(this._pages, this._names);
+
+  final Map<int, List<MushafBand>> _pages;
+  final Map<int, Rect> _names;
+
+  static const String baseAsset = 'assets/quran/surah_bands/base.webp';
+
+  static String nameAsset(int surah) =>
+      'assets/quran/surah_bands/names/n${surah.toString().padLeft(3, '0')}.webp';
+
+  /// ورقة الشريط اللي مستطيلاته محسوبة عليها.
+  static const Size slot = Size(988, 125);
+
+  static MushafBands? _cached;
+
+  static Future<MushafBands> load({AssetBundle? bundle}) async {
+    final MushafBands? cached = _cached;
+    if (cached != null) return cached;
+    final ByteData data =
+        await (bundle ?? rootBundle).load('assets/data/mushaf_bands.json');
+    final Map<String, dynamic> json =
+        jsonDecode(utf8.decode(data.buffer.asUint8List()))
+            as Map<String, dynamic>;
+    final Map<String, dynamic> rawNames =
+        (json['names'] as Map).cast<String, dynamic>();
+    final Map<int, Rect> names = <int, Rect>{};
+    rawNames.forEach((String key, dynamic value) {
+      final List<dynamic> r = value as List<dynamic>;
+      names[int.parse(key)] = Rect.fromLTWH(
+        (r[0] as num).toDouble(),
+        (r[1] as num).toDouble(),
+        (r[2] as num).toDouble(),
+        (r[3] as num).toDouble(),
+      );
+    });
+    final Map<String, dynamic> rawPages =
+        (json['pages'] as Map).cast<String, dynamic>();
+    final Map<int, List<MushafBand>> pages = <int, List<MushafBand>>{};
+    rawPages.forEach((String key, dynamic value) {
+      pages[int.parse(key)] = <MushafBand>[
+        for (final dynamic b in value as List<dynamic>)
+          MushafBand(
+            surah: ((b as Map)['surah'] as num).toInt(),
+            box: Rect.fromLTWH(
+              ((b['box'] as List<dynamic>)[0] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[1] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[2] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[3] as num).toDouble(),
+            ),
+          ),
+      ];
+    });
+    return _cached = MushafBands._(pages, names);
+  }
+
+  List<MushafBand> of(int page) => _pages[page] ?? const <MushafBand>[];
+
+  Rect? nameBox(int surah) => _names[surah];
+}
+
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
   const MushafReadyPage({
@@ -132,6 +211,8 @@ class MushafReadyPage extends StatelessWidget {
     this.playing,
     this.highlight,
     this.imageOverride,
+    this.bands = const <MushafBand>[],
+    this.bandsIndex,
   });
 
   final int pageNumber;
@@ -145,6 +226,12 @@ class MushafReadyPage extends StatelessWidget {
   /// صورة الصفحة جاهزة من بره — الاختبارات بتحمّلها من الملف مباشرة،
   /// والتطبيق بيسيبها فاضية عشان يقراها من الأصول.
   final ImageProvider? imageOverride;
+
+  /// أشرطة السور اللي بتتحط فوق الصورة (مكان الشريط المطبوع بالظبط).
+  final List<MushafBand> bands;
+
+  /// جدول الأشرطة: منه بياخد مستطيل الاسم جوه الشريط.
+  final MushafBands? bandsIndex;
 
   bool get _night => brightness == Brightness.dark;
 
@@ -210,6 +297,14 @@ class MushafReadyPage extends StatelessWidget {
               },
             ),
           ),
+          for (final MushafBand band in bands)
+            Positioned(
+              left: band.box.left * k,
+              top: (band.box.top - kPageCropTop) * k,
+              width: band.box.width * k,
+              height: band.box.height * k,
+              child: _band(band),
+            ),
           if (shapes.isNotEmpty)
             Positioned.fill(
               child: MushafAyahOverlay(
@@ -221,6 +316,35 @@ class MushafReadyPage extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  /// شريط سورة واحد: خلفية بلون الورق بتغطّي الشريط المطبوع القديم، وبعده
+  /// الشريط الجديد، وبعده الاسم جوه كارتوشه.
+  Widget _band(MushafBand band) {
+    final double s = band.box.width / MushafBands.slot.width;
+    final Rect? name = bandsIndex?.nameBox(band.surah);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Positioned.fill(
+          child: ColoredBox(color: _paper),
+        ),
+        Positioned.fill(
+          child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
+        ),
+        if (name != null)
+          Positioned(
+            left: name.left * s,
+            top: name.top * s,
+            width: name.width * s,
+            height: name.height * s,
+            child: Image.asset(
+              MushafBands.nameAsset(band.surah),
+              fit: BoxFit.fill,
+            ),
+          ),
+      ],
     );
   }
 }

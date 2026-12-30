@@ -77,7 +77,8 @@ flutter:
     - assets/data/
     - assets/branding/
     - assets/quran/
-    - assets/quran/surah_names/
+    - assets/quran/surah_bands/
+    - assets/quran/surah_bands/names/
     - assets/quran-pages-kf/
     - assets/quran-pages-sakina/light/
     - assets/quran-pages-sakina/dark/

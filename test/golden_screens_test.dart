@@ -1793,6 +1793,11 @@ void main() {
               'p${page.toString().padLeft(3, '0')}.png';
           final ImageProvider image =
               MemoryImage(File(file).readAsBytesSync());
+          final MushafBands bands = (await tester.runAsync<MushafBands>(
+            () => MushafBands.load(
+              bundle: _FileAssetBundle('build/unit_test_assets'),
+            ),
+          ))!;
           await _render(
             tester,
             screen: MushafReadyPage(
@@ -1800,6 +1805,8 @@ void main() {
               meta: meta.of(page)!,
               brightness: night ? Brightness.dark : Brightness.light,
               imageOverride: image,
+              bands: bands.of(page),
+              bandsIndex: bands,
             ),
             brightness: night ? Brightness.dark : Brightness.light,
             name: name,
