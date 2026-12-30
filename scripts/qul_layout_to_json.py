@@ -18,6 +18,7 @@
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 
@@ -48,6 +49,78 @@ def flat_words(verses):
         for index, word in enumerate(words, start=1):
             out.append((surah, ayah, index, word))
     return out
+
+
+def load_qul_words(path):
+    """كلمات QUL بمفاتيح `id`: {id: (surah, ayah, text)}."""
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    words = {}
+    for entry in data.values():
+        try:
+            word_id = int(entry["id"])
+            surah = int(entry["surah"])
+            ayah = int(entry["ayah"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        words[word_id] = (surah, ayah, (entry.get("text") or "").strip())
+    return words
+
+
+def build_from_ids(rows, words):
+    """بناء الصفحات من أرقام كلمات QUL مباشرة (أدق من العدّ التراكمي)."""
+    pages = {}
+    page_first_verse = {}
+    missing = 0
+    for page, line, line_type, centered, first, last in rows:
+        if page is None or line is None:
+            continue
+        entry = pages.setdefault(int(page), {"page": int(page), "lines": []})
+        if line_type in ("surah_name", "basmallah"):
+            entry["lines"].append({"centered": True, "type": line_type, "words": []})
+            continue
+        try:
+            start, end = int(first), int(last)
+        except (TypeError, ValueError):
+            continue
+        line_words = []
+        for word_id in range(start, end + 1):
+            item = words.get(word_id)
+            if item is None:
+                missing += 1
+                continue
+            surah, ayah, text = item
+            text = clean_word(text)
+            if not text:
+                missing += 1
+                continue
+            next_item = words.get(word_id + 1)
+            is_end = next_item is None or next_item[0] != surah or next_item[1] != ayah
+            word = {"t": text}
+            if is_end:
+                word["a"] = ayah
+            line_words.append(word)
+            if int(page) not in page_first_verse:
+                page_first_verse[int(page)] = (surah, ayah)
+        if line_words:
+            entry["lines"].append({"centered": int(centered or 0) == 1, "words": line_words})
+    payload = {
+        "source": "QUL mushaf layout (CC BY 4.0) + Digital Khatt V2 word-by-word script (CC BY 4.0)",
+        "licence": "CC BY 4.0 (qul.tarteel.ai)",
+        "lines_per_page": 15,
+        "page_count": len(pages),
+        "pages": [pages[key] for key in sorted(pages)],
+    }
+    return payload, page_first_verse, missing
+
+
+# علامة نهاية الآية في نص QUL: ۝ متبوعة بأرقام عربية-هندية. بنشيلها لأن
+# القارئ بيرسم فاصلة الآية بنفسه، ولو سيبناها تطلع مرتين.
+_AYAH_MARK = re.compile("[\u06dd][\u0660-\u0669]*")
+
+
+def clean_word(text):
+    return _AYAH_MARK.sub("", text).strip()
 
 
 def load_lines(path):
@@ -84,6 +157,7 @@ def build(rows, words):
                 out_of_range += 1
                 continue
             surah, ayah, _position, text = words[index - 1]
+            text = clean_word(text)
             is_end = index >= len(words) or words[index][0] != surah or words[index][1] != ayah
             word = {"t": text}
             if is_end:
@@ -127,19 +201,24 @@ def check(payload, page_first_verse, nav_path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--layout", required=True)
-    parser.add_argument("--text", required=True)
+    parser.add_argument("--text")
+    parser.add_argument("--words")
     parser.add_argument("--out")
     parser.add_argument("--nav")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    verses = load_tanzil(args.text)
-    words = flat_words(verses)
     rows = load_lines(args.layout)
-    payload, first_verse, out_of_range = build(rows, words)
-
-    print(f"verses: {len(verses)}")
-    print(f"words: {len(words)}")
+    if args.words:
+        qul_words = load_qul_words(args.words)
+        payload, first_verse, out_of_range = build_from_ids(rows, qul_words)
+        print(f"qul words: {len(qul_words)}")
+    else:
+        verses = load_tanzil(args.text)
+        words = flat_words(verses)
+        payload, first_verse, out_of_range = build(rows, words)
+        print(f"verses: {len(verses)}")
+        print(f"words: {len(words)}")
     print(f"pages: {len(payload['pages'])}")
     print(f"lines: {sum(len(page['lines']) for page in payload['pages'])}")
     print(f"word ids out of range: {out_of_range}")
