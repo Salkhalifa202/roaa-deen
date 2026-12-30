@@ -29,6 +29,7 @@ import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
 import 'mushaf_ready_page.dart';
+import 'mushaf_green_nav.dart';
 import 'mushaf_style.dart';
 import 'tajweed.dart';
 import 'quran_notes.dart';
@@ -1453,7 +1454,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int juzNow = (hizbNow + 1) ~/ 2;
 
     final PreferredSizeWidget appBarWidget = AppBar(
-            backgroundColor: widget.style.barColor,
+            backgroundColor: widget.style.barColor.withValues(alpha: 0.94),
             foregroundColor: widget.style.barText,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
@@ -1498,7 +1499,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               IconButton(
                 tooltip: S.readerToneTitle,
                 onPressed: _chooseTone,
-                icon: const Icon(Icons.contrast_rounded),
+                icon: const Icon(Icons.dark_mode_outlined),
               ),
               IconButton(
                 tooltip: _autoScroll == null
@@ -1513,7 +1514,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               ),
               PopupMenuButton<String>(
                 tooltip: S.quranMore,
-                icon: const Icon(Icons.more_vert_rounded),
+                icon: const Icon(Icons.settings_outlined),
                 onSelected: (String value) {
                   switch (value) {
                     case 'tajweed':
@@ -1572,17 +1573,30 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _listenBar(),
-              MushafBottomBar(
+              MushafGreenNav(
                 style: widget.style,
                 pageNumber: _visiblePage,
-                surahName: surah.meta.name,
-                juz: juzNow,
-                hizb: hizbNow,
-                // المفتاح من ألوان الصفحة نفسها، مش من قايمة قواعد مخترعة.
-                legend: <MushafLegendItem>[
-                  for (final TajweedSwatch s in mushafPageSwatches)
-                    MushafLegendItem(s.labelAr ?? '', s.color),
-                ],
+                progress: pages.length <= 1
+                    ? 0
+                    : (pageIndex / (pages.length - 1)).clamp(0.0, 1.0),
+                onPrevious: () => _controllerFor(pageIndex).previousPage(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOut,
+                    ),
+                onNext: () => _controllerFor(pageIndex).nextPage(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOut,
+                    ),
+                onPlay: () => _listen(pages[pageIndex].first),
+                onBookmark: () => _mark(pages[pageIndex].first),
+                onSearch: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) => QuranSearchScreen(
+                      repository: widget.repository,
+                      search: QuranSearch(widget.repository),
+                    ),
+                  ),
+                ),
               ),
             ],
           );
@@ -1591,7 +1605,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       children: <Widget>[
         Scaffold(
           backgroundColor: paper,
-          extendBody: _immersive,
+          // الصفحة بتمشي تحت الأشرطة، والأشرطة شبه شفافة فوقها — زي المرجع.
+          extendBody: true,
           appBar: _immersive ? null : appBarWidget,
           bottomNavigationBar: _immersive ? null : navBarWidget,
           body: SafeArea(
@@ -1602,6 +1617,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               onTap: () => setState(() => _immersive = !_immersive),
               child: PageView.builder(
                 controller: _controllerFor(pageIndex),
+                // تمرير متصل زي مرجع المستخدم: الشريط بيمشي مع الإصبع
+                // من غير ما يقفز صفحة-صفحة.
+                pageSnapping: false,
                 itemCount: pages.length,
                 onPageChanged: (int index) {
                   setState(() => _visiblePage = pageNumbers[index]);
