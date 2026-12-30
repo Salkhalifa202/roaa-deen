@@ -481,13 +481,13 @@ class S {
   static const nawawiTitle = 'الأربعين النووية';
   static const nawawiSubtitle =
       'الأربعون حديثًا التي جمعها الإمام النووي، بنصها مشكولًا كما في الصفحة، '
-      'وتخريجها من كلامه، وشرحها من كلام ابن عثيمين منسوبًا له.';
+      'وتخريجها من كلامه، وشرحها من كلام ابن رجب الحنبلي منسوبًا له.';
   static const nawawiOpen = 'الأربعين النووية';
   static String nawawiHadithLabel(String ordinal) => 'الحديث $ordinal';
   static const nawawiOutsideSahihayn =
       'ليس في الصحيحين — التخريج من المجموعة المذكورة';
   static const nawawiTakhrijTitle = 'تخريج النووي';
-  static const nawawiSharhTitle = 'شرح ابن عثيمين';
+  static const nawawiSharhTitle = 'شرح ابن رجب';
   static const nawawiShare = 'مشاركة';
   static const nawawiSourceTitle = 'المصدر';
   static const nawawiEditionsTitle = 'الطبعات';

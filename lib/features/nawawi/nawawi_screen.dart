@@ -14,7 +14,7 @@ import 'nawawi_format.dart';
 import 'nawawi_share_card.dart';
 
 /// الأربعين النووية: ٤٢ حديثًا، لكل واحد متنه مشكولًا كما في الصفحة،
-/// وتخريج النووي، ومراجعه بأرقامها وطبعاتها، وشرح ابن عثيمين منسوبًا له.
+/// وتخريج النووي، ومراجعه بأرقامها وطبعاتها، وشرح ابن رجب منسوبًا له.
 class NawawiScreen extends StatefulWidget {
   const NawawiScreen({super.key, this.content});
 
@@ -250,7 +250,7 @@ class _NawawiList extends StatelessWidget {
   }
 }
 
-/// صفحة حديث واحد: المتن، وتخريج النووي، والمراجع بطبعاتها، وشرح ابن عثيمين.
+/// صفحة حديث واحد: المتن، وتخريج النووي، والمراجع بطبعاتها، وشرح ابن رجب.
 class NawawiHadithScreen extends StatelessWidget {
   const NawawiHadithScreen({
     super.key,
