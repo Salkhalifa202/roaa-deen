@@ -10,6 +10,7 @@ import '../../core/strings.dart';
 import '../../core/tasbih_state.dart';
 import 'dhikr_library_screen.dart';
 import 'misbaha_painter.dart';
+import 'tasbih_materials.dart';
 import 'tasbih_dhikr_library.dart';
 import 'tasbih_stats.dart';
 import 'tasbih_stats_screen.dart';
@@ -160,7 +161,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         ],
       ),
       body: CustomPaint(
-        painter: TasbihNightPainter(dark: isDark),
+        painter: TasbihNightPainter(material: TasbihMaterial.royalOnyx, dark: isDark),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -246,7 +247,12 @@ class _MisbahaView extends StatelessWidget {
               width: constraints.maxWidth,
               height: loopHeight,
               child: CustomPaint(
-                painter: MisbahaPainter(lit: lit, beadCount: 33, dark: dark),
+                painter: MisbahaPainter(
+                  lit: lit,
+                  beadCount: 33,
+                  material: TasbihMaterial.royalOnyx,
+                  dark: dark,
+                ),
                 child: Align(
                   alignment: const Alignment(0, 0.06),
                   child: SizedBox(

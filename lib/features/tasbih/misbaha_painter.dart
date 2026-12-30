@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/brand.dart';
+import 'tasbih_materials.dart';
 
 /// رسم المسبحة شبه المجسمة بالكامل: حلقة من ٣٣ حبة على خيط، كل حبة كرة
 /// بإضاءة من ناحية والمصباح، ولمعة وظل تلامس، مع هالة مصباح دافئة
@@ -11,6 +11,7 @@ class MisbahaPainter extends CustomPainter {
   const MisbahaPainter({
     required this.lit,
     required this.beadCount,
+    required this.material,
     required this.dark,
   });
 
@@ -19,6 +20,9 @@ class MisbahaPainter extends CustomPainter {
 
   /// عدد حبات العنقود الواحد.
   final int beadCount;
+
+  /// خامة المسبحة: ألوان الحبات والخلفية.
+  final TasbihMaterial material;
 
   final bool dark;
 
@@ -51,7 +55,7 @@ class MisbahaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
-    final _Palette palette = dark ? const _Palette.dark() : const _Palette.light();
+    final MisbahaPalette palette = material.palette(dark: dark);
     final double baseRadius = _radius(size);
     _paintHanger(canvas, size, palette, baseRadius);
     _paintCord(canvas, size, palette, baseRadius);
@@ -71,13 +75,10 @@ class MisbahaPainter extends CustomPainter {
           baseRadius * (0.94 + 0.10 * depth) * (1 + 0.02 * math.sin(index * 2.1));
       final bool isLit = index < lit;
       final bool isNext = lit < beadCount && index == lit;
-      _paintBead(
-        canvas,
-        center,
-        radius,
-        palette.bead(isLit: isLit, active: isNext),
-        ring: isNext,
-      );
+      final BeadColors colors = isLit
+          ? (isNext ? palette.lit.active() : palette.lit)
+          : (isNext ? palette.unlit.active() : palette.unlit);
+      _paintBead(canvas, center, radius, colors, ring: isNext);
     }
   }
 
@@ -85,8 +86,9 @@ class MisbahaPainter extends CustomPainter {
   bool shouldRepaint(MisbahaPainter oldDelegate) =>
       oldDelegate.lit != lit ||
       oldDelegate.beadCount != beadCount ||
-      oldDelegate.dark != dark;
-  void _paintHanger(Canvas canvas, Size size, _Palette palette, double r) {
+      oldDelegate.dark != dark ||
+      oldDelegate.material != material;
+  void _paintHanger(Canvas canvas, Size size, MisbahaPalette palette, double r) {
     final Offset top = _center(0, size);
     // خيط رفيع بيطلع من الحلقة لبرّه الكادر وبخفت تدريجيًا: بيوحي إن
     // العنقود معلّق، من غير ما يبان زي مسمار.
@@ -110,7 +112,7 @@ class MisbahaPainter extends CustomPainter {
     );
   }
 
-  void _paintCord(Canvas canvas, Size size, _Palette palette, double r) {
+  void _paintCord(Canvas canvas, Size size, MisbahaPalette palette, double r) {
     final Path path = Path();
     for (int i = 0; i < beadCount; i++) {
       final Offset p = _center(i, size);
@@ -143,7 +145,7 @@ class MisbahaPainter extends CustomPainter {
     Canvas canvas,
     Offset center,
     double radius,
-    _Bead bead, {
+    BeadColors bead, {
     bool ring = false,
   }) {
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
@@ -226,25 +228,23 @@ class MisbahaPainter extends CustomPainter {
 /// بترسم على الشاشة كلها (مش على العنقود بس) عشان ما يبقاش فيه خط فاصل
 /// بين شريط العنوان والخلفية.
 class TasbihNightPainter extends CustomPainter {
-  const TasbihNightPainter({required this.dark});
+  const TasbihNightPainter({required this.material, required this.dark});
 
+  final TasbihMaterial material;
   final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
-    _paintBackground(
-      canvas,
-      size,
-      dark ? const _Palette.dark() : const _Palette.light(),
-    );
+    _paintBackground(canvas, size, material.palette(dark: dark));
   }
 
   @override
-  bool shouldRepaint(TasbihNightPainter oldDelegate) => oldDelegate.dark != dark;
+  bool shouldRepaint(TasbihNightPainter oldDelegate) =>
+      oldDelegate.dark != dark || oldDelegate.material != material;
 }
 
-void _paintBackground(Canvas canvas, Size size, _Palette palette) {
+void _paintBackground(Canvas canvas, Size size, MisbahaPalette palette) {
     final Rect rect = Offset.zero & size;
     canvas.drawRect(
       rect,
@@ -301,126 +301,3 @@ void _paintBackground(Canvas canvas, Size size, _Palette palette) {
         ).createShader(rect),
     );
   }
-
-/// حبة واحدة: ألوانها وإضاءتها.
-class _Bead {
-  const _Bead({
-    required this.highlight,
-    required this.mid,
-    required this.low,
-    required this.rim,
-    required this.rimAlpha,
-    required this.specular,
-    required this.shadow,
-    required this.shadowAlpha,
-    required this.glow,
-    required this.glowColor,
-  });
-
-  final Color highlight;
-  final Color mid;
-  final Color low;
-  final Color rim;
-  final double rimAlpha;
-  final double specular;
-  final Color shadow;
-  final double shadowAlpha;
-  final double glow;
-  final Color glowColor;
-}
-
-class _Palette {
-  const _Palette.dark()
-      : bgTop = const Color(0xFF0A0A0B),
-        bgBottom = const Color(0xFF14110A),
-        warm = Brand.gold,
-        warmAlpha = 0.26,
-        cool = const Color(0xFF5B8FD6),
-        coolAlpha = 0.13,
-        vignette = const Color(0xFF000000),
-        vignetteAlpha = 0.42,
-        cord = const Color(0xFF1B1B1F),
-        cordHighlight = const Color(0x22FFFFFF);
-
-  const _Palette.light()
-      : bgTop = const Color(0xFFFBF8F2),
-        bgBottom = const Color(0xFFEDE4D2),
-        warm = Brand.gold,
-        warmAlpha = 0.26,
-        cool = const Color(0xFF7FA8D9),
-        coolAlpha = 0.10,
-        vignette = const Color(0xFF6B5B33),
-        vignetteAlpha = 0.16,
-        cord = const Color(0xFFD8CDB6),
-        cordHighlight = const Color(0x66FFFFFF);
-
-  final Color bgTop;
-  final Color bgBottom;
-  final Color warm;
-  final double warmAlpha;
-  final Color cool;
-  final double coolAlpha;
-  final Color vignette;
-  final double vignetteAlpha;
-  final Color cord;
-  final Color cordHighlight;
-
-  bool get _isDark => vignetteAlpha > 0.3;
-
-  _Bead bead({required bool isLit, required bool active}) {
-    if (_isDark) {
-      if (isLit) {
-        return _Bead(
-          highlight: const Color(0xFFFFEDB4),
-          mid: const Color(0xFFD3A63A),
-          low: const Color(0xFF4A3403),
-          rim: const Color(0xFF9CC4FF),
-          rimAlpha: 0.30,
-          specular: 0.90,
-          shadow: const Color(0xFF000000),
-          shadowAlpha: 0.55,
-          glow: active ? 0.22 : 0.10,
-          glowColor: Brand.goldBright,
-        );
-      }
-      return _Bead(
-        highlight: active ? const Color(0xFF4C4A42) : const Color(0xFF3A3A42),
-        mid: const Color(0xFF26262C),
-        low: const Color(0xFF0C0C0F),
-        rim: Brand.goldBright,
-        rimAlpha: active ? 0.34 : 0.16,
-        specular: active ? 0.45 : 0.22,
-        shadow: const Color(0xFF000000),
-        shadowAlpha: 0.50,
-        glow: active ? 0.14 : 0,
-        glowColor: Brand.goldBright,
-      );
-    }
-    if (isLit) {
-      return _Bead(
-        highlight: const Color(0xFFFFF8E2),
-        mid: const Color(0xFFC9A227),
-        low: const Color(0xFF6B4E06),
-        rim: const Color(0xFF8FB6E8),
-        rimAlpha: 0.22,
-        specular: 0.95,
-        shadow: const Color(0xFF6B5A2E),
-        shadowAlpha: 0.26,
-        glow: active ? 0.18 : 0.07,
-        glowColor: Brand.gold,
-      );
-    }
-    return _Bead(
-      highlight: const Color(0xFFFFFFFF),
-      mid: const Color(0xFFE7DFCE),
-      low: const Color(0xFFB6AB92),
-      rim: Brand.goldDeep,
-      rimAlpha: active ? 0.30 : 0.14,
-      specular: 0.70,
-      shadow: const Color(0xFF6B5A2E),
-      shadowAlpha: 0.22,
-      glow: active ? 0.10 : 0,
-      glowColor: Brand.gold,
-    );
-  }
-}
