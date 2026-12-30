@@ -2176,6 +2176,27 @@ void main() {
         );
       });
     }
+
+    // الوضع الليلي: نفس الصفحة بنفس الكروم المخفي، ورق غامق وحبر فاتح.
+    testWidgets('chrome_dark', (tester) async {
+      final repository = QuranRepository(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+      );
+      await tester.runAsync(() => repository.load());
+      final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+        () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+      );
+      await _render(
+        tester,
+        screen: SurahReaderScreen(
+          repository: repository,
+          surahIndex: 24,
+          layout: layout,
+        ),
+        brightness: Brightness.dark,
+        name: 'chrome_dark',
+      );
+    });
   });
 
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
