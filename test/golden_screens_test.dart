@@ -2095,7 +2095,7 @@ class _MushafRealPage extends StatelessWidget {
       body: Padding(
         // ٤٨ بكسل من فوق ومن تحت بالظبط: التكوين كله جوه الشاشة، والفراغ
         // كله رايح للصفحة.
-        padding: const EdgeInsets.only(top: 48, bottom: 48),
+        padding: const EdgeInsets.only(top: 18, bottom: 18),
         child: Column(
           children: <Widget>[
             RoyalSurahCartouche(
