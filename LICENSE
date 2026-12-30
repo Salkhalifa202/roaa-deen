@@ -1,0 +1,23 @@
+Copyright (c) 2026 Sayed Khalifa. All rights reserved.
+
+رُؤى (roaa-deen) — كود التطبيق نفسه.
+
+هذا الملف يخص الكود الذي كتبناه في هذا المستودع: ملفات Dart، وملفات الإعداد،
+وسكربتات الأدوات. كل الحقوق محفوظة لصاحبه.
+
+المكوّنات الخارجية ليست داخلة في هذا الملف، ولكل منها رخصته وحقوقه كما هي
+مسجّلة في THIRD_PARTY.md وملفات الإشعارات المرافقة لها. ومنها على سبيل
+المثال لا الحصر: نص القرآن من مشروع تنزيل (CC BY 3.0)، وأذكار حصن المسلم
+من مستودع asellam/HisnElMuslim (MIT)، وخط أسماء السور (QUL / Tarteel)،
+وصور صفحات المصحف (مجمع الملك فهد / QUL)، والتلاوات (MP3Quran).
+
+هذا الملف لا يمنح أحدًا حق نسخ أو تعديل أو توزيع كود التطبيق. لو أردت لاحقًا
+أن يكون الكود مفتوحًا، استبدل هذا الملف برخصة تختارها أنت (MIT مثلًا)، ولا
+تغيّر إلا هذا الملف.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Third-party components are licensed separately; see THIRD_PARTY.md.

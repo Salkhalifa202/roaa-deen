@@ -80,14 +80,7 @@ flutter:
     - assets/quran/surah_bands/
     - assets/quran/surah_bands/names/
     - assets/quran/frame/
-    - assets/quran-pages-kf/
-    - assets/quran-pages-1441/light/
     - assets/quran-pages-tajweed/light/
-    - assets/quran-pages-qh/light/
-    - assets/quran-pages-roaa/light/
-    - assets/quran-pages-roaa/dark/
-    - assets/quran-pages-sakina/light/
-    - assets/quran-pages-sakina/dark/
   fonts:
     - family: Cairo
       fonts:
