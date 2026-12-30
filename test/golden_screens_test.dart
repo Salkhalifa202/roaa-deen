@@ -2217,6 +2217,42 @@ void main() {
 
   // التظليل وقت التلاوة: الآية اللي بتتقرأ بيتحطلها شريط ذهبي على سطورها
   // في الصفحة المطبوعة (صفحة ٣٥٠، الآية ٥).
+  // شريط الاستماع كامل: القارئ، سرعة التلاوة، فاصل الآيات، وأعداد التكرار —
+  // بيتأكد إن الصف مش بيطفح على عرض ١٠٨٠، وإن التظليل بيشتغل مع الشريط ظاهر.
+  testWidgets('mushaf listen bar - الشريط كامل', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    await _render(
+      tester,
+      screen: SurahReaderScreen(
+        repository: repository,
+        surahIndex: 24,
+        layout: layout,
+        startImmersive: false,
+        player: _GoldenPlayer(
+          track: 24,
+          name: 'النور',
+          reciter: 'محمد صديق المنشاوي',
+          ayah: 5,
+        ),
+        recitation: const QuranRecitation(
+          code: 'muhammad-minshawi/r1',
+          riwayah: 'حفص',
+          style: 'مرتل',
+          surahCount: 114,
+        ),
+        reciterName: 'محمد صديق المنشاوي',
+      ),
+      brightness: Brightness.light,
+      name: 'mushaf_listen_bar',
+    );
+  });
+
   testWidgets('mushaf highlight - آية ٥', (tester) async {
     final repository = QuranRepository(
       bundle: _FileAssetBundle('build/unit_test_assets'),

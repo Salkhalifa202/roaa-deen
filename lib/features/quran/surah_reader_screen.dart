@@ -190,6 +190,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   /// صفوف الصفحات المقيسة، للتظليل على الصفحة المطبوعة.
   MushafRowMap? _rowMap;
+
+  /// عدد تكرار الآية اللي الزرار بيلف عليه: ٣ ← ٥ ← ٧ ← ١٠.
+  int _repeat = 3;
+
+  int _nextRepeat() {
+    const List<int> counts = <int>[3, 5, 7, 10];
+    final int at = counts.indexOf(_repeat);
+    setState(() => _repeat = counts[(at + 1) % counts.length]);
+    return _repeat;
+  }
   ReaderTone _tone = ReaderTone.day;
   Timer? _autoScroll;
 
@@ -963,6 +973,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       ayah == null
                           ? S.listenPlaying
                           : '${S.ayahWord} ${arabicNumber(ayah)}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -972,8 +985,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   // والحفظ بيبدأ من الأبطأ.
                   TextButton(
                     style: TextButton.styleFrom(
-                      minimumSize: const Size(46, 32),
+                      minimumSize: const Size(40, 32),
                       padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () =>
                         player.setSpeed(nextRecitationSpeed(player.speed)),
@@ -988,8 +1002,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   // فاصل السكوت بين الآيات: بدون / ثانيتان / خمس ثوانٍ.
                   TextButton(
                     style: TextButton.styleFrom(
-                      minimumSize: const Size(52, 32),
+                      minimumSize: const Size(48, 32),
                       padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () =>
                         player.setAyahGap(nextAyahGap(player.ayahGap)),
@@ -1002,37 +1017,41 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       ),
                     ),
                   ),
-                  Text(
-                    S.listenRepeat,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  // التكرار بقى زرار واحد بيلف على ٣ / ٥ / ٧ / ١٠ — أربع
+                  // أزرار + لافتة كانوا بيعملوا طفح في الصف على عرض ١٠٨٠.
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 32),
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: ayah == null
+                        ? null
+                        : () {
+                            final int next = _nextRepeat();
+                            _playRange(
+                              player,
+                              recitation,
+                              widget.repository
+                                      .surah(widget.surahIndex)
+                                      ?.meta
+                                      .name ??
+                                  '',
+                              AyahRange(
+                                surah: widget.surahIndex,
+                                from: ayah,
+                                to: ayah,
+                              ),
+                              repeat: next,
+                            );
+                          },
+                    child: Text(
+                      '×${arabicNumber(_repeat)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.secondary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  for (final int times in <int>[3, 5, 7, 10])
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(38, 32),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: ayah == null
-                          ? null
-                          : () => _playRange(
-                                player,
-                                recitation,
-                                widget.repository
-                                        .surah(widget.surahIndex)
-                                        ?.meta
-                                        .name ??
-                                    '',
-                                AyahRange(
-                                  surah: widget.surahIndex,
-                                  from: ayah,
-                                  to: ayah,
-                                ),
-                                repeat: times,
-                              ),
-                      child: Text('×${arabicNumber(times)}'),
-                    ),
                 ],
               ),
             ),
