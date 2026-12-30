@@ -88,14 +88,14 @@ class SurahIndexTile extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Semantics(
                     label: 'سورة ${meta.name}',
                     child: ExcludeSemantics(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
+                        alignment: Alignment.center,
                         child: Text(
                           surahGlyph(meta.index),
                           maxLines: 1,
@@ -112,6 +112,7 @@ class SurahIndexTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       RevelationGlyph(isMeccan: meta.isMeccan, size: 15),
                       const SizedBox(width: 5),

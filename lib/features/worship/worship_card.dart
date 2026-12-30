@@ -62,15 +62,21 @@ class _WorshipCardState extends State<WorshipCard> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                // شبكة منتظمة ٤×٢ بدل الالتفاف الحر: الشرائح كانت بتطلع
+                // ٤ ثم ٣ ثم ١ بفراغ غير متساوٍ.
+                GridView.count(
+                  crossAxisCount: 4,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 2.05,
                   children: <Widget>[
                     for (final String item in WorshipLog.all)
-                      FilterChip(
-                        label: Text(_label(item)),
-                        selected: done.contains(item),
-                        onSelected: (bool _) => WorshipLog.toggle(item, _now),
+                      _WorshipTile(
+                        label: _label(item),
+                        done: done.contains(item),
+                        onTap: () => WorshipLog.toggle(item, _now),
                       ),
                   ],
                 ),
@@ -113,5 +119,54 @@ class _WorshipCardState extends State<WorshipCard> {
         return S.worshipQuran;
     }
     return item;
+  }
+}
+
+/// شريحة واحدة في شبكة سجل العبادات.
+class _WorshipTile extends StatelessWidget {
+  const _WorshipTile({
+    required this.label,
+    required this.done,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool done;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color gold = theme.colorScheme.secondary;
+    return Material(
+      color: done ? const Color(0xFF0E3B3A) : theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: done ? gold : gold.withValues(alpha: 0.34),
+          width: 0.9,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: done ? const Color(0xFFE0C158) : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

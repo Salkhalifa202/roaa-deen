@@ -181,7 +181,7 @@ class OctagramMedallion extends StatelessWidget {
   }
 }
 
-/// أيقونة الكعبة المكية — مكعّب بكسيوته وحزامه الذهبي وبابه. رسم بالكود.
+/// أيقونة الكعبة المكية — خطوط لا تعبئة: مكعّب بخطوطه وحزامه وبابه.
 class KaabaPainter extends CustomPainter {
   const KaabaPainter({required this.body, required this.accent});
 
@@ -192,34 +192,28 @@ class KaabaPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
-    // السطح العلوي (شبه منحرف) ثم الواجهة.
-    final Path top = Path()
-      ..moveTo(w * 0.10, h * 0.30)
-      ..lineTo(w * 0.30, h * 0.06)
-      ..lineTo(w * 0.74, h * 0.06)
-      ..lineTo(w * 0.94, h * 0.30)
-      ..close();
-    canvas.drawPath(top, Paint()..color = body.withValues(alpha: 0.72));
+    final Paint line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..color = body;
 
-    final Rect face = Rect.fromLTRB(w * 0.10, h * 0.30, w * 0.94, h * 0.94);
-    canvas.drawRect(face, Paint()..color = body);
-    // الحزام الذهبي (كسوة الكعبة).
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.10, h * 0.38, w * 0.94, h * 0.48),
-      Paint()..color = accent,
-    );
+    // الواجهة والسطح العلوي بمنظور بسيط.
+    final Rect face = Rect.fromLTRB(w * 0.12, h * 0.34, w * 0.88, h * 0.92);
+    canvas.drawRect(face, line);
+    canvas.drawLine(Offset(w * 0.12, h * 0.34), Offset(w * 0.28, h * 0.12), line);
+    canvas.drawLine(Offset(w * 0.88, h * 0.34), Offset(w * 0.72, h * 0.12), line);
+    canvas.drawLine(Offset(w * 0.28, h * 0.12), Offset(w * 0.72, h * 0.12), line);
+    // حزام الكسوة.
+    canvas.drawLine(Offset(w * 0.12, h * 0.46), Offset(w * 0.88, h * 0.46), line);
     // الباب.
     canvas.drawRect(
-      Rect.fromLTRB(w * 0.58, h * 0.60, w * 0.74, h * 0.90),
-      Paint()..color = accent.withValues(alpha: 0.92),
+      Rect.fromLTRB(w * 0.56, h * 0.60, w * 0.72, h * 0.92),
+      line,
     );
-    canvas.drawRect(
-      face,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
-        ..color = accent.withValues(alpha: 0.85),
-    );
+    // نقطة ذهبية على الحزام.
+    canvas.drawCircle(Offset(w * 0.30, h * 0.46), w * 0.035, Paint()..color = accent);
   }
 
   @override
@@ -227,7 +221,7 @@ class KaabaPainter extends CustomPainter {
       old.body != body || old.accent != accent;
 }
 
-/// أيقونة المسجد النبوي المدني — قبة وباب ومئذنة. رسم بالكود.
+/// أيقونة المسجد النبوي المدني — خطوط لا تعبئة: قبة مدبّبة وقاعدة ومئذنة.
 class MosquePainter extends CustomPainter {
   const MosquePainter({required this.body, required this.accent});
 
@@ -238,34 +232,34 @@ class MosquePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
+    final Paint line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..color = body;
 
     // القاعدة.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.08, h * 0.66, w * 0.92, h * 0.94),
-      Paint()..color = body,
-    );
+    canvas.drawRect(Rect.fromLTRB(w * 0.06, h * 0.66, w * 0.94, h * 0.92), line);
     // القبة.
     final Path dome = Path()
       ..moveTo(w * 0.20, h * 0.66)
-      ..cubicTo(w * 0.20, h * 0.26, w * 0.42, h * 0.10, w * 0.50, h * 0.10)
-      ..cubicTo(w * 0.58, h * 0.10, w * 0.80, h * 0.26, w * 0.80, h * 0.66)
-      ..close();
-    canvas.drawPath(dome, Paint()..color = body);
-    // القمة.
-    canvas.drawCircle(Offset(w * 0.50, h * 0.06), w * 0.045,
-        Paint()..color = accent);
+      ..quadraticBezierTo(w * 0.22, h * 0.32, w * 0.50, h * 0.20)
+      ..quadraticBezierTo(w * 0.78, h * 0.32, w * 0.80, h * 0.66);
+    canvas.drawPath(dome, line);
     // المئذنة.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.84, h * 0.34, w * 0.94, h * 0.94),
-      Paint()..color = body,
-    );
-    canvas.drawCircle(Offset(w * 0.89, h * 0.30), w * 0.055,
-        Paint()..color = accent);
+    canvas.drawLine(Offset(w * 0.88, h * 0.30), Offset(w * 0.88, h * 0.92), line);
+    canvas.drawLine(Offset(w * 0.83, h * 0.30), Offset(w * 0.93, h * 0.30), line);
     // الباب.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.42, h * 0.72, w * 0.58, h * 0.94),
-      Paint()..color = accent.withValues(alpha: 0.9),
-    );
+    final Path door = Path()
+      ..moveTo(w * 0.42, h * 0.92)
+      ..lineTo(w * 0.42, h * 0.82)
+      ..quadraticBezierTo(w * 0.50, h * 0.74, w * 0.58, h * 0.82)
+      ..lineTo(w * 0.58, h * 0.92);
+    canvas.drawPath(door, line);
+    // القمة الذهبية.
+    canvas.drawLine(Offset(w * 0.50, h * 0.20), Offset(w * 0.50, h * 0.10), line);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.08), w * 0.04, Paint()..color = accent);
   }
 
   @override
@@ -285,8 +279,8 @@ class RevelationGlyph extends StatelessWidget {
     final bool dark = RoyalPalette.isDark(context);
     final Color accent = RoyalPalette.goldFor(context);
     final Color body = isMeccan
-        ? (dark ? const Color(0xFFE8E2D2) : const Color(0xFF1B1A17))
-        : const Color(0xFF1E6B3A);
+        ? (dark ? const Color(0xFFE8E2D2) : const Color(0xFF2B2A26))
+        : (dark ? const Color(0xFF7FD1A0) : const Color(0xFF1E6B3A));
     return Semantics(
       label: isMeccan ? 'مكية' : 'مدنية',
       child: SizedBox(
@@ -477,7 +471,7 @@ class RoyalCartouche extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: AppTheme.textFont,
+                fontFamily: AppTheme.titleFont,
                 fontSize: dense ? 14 : 17,
                 height: 1.25,
                 fontWeight: FontWeight.w700,

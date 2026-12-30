@@ -684,7 +684,8 @@ class _QuranScreenState extends State<QuranScreen> {
       ),
       color: theme.colorScheme.surfaceContainerHigh,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
+        // حشو سفلي أوسع: شريط المشغّل كان بيلزق في حد الشاشة.
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

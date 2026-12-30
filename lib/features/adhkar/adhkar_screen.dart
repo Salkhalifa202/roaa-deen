@@ -154,10 +154,13 @@ class AdhkarScreenState extends State<AdhkarScreen>
               tabAlignment: TabAlignment.start,
               dividerColor: Colors.transparent,
               indicatorColor: theme.colorScheme.secondary,
-              labelStyle: theme.textTheme.titleSmall?.copyWith(
+              // خط أصغر وحشو أضيق: أسماء الأقسام كانت بتطلع مقطوعة على
+              // طرف الشاشة.
+              labelPadding: const EdgeInsets.symmetric(horizontal: 9),
+              labelStyle: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
-              unselectedLabelStyle: theme.textTheme.titleSmall,
+              unselectedLabelStyle: theme.textTheme.labelMedium,
               tabs: <Widget>[
                 for (final category in book.categories)
                   Tab(text: category.title),

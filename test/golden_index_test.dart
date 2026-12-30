@@ -74,6 +74,10 @@ Future<void> _loadFonts() async {
   await load('DigitalKhatt2', <String>['assets/fonts/DigitalKhattV2.otf']);
   // خط أسماء السور: بدون تحميله هنا يطلع الاسم مربّعاً في الصور.
   await load('SurahName', <String>['assets/fonts/SurahName-Regular.ttf']);
+  await load('ReemKufi', <String>[
+    'assets/fonts/ReemKufi-Regular.ttf',
+    'assets/fonts/ReemKufi-SemiBold.ttf',
+  ]);
 
   final String? flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot != null) {
