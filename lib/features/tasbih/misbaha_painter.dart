@@ -75,10 +75,21 @@ class MisbahaPainter extends CustomPainter {
           baseRadius * (0.94 + 0.10 * depth) * (1 + 0.02 * math.sin(index * 2.1));
       final bool isLit = index < lit;
       final bool isNext = lit < beadCount && index == lit;
+      // آخر حبة معدودة هي «الحالية»، واللي بعدها «الجاية» — الاتنين عليهم
+      // حلقة، فالحد الفاصل بين المعدود والباقي يبقى واضح ومش حاد.
+      final bool isLast = isLit && index == lit - 1;
       final BeadColors colors = isLit
-          ? (isNext ? palette.lit.active() : palette.lit)
+          ? ((isLast || isNext) ? palette.lit.active() : palette.lit)
           : (isNext ? palette.unlit.active() : palette.unlit);
-      _paintBead(canvas, center, radius, colors, ring: isNext);
+      _paintBead(
+        canvas,
+        center,
+        radius,
+        colors,
+        ring: isNext || isLast,
+        lit: isLit,
+        goldRing: palette.goldRing,
+      );
     }
   }
 
@@ -147,6 +158,8 @@ class MisbahaPainter extends CustomPainter {
     double radius,
     BeadColors bead, {
     bool ring = false,
+    bool lit = false,
+    Color? goldRing,
   }) {
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
 
@@ -209,6 +222,19 @@ class MisbahaPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: bead.specular)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.07),
     );
+
+    // حلقة ذهبية رفيعة على كل حبة معدودة: بتخلي العدّ يبان على أي خامة،
+    // حتى «رخام أبيض» اللي لون حباته قريب من لون اللي بعدها.
+    if (lit && goldRing != null) {
+      canvas.drawCircle(
+        center,
+        radius * 0.90,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = radius * 0.10
+          ..color = goldRing.withValues(alpha: ring ? 0.95 : 0.55),
+      );
+    }
 
     if (ring) {
       canvas.drawCircle(

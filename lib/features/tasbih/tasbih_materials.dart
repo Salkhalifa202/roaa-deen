@@ -82,6 +82,7 @@ class MisbahaPalette {
     required this.cordHighlight,
     required this.lit,
     required this.unlit,
+    required this.goldRing,
   });
 
   final Color bgTop;
@@ -96,6 +97,10 @@ class MisbahaPalette {
   final Color cordHighlight;
   final BeadColors lit;
   final BeadColors unlit;
+
+  /// لون الحلقة الذهبية الرفيعة على الحبات المعدودة — عشان العدّ يبان على
+  /// أي خامة، حتى لو لون الحبة قريب من لون اللي بعدها.
+  final Color goldRing;
 }
 
 const Color _gold = Color(0xFFC9A227);
@@ -141,6 +146,7 @@ MisbahaPalette _dark(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: _goldBright,
           ),
+          goldRing: _goldBright,
         ),
       TasbihMaterial.whiteMarble => const MisbahaPalette(
           bgTop: Color(0xFF0B0C0E),
@@ -177,6 +183,7 @@ MisbahaPalette _dark(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFFE7EEF8),
           ),
+          goldRing: Color(0xFFE8C46A),
         ),
       TasbihMaterial.emerald => const MisbahaPalette(
           bgTop: Color(0xFF050B08),
@@ -213,6 +220,7 @@ MisbahaPalette _dark(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFF6FE0A8),
           ),
+          goldRing: Color(0xFFFFE9A8),
         ),
       TasbihMaterial.wood => const MisbahaPalette(
           bgTop: Color(0xFF0C0806),
@@ -249,6 +257,7 @@ MisbahaPalette _dark(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFFE0A25A),
           ),
+          goldRing: Color(0xFFFFD79A),
         ),
     };
 
@@ -288,6 +297,7 @@ MisbahaPalette _light(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: _gold,
           ),
+          goldRing: _gold,
         ),
       TasbihMaterial.whiteMarble => const MisbahaPalette(
           bgTop: Color(0xFFFCFCFA),
@@ -324,6 +334,7 @@ MisbahaPalette _light(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFFBFC7D2),
           ),
+          goldRing: _goldDeep,
         ),
       TasbihMaterial.emerald => const MisbahaPalette(
           bgTop: Color(0xFFF6FAF6),
@@ -360,6 +371,7 @@ MisbahaPalette _light(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFF2E9E6B),
           ),
+          goldRing: _goldDeep,
         ),
       TasbihMaterial.wood => const MisbahaPalette(
           bgTop: Color(0xFFFBF6EE),
@@ -396,6 +408,7 @@ MisbahaPalette _light(TasbihMaterial m) => switch (m) {
             glow: 0,
             glowColor: Color(0xFFC98A45),
           ),
+          goldRing: Color(0xFF8A5A20),
         ),
     };
 

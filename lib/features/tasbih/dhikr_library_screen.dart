@@ -110,7 +110,7 @@ class _DhikrTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 dhikr.fadl,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontFamily: 'Amiri',

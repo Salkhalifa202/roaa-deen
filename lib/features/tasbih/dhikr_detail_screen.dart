@@ -61,8 +61,9 @@ class DhikrDetailScreen extends StatelessWidget {
                 dhikr.fadl,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontFamily: 'Amiri',
-                  fontSize: 19,
-                  height: 2.05,
+                  // النصوص الطويلة بتتصغّر شوية عشان تفضل مقروءة من غير قص.
+                  fontSize: dhikr.fadl.length > 220 ? 16.5 : 19,
+                  height: 2.0,
                   color: theme.colorScheme.onSurface,
                 ),
               ),
