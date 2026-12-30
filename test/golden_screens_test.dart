@@ -107,6 +107,13 @@ Future<void> _loadFonts() async {
   await load('DigitalKhatt2', <String>[
     'assets/fonts/DigitalKhattV2.otf',
   ]);
+  // خط العناوين (ريم كوفي): عناوين الشاشات وأسماء التطبيق. من غيره الاسم
+  // بيطلع مربعات فاضية في الصور.
+  await load('ReemKufi', <String>[
+    'assets/fonts/ReemKufi-Regular.ttf',
+    'assets/fonts/ReemKufi-SemiBold.ttf',
+  ]);
+
   // خط أسماء السور (QUL): كل اسم سورة شكل واحد على U+E000 + رقمها.
   // من غير تحميله هنا، الخرطوشة بتطلع مربّع فاضي في الصور.
   await load('SurahName', <String>[
