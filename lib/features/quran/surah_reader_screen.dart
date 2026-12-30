@@ -1735,7 +1735,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   ),
                 ),
                   ),
-                ),
                 // سطر التذييل الرفيع تحت الإطار: اسم السورة يمين، رقم الصفحة
                 // في النص، والجزء والحزب والربع شمال — زي الطبع.
                 _footerLine(
