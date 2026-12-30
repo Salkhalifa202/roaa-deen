@@ -1111,9 +1111,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           if (lineWidth > widest) widest = lineWidth;
         }
         if (widest > width && widest > 0) size = size * width / widest;
-        final double perLine = size * 1.9 + 2;
-        final double total = perLine * layoutPage.lines.length;
-        if (total > height && total > 0) size = size * height / total;
+        // سقف الارتفاع محسوب على ١٥ سطرًا لكل الصفحات، مش على سطور الصفحة
+        // الحالية. من غير كده الصفحة اللي فيها ٦ سطور بتطلع بخط أكبر من
+        // اللي فيها ١٥، والمصحف كله لازم يبقى بمقاس واحد.
+        final double heightCap = (height - 30) / (1.9 * 15);
+        if (heightCap > 0 && size > heightCap) size = heightCap;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
