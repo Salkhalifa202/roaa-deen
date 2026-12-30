@@ -216,7 +216,7 @@ class MushafSideRail extends StatelessWidget {
 
   final int selected;
   final ValueChanged<int> onSelect;
-  final Color paper;
+  final Color? paper;
 
   static const List<({IconData icon, String label})> items =
       <({IconData icon, String label})>[
@@ -235,7 +235,7 @@ class MushafSideRail extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
       decoration: BoxDecoration(
-        color: paper.withValues(alpha: 0.92),
+        color: (paper ?? theme.colorScheme.surface).withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: gold.withValues(alpha: 0.30)),
       ),
