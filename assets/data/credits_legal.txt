@@ -1,0 +1,58 @@
+رُؤى — إشعارات مصادر النصوص والتراخيص
+=====================================
+
+١) نص القرآن: مشروع تنزيل (tanzil.net) — رخصة المشاع الإبداعي، الإسناد ٣.٠
+   النص العثماني مستخدم كما هو دون تعديل، والمصدر مذكور في شاشة القرآن.
+   https://tanzil.net
+
+٢) نص التجويد: Quran.com API v4 (uthmani_tajweed)، معروض كما وصل دون تعديل.
+   https://quran.com
+
+٣) أرقام التنقّل والصفحات: quran-data.xml من مشروع تنزيل.
+
+٤) التلاوات الصوتية: MP3Quran (بثّ، غير مضمّنة في التطبيق).
+   https://mp3quran.net
+
+٥) أذكار حصن المسلم: مستودع asellam/HisnElMuslim، رخصة MIT — النص الكامل أدناه.
+
+MIT License
+
+Copyright (c) 2021 Abdellah SELLAM
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+٦) الأحاديث والتفسير والمتون: المصادر والطبعات مذكورة على كل بطاقة وفي
+   ملف THIRD_PARTY.md داخل المستودع.
+
+٧) أسماء السور: رسوم أسماء السور (surah-NNN.svg)، رخصة المشاع الإبداعي —
+   الإسناد ٤٫٠ (CC BY 4.0).
+   أصحاب الرسم:
+   Naveed Ahmad · Muath Ahmed Ibn-Hassan
+   الناشر: مكتبة القرآن الشاملة Quranic Universal Library — qul.tarteel.ai
+   نص الرخصة: https://creativecommons.org/licenses/by/4.0/
+   صفحة المصدر: https://qul.tarteel.ai/resources/font/surah-name-header-svg
+   التعديل: لم يُعدَّل الرسم؛ يُعرض كما هو.
+
+٨) صفحات المصحف الشريف: مصحف المدينة النبوية، من إنتاج مجمع الملك فهد لطباعة
+   المصحف الشريف بالمدينة المنورة (qurancomplex.gov.sa)، وقد اعتمد المجمع نشر
+   نسخته الرقمية لجميع المسلمين ليُستفاد منها في التطبيقات الحاسوبية.
+
+٩) نسخة التجويد الملوّنة: خطوط V4 للتجويد الملوّن لـAyman Siddiqui، مبنية على
+   رسم مجمع الملك فهد ومخطط ألوان دار المعرفة، ومعروضة كما وصلت من غير تعديل
+   في النص.

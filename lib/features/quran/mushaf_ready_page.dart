@@ -1,0 +1,481 @@
+// صفحة المصحف الجاهزة: الورقة المطبوعة جوه إطارها المطبوع.
+//
+// الورقة مقاسها ثابت ١٠٨٠×٢١٦٠ لكل الصفحات، والزخرفة والتجويد وأرقام
+// الآيات كلهم جوه الصورة. الشاشة من فوق لتحت:
+//
+//   ١. إطار الصفحة المطبوع (صورة واحدة، نصها شفاف) بيملأ المساحة كلها من
+//      الحرف للحرف. متتبَّع من مصحف المدينة الممتازة بتاع مجمع الملك فهد.
+//   ٢. الورقة كاملة جوه نافذة الإطار، بعرضها بالظبط، ومتوسّطة رأسيًا.
+//      مفيش قص ومفيش تكبير: كل الصفحات بنفس المقاس ونفس الهوامش المطبوعة،
+//      والصفحات القصيرة (الفاتحة، البقرة ١–٥) بتتوسّط زي المطبوعة.
+//   ٣. سطر الحالة تحت الإطار: الجزء والحزب ورقم الصفحة واسم السورة.
+//
+// الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
+// الشريط المطبوع اللي جوه الورقة نفسها.
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/arabic_digits.dart';
+import 'mushaf_ayah_overlay.dart';
+import 'mushaf_page_images.dart';
+import 'mushaf_style.dart';
+
+/// ورقة الصفحة الجاهزة بالبكسل: نفس المقاس لكل الصفحات.
+const Size kReadySheet = Size(1080, 2160);
+
+/// اللي بيتقص من فوق وتحت كل صفحة قبل التكبير.
+///
+/// ٩٠ و٥٠ مش أرقام مزاج: قِسنا حدود الحبر في الـ٦٠٤ صفحة كلها، وأعلى حبر
+/// في أي صفحة بيبدأ عند ٩٧ بكسل وأوّط حبر بينتهي عند ٢١٠٧. فالقص ده آمن
+/// على كل الصفحات ومابياكلش شريط سورة ولا كلمة.
+const double kPageCropTop = 90;
+const double kPageCropBottom = 50;
+
+/// ارتفاع الصفحة الظاهر بعد القص، من الورقة (٢١٦٠ − ٢٠٠ − ٢٠٠).
+const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
+
+/// قد إيه بيبان من الورقة فوق شريط السورة. ثابت لكل الصفحات، فالشريط بيقع
+/// على نفس الإحداثي في الشاشة مهما كان موضعه في الورقة — الصفحات القصيرة
+/// في المطبوعة بتتوسّط، فشريطها بيكون واطي، وده اللي بيلخبط التركيب.
+const double kBandTopMargin = 40;
+
+/// نافذة القص: مقاس ثابت لكل الصفحات، وموضع مختلف لكل صفحة حسب صندوق حبرها.
+///
+/// قِسنا صندوق الحبر في الـ٦٠٤ صفحة: أعلى حبر بيبدأ بين ٩٦ و٦٤٠، وأطول حبر
+/// ٢٠٠٩ بكسل (الصفحات ٦٠١–٦٠٤). النافذة ١٠٨٠×٢٠٥٠ بتتوسّط على صندوق كل
+/// صفحة وتتقص على حدود الورقة، فالمقاس واحد في كل الصفحات (حجم الحرف ما
+/// بيتغيّرش) والبياض بينقسم بالتساوي فوق وتحت بدل ما يتكدّس في ناحية.
+class MushafCrop {
+  MushafCrop._(this.window, this._tops);
+
+  final double window;
+  final Map<int, double> _tops;
+
+  static MushafCrop? _cached;
+
+  static Future<MushafCrop> load({AssetBundle? bundle}) async {
+    final MushafCrop? cached = _cached;
+    if (cached != null) return cached;
+    final ByteData data =
+        await (bundle ?? rootBundle).load('assets/data/mushaf_crop.json');
+    final Map<String, dynamic> json =
+        jsonDecode(utf8.decode(data.buffer.asUint8List()))
+            as Map<String, dynamic>;
+    final Map<String, dynamic> tops =
+        (json['tops'] as Map).cast<String, dynamic>();
+    return _cached = MushafCrop._(
+      (json['window'] as num).toDouble(),
+      <int, double>{
+        for (final MapEntry<String, dynamic> e in tops.entries)
+          int.parse(e.key): (e.value as num).toDouble(),
+      },
+    );
+  }
+
+  /// أعلى النافذة على الورقة (١٠٨٠×٢١٦٠).
+  double topFor(int page) => _tops[page] ?? 67;
+}
+
+/// بيانات الصفحة اللي مش جوه الصورة: الجزء والحزب والربع والسور.
+class MushafPageMeta {
+  const MushafPageMeta({
+    required this.page,
+    required this.juz,
+    required this.hizb,
+    required this.surahs,
+    required this.names,
+    this.rub = 1,
+  });
+
+  final int page;
+  final int juz;
+  final int hizb;
+
+  /// الربع جوه الحزب: ١..٤.
+  final int rub;
+
+  final List<int> surahs;
+  final List<String> names;
+
+  /// اسم الشريط: سورة واحدة، أو «الإخلاص · الفلق · الناس» لآخر المصحف.
+  String get label => names.join(' · ');
+
+  /// علامة الربع زي ما المطبوعة بتكتبها: ¼ ½ ¾ — والربع الأخير بلا علامة
+  /// لأن حدوده هي حد الحزب نفسه.
+  String? get rubMark => switch (rub) {
+        1 => '¼',
+        2 => '½',
+        3 => '¾',
+        _ => null,
+      };
+
+  factory MushafPageMeta.fromJson(int page, Map<String, dynamic> json) {
+    return MushafPageMeta(
+      page: page,
+      juz: (json['juz'] as num?)?.toInt() ?? 1,
+      hizb: (json['hizb'] as num?)?.toInt() ?? 1,
+      rub: (json['rub'] as num?)?.toInt() ?? 1,
+      surahs: <int>[
+        for (final dynamic s in (json['surahs'] as List<dynamic>? ?? <dynamic>[]))
+          (s as num).toInt(),
+      ],
+      names: <String>[
+        for (final dynamic n in (json['names'] as List<dynamic>? ?? <dynamic>[]))
+          n as String,
+      ],
+    );
+  }
+}
+
+/// جدول بيانات الصفحات: `assets/data/mushaf_pages_meta.json`.
+///
+/// بيتحمّل مرة واحدة، وكل الصفحات الـ٦٠٤ جواه — الجزء والحزب والربع واسم
+/// السورة لكل صفحة، مأخوذين من أول آية على الصفحة.
+class MushafPagesMeta {
+  MushafPagesMeta._(this._pages);
+
+  final Map<int, MushafPageMeta> _pages;
+
+  static MushafPagesMeta? _cached;
+
+  static Future<MushafPagesMeta> load({AssetBundle? bundle}) async {
+    final MushafPagesMeta? cached = _cached;
+    if (cached != null) return cached;
+    final ByteData data =
+        await (bundle ?? rootBundle).load('assets/data/mushaf_pages_meta.json');
+    final Map<String, dynamic> json =
+        jsonDecode(utf8.decode(data.buffer.asUint8List()))
+            as Map<String, dynamic>;
+    final Map<String, dynamic> pages =
+        (json['pages'] as Map).cast<String, dynamic>();
+    final Map<int, MushafPageMeta> out = <int, MushafPageMeta>{};
+    pages.forEach((String key, dynamic value) {
+      final int page = int.parse(key);
+      out[page] = MushafPageMeta.fromJson(
+        page,
+        (value as Map).cast<String, dynamic>(),
+      );
+    });
+    return _cached = MushafPagesMeta._(out);
+  }
+
+  MushafPageMeta? of(int page) => _pages[page];
+}
+
+/// شريط سورة واحد على الصفحة: أي سورة، وفين بالظبط على الورقة.
+class MushafBand {
+  const MushafBand({required this.surah, required this.box});
+
+  final int surah;
+
+  /// مستطيل الشريط بالبكسل على ورقة ١٠٨٠×٢١٦٠.
+  final Rect box;
+}
+
+/// أشرطة السور على الصفحات: مكان كل شريط واسمه.
+///
+/// الشريط نفسه رسم مجمع الملك فهد (مصحف المدينة، الحجم الكبير)، والاسم من
+/// QUL برخصة CC BY 4.0 — الاتنين مسارات، مفيش خط بيتحمّل.
+///
+/// المواضع **مقيسة من الصفحة نفسها**: الشريط المطبوع في كل صفحة اتحدد
+/// مستطيله، فالشريط الجديد بيقع فوقه بالظبط. الصفحات اللي مبتفتحش سورة
+/// مالهاش شريط، وصفحة الفاتحة سايبينها زي ما هي.
+class MushafBands {
+  MushafBands._(this._pages, this._names);
+
+  final Map<int, List<MushafBand>> _pages;
+  final Map<int, Rect> _names;
+
+  static const String baseAsset = 'assets/quran/surah_bands/base.webp';
+
+  static String nameAsset(int surah) =>
+      'assets/quran/surah_bands/names/n${surah.toString().padLeft(3, '0')}.webp';
+
+  /// ورقة الشريط اللي مستطيلاته محسوبة عليها.
+  static const Size slot = Size(988, 125);
+
+  static MushafBands? _cached;
+
+  static Future<MushafBands> load({AssetBundle? bundle}) async {
+    final MushafBands? cached = _cached;
+    if (cached != null) return cached;
+    final ByteData data =
+        await (bundle ?? rootBundle).load('assets/data/mushaf_bands.json');
+    final Map<String, dynamic> json =
+        jsonDecode(utf8.decode(data.buffer.asUint8List()))
+            as Map<String, dynamic>;
+    final Map<String, dynamic> rawNames =
+        (json['names'] as Map).cast<String, dynamic>();
+    final Map<int, Rect> names = <int, Rect>{};
+    rawNames.forEach((String key, dynamic value) {
+      final List<dynamic> r = value as List<dynamic>;
+      names[int.parse(key)] = Rect.fromLTWH(
+        (r[0] as num).toDouble(),
+        (r[1] as num).toDouble(),
+        (r[2] as num).toDouble(),
+        (r[3] as num).toDouble(),
+      );
+    });
+    final Map<String, dynamic> rawPages =
+        (json['pages'] as Map).cast<String, dynamic>();
+    final Map<int, List<MushafBand>> pages = <int, List<MushafBand>>{};
+    rawPages.forEach((String key, dynamic value) {
+      pages[int.parse(key)] = <MushafBand>[
+        for (final dynamic b in value as List<dynamic>)
+          MushafBand(
+            surah: ((b as Map)['surah'] as num).toInt(),
+            box: Rect.fromLTWH(
+              ((b['box'] as List<dynamic>)[0] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[1] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[2] as num).toDouble(),
+              ((b['box'] as List<dynamic>)[3] as num).toDouble(),
+            ),
+          ),
+      ];
+    });
+    return _cached = MushafBands._(pages, names);
+  }
+
+  List<MushafBand> of(int page) => _pages[page] ?? const <MushafBand>[];
+
+  Rect? nameBox(int surah) => _names[surah];
+}
+
+/// إطار الصفحة المطبوع: صورة واحدة بحجم ١٠٨٠×٢٤٠٠، نصها شفاف.
+///
+/// الإطار متتبَّع من مصحف المدينة الممتازة اللي طبعه مجمع الملك فهد،
+/// من مكتبة `quran-ws/quran-assets` (ترخيص المجمع: كل الاستخدام ما عدا
+/// الطبع جوه السعودية). حبره هو نفسه اللي في المطبعة — مش مرسوم بأيدينا.
+const String kFrameAsset = 'assets/quran/frame/frame_1080x2400.png';
+
+/// سمك الإطار في الصورة: ٢٤ بكسل من ١٠٨٠ عرض، و٢٤ من ٢٤٠٠ طول.
+const double kFrameInsetX = 24 / 1080;
+const double kFrameInsetY = 24 / 2400;
+
+/// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
+class MushafReadyPage extends StatelessWidget {
+  const MushafReadyPage({
+    super.key,
+    required this.pageNumber,
+    required this.meta,
+    this.brightness = Brightness.light,
+    this.shapes = const <MushafAyahShape>[],
+    this.playing,
+    this.highlight,
+    this.imageOverride,
+    this.bands = const <MushafBand>[],
+    this.bandsIndex,
+    this.style = MushafStyle.emerald,
+    this.cropTop = 67,
+    this.cropWindow = 2050,
+  });
+
+  /// أعلى نافذة القص على الورقة، وارتفاعها — من `assets/data/mushaf_crop.json`.
+  final double cropTop;
+  final double cropWindow;
+
+  final int pageNumber;
+  final MushafPageMeta meta;
+  final Brightness brightness;
+
+  final List<MushafAyahShape> shapes;
+  final int? playing;
+  final Color? highlight;
+
+  /// صورة الصفحة جاهزة من بره — الاختبارات بتحمّلها من الملف مباشرة،
+  /// والتطبيق بيسيبها فاضية عشان يقراها من الأصول.
+  final ImageProvider? imageOverride;
+
+  /// أشرطة السور اللي بتتحط فوق الصورة (مكان الشريط المطبوع بالظبط).
+  final List<MushafBand> bands;
+
+  /// جدول الأشرطة: منه بياخد مستطيل الاسم جوه الشريط.
+  final MushafBands? bandsIndex;
+
+  /// اللغة البصرية: الإطار والشريط وأرضية الشاشة.
+  final MushafStyle style;
+
+  bool get _night => brightness == Brightness.dark;
+
+  Color get _paper => _night ? kPagePaperNight : style.paper;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: _paper,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) {
+            final double w = c.maxWidth;
+            // الارتفاع ممكن ييجي غير محدود لو الصفحة اتحطت جوه قائمة؛ من غير
+            // السطر ده الإطار بيتحسب على ما لا نهاية والصفحة تختفي.
+            final double h = c.hasBoundedHeight
+                ? c.maxHeight
+                : (MediaQuery.maybeSizeOf(context)?.height.isFinite ?? false)
+                    ? MediaQuery.sizeOf(context).height
+                    : w * 2.2;
+            // نافذة الإطار: نفس نسبة السمك في الصورة، فالإطار بيتحط على
+            // المساحة كلها والصفحة جواه بالظبط.
+            final double ix = w * kFrameInsetX;
+            final double iy = h * kFrameInsetY;
+            final Rect window = Rect.fromLTRB(ix, iy, w - ix, h - iy);
+            // الورقة بعرض النافذة بعد قص ثابت (٩٠ فوق و٥٠ تحت) — كل صفحة
+            // بنفس المقاس ونفس القص، فالشريط بيقع في نفس المكان في الشاشة.
+            final double pageH = window.width * cropWindow / kReadySheet.width;
+            final double top = window.top + (window.height - pageH) / 2;
+            // Stack مع أطفال متمركزين بس بياخد أصغر مقاس لو القيود مرنة،
+            // والصفحة تختفي. SizedBox.expand بيثبّت المقاس على المساحة.
+            return SizedBox.expand(
+              child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                ColoredBox(color: _paper, child: const SizedBox.expand()),
+                Positioned.fromRect(
+                  rect: window,
+                  child: ClipRect(
+                    child: Stack(
+                      clipBehavior: Clip.hardEdge,
+                      children: <Widget>[
+                        Positioned(
+                          left: 0,
+                          top: top - window.top,
+                          width: window.width,
+                          height: pageH,
+                          child: _page(window.width),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Image.asset(
+                      style.frameAsset,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+                ),
+                if (shapes.isNotEmpty)
+                  Positioned.fromRect(
+                    rect: window,
+                    child: MushafAyahOverlay(
+                      shapes: shapes,
+                      playing: playing,
+                      color: highlight,
+                      imageRect: Rect.fromLTWH(
+                        0,
+                        top - window.top,
+                        window.width,
+                        pageH,
+                      ),
+                    ),
+                  ),
+              ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _page(double w) {
+    final double k = w / kReadySheet.width;
+    final double fullH = kReadySheet.height * k;
+    // قص ثابت لكل الصفحات: ٩٠ من فوق و٥٠ من تحت. أعلى حبر في أي صفحة من
+    // الـ٦٠٤ بيبدأ عند ٩٧ (صفحة ٦٠٤) و٦٤٣ في الفاتحة و٦٢٢ في البقرة و٢٤٧
+    // في النور — فمفيش قيمة تخلّي الشريط لازق في كل الصفحات، و٩٠ هي أقصى
+    // قص آمن (٧ بكسل فاصل عن أعلى حبر).
+    final double top = -cropTop * k;
+    return ClipRect(
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: <Widget>[
+          Positioned(
+            left: 0,
+            top: top,
+            width: w,
+            height: fullH,
+            child: Image(
+              image: imageOverride ??
+                  AssetImage(imagePathFor(pageNumber, brightness: brightness)),
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
+              // صفحة ناقصة تبان كلام مكتوب، مش ورقة بيضا فاضية.
+              errorBuilder: (BuildContext context, Object error, StackTrace? s) {
+                return Center(
+                  child: Text(
+                    'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          // شريط السورة: الشريط المطبوع بيتغطّى بلون الورق، وبعده شريط QUL
+          // التركوازي الجاهز، وبعده الاسم جوه كارتوشه.
+          for (final MushafBand band in bands)
+            Positioned(
+              left: band.box.left * k,
+              top: (band.box.top - cropTop) * k,
+              width: band.box.width * k,
+              height: band.box.height * k,
+              child: _band(band, k),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// شريط سورة واحد: خلفية بلون الورق بتغطّي الشريط المطبوع القديم، وبعده
+  /// الشريط الجديد، وبعده الاسم جوه كارتوشه.
+  Widget _band(MushafBand band, double k) {
+    // الشريط نفسه بيتكبّر مع الصفحة، فالاسم لازم يتكبّر بنفس النسبة —
+    // من غير كده بيتحسب بوحدات الورقة ويطلع بره الشريط.
+    final double s = band.box.width * k / MushafBands.slot.width;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Positioned.fill(
+          child: ColoredBox(color: _paper),
+        ),
+        Positioned.fill(
+          child: Image.asset(style.bandAsset, fit: BoxFit.fill),
+        ),
+        // اسم السورة بلون واحد غامق من خط أسماء السور (غير ملوّن) — مش
+        // رسم QUL الملوّن. FittedBox بيمنعه يطلع بره الكارتوش لو الاسم طويل.
+        Positioned(
+          left: 312.9 * s,
+          top: 19.3 * s,
+          width: 362.3 * s,
+          height: 88.1 * s,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              String.fromCharCode(0xE000 + band.surah),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: 'SurahName',
+                fontSize: 76 * s,
+                height: 1.0,
+                color: const Color(0xFF1A1200),
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

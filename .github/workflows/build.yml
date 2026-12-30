@@ -1,0 +1,135 @@
+# مستودع خاص (Private) — مشروع «رُؤى».
+# وظيفتين: verify بيتأكد من التحليل والاختبارات والصور، وandroid بيبني APK وAAB.
+# Flutter مثبّت على نفس النسخة اللي اتبنى عليها المشروع: 3.50.4 (Dart 3.14.4).
+name: build-android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # المواقيت في الصور بتتحسب بالتوقيت المحلي للعملية (adhan بيرجّع toLocal)،
+    # فلازم التوقيت يبقى ثابت وإلا الصور تتغيّر مع توقيت الـrunner.
+    # القاهرة = توقيت مستخدم التطبيق، والصور القديمة اتولدت بيه.
+    env:
+      TZ: Africa/Cairo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build Quran search index (derived, not in git)
+        run: python3 tool/build_search_index.py
+
+      - name: Analyze
+        # مخرَج التحليل بيتحفظ في ملف ويتحمّل كـartifact: سجلّات الـjob على
+        # GitHub محتاجة صلاحية admin، فمن غير الملف ده الفشل بيبقى بلا سبب
+        # مقروء. pipefail عشان فشل flutter analyze يوصل للوظيفة رغم الـtee.
+        run: |
+          set -o pipefail
+          mkdir -p build/ci-logs
+          flutter analyze 2>&1 | tee build/ci-logs/analyze.txt
+
+      # الأول مقارنة مع الصور الملتزمة في المستودع (ده اللي بيحدد نجاح الوظيفة)،
+      # وبعده إعادة توليد الصور عشان تتحمّل كـartifact وتتراجع بالعين 1:1.
+      - name: Tests (compare against committed goldens)
+        run: |
+          set -o pipefail
+          mkdir -p build/ci-logs
+          flutter test 2>&1 | tee build/ci-logs/test.txt
+
+      - name: Upload analyze and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # نفس الكوميت في الاسم عشان يتقري مع صور نفس التشغيل.
+          name: roaa-ci-logs-${{ github.sha }}
+          path: build/ci-logs
+          if-no-files-found: ignore
+
+      - name: Render goldens for inspection
+        if: always()
+        # سقف زمني: اختبار صورة بيلف أو بيعلّق ما ياكلش نص ساعة من الطابور.
+        timeout-minutes: 15
+        # بنمسح الصور الملتزمة قبل التوليد، عشان اللي يتحمّل كـartifact يبقى
+        # كله مولود من الكوميت ده. من غير المسح، الاختبار اللي بيفشل أو بيعلّق
+        # بيسيب صورته القديمة في المكان، والـartifact بيبقى خليط ما ينفعش تفرّق
+        # فيه بين صورة جديدة وصورة قديمة — ده اللي حصل في 0ef0b66.
+        run: |
+          set -o pipefail
+          rm -rf test/goldens
+          mkdir -p test/goldens
+          flutter test --update-goldens test/golden_screens_test.dart test/golden_index_test.dart 2>&1 | tee build/ci-logs/render.txt
+
+      - name: Upload goldens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # الاسم فيه الكوميت عشان الصور القديمة ما تتلخبطش بالجديدة.
+          name: roaa-goldens-${{ github.sha }}
+          path: test/goldens
+          # لو التوليد ما كتبش ولا صورة، الوظيفة تفشل بصوت عالي بدل ما ترفع فاضي.
+          if-no-files-found: error
+
+      - name: Upload golden failure diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roaa-golden-failures-${{ github.sha }}
+          path: test/failures
+          if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter 3.50.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build Quran search index (derived, not in git)
+        run: python3 tool/build_search_index.py
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Build AAB (release)
+        run: flutter build appbundle --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: roaa-deen-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: roaa-deen-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

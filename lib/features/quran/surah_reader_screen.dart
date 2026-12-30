@@ -1,0 +1,1678 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../core/brand.dart';
+import '../../core/capture.dart';
+import '../../core/screen_awake.dart';
+import '../../core/storage.dart';
+import '../../core/share_card_layer.dart';
+import '../../core/strings.dart';
+import '../../theme/app_theme.dart';
+import 'ayah_audio.dart';
+import 'ayah_share_card.dart';
+import 'quran_audio_player.dart';
+import 'quran_navigation.dart';
+import 'quran_search.dart';
+import 'quran_search_screen.dart';
+import 'reciters.dart';
+import 'memorisation_screen.dart';
+import 'tajweed_screen.dart';
+import 'mushaf_frame.dart';
+import 'mushaf_layout.dart';
+import 'mushaf_ornament.dart';
+import 'mushaf_page_images.dart';
+import 'mushaf_ready_page.dart';
+import 'mushaf_style.dart';
+import 'tajweed.dart';
+import 'quran_notes.dart';
+import 'quran_repository.dart';
+import 'tafsir_sheet.dart';
+import '../../core/arabic_digits.dart';
+import '../../core/arabic_text.dart';
+
+/// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
+class SurahReaderScreen extends StatefulWidget {
+  const SurahReaderScreen({
+    super.key,
+    required this.repository,
+    required this.surahIndex,
+    this.initialAyah,
+    this.audioOffline = false,
+    this.player,
+    this.recitation,
+    this.reciterName,
+    this.pageFontFamily,
+    this.layout,
+    this.showFrame = true,
+    this.showSideRail = true,
+    this.startImmersive = false,
+    this.style = MushafStyle.emerald,
+  });
+
+  /// اللغة البصرية للواجهة: الإطار والشريط والألوان.
+  final MushafStyle style;
+
+  final QuranRepository repository;
+  /// رقم السورة (١..١١٤) — نفس الترقيم اللي في `QuranRepository.surah`.
+  final int surahIndex;
+  final int? initialAyah;
+
+  /// التلاوة الصوتية للسورة دي متنزّلة على الجهاز للتلاوة المختارة.
+  final bool audioOffline;
+
+  /// المشغّل والتلاوة المختارة: بيهم بنشغّل نطاقات الاستماع آية-آية.
+  final QuranPlayer? player;
+  final QuranRecitation? recitation;
+  final String? reciterName;
+
+  /// خط صفحات المصحف: بيتحدد من الاختبار أو من الإعدادات، وافتراضيًا خط التطبيق.
+  final String? pageFontFamily;
+
+  /// تخطيط الصفحات جاهزًا (للاختبار)، وإلا بيتحمّل من الأصول.
+  final MushafLayout? layout;
+
+  /// الإطار الزخرفي حوالين الصفحة. لما يتقفل، النص بياخد العرض كله للحواف
+  /// والشريط السفلي بيفضل زي ما هو.
+  final bool showFrame;
+
+  /// الشريط الجانبي العايم جوه الإطار. ورا فلاج عشان لو طلع مزحوم يتقفل.
+  final bool showSideRail;
+
+  /// تبدأ الشاشة على الصفحة لوحدها من غير شريط التطبيق ولا الشريط السفلي.
+  /// الصفحة الجاهزة شايلة شريطها ورقمها، فالوضع ده هو اللي بيملأ الشاشة.
+  final bool startImmersive;
+
+  @override
+  State<SurahReaderScreen> createState() => _SurahReaderScreenState();
+}
+
+/// خلفية صفحة القراءة: بيضاء، كريمية ورقية، أو داكنة لليل.
+enum ReaderTone {
+  day('نهار — بيضاء'),
+  cream('ورقية — كريمية'),
+  night('ليل — داكنة');
+
+  const ReaderTone(this.labelAr);
+
+  final String labelAr;
+
+  /// لون الورق؛ `null` معناها إن الشاشة بتاخد لون السمة الافتراضي.
+  Color? get paper => switch (this) {
+        ReaderTone.day => null,
+        ReaderTone.cream => const Color(0xFFF6EEDC),
+        ReaderTone.night => const Color(0xFF0E1216),
+      };
+
+  /// لون الحبر؛ `null` معناه لون النص الافتراضي في السمة.
+  Color? get ink => switch (this) {
+        ReaderTone.day => null,
+        ReaderTone.cream => const Color(0xFF2A2118),
+        ReaderTone.night => const Color(0xFFE8E2D2),
+      };
+}
+
+class _SurahReaderScreenState extends State<SurahReaderScreen> {
+  static const String _toneKey = 'quran.reader.tone';
+
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _cardKey = GlobalKey();
+  final Map<int, GlobalKey> _pageKeys = <int, GlobalKey>{};
+  final Map<int, TapGestureRecognizer> _taps = <int, TapGestureRecognizer>{};
+  QuranNavigation? _nav;
+  MushafLayout? _layout;
+  int _visiblePage = 1;
+  // مقاس خط الصفحة محسوب على أوسع سطر في السورة كلها، مش في الصفحة الحالية،
+  // عشان كل صفحات المصحف تطلع بنفس المقاس.
+  double? _pageSizeCache;
+  String _pageSizeKey = '';
+  // ملء الشاشة: لمسة تخفي الشريطين، ولمسة ترجّعهم.
+  late bool _immersive = widget.startImmersive;
+
+  /// جدول بيانات الصفحات: الجزء والحزب واسم السورة لكل صفحة.
+  MushafPagesMeta? _pagesMeta;
+
+  /// أشرطة السور: مكان كل شريط واسمه.
+  MushafBands? _bands;
+  MushafCrop? _crop;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pagesMeta != null) return;
+    MushafPagesMeta.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafPagesMeta meta) {
+        if (mounted) setState(() => _pagesMeta = meta);
+      },
+    );
+    MushafBands.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafBands bands) {
+        if (mounted) setState(() => _bands = bands);
+      },
+    );
+    MushafCrop.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafCrop crop) {
+        if (mounted) setState(() => _crop = crop);
+      },
+    );
+  }
+
+  /// بيانات الصفحة للشريط. لو الجدول لسه بيتحمّل، بنقع على اللي الشاشة
+  /// تعرفه أصلًا من التنقّل بدل ما الشريط يفضل فاضي.
+  MushafPageMeta _pageMeta(int page) {
+    final MushafPageMeta? meta = _pagesMeta?.of(page);
+    if (meta != null) return meta;
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    return MushafPageMeta(
+      page: page,
+      juz: 1,
+      hizb: 1,
+      surahs: <int>[widget.surahIndex],
+      names: <String>[surah?.meta.name ?? ''],
+    );
+  }
+  // الشريط الجانبي: الوضع المختار، وعرضه المحجوز من نص الصفحة.
+  int _railMode = 0;
+  static const double _railWidth = 38;
+  PageController? _pageController;
+  int _pageControllerIndex = -1;
+  int? _followedPage;
+  double _fontSize = 26;
+  Ayah? _shareAyah;
+  ReaderTone _tone = ReaderTone.day;
+  Timer? _autoScroll;
+
+  @override
+  void initState() {
+    super.initState();
+    QuranNotes.load();
+    final String? saved = AppStorage.getString(_toneKey);
+    if (saved != null) {
+      for (final ReaderTone t in ReaderTone.values) {
+        if (t.name == saved) _tone = t;
+      }
+    }
+    _scroll.addListener(_trackVisiblePage);
+    widget.player?.addListener(_followPlayer);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
+    QuranNavigation.load().then((QuranNavigation nav) {
+      if (!mounted) return;
+      setState(() {
+        _nav = nav;
+        // الصفحة الظاهرة تبدأ من أول صفحة فيها السورة، مش من ١. البقرة
+        // بتبدأ في صفحة ٢، فالافتراضي ١ كان بيخلّي الفوتر يقول ١ والشريط
+        // العلوي يقول ٢ في نفس الشاشة.
+        final Surah? surah = widget.repository.surah(widget.surahIndex);
+        if (surah != null && surah.ayahs.isNotEmpty) {
+          _visiblePage = _pageNumberForNumber(
+            widget.initialAyah ?? surah.ayahs.first.number,
+          );
+        }
+      });
+    });
+    if (widget.layout != null) {
+      _layout = widget.layout;
+      return;
+    }
+    MushafLayout.load().then((MushafLayout? layout) {
+      if (!mounted || layout == null) return;
+      setState(() => _layout = layout);
+    });
+  }
+
+  /// متابعة التلاوة: الصفحة اللي فيها الآية الجارية تتحرك لها تلقائيًا.
+  ///
+  /// الحركة على مستوى الصفحة، لأن الصفحة هي الوحدة اللي ليها موضع معروف
+  /// في القائمة. التظليل نفسه على مستوى الآية، وهو مضبوط لأن التشغيل
+  /// بملفات آية-آية.
+  void _followPlayer() {
+    final QuranPlayer? player = widget.player;
+    final int? ayah = player?.currentAyah;
+    if (player == null || ayah == null || !player.playing) return;
+    final int page = _pageNumberForNumber(ayah);
+    if (page == _followedPage) return;
+    _followedPage = page;
+    // الصفحات بقت أفقية: بننقل الصفحة نفسها بدل ما نمرّر قائمة.
+    if (!mounted || page == _visiblePage) return;
+    setState(() => _visiblePage = page);
+  }
+
+  int _pageNumberForNumber(int ayahNumber) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return 1;
+    int page = 1;
+    for (final QuranNavPoint p in nav.pages) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayahNumber)) {
+        page = p.index;
+      } else {
+        break;
+      }
+    }
+    return page;
+  }
+
+  /// الصفحة الظاهرة: بنقيس آخر إطار صفحة لسه طرفه فوق في الشاشة.
+  void _trackVisiblePage() {
+    if (!_scroll.hasClients) return;
+    int found = _visiblePage;
+    for (final MapEntry<int, GlobalKey> entry in _pageKeys.entries) {
+      final BuildContext? ctx = entry.value.currentContext;
+      if (ctx == null) continue;
+      final RenderObject? box = ctx.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      final double top = box.localToGlobal(Offset.zero).dy;
+      if (top <= 150) {
+        found = entry.key;
+      } else {
+        break;
+      }
+    }
+    if (found != _visiblePage && mounted) {
+      setState(() => _visiblePage = found);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.player?.removeListener(_followPlayer);
+    for (final TapGestureRecognizer tap in _taps.values) {
+      tap.dispose();
+    }
+    _taps.clear();
+    _autoScroll?.cancel();
+    ScreenAwake.set(false);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _chooseTone() async {
+    final ReaderTone? chosen = await showModalBottomSheet<ReaderTone>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  S.readerToneTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            for (final ReaderTone t in ReaderTone.values)
+              ListTile(
+                leading: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: t.paper ?? Theme.of(context).colorScheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).dividerColor,
+                    ),
+                  ),
+                ),
+                title: Text(t.labelAr),
+                selected: _tone == t,
+                trailing: _tone == t
+                    ? const Icon(Icons.check_rounded, size: 18)
+                    : null,
+                onTap: () => Navigator.of(context).pop(t),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || chosen == _tone) return;
+    setState(() => _tone = chosen);
+    await AppStorage.setString(_toneKey, chosen.name);
+  }
+
+  /// تمرير تلقائي بطيء لآخر الصفحة، والشاشة بتفضل صاحية طول ما هو شغّال.
+  void _toggleAutoScroll() {
+    if (_autoScroll != null) {
+      _autoScroll!.cancel();
+      setState(() => _autoScroll = null);
+      ScreenAwake.set(false);
+      return;
+    }
+    ScreenAwake.set(true);
+    setState(() {
+      _autoScroll = Timer.periodic(const Duration(milliseconds: 250), (Timer t) {
+        if (!_scroll.hasClients) return;
+        final double max = _scroll.position.maxScrollExtent;
+        final double next = (_scroll.offset + 6).clamp(0.0, max);
+        if (next >= max) {
+          t.cancel();
+          setState(() => _autoScroll = null);
+          ScreenAwake.set(false);
+          return;
+        }
+        _scroll.jumpTo(next);
+      });
+    });
+  }
+
+  void _restoreScroll() {
+    final ayah = widget.initialAyah;
+    if (ayah == null || !_scroll.hasClients) return;
+    // قفزة تقريبية لمكان الآية المحفوظة؛ القراءة نفسها هي المرجع.
+    final ratio = (ayah / (widget.repository.surah(widget.surahIndex)?.ayahs.length ?? 1))
+        .clamp(0.0, 1.0);
+    final target = _scroll.position.maxScrollExtent * ratio;
+    _scroll.jumpTo(target);
+  }
+
+  /// الضغط على آية: تفسيرها أو حفظ علامة القراءة.
+  Future<void> _ayahActions(Ayah ayah) async {
+    final String? action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: const Text(S.tafsirTitle),
+              onTap: () => Navigator.of(context).pop('tafsir'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.bookmark_add_outlined),
+              title: const Text(S.ayahMarkAction),
+              onTap: () => Navigator.of(context).pop('mark'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_note_rounded),
+              title: const Text(S.ayahNoteAction),
+              onTap: () => Navigator.of(context).pop('note'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.flag_rounded),
+              title: const Text(S.ayahColourMarkAction),
+              onTap: () => Navigator.of(context).pop('colour'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.headphones_rounded),
+              title: const Text(S.listenTitle),
+              onTap: () => Navigator.of(context).pop('listen'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: const Text(S.ayahCopyPlain),
+              onTap: () => Navigator.of(context).pop('copyPlain'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_all_rounded),
+              title: const Text(S.ayahCopyFull),
+              onTap: () => Navigator.of(context).pop('copyFull'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share_rounded),
+              title: const Text(S.ayahShareAction),
+              onTap: () => Navigator.of(context).pop('share'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.school_rounded),
+              title: const Text(S.memFromHere),
+              onTap: () => Navigator.of(context).pop('memorise'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'tafsir') {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (BuildContext context) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.82,
+          ),
+          child: TafsirSheet(
+            surah: widget.surahIndex,
+            ayah: ayah.number,
+            surahName:
+                widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
+          ),
+        ),
+      );
+    } else if (action == 'mark') {
+      await _mark(ayah);
+    } else if (action == 'note') {
+      await _note(ayah);
+    } else if (action == 'colour') {
+      await _colour(ayah);
+    } else if (action == 'listen') {
+      await _listen(ayah);
+    } else if (action == 'copyPlain') {
+      await _copyAyah(ayah, withDiacritics: false);
+    } else if (action == 'copyFull') {
+      await _copyAyah(ayah, withDiacritics: true);
+    } else if (action == 'share') {
+      await _shareAyahCard(ayah);
+    } else if (action == 'memorise') {
+      await _memorise(ayah);
+    }
+  }
+
+  /// ملاحظة شخصية تحت الآية، محفوظة في «ملاحظاتي».
+  Future<void> _note(Ayah ayah) async {
+    final QuranNote? existing =
+        QuranNotes.get(widget.surahIndex, ayah.number);
+    final TextEditingController controller =
+        TextEditingController(text: existing?.text ?? '');
+    final String? text = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.ayahNoteAction),
+        content: TextField(
+          controller: controller,
+          maxLines: 4,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: S.ayahNoteHint,
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: const Text(S.save),
+          ),
+        ],
+      ),
+    );
+    if (text == null) return;
+    await QuranNotes.save(
+      QuranNote(
+        surah: widget.surahIndex,
+        ayah: ayah.number,
+        text: text.trim(),
+        mark: existing?.mark,
+        at: DateTime.now(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  /// علامة ملوّنة: حفظ أو ورد أو تدبّر.
+  Future<void> _colour(Ayah ayah) async {
+    final QuranNote? existing =
+        QuranNotes.get(widget.surahIndex, ayah.number);
+    final AyahMark? chosen = await showModalBottomSheet<AyahMark>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final AyahMark mark in AyahMark.values)
+              ListTile(
+                leading: Icon(
+                  Icons.circle,
+                  size: 16,
+                  color: _markColour(mark),
+                ),
+                title: Text(mark.labelAr),
+                selected: existing?.mark == mark,
+                onTap: () => Navigator.of(context).pop(mark),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    await QuranNotes.save(
+      QuranNote(
+        surah: widget.surahIndex,
+        ayah: ayah.number,
+        text: existing?.text ?? '',
+        mark: chosen,
+        at: DateTime.now(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _memorise(Ayah ayah) async {
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => MemorisationScreen(
+          surahIndex: widget.surahIndex,
+          surahName: surah.meta.name,
+          ayahs: surah.ayahs,
+          startAyah: ayah.number,
+        ),
+      ),
+    );
+  }
+
+  /// كارت مشاركة الآية: الكارت بيتركّب بره الشاشة، بيتصوّر، وبعدها بيتشارك.
+  Future<void> _shareAyahCard(Ayah ayah) async {
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    setState(() => _shareAyah = ayah);
+    await WidgetsBinding.instance.endOfFrame;
+    final Uint8List bytes = await captureWidget(_cardKey);
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File('${dir.path}/roaa_ayah.png');
+    await file.writeAsBytes(bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path)],
+        text: 'سورة ${surah.meta.name} · ${S.ayahWord} '
+            '${arabicNumber(ayah.number)} · '
+            '${Brand.appNameAr}',
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _shareAyah = null);
+  }
+
+  /// نطاق استماع من الآية دي: آية / لآخر السورة / السورة / الصفحة / الجزء /
+  /// مخصّص. بيمشي على مصدر صوت الآيات، والتلاوات غير المربوطة بتقول للمستخدم
+  /// إن الاستماع ليها على مستوى السورة بدل ما تفضل ساكتة.
+  Future<void> _listen(Ayah ayah) async {
+    final QuranPlayer? player = widget.player;
+    final QuranRecitation? recitation = widget.recitation;
+    final surah = widget.repository.surah(widget.surahIndex);
+    if (player == null || recitation == null || surah == null) return;
+    if (!AyahAudio.supports(recitation.code)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(S.listenUnavailable),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      return;
+    }
+
+    final int last = surah.ayahs.length;
+    final String? kind = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '${S.listenTitle} · ${S.ayahWord} '
+                  '${arabicNumber(ayah.number)}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.looks_one_rounded),
+              title: const Text(S.listenThisAyah),
+              onTap: () => Navigator.of(context).pop('ayah'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.south_rounded),
+              title: const Text(S.listenToEnd),
+              onTap: () => Navigator.of(context).pop('toEnd'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: const Text(S.listenWholeSurah),
+              onTap: () => Navigator.of(context).pop('surah'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_stories_rounded),
+              title: const Text(S.listenPage),
+              onTap: () => Navigator.of(context).pop('page'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.view_agenda_rounded),
+              title: const Text(S.listenJuz),
+              onTap: () => Navigator.of(context).pop('juz'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune_rounded),
+              title: const Text(S.listenCustom),
+              onTap: () => Navigator.of(context).pop('custom'),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Text(
+                S.listenWithinSurahNote,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.6,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (kind == null || !mounted) return;
+
+    AyahRange? range;
+    switch (kind) {
+      case 'ayah':
+        range = AyahRange(
+          surah: widget.surahIndex,
+          from: ayah.number,
+          to: ayah.number,
+        );
+        break;
+      case 'toEnd':
+        range = AyahRange(
+          surah: widget.surahIndex,
+          from: ayah.number,
+          to: last,
+        );
+        break;
+      case 'surah':
+        range = AyahRange(surah: widget.surahIndex, from: 1, to: last);
+        break;
+      case 'page':
+        {
+          final QuranNavigation nav = await QuranNavigation.load();
+          range = AyahRange(
+            surah: widget.surahIndex,
+            from: ayah.number,
+            to: _blockEnd(nav.pages, ayah.number, last),
+          );
+        }
+        break;
+      case 'juz':
+        {
+          final QuranNavigation nav = await QuranNavigation.load();
+          range = AyahRange(
+            surah: widget.surahIndex,
+            from: ayah.number,
+            to: _juzEnd(nav, ayah.number, last),
+          );
+        }
+        break;
+      case 'custom':
+        {
+          final AyahRange? custom = await _customRange(ayah, last);
+          if (custom == null) return;
+          range = custom;
+        }
+        break;
+    }
+    if (range == null || !range.isValid) return;
+    await _playRange(player, recitation, surah.meta.name, range);
+  }
+
+  /// آخر آية في نفس الصفحة: بداية الصفحة اللي بعدها ناقص واحد.
+  int _blockEnd(List<QuranNavPoint> points, int ayah, int last) {
+    int start = 1;
+    int end = last;
+    for (int i = 0; i < points.length; i++) {
+      final QuranNavPoint p = points[i];
+      if (p.surah != widget.surahIndex) continue;
+      if (p.ayah <= ayah && p.ayah >= start) start = p.ayah;
+      if (p.ayah > ayah) {
+        end = p.ayah - 1;
+        break;
+      }
+    }
+    return end.clamp(start, last);
+  }
+
+  /// آخر آية في الجزء: الجزء بيبدأ عند كل حزب فردي (١، ٣، ٥…)، والحزب
+  /// نص الجزء، فبداية الجزء اللي بعدنا هي بداية الحزب الفردي اللي بعده.
+  int _juzEnd(QuranNavigation nav, int ayah, int last) {
+    for (final QuranNavPoint h in nav.hizbs) {
+      // بدايات الأجزاء هي الأحزاب الفردية: ١، ٣، ٥… والحزب نص الجزء.
+      if (!h.index.isOdd) continue;
+      if (h.surah == widget.surahIndex && h.ayah > ayah) {
+        return (h.ayah - 1).clamp(1, last);
+      }
+      if (h.surah > widget.surahIndex) return last;
+    }
+    return last;
+  }
+
+  Future<AyahRange?> _customRange(Ayah ayah, int last) async {
+    final TextEditingController from =
+        TextEditingController(text: '${ayah.number}');
+    final TextEditingController to =
+        TextEditingController(text: '${ayah.number}');
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text(S.listenCustom),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            TextField(
+              controller: from,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: S.listenFrom),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: to,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: S.listenTo),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(S.save),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return null;
+    final int a = int.tryParse(arabicToInt(from.text.trim())) ?? 0;
+    final int b = int.tryParse(arabicToInt(to.text.trim())) ?? 0;
+    if (a < 1 || b < a) return null;
+    return AyahRange(
+      surah: widget.surahIndex,
+      from: a,
+      to: b.clamp(a, last),
+    );
+  }
+
+  Future<void> _playRange(
+    QuranPlayer player,
+    QuranRecitation recitation,
+    String surahName,
+    AyahRange range, {
+    int repeat = 1,
+  }) async {
+    final List<String>? urls =
+        await AyahAudio.urlsFor(recitation.code, widget.surahIndex);
+    if (urls == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(S.listenUnavailable)));
+      return;
+    }
+    final AyahQueue queue = buildAyahQueue(range: range, urls: urls, repeat: repeat);
+    if (queue.isEmpty) return;
+    await player.playRange(
+      recitation.code,
+      surah: widget.surahIndex,
+      surahName: surahName,
+      reciterName: widget.reciterName ?? recitation.riwayah,
+      urls: queue.urls,
+      ayahs: queue.ayahs,
+    );
+  }
+
+  /// شريط صغير تحت القراءة: الآية اللي بتتقرأ، تشغيل/إيقاف، وتكرارها.
+  /// كارت القارئ: دائرة ذهبية بحروف الاسم الأولى، بلا صورة شخصية.
+  ///
+  /// مفيش عندنا حقوق صورة أي شيخ، فالكارت بيحمل الاسم والحروف الأولى فقط.
+  Widget _reciterCard(ThemeData theme, int? ayah) {
+    final String name = widget.reciterName ?? widget.recitation?.riwayah ?? '';
+    final List<String> words = name
+        .split(RegExp(r'\s+'))
+        .where((String w) => w.trim().isNotEmpty)
+        .toList();
+    final String initials = words.isEmpty
+        ? '﷽'
+        : words.take(2).map((String w) => w.substring(0, 1)).join();
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: <Color>[
+                  theme.colorScheme.secondary.withValues(alpha: 0.95),
+                  theme.colorScheme.secondary.withValues(alpha: 0.55),
+                ],
+              ),
+            ),
+            child: Text(
+              initials,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontFamily: AppTheme.textFont,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 96),
+            child: Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _listenBar() {
+    final QuranPlayer? player = widget.player;
+    final QuranRecitation? recitation = widget.recitation;
+    if (player == null || recitation == null) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: player,
+      builder: (BuildContext context, Widget? child) {
+        if (!player.isRange || player.surah != widget.surahIndex) {
+          return const SizedBox.shrink();
+        }
+        final ThemeData theme = Theme.of(context);
+        final int? ayah = player.currentAyah;
+        return Material(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+              child: Row(
+                children: <Widget>[
+                  IconButton(
+                    tooltip: player.playing ? S.quranPause : S.quranListen,
+                    onPressed: player.toggle,
+                    icon: Icon(
+                      player.playing
+                          ? Icons.pause_circle_filled_rounded
+                          : Icons.play_circle_fill_rounded,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                  _reciterCard(theme, ayah),
+                  Expanded(
+                    child: Text(
+                      ayah == null
+                          ? S.listenPlaying
+                          : '${S.ayahWord} ${arabicNumber(ayah)}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    S.listenRepeat,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  for (final int times in <int>[3, 5, 7, 10])
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(38, 32),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: ayah == null
+                          ? null
+                          : () => _playRange(
+                                player,
+                                recitation,
+                                widget.repository
+                                        .surah(widget.surahIndex)
+                                        ?.meta
+                                        .name ??
+                                    '',
+                                AyahRange(
+                                  surah: widget.surahIndex,
+                                  from: ayah,
+                                  to: ayah,
+                                ),
+                                repeat: times,
+                              ),
+                      child: Text('×${arabicNumber(times)}'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// نسخ الآية: بالنص المشكول كما في المصحف، أو من غير تشكيل للبحث واللصق.
+  Future<void> _copyAyah(Ayah ayah, {required bool withDiacritics}) async {
+    final String text =
+        withDiacritics ? ayah.text : stripDiacritics(ayah.text);
+    await Clipboard.setData(
+      ClipboardData(
+        text: '$text ﴿${arabicNumber(ayah.number)}﴾',
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(S.ayahCopied),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  QuranNote? _noteFor(Ayah ayah) =>
+      QuranNotes.get(widget.surahIndex, ayah.number);
+
+  Color _markColour(AyahMark mark) {
+    switch (mark) {
+      case AyahMark.memorise:
+        return const Color(0xFF2E7D32);
+      case AyahMark.wird:
+        return const Color(0xFFC9A227);
+      case AyahMark.reflect:
+        return const Color(0xFF1565C0);
+    }
+  }
+
+  Future<void> _mark(Ayah ayah) async {
+    await HapticFeedback.selectionClick();
+    await widget.repository.saveMark(
+      surah: widget.surahIndex,
+      ayah: ayah.number,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '${S.markSaved} · ${S.ayahWord} ${arabicNumber(ayah.number)}',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  /// آيات السورة مقسومة على صفحات المصحف (٦٠٤ صفحة) من فهرس التنقّل.
+  List<List<Ayah>> _pagesOf(Surah surah) {
+    final QuranNavigation? nav = _nav;
+    final List<int> starts = <int>[1];
+    if (nav != null) {
+      for (final QuranNavPoint page in nav.pages) {
+        if (page.surah == widget.surahIndex && page.ayah > 1) {
+          starts.add(page.ayah);
+        }
+      }
+    }
+    final List<List<Ayah>> out = <List<Ayah>>[];
+    for (int i = 0; i < starts.length; i++) {
+      final int from = starts[i];
+      final int to = i + 1 < starts.length ? starts[i + 1] - 1 : surah.ayahs.length;
+      final List<Ayah> block = <Ayah>[
+        for (final Ayah ayah in surah.ayahs)
+          if (ayah.number >= from && ayah.number <= to) ayah,
+      ];
+      if (block.isNotEmpty) out.add(block);
+    }
+    return out.isEmpty ? <List<Ayah>>[surah.ayahs] : out;
+  }
+
+  int _pageNumberFor(Ayah ayah) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return 1;
+    int page = 1;
+    for (final QuranNavPoint p in nav.pages) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayah.number)) {
+        page = p.index;
+      } else {
+        break;
+      }
+    }
+    return page;
+  }
+
+  int _indexAt(List<QuranNavPoint> points, Ayah ayah) {
+    int found = 1;
+    for (final QuranNavPoint p in points) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayah.number)) {
+        found = p.index;
+      } else {
+        break;
+      }
+    }
+    return found;
+  }
+
+  /// سطر الشريط العلوي: الجزء والحزب والربع والصفحة للآية اللي فوق.
+  String _navLine(Ayah ayah) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return '';
+    final int hizb = _indexAt(nav.hizbs, ayah);
+    final int rub = _indexAt(nav.rubs, ayah);
+    final int juz = (hizb + 1) ~/ 2;
+    return '${S.quranJuz} ${arabicNumber(juz)} · ${S.quranHizb} '
+        '${arabicNumber(hizb)} · ${S.quranRub} ${arabicNumber(rub)} · '
+        '${S.quranPage} ${arabicNumber(_pageNumberFor(ayah))}';
+  }
+
+  TapGestureRecognizer _tapFor(Ayah ayah) {
+    return _taps.putIfAbsent(
+      ayah.number,
+      () => TapGestureRecognizer()..onTap = () => _ayahActions(ayah),
+    );
+  }
+
+  /// نص الصفحة كنص واحد متصل مبرَّر، بفواصل آيات مزخرفة.
+  List<InlineSpan> _spans(List<Ayah> page, ThemeData theme, Color? ink) {
+    final Color gold = theme.colorScheme.secondary;
+    final int? current = widget.player?.currentAyah;
+    final List<InlineSpan> spans = <InlineSpan>[];
+    for (final Ayah ayah in page) {
+      final QuranNote? note = _noteFor(ayah);
+      final bool playing = current == ayah.number;
+      spans.add(
+        TextSpan(
+          text: '${ayah.text} ',
+          recognizer: _tapFor(ayah),
+          style: TextStyle(
+            backgroundColor: playing ? gold.withValues(alpha: 0.16) : null,
+            decoration: note != null && note.text.isNotEmpty
+                ? TextDecoration.underline
+                : null,
+            decorationColor: gold.withValues(alpha: 0.6),
+          ),
+        ),
+      );
+      spans.add(
+        TextSpan(
+          text: '\uFD3F${arabicNumber(ayah.number)}\uFD3E ',
+          style: TextStyle(
+            fontSize: _fontSize * 0.66,
+            color: note?.mark != null ? _markColour(note!.mark!) : gold,
+          ),
+        ),
+      );
+    }
+    return spans;
+  }
+
+  /// جسم الصفحة: تخطيط سطور من QUL لو موجود، وإلا نص مبرَّر واحد.
+  Widget _pageBody(List<Ayah> page, int pageNumber, ThemeData theme, Color? ink) {
+    final MushafPage? layoutPage = _layout?.pages[pageNumber];
+    if (layoutPage == null) {
+      return Text.rich(
+        TextSpan(children: _spans(page, theme, ink)),
+        textAlign: TextAlign.justify,
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          fontFamily: AppTheme.textFont,
+          fontSize: _fontSize,
+          height: 2.0,
+          color: ink ?? theme.colorScheme.onSurface,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double size = _pageFontSize(constraints.maxWidth);
+        // شبكة ثابتة من ١٥ خانة، من فوق لتحت، ونفس ارتفاع السطر في كل
+        // صفحة: خانة = ارتفاع الصفحة ÷ ١٥. الصفحة اللي أسطرها أقل (زي
+        // صفحة ٢، ٨ أسطر) بتسيب الفراغ تحت، مش بتتوسّط ومش بتتفرّق.
+        final double pitch = constraints.maxHeight / 15.0;
+        final List<MushafLine> lines = layoutPage.lines;
+        // سطر اسم السورة في التخطيط بيقع آخر الصفحة اللي قبل بداية السورة
+        // (النور: آخر سطر في ٣٤٩)، فالصفحة اللي بتبدأ بسورة بيبان فيها
+        // الاسم برضه — الصفحة الواحدة بتتقري لوحدها.
+        final bool opensSurah =
+            lines.isNotEmpty && lines.first.isBasmallah;
+        // كل سطر في خانته برقمه في mushaf_layout.json، من غير أي إزاحة.
+        final List<Widget> slots =
+            List<Widget>.filled(15, const SizedBox.shrink());
+        for (int i = 0; i < lines.length && i < 15; i++) {
+          final MushafLine line = lines[i];
+          slots[i] = line.isSurahName
+              ? _surahHeader(line.surahNumber, size, pitch)
+              : line.isBasmallah
+                  ? _basmallahLine(theme, ink, size, pitch)
+                  : _lineWidget(line, theme, ink, size, pitch);
+        }
+        if (opensSurah) {
+          // الخرطوشة والبسملة في خانة واحدة، عشان الخانة الـ١٥ تفضل هي هي
+          // في كل الصفحات وارتفاع السطر ما يتغيّرش.
+          slots[0] = Column(
+            mainAxisSize: MainAxisSize.max,
+            children: <Widget>[
+              SizedBox(
+                height: pitch * 0.68,
+                child: _surahHeader(widget.surahIndex, size, pitch * 0.68),
+              ),
+              SizedBox(
+                height: pitch * 0.32,
+                child: Center(
+                  child: _basmallahLine(
+                      theme, ink, pitch * 0.24, pitch * 0.24),
+                ),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (int i = 0; i < 15; i++)
+              SizedBox(
+                key: ValueKey<String>('mushaf-slot-$pageNumber-$i'),
+                height: pitch,
+                child: Center(child: slots[i]),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// كونترولر الصفحات: بيتعمل مرة، ولو الصفحة المطلوبة اتغيّرت بنقفز ليها.
+  PageController _controllerFor(int index) {
+    final PageController? existing = _pageController;
+    if (existing == null) {
+      _pageController = PageController(initialPage: index);
+      _pageControllerIndex = index;
+      return _pageController!;
+    }
+    if (_pageControllerIndex != index) {
+      _pageControllerIndex = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (existing.hasClients) existing.jumpToPage(index);
+      });
+    }
+    return existing;
+  }
+
+  /// مقاس خط واحد للمصحف كله: بنقيس أوسع سطر في الـ٦٠٤ صفحة ونصغّر عليه.
+  /// المقاس لازم يبقى واحد في المصحف كله زي المطبوع، مش لكل سورة ولا لكل صفحة.
+  double _pageFontSize(double width) {
+    final String family = widget.pageFontFamily ?? AppTheme.textFont;
+    final String key = '$family|${width.round()}|'
+        '${_fontSize.toStringAsFixed(2)}|${_layout == null}';
+    final double? cached = _pageSizeCache;
+    if (cached != null && key == _pageSizeKey) return cached;
+    final MushafLayout? layout = _layout;
+    if (layout == null) return _fontSize;
+    final double screen = MediaQuery.sizeOf(context).height;
+    final double height = (screen - 220).clamp(240.0, 2400.0);
+    double size = _fontSize;
+    final double heightCap = (height - 30) / (1.9 * 15);
+    if (heightCap > 0 && size > heightCap) size = heightCap;
+    double widest = 0;
+    for (final MushafPage page in layout.pages.values) {
+      for (final MushafLine line in page.lines) {
+        final double lineWidth = _lineWidth(line, size, family);
+        if (lineWidth > widest) widest = lineWidth;
+      }
+    }
+    if (widest > width && widest > 0) size = size * width / widest;
+    _pageSizeCache = size;
+    _pageSizeKey = key;
+    return size;
+  }
+
+  /// ترويسة السورة في مكانها جوه الصفحة (سطر `surah_name` في التخطيط).
+  Widget _surahHeader(int? surahNumber, double size, [double? pitch]) {
+    final int index = surahNumber ?? widget.surahIndex;
+    final Surah? surah = widget.repository.surah(index);
+    if (surah == null) return const SizedBox.shrink();
+    // في صفحة المصحف الخرطوشة بتقعد في خانة سطر واحدة، فبتتضغط.
+    // FittedBox ما ينفعش هنا: بيدي الـRow جوه الخرطوشة عرض غير محدود
+    // وExpanded بينفجر.
+    final bool tight = pitch != null;
+    return SurahCartouche(
+      name: surah.meta.name,
+      ayahCount: surah.meta.ayas,
+      isMeccan: surah.meta.isMeccan,
+      surahNumber: widget.surahIndex,
+      compact: tight,
+      slotHeight: pitch,
+    );
+  }
+
+  /// البسملة في مكانها جوه الصفحة (سطر `basmallah` في التخطيط).
+  ///
+  /// النص من مصحفنا نفسه (أول آية في الفاتحة)، مش مكتوب هنا.
+  Widget _basmallahLine(
+      ThemeData theme, Color? ink, double size, [double? pitch]) {
+    final Surah? fatiha = widget.repository.surah(1);
+    final String? text = (fatiha == null || fatiha.ayahs.isEmpty)
+        ? null
+        : fatiha.ayahs.first.text;
+    if (text == null || text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: size * 0.1),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+          fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
+          fontSize: size,
+          height: pitch == null ? 1.9 : (pitch / size).clamp(1.0, 2.5),
+          color: ink ?? theme.colorScheme.onSurface,
+        ),
+      ),
+    );
+  }
+
+  /// عرض الكلمة عند مقاس مرجعي (١٠٠). القياس بالـTextPainter غالي، فبنعمله
+  /// مرة واحدة لكل كلمة فريدة ونستخدم الناتج لكل المقاسات بالنسبة.
+  static final Map<String, double> _wordWidthCache = <String, double>{};
+
+  double _wordWidth(String text, String family, String? familyOverride) {
+    final String key = '${familyOverride ?? family}|$text';
+    final double? cached = _wordWidthCache[key];
+    if (cached != null) return cached;
+    final TextPainter painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: familyOverride ?? family,
+          fontSize: 100,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    _wordWidthCache[key] = painter.width;
+    return painter.width;
+  }
+
+  /// عرض السطر الطبيعي بالمقاس ده — من غير قياس جديد لو الكلمة اتقاست قبل كده.
+  double _lineWidth(MushafLine line, double size, String family) {
+    double total = 0;
+    for (final MushafWord word in line.words) {
+      total += _wordWidth(word.text, family, null) * size / 100 + size * 0.08;
+      final int? ayahNumber = word.ayah;
+      if (ayahNumber != null) {
+        total += _wordWidth(
+              '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
+              family,
+              'Amiri',
+            ) *
+                size /
+                100 +
+            size * 0.08;
+      }
+    }
+    return total;
+  }
+
+  /// سطر مطبوع: الكلمات موزّعة على عرض الصفحة، ورقم الآية مزخرف.
+  Widget _lineWidget(
+      MushafLine line, ThemeData theme, Color? ink, double size,
+      [double? pitch]) {
+    final Color gold = theme.colorScheme.secondary;
+    final TextStyle wordStyle = TextStyle(
+      fontFamily: widget.pageFontFamily ?? AppTheme.textFont,
+      fontSize: size,
+      // ارتفاع السطر مشغول من خانته في الصفحة، مش رقم ثابت: كده ١٥ سطر
+      // بيدخلوا في الارتفاع المتاح بدل ما يطفحوا.
+      height: pitch == null ? 1.9 : (pitch / size).clamp(1.05, 3.0),
+      color: ink ?? theme.colorScheme.onSurface,
+    );
+    final List<Widget> parts = <Widget>[];
+    for (final MushafWord word in line.words) {
+      final int? ayahNumber = word.ayah;
+      final QuranNote? note = ayahNumber == null
+          ? null
+          : QuranNotes.get(widget.surahIndex, ayahNumber);
+      final bool playing = ayahNumber != null && widget.player?.currentAyah == ayahNumber;
+      parts.add(
+        // fit: loose — الكلمة تاخد عرضها الطبيعي، والمساحة الفاضية تتوزّع
+        // بين الكلمات. من غير كده كل كلمة بتاخد flex متساوي، فالكلمة الطويلة
+        // بتتكسّر جوه خانتها (الْكِتَابُ → الْكِتَـ + بُ) والسطر بيطلع مفكّك.
+        Flexible(
+          fit: FlexFit.loose,
+          child: GestureDetector(
+            onTap: ayahNumber == null ? null : () => _ayahActionsOf(ayahNumber),
+            child: Text(
+              word.text,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              style: wordStyle.copyWith(
+                backgroundColor: playing ? gold.withValues(alpha: 0.16) : null,
+                decoration: note != null ? TextDecoration.underline : null,
+                decorationColor: gold.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+        ),
+      );
+      if (ayahNumber != null) {
+        // وردة رقم الآية: شكل زخرفي والرقم جواه بحجم مقروء من بعيد.
+        parts.add(
+          Baseline(
+            baseline: size * 0.42,
+            baselineType: TextBaseline.alphabetic,
+            child: AyahRosette(number: ayahNumber, size: size * 0.9),
+          ),
+        );
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        // خط أساس واحد لكل كلمات السطر. من غيره كل كلمة بتقف على ارتفاع
+        // حسب صندوقها، والسطر بيطلع مبعثر رأسيًا بدل ما يبقى سطر مطبوع.
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        mainAxisAlignment: line.centered
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
+        children: parts,
+      ),
+    );
+  }
+
+  /// لمس كلمة في سطر مطبوع بيفتح أدوات الآية اللي بتنتهي عنده.
+  void _ayahActionsOf(int ayahNumber) {
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    for (final Ayah ayah in surah.ayahs) {
+      if (ayah.number == ayahNumber) {
+        _ayahActions(ayah);
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final surah = widget.repository.surah(widget.surahIndex);
+
+    if (surah == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    // الصفحة الجاهزة ورقتها جوه الصورة، فورق الشاشة لازم يطابقها بالظبط
+    // عشان الحد بين الصورة والشاشة ما يبانش. الوضع الليلي هو اللي بيختار.
+    final Color? paper = pageImagesAvailable
+        ? (theme.brightness == Brightness.dark
+            ? kPagePaperNight
+            : kPagePaperDay)
+        : _tone.paper;
+    final Color? ink = _tone.ink;
+    final List<List<Ayah>> pages = _pagesOf(surah);
+    // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
+    // رقم الصفحة الظاهرة على أرقام البلوكات بدل ما نعتبره فهرسًا.
+    final List<int> pageNumbers = <int>[
+      for (final List<Ayah> block in pages) _pageNumberFor(block.first),
+    ];
+    int pageIndex = pageNumbers.indexOf(_visiblePage);
+    if (pageIndex < 0) pageIndex = 0;
+    final Ayah firstVisible = pages[pageIndex].first;
+
+    final QuranNavigation? navNow = _nav;
+    final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
+    final int juzNow = (hizbNow + 1) ~/ 2;
+
+    final PreferredSizeWidget appBarWidget = AppBar(
+            backgroundColor: widget.style.barColor,
+            foregroundColor: widget.style.barText,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: false,
+            titleSpacing: 6,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'سورة ${surah.meta.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontFamily: AppTheme.textFont,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  _navLine(firstVisible),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              IconButton(
+                tooltip: S.quranSearch,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) => QuranSearchScreen(
+                      repository: widget.repository,
+                      search: QuranSearch(widget.repository),
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.search_rounded),
+              ),
+              IconButton(
+                tooltip: S.readerToneTitle,
+                onPressed: _chooseTone,
+                icon: const Icon(Icons.contrast_rounded),
+              ),
+              IconButton(
+                tooltip: _autoScroll == null
+                    ? S.readerAutoScroll
+                    : S.readerAutoScrollStop,
+                onPressed: _toggleAutoScroll,
+                icon: Icon(
+                  _autoScroll == null
+                      ? Icons.swipe_down_rounded
+                      : Icons.pause_rounded,
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: S.quranMore,
+                icon: const Icon(Icons.more_vert_rounded),
+                onSelected: (String value) {
+                  switch (value) {
+                    case 'tajweed':
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) => TajweedScreen(
+                            repository: widget.repository,
+                            surahIndex: widget.surahIndex,
+                          ),
+                        ),
+                      );
+                    case 'memorise':
+                      _memorise(surah.ayahs.first);
+                    case 'bigger':
+                      setState(
+                        () => _fontSize = (_fontSize + 2).clamp(18, 40),
+                      );
+                    case 'smaller':
+                      setState(
+                        () => _fontSize = (_fontSize - 2).clamp(18, 40),
+                      );
+                  }
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'tajweed',
+                    child: Text(S.tajweedTitle),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'memorise',
+                    child: Text(S.memModeTitle),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'bigger',
+                    child: Text(S.textBigger),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'smaller',
+                    child: Text(S.textSmaller),
+                  ),
+                ],
+              ),
+              if (widget.audioOffline)
+                Padding(
+                  padding: const EdgeInsets.only(right: 2),
+                  child: Icon(
+                    Icons.offline_pin_rounded,
+                    size: 18,
+                    color: theme.colorScheme.secondary,
+                  ),
+                ),
+            ],
+          );
+
+    final Widget navBarWidget = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _listenBar(),
+              MushafBottomBar(
+                style: widget.style,
+                pageNumber: _visiblePage,
+                surahName: surah.meta.name,
+                juz: juzNow,
+                hizb: hizbNow,
+                // المفتاح من ألوان الصفحة نفسها، مش من قايمة قواعد مخترعة.
+                legend: <MushafLegendItem>[
+                  for (final TajweedSwatch s in mushafPageSwatches)
+                    MushafLegendItem(s.labelAr ?? '', s.color),
+                ],
+              ),
+            ],
+          );
+
+    return Stack(
+      children: <Widget>[
+        Scaffold(
+          backgroundColor: paper,
+          extendBody: _immersive,
+          appBar: _immersive ? null : appBarWidget,
+          bottomNavigationBar: _immersive ? null : navBarWidget,
+          body: SafeArea(
+            top: !_immersive,
+            bottom: !_immersive,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _immersive = !_immersive),
+              child: PageView.builder(
+                controller: _controllerFor(pageIndex),
+                itemCount: pages.length,
+                onPageChanged: (int index) {
+                  setState(() => _visiblePage = pageNumbers[index]);
+                  // الصفحة والتي قبلها والتي بعدها بس.
+                  precacheMushafPages(context, pageNumbers[index]);
+                },
+                itemBuilder: (BuildContext context, int index) {
+                  final List<Ayah> page = pages[index];
+                  final int pageNumber = pageNumbers[index];
+                  return MushafPageView(
+                    key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
+                    pageNumber: pageNumber,
+                    bare: pageImagesAvailable,
+                    showFrame: widget.showFrame,
+                    reservedRight:
+                        widget.showSideRail && !_immersive ? _railWidth : 0,
+                    header: (index == 0 && _layout?.pages[pageNumber] == null)
+                        ? SurahCartouche(
+                            name: surah.meta.name,
+                            ayahCount: surah.meta.ayas,
+                            isMeccan: surah.meta.isMeccan,
+                            surahNumber: widget.surahIndex,
+                          )
+                        : null,
+                    // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
+                    // من النص شغال زي ما هو.
+                    child: pageImagesAvailable
+                        ? MushafReadyPage(
+                            style: widget.style,
+                            cropTop: _crop?.topFor(pageNumber) ?? 67,
+                            cropWindow: _crop?.window ?? 2050,
+                            pageNumber: pageNumber,
+                            brightness: theme.brightness,
+                            meta: _pageMeta(pageNumber),
+                            bands: _bands?.of(pageNumber) ??
+                                const <MushafBand>[],
+                            bandsIndex: _bands,
+                          )
+                        : _pageBody(page, pageNumber, theme, ink),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        // الشريط الجانبي بيقع فوق الإطار في وضع المصحف المصوّر، ومفيش
+        // مساحة برّه الإطار (سمكه ٢٤ بكسل). أوامره موجودة في البار العلوي.
+        if (widget.showSideRail && !_immersive && !pageImagesAvailable)
+          Positioned(
+            top: 52,
+            bottom: 92,
+            right: 2,
+            width: _railWidth,
+            child: Center(
+              child: MushafSideRail(
+                selected: _railMode,
+                onSelect: (int i) => setState(() => _railMode = i),
+                paper: paper,
+              ),
+            ),
+          ),
+        if (_shareAyah != null)
+          ShareCardLayer(
+            boundaryKey: _cardKey,
+            child: AyahShareCard(
+              surahName: surah.meta.name,
+              ayahNumber: _shareAyah!.number,
+              text: _shareAyah!.text,
+            ),
+          ),
+      ],
+    );
+  }
+}
