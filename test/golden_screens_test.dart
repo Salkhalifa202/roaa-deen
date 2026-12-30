@@ -2143,17 +2143,16 @@ class _MushafRealPage extends StatelessWidget {
   }
 }
 
-/// مضلّع آية ١ على صفحة ٣٥٠، مقيس من قناة الشفافية (سطرين).
+/// آية ١ على صفحة ٣٥٠: مستطيل لكل سطر من سطريها (مقيسين من قناة الشفافية).
 List<MushafAyahShape> _royalShapes(int page) {
   if (page == 350) {
     return const <MushafAyahShape>[
       MushafAyahShape(
         ayah: 1,
-        polygon: <Offset>[
-          Offset(0.238, 0.328),
-          Offset(0.240, 0.232),
-          Offset(0.879, 0.232),
-          Offset(0.881, 0.328),
+        polygon: <Offset>[],
+        lines: <Rect>[
+          Rect.fromLTRB(0.238, 0.238, 0.881, 0.273),
+          Rect.fromLTRB(0.238, 0.286, 0.881, 0.322),
         ],
       ),
     ];

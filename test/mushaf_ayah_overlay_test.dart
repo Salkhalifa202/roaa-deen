@@ -76,6 +76,21 @@ void main() {
     expect(page.shapeFor(4), isNull);
   });
 
+  test('مستطيل لكل سطر من صيغة المصدر', () {
+    final MushafAyahShape shape = MushafAyahShape.fromJson(<String, dynamic>{
+      'ayah': 109,
+      'polygon': <dynamic>[0.1, 0.1, 0.9, 0.1, 0.9, 0.4, 0.1, 0.4],
+      'lines': <dynamic>[
+        <dynamic>[0.1, 0.10, 0.9, 0.15],
+        <dynamic>[0.1, 0.20, 0.9, 0.25],
+        <dynamic>[0.1, 0.30, 0.9, 0.35],
+      ],
+    });
+    expect(shape.lines.length, 3);
+    expect(shape.lines[1].top, 0.20);
+    expect(shape.lines[2].bottom, 0.35);
+  });
+
   testWidgets('الطبقة بتترسم وبتقول أي آية اتلمست', (tester) async {
     int? tapped;
     final List<MushafAyahShape> shapes = <MushafAyahShape>[

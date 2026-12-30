@@ -3,11 +3,17 @@
 // المصدر المرخّص بيدي **مضلّع (polygon) لكل آية**، مش مستطيل، لأن سطر
 // المصحف ملتوي ومتداخل. فالطبقة دي بتستقبل `List<Offset>` لكل آية وترسم
 // الشكل زي ما هو، وبتعرف كمان أي آية تحت الإصبع.
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// شكل آية واحدة على صفحة.
 class MushafAyahShape {
-  const MushafAyahShape({required this.ayah, required this.polygon});
+  const MushafAyahShape({
+    required this.ayah,
+    required this.polygon,
+    this.lines = const <Rect>[],
+  });
 
   /// رقم الآية في السورة.
   final int ayah;
@@ -16,6 +22,27 @@ class MushafAyahShape {
   ///
   /// النسب مش بكسل، عشان نفس الشكل يشتغل على أي مقاس صفحة.
   final List<Offset> polygon;
+
+  /// مستطيل لكل سطر من سطور الآية، بنسب ٠..١.
+  ///
+  /// الآية اللي على ٣ سطور مستطيلها الواحد بيطلع بلوك، فالمصدر بيدي
+  /// مستطيل لكل سطر والتظليل بيترسم سطر سطر.
+  final List<Rect> lines;
+
+  /// مستطيلات السطور من صيغة المصدر: `[[x0,y0,x1,y1], ...]`.
+  static List<Rect> linesFromJson(List<dynamic>? raw) {
+    if (raw == null) return const <Rect>[];
+    return <Rect>[
+      for (final dynamic item in raw)
+        if (item is List && item.length >= 4)
+          Rect.fromLTRB(
+            (item[0] as num).toDouble(),
+            (item[1] as num).toDouble(),
+            (item[2] as num).toDouble(),
+            (item[3] as num).toDouble(),
+          ),
+    ];
+  }
 
   /// من صيغة المصدر: `{"ayah": 3, "polygon": [x0, y0, x1, y1, ...]}`.
   factory MushafAyahShape.fromJson(Map<String, dynamic> json) {
@@ -30,6 +57,7 @@ class MushafAyahShape {
     return MushafAyahShape(
       ayah: (json['ayah'] as num).toInt(),
       polygon: points,
+      lines: linesFromJson(json['lines'] as List<dynamic>?),
     );
   }
 
@@ -184,8 +212,25 @@ class _OverlayPainter extends CustomPainter {
     final Paint paint = Paint()
       ..style = PaintingStyle.fill
       ..color = tint;
+    final RRect Function(Rect) round = (Rect r) => RRect.fromRectAndRadius(
+          r,
+          Radius.circular(math.min(r.height, area.height * 0.02) * 0.6),
+        );
     for (final MushafAyahShape shape in shapes) {
       if (shape.ayah != current) continue;
+      if (shape.lines.isNotEmpty) {
+        // سطر سطر: مستطيل مدوّر لكل سطر، مش بلوك واحد.
+        for (final Rect line in shape.lines) {
+          final Rect r = Rect.fromLTRB(
+            area.left + line.left * area.width,
+            area.top + line.top * area.height,
+            area.left + line.right * area.width,
+            area.top + line.bottom * area.height,
+          );
+          canvas.drawRRect(round(r), paint);
+        }
+        continue;
+      }
       if (shape.polygon.length < 3) continue;
       canvas.drawPath(_pathIn(shape, area), paint);
     }
