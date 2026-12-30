@@ -108,6 +108,25 @@ class _DhikrTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
+              Row(
+                children: <Widget>[
+                  Icon(Icons.auto_awesome_rounded,
+                      size: 11,
+                      color: isDark ? Brand.goldBright : Brand.goldDeep),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      dhikr.topic,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? Brand.goldBright : Brand.goldDeep,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
               Text(
                 // النص كامل من غير قص: النص الطويل بيمدّ الكارت.
                 dhikr.fadl,

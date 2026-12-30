@@ -21,7 +21,7 @@ class TasbihTexts {
 
   static const String material = 'الخامة';
   static const String materialHint =
-      'الخامة بتغيّر ألوان الحبات والخلفية مع بعض، والعدّ زي ما هو.';
+      'تُغيّر الخامة ألوان الحبات والخلفية معًا، والعدّ كما هو.';
 
   static const String library = 'مكتبة الأذكار';
   static const String librarySubtitle =
@@ -33,7 +33,7 @@ class TasbihTexts {
   static const String repeatUnit = 'مرة';
   static const String dhikrTitle = 'الذكر وفضله';
   static const String countNote =
-      'كل نص هنا محقَّق كلمة بكلمة على مصدره الأصلي (صحيح البخاري وصحيح مسلم وسنن الترمذي) برقم الحديث، مش منقولًا عن كتاب وسيط. والعدد المستحب مأخوذ من نص الحديث حين حدّد عددًا، وإلا فمن هدي التسبيح المعروف.';
+      'كل نص هنا محقَّق كلمة بكلمة على مصدره الأصلي (صحيح البخاري وصحيح مسلم وسنن الترمذي) برقم الحديث، لا نقلًا عن كتاب وسيط. والعدد المستحب مأخوذ من نص الحديث حين حدّد عددًا، وإلا فمن هدي التسبيح المعروف.';
 
   static const String stats = 'الإحصائيات';
   static const String statsTitle = 'إحصائيات المسبحة';

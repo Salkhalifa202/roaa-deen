@@ -103,8 +103,9 @@ Future<void> _render(
   required Widget screen,
   required Brightness brightness,
   required String name,
+  Size size = _physical,
 }) async {
-  tester.view.physicalSize = _physical;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = _dpr;
   addTearDown(tester.view.reset);
 
@@ -284,16 +285,17 @@ void main() {
   }
 
   testWidgets('tasbih material sheet', (WidgetTester tester) async {
+    // الورقة لوحدها بمقاسها، من غير مساحة فاضية حواليها.
     await _render(
       tester,
+      size: const Size(1080, 1020),
       screen: Scaffold(
         body: Stack(
           children: <Widget>[
-            const Positioned.fill(child: ColoredBox(color: Color(0x99000000))),
+            const Positioned.fill(child: ColoredBox(color: Color(0xFFFAF7F1))),
             Align(
               alignment: Alignment.bottomCenter,
-              // شريط التنقل السفلي في أندرويد: الورقة بتتزحزح فوقه،
-              // والصور لازم توضّح ده.
+              // شريط التنقل السفلي في أندرويد: الورقة بتتزحح فوقه.
               child: MediaQuery(
                 data: const MediaQueryData(
                   size: Size(393, 873),

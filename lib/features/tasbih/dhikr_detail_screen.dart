@@ -55,7 +55,7 @@ class DhikrDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             _Section(
-              title: TasbihTexts.virtue,
+              title: dhikr.topic,
               icon: Icons.auto_awesome_rounded,
               child: Text(
                 dhikr.fadl,

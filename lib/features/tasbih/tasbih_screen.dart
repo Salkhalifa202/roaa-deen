@@ -631,7 +631,11 @@ class _MaterialRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color gold = dark ? Brand.goldBright : Brand.goldDeep;
-    final BeadColors bead = material.palette(dark: dark).lit;
+    // المعاينة بتعرض لون الحبة نفسها: «أسود ملكي» حبته داكنة، والباقي
+    // لون جسم الحبة (رخام/زمرد/خشب) — مش لمعة الحبة المعدودة الذهبية.
+    final BeadColors bead = material == TasbihMaterial.royalOnyx
+        ? material.palette(dark: true).unlit
+        : material.palette(dark: true).lit;
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
