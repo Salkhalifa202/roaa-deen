@@ -687,7 +687,8 @@ class _QuranScreenState extends State<QuranScreen> {
       shape: Border(
         top: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      color: theme.colorScheme.surfaceContainerHigh,
+      // لون من الباليتة: في الكريمي نفس اللون القديم بالحرف.
+      color: RoyalPalette.paperBar,
       child: Padding(
         // حشو سفلي أوسع: شريط المشغّل كان بيلزق في حد الشاشة.
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),

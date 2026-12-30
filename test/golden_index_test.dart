@@ -251,6 +251,40 @@ void main() {
       );
     });
 
+    testWidgets('تاب السور — أرضية بيضاء وذهبي', (tester) async {
+      RoyalPalette.active = RoyalPaletteId.whitePaper;
+      addTearDown(() => RoyalPalette.active = RoyalPaletteId.cream);
+      final QuranRepository repository = await _repository(tester);
+      late Directory temp;
+      late QuranDownloads downloads;
+      await tester.runAsync(() async {
+        temp = await Directory.systemTemp.createTemp('golden_index_wp');
+        downloads = QuranDownloads(
+          source: _IndexAudioSource(),
+          storage: QuranAudioStorage(temp),
+        );
+      });
+      addTearDown(() {
+        if (temp.existsSync()) temp.deleteSync(recursive: true);
+      });
+      await _render(
+        tester,
+        screen: Scaffold(
+          body: QuranScreen(
+            repository: repository,
+            downloads: downloads,
+            offlineSurahs: const <int>{67},
+            player: _IndexPlayer(
+              track: 2,
+              name: 'البقرة',
+              reciter: 'محمد صديق المنشاوي',
+            ),
+          ),
+        ),
+        name: 'index_surahs_whitepaper',
+      );
+    });
+
     testWidgets('تاب الأجزاء', (tester) async {
       final QuranRepository repository = await _repository(tester);
       await _render(
