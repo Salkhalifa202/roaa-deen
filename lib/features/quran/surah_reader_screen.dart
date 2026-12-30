@@ -58,6 +58,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.reciterName,
     this.pageFontFamily,
     this.layout,
+    this.rowMap,
     this.showFrame = true,
     this.showSideRail = true,
     this.startImmersive = true,
@@ -85,6 +86,11 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// تخطيط الصفحات جاهزًا (للاختبار)، وإلا بيتحمّل من الأصول.
   final MushafLayout? layout;
+
+  /// صفوف الصفحات المقيسة جاهزة (للاختبار)، وإلا بتتحمّل من الأصول.
+  /// التحميل غير المتزامن بيتأخر أحيانًا عن أول إطار، والتظليل بيختفي؛
+  /// الاختبار بيحقنها فيبقى حتمي.
+  final MushafRowMap? rowMap;
 
   /// الإطار الزخرفي حوالين الصفحة. لما يتقفل، النص بياخد العرض كله للحواف
   /// والشريط السفلي بيفضل زي ما هو.
@@ -207,9 +213,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   void initState() {
     super.initState();
     QuranNotes.load();
-    MushafRowMap.load().then((MushafRowMap? m) {
-      if (mounted && m != null) setState(() => _rowMap = m);
-    });
+    if (widget.rowMap != null) {
+      _rowMap = widget.rowMap;
+    } else {
+      MushafRowMap.load().then((MushafRowMap? m) {
+        if (mounted && m != null) setState(() => _rowMap = m);
+      });
+    }
     final String? saved = AppStorage.getString(_toneKey);
     if (saved != null) {
       for (final ReaderTone t in ReaderTone.values) {

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
+import 'package:deen/features/quran/mushaf_highlight.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
@@ -2261,12 +2262,16 @@ void main() {
     final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
       () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
     );
+    final MushafRowMap? rows = await tester.runAsync<MushafRowMap?>(
+      () => MushafRowMap.load(_FileAssetBundle('build/unit_test_assets')),
+    );
     await _render(
       tester,
       screen: SurahReaderScreen(
         repository: repository,
         surahIndex: 24,
         layout: layout,
+        rowMap: rows,
         player: _GoldenPlayer(
           track: 24,
           name: 'النور',
