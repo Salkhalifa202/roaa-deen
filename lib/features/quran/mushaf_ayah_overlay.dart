@@ -29,43 +29,6 @@ class MushafAyahShape {
   /// مستطيل لكل سطر والتظليل بيترسم سطر سطر.
   final List<Rect> lines;
 
-  /// من صيغة `shapes/pNNN.json` بتاعة مصحف المدينة: قائمة آيات، وكل آية
-  /// فيها `polygon` نص «x,y x,y ...» ببكسل الكانفس، و`lines` بكسل،
-  /// و`bbox` بكسل. كل الإحداثيات بتتحوّل لنسب ٠..١ بالكانفس.
-  factory MushafAyahShape.fromPageJson(
-    Map<String, dynamic> json, {
-    required Size canvas,
-  }) {
-    final double w = canvas.width;
-    final double h = canvas.height;
-    final String poly = (json['polygon'] as String?) ?? '';
-    final List<Offset> points = <Offset>[];
-    for (final String pair in poly.split(' ')) {
-      final List<String> xy = pair.split(',');
-      if (xy.length != 2) continue;
-      final double? x = double.tryParse(xy[0]);
-      final double? y = double.tryParse(xy[1]);
-      if (x == null || y == null) continue;
-      points.add(Offset(x / w, y / h));
-    }
-    final List<Rect> lines = <Rect>[];
-    for (final dynamic item in (json['lines'] as List<dynamic>?) ?? <dynamic>[]) {
-      if (item is List && item.length >= 4) {
-        lines.add(Rect.fromLTRB(
-          (item[0] as num).toDouble() / w,
-          (item[1] as num).toDouble() / h,
-          (item[2] as num).toDouble() / w,
-          (item[3] as num).toDouble() / h,
-        ));
-      }
-    }
-    return MushafAyahShape(
-      ayah: (json['ayahNumber'] as num).toInt(),
-      polygon: points,
-      lines: lines,
-    );
-  }
-
   /// مستطيلات السطور من صيغة المصدر: `[[x0,y0,x1,y1], ...]`.
   static List<Rect> linesFromJson(List<dynamic>? raw) {
     if (raw == null) return const <Rect>[];
@@ -127,24 +90,6 @@ class MushafPageShapes {
       ayahs: <MushafAyahShape>[
         for (final dynamic item in raw)
           MushafAyahShape.fromJson(item as Map<String, dynamic>),
-      ],
-    );
-  }
-
-  /// من ملف `shapes/pNNN.json`: قائمة آيات بالبكسل على كانفس الصفحة.
-  factory MushafPageShapes.fromPageList(
-    List<dynamic> list, {
-    required Size canvas,
-    required int page,
-  }) {
-    return MushafPageShapes(
-      page: page,
-      ayahs: <MushafAyahShape>[
-        for (final dynamic item in list)
-          MushafAyahShape.fromPageJson(
-            (item as Map).cast<String, dynamic>(),
-            canvas: canvas,
-          ),
       ],
     );
   }
@@ -264,15 +209,12 @@ class _OverlayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final int? current = playing;
     if (current == null) return;
-    // تظليل ناعم: مستطيل مدوّر لكل سطر، وحوافه مطموسة شوية بحيث ما يبانش
-    // كتلة صلبة.
     final Paint paint = Paint()
       ..style = PaintingStyle.fill
-      ..color = tint
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, area.height * 0.004);
-    final RRect Function(Rect) round = (Rect r) => RRect.fromRectAndRadius(
+      ..color = tint;
+    RRect round(Rect r) => RRect.fromRectAndRadius(
           r,
-          Radius.circular(math.min(r.height * 0.45, area.height * 0.012)),
+          Radius.circular(math.min(r.height, area.height * 0.02) * 0.6),
         );
     for (final MushafAyahShape shape in shapes) {
       if (shape.ayah != current) continue;
