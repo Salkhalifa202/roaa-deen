@@ -11,16 +11,73 @@ import 'app_theme.dart';
 /// نفس لغة صفحة المصحف: ذهبي + أخضر مزرق + ورق كريمي. الرسم كله بالكود
 /// (`CustomPaint`) — لا صور ولا أصول خارجية ولا إيموجي، فالوحدات تتدرّج مع
 /// أي مقاس وتتلوّن مع الوضع الداكن.
+/// الباليتات المتاحة للتطبيق كله.
+///
+/// `cream` = الورق الكريمي والذهبي (الحالي). `white` = أبيض وأخضر، على شكل
+/// صفحة مصحف المدينة المطبوعة. التبديل من هنا بس: `RoyalPalette.active`.
+enum RoyalPaletteId { cream, white }
+
+/// ألوان باليتة واحدة. كل شاشاتي بتاخد ألوانها من `RoyalPalette`، فالتبديل
+/// بين الباليتين مش محتاج لمس أي ويدجت.
+class _RoyalSet {
+  const _RoyalSet({
+    required this.teal,
+    required this.tealSoft,
+    required this.gold,
+    required this.goldDeep,
+    required this.goldBright,
+    required this.paper,
+    required this.paperDeep,
+  });
+
+  final Color teal;
+  final Color tealSoft;
+  final Color gold;
+  final Color goldDeep;
+  final Color goldBright;
+  final Color paper;
+  final Color paperDeep;
+}
+
+/// ورق كريمي + ذهبي.
+const _RoyalSet _creamSet = _RoyalSet(
+  teal: Color(0xFF0E3B3A),
+  tealSoft: Color(0xFF17514E),
+  gold: Brand.gold,
+  goldDeep: Brand.goldDeep,
+  goldBright: Brand.goldBright,
+  paper: Color(0xFFF7F1E1),
+  paperDeep: Color(0xFFF0E7D2),
+);
+
+/// ورق أبيض + أخضر: الزخرفة والحدود والأرقام بقت أخضر غامق بدل الذهبي،
+/// والورق أبيض صريح زي صفحة المصحف المطبوعة.
+const _RoyalSet _whiteSet = _RoyalSet(
+  teal: Color(0xFF0E3B3A),
+  tealSoft: Color(0xFF17514E),
+  gold: Color(0xFF1E5C50),
+  goldDeep: Color(0xFF143F38),
+  goldBright: Color(0xFF2E7D6B),
+  paper: Color(0xFFFFFFFF),
+  paperDeep: Color(0xFFF1F5F3),
+);
+
 class RoyalPalette {
   const RoyalPalette._();
 
-  static const Color teal = Color(0xFF0E3B3A);
-  static const Color tealSoft = Color(0xFF17514E);
-  static const Color gold = Brand.gold;
-  static const Color goldDeep = Brand.goldDeep;
-  static const Color goldBright = Brand.goldBright;
-  static const Color paper = Color(0xFFF7F1E1);
-  static const Color paperDeep = Color(0xFFF0E7D2);
+  /// الباليتة النشطة. غيّرها هنا وبس.
+  static RoyalPaletteId active = RoyalPaletteId.cream;
+
+  static _RoyalSet get _set =>
+      active == RoyalPaletteId.white ? _whiteSet : _creamSet;
+
+  static Color get teal => _set.teal;
+  static Color get tealSoft => _set.tealSoft;
+  static Color get gold => _set.gold;
+  static Color get goldDeep => _set.goldDeep;
+  static Color get goldBright => _set.goldBright;
+  static Color get paper => _set.paper;
+  static Color get paperDeep => _set.paperDeep;
 
   /// الذهبي اللي يبان على خلفية الشاشة الحالية.
   static Color goldFor(BuildContext context) =>
@@ -181,7 +238,7 @@ class OctagramMedallion extends StatelessWidget {
   }
 }
 
-/// أيقونة الكعبة المكية — مكعّب بكسيوته وحزامه الذهبي وبابه. رسم بالكود.
+/// أيقونة الكعبة المكية — خطوط لا تعبئة: مكعّب بخطوطه وحزامه وبابه.
 class KaabaPainter extends CustomPainter {
   const KaabaPainter({required this.body, required this.accent});
 
@@ -192,34 +249,28 @@ class KaabaPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
-    // السطح العلوي (شبه منحرف) ثم الواجهة.
-    final Path top = Path()
-      ..moveTo(w * 0.10, h * 0.30)
-      ..lineTo(w * 0.30, h * 0.06)
-      ..lineTo(w * 0.74, h * 0.06)
-      ..lineTo(w * 0.94, h * 0.30)
-      ..close();
-    canvas.drawPath(top, Paint()..color = body.withValues(alpha: 0.72));
+    final Paint line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..color = body;
 
-    final Rect face = Rect.fromLTRB(w * 0.10, h * 0.30, w * 0.94, h * 0.94);
-    canvas.drawRect(face, Paint()..color = body);
-    // الحزام الذهبي (كسوة الكعبة).
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.10, h * 0.38, w * 0.94, h * 0.48),
-      Paint()..color = accent,
-    );
+    // الواجهة والسطح العلوي بمنظور بسيط.
+    final Rect face = Rect.fromLTRB(w * 0.12, h * 0.34, w * 0.88, h * 0.92);
+    canvas.drawRect(face, line);
+    canvas.drawLine(Offset(w * 0.12, h * 0.34), Offset(w * 0.28, h * 0.12), line);
+    canvas.drawLine(Offset(w * 0.88, h * 0.34), Offset(w * 0.72, h * 0.12), line);
+    canvas.drawLine(Offset(w * 0.28, h * 0.12), Offset(w * 0.72, h * 0.12), line);
+    // حزام الكسوة.
+    canvas.drawLine(Offset(w * 0.12, h * 0.46), Offset(w * 0.88, h * 0.46), line);
     // الباب.
     canvas.drawRect(
-      Rect.fromLTRB(w * 0.58, h * 0.60, w * 0.74, h * 0.90),
-      Paint()..color = accent.withValues(alpha: 0.92),
+      Rect.fromLTRB(w * 0.56, h * 0.60, w * 0.72, h * 0.92),
+      line,
     );
-    canvas.drawRect(
-      face,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
-        ..color = accent.withValues(alpha: 0.85),
-    );
+    // نقطة ذهبية على الحزام.
+    canvas.drawCircle(Offset(w * 0.30, h * 0.46), w * 0.035, Paint()..color = accent);
   }
 
   @override
@@ -227,7 +278,7 @@ class KaabaPainter extends CustomPainter {
       old.body != body || old.accent != accent;
 }
 
-/// أيقونة المسجد النبوي المدني — قبة وباب ومئذنة. رسم بالكود.
+/// أيقونة المسجد النبوي المدني — خطوط لا تعبئة: قبة مدبّبة وقاعدة ومئذنة.
 class MosquePainter extends CustomPainter {
   const MosquePainter({required this.body, required this.accent});
 
@@ -238,34 +289,34 @@ class MosquePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
+    final Paint line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..color = body;
 
     // القاعدة.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.08, h * 0.66, w * 0.92, h * 0.94),
-      Paint()..color = body,
-    );
+    canvas.drawRect(Rect.fromLTRB(w * 0.06, h * 0.66, w * 0.94, h * 0.92), line);
     // القبة.
     final Path dome = Path()
       ..moveTo(w * 0.20, h * 0.66)
-      ..cubicTo(w * 0.20, h * 0.26, w * 0.42, h * 0.10, w * 0.50, h * 0.10)
-      ..cubicTo(w * 0.58, h * 0.10, w * 0.80, h * 0.26, w * 0.80, h * 0.66)
-      ..close();
-    canvas.drawPath(dome, Paint()..color = body);
-    // القمة.
-    canvas.drawCircle(Offset(w * 0.50, h * 0.06), w * 0.045,
-        Paint()..color = accent);
+      ..quadraticBezierTo(w * 0.22, h * 0.32, w * 0.50, h * 0.20)
+      ..quadraticBezierTo(w * 0.78, h * 0.32, w * 0.80, h * 0.66);
+    canvas.drawPath(dome, line);
     // المئذنة.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.84, h * 0.34, w * 0.94, h * 0.94),
-      Paint()..color = body,
-    );
-    canvas.drawCircle(Offset(w * 0.89, h * 0.30), w * 0.055,
-        Paint()..color = accent);
+    canvas.drawLine(Offset(w * 0.88, h * 0.30), Offset(w * 0.88, h * 0.92), line);
+    canvas.drawLine(Offset(w * 0.83, h * 0.30), Offset(w * 0.93, h * 0.30), line);
     // الباب.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.42, h * 0.72, w * 0.58, h * 0.94),
-      Paint()..color = accent.withValues(alpha: 0.9),
-    );
+    final Path door = Path()
+      ..moveTo(w * 0.42, h * 0.92)
+      ..lineTo(w * 0.42, h * 0.82)
+      ..quadraticBezierTo(w * 0.50, h * 0.74, w * 0.58, h * 0.82)
+      ..lineTo(w * 0.58, h * 0.92);
+    canvas.drawPath(door, line);
+    // القمة الذهبية.
+    canvas.drawLine(Offset(w * 0.50, h * 0.20), Offset(w * 0.50, h * 0.10), line);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.08), w * 0.04, Paint()..color = accent);
   }
 
   @override
@@ -285,8 +336,8 @@ class RevelationGlyph extends StatelessWidget {
     final bool dark = RoyalPalette.isDark(context);
     final Color accent = RoyalPalette.goldFor(context);
     final Color body = isMeccan
-        ? (dark ? const Color(0xFFE8E2D2) : const Color(0xFF1B1A17))
-        : const Color(0xFF1E6B3A);
+        ? (dark ? const Color(0xFFE8E2D2) : const Color(0xFF2B2A26))
+        : (dark ? const Color(0xFF7FD1A0) : const Color(0xFF1E6B3A));
     return Semantics(
       label: isMeccan ? 'مكية' : 'مدنية',
       child: SizedBox(
@@ -420,7 +471,7 @@ class RoyalPaper extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: dark
               ? const <Color>[Color(0xFF0B0B0C), Color(0xFF151517)]
-              : const <Color>[RoyalPalette.paper, Brand.cream],
+              : <Color>[RoyalPalette.paper, Brand.cream],
         ),
       ),
       child: CustomPaint(
@@ -435,7 +486,11 @@ class RoyalPaper extends StatelessWidget {
   }
 }
 
-/// خرطوشة عنوان: شريط أخضر مزرق بإطار ذهبي ومعيّنين على الطرفين.
+/// عنوان القسم: نص كبير بخط كوفي حديث وفاصل ذهبي تحته.
+///
+/// اتغيّر من خرطوشة خضراء بمعيّنات على الطرفين بعد ملاحظة سيد: الخرطوشة
+/// كانت أكبر من الاسم والزخرفة الخضراء بتزحمه. العنوان دلوقتي هو البطل،
+/// والفاصل الذهبي هو الزخرفة.
 class RoyalCartouche extends StatelessWidget {
   const RoyalCartouche({super.key, required this.title, this.dense = false});
 
@@ -444,91 +499,22 @@ class RoyalCartouche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: dense ? 10 : 14,
-        vertical: dense ? 4 : 7,
-      ),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: <Color>[RoyalPalette.teal, RoyalPalette.tealSoft],
-        ),
-        border: Border.all(
-          color: RoyalPalette.gold.withValues(alpha: 0.9),
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(3),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: RoyalPalette.teal.withValues(alpha: 0.18),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _Diamond(color: RoyalPalette.gold, size: dense ? 5 : 6),
-          SizedBox(width: dense ? 6 : 8),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppTheme.textFont,
-                fontSize: dense ? 14 : 17,
-                height: 1.25,
-                fontWeight: FontWeight.w700,
-                color: RoyalPalette.goldBright,
-              ),
-            ),
-          ),
-          SizedBox(width: dense ? 6 : 8),
-          _Diamond(color: RoyalPalette.gold, size: dense ? 5 : 6),
-        ],
+    final bool dark = RoyalPalette.isDark(context);
+    return Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontFamily: AppTheme.titleFont,
+        fontSize: dense ? 17 : 23,
+        height: 1.25,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+        color: dark ? RoyalPalette.paper : RoyalPalette.teal,
       ),
     );
   }
-}
-
-class _Diamond extends StatelessWidget {
-  const _Diamond({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _DiamondPainter(color: color),
-      ),
-    );
-  }
-}
-
-class _DiamondPainter extends CustomPainter {
-  const _DiamondPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      royalDiamondPath(
-        Offset(size.width / 2, size.height / 2),
-        math.min(size.width, size.height) / 2,
-      ),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_DiamondPainter old) => old.color != color;
 }
 
 /// كارت ملكي: ورق بحدّ ذهبي رفيع وأركان مزخرفة.
@@ -751,4 +737,29 @@ class RoyalSectionScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// شريط علوي ملكي للشاشات الداخلية (قارئ الذكر، المفضّلة، البحث، تفصيل
+/// الاسم والحديث، الإشعارات): خرطوشة العنوان وفاصل ذهبي تحت الشريط.
+PreferredSizeWidget royalAppBar(
+  BuildContext context, {
+  required String title,
+  List<Widget> actions = const <Widget>[],
+}) {
+  return AppBar(
+    backgroundColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: true,
+    actions: actions,
+    title: RoyalCartouche(title: title, dense: true),
+    bottom: const PreferredSize(
+      preferredSize: Size.fromHeight(12),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12),
+        child: RoyalRule(height: 10),
+      ),
+    ),
+  );
 }

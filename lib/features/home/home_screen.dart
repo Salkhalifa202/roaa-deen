@@ -30,6 +30,7 @@ import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 import '../../core/arabic_digits.dart';
 import '../../theme/royal_ornament.dart';
+import '../../theme/app_theme.dart';
 
 /// الشاشة الرئيسية بأقسامها الأربعة:
 /// 1) الصلاة القادمة والعد التنازلي + مواقيت اليوم
@@ -124,10 +125,10 @@ class _HomeScreenState extends State<HomeScreen> {
           // 1) الصلاة القادمة
           NextPrayerCard(
             now: _now,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PrayerTimesScreen(),
-              ),
+            onTap: () => openSection(
+              context,
+              S.navPrayer,
+              const PrayerTimesScreen(),
             ),
           ),
           const SizedBox(height: 10),
@@ -231,7 +232,10 @@ class _TodayTimesRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       slot.name,
+                      // أسماء الصلوات بأميري (زي الكارت): القاهرة بتقرّي
+                      // «الظهر» كأنها «الظهور».
                       style: theme.textTheme.labelSmall?.copyWith(
+                        fontFamily: AppTheme.textFont,
                         color: next.slot.time == slot.time
                             ? theme.colorScheme.secondary
                             : theme.colorScheme.onSurfaceVariant,
@@ -309,10 +313,11 @@ class _TasbihQuickCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     ValueListenableBuilder<int>(
-                      valueListenable: TasbihState.phraseIndex,
+                      // الذكر المختار من مكتبة المسبحة، مش الأربعة الكلاسيك:
+                      // لو المستخدم اختار ذكر تاني، الكارت لازم يتبعه.
+                      valueListenable: TasbihState.dhikrIndex,
                       builder: (context, index, _) => Text(
-                        S.tasbihPhrases[
-                            index.clamp(0, S.tasbihPhrases.length - 1)],
+                        TasbihState.dhikr.text,
                         style: textTheme.bodyLarge?.copyWith(
                           fontFamily: 'Amiri',
                           fontSize: 22,

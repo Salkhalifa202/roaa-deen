@@ -16,9 +16,13 @@ class NawawiReference {
   final String number;
   final String edition;
 
-  /// سطر المرجع كما يظهر على الكارت: «صحيح البخاري — ١».
+  /// سطر المرجع كما يظهر على الكارت: «البخاري ١».
+  ///
+  /// بلا شرطة بين الاسم والرقم: الشرطة محايدة اتجاهيًا، فبتقف بين الرقم
+  /// والاسم اللي بعده وبتخلي السطر يتقري بالمقلوب على الشاشة الصغيرة
+  /// («البخاري ١٠ — مسلم ١٩٠٧» بدل «البخاري ١ · مسلم ١٩٠٧»).
   String get short =>
-      number.isEmpty ? collection : '$collection — ${arabicDigits(number)}';
+      number.isEmpty ? collection : '$collection ${arabicDigits(number)}';
 }
 
 /// حديث من الأربعين النووية: المتن مشكولًا كما في الصفحة، وسطر تخريج

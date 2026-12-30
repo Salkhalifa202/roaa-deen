@@ -134,12 +134,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text(
-                S.prayerTitle,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
               const Spacer(),
               IconButton(
                 tooltip: S.sharePrayerCard,

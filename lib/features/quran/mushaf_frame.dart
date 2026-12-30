@@ -153,6 +153,7 @@ class MushafPageView extends StatelessWidget {
     this.header,
     this.showFrame = true,
     this.reservedRight = 0,
+    this.bare = false,
   });
 
   final int pageNumber;
@@ -162,6 +163,10 @@ class MushafPageView extends StatelessWidget {
   /// لما يتقفل: مفيش زخرفة على الحواف، والنص بياخد العرض كله.
   final bool showFrame;
 
+  /// الصفحة جاهزة بصورتها: مفيش هامش ولا رقم تحت، الصورة بتملأ المكان
+  /// والرقم جواها في خرطوشته.
+  final bool bare;
+
   /// مساحة محجوزة على اليمين (للشريط الجانبي) عشان النص ما يمشيش تحته.
   final double reservedRight;
 
@@ -169,6 +174,12 @@ class MushafPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color gold = theme.colorScheme.secondary;
+    if (bare) {
+      return Padding(
+        padding: EdgeInsets.only(right: reservedRight),
+        child: child,
+      );
+    }
     final Widget page = Padding(
       padding: showFrame
           ? EdgeInsets.fromLTRB(26, 22, 26 + reservedRight, 16)

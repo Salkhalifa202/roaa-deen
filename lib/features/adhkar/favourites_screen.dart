@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../theme/app_theme.dart';
 import 'reader/dhikr_reader_screen.dart';
 import '../../core/arabic_digits.dart';
+import '../../theme/royal_ornament.dart';
 
 /// المفضلة: كل الأذكار اللي علّمها المستخدم، من أي قسم.
 class FavouritesScreen extends StatefulWidget {
@@ -24,7 +25,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text(S.favourites)),
+      appBar: royalAppBar(context, title: S.favourites),
       body: SafeArea(
         child: FutureBuilder<AdhkarBook>(
           future: widget.repository.load(),

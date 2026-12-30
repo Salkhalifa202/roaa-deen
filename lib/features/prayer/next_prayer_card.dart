@@ -87,7 +87,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
             gradient: const LinearGradient(
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
-              colors: <Color>[Color(0xFF1E1C17), Brand.ink],
+              colors: <Color>[Color(0xFF17514E), Color(0xFF0E3B3A)],
             ),
             border: Border.all(
               color: Brand.gold.withValues(alpha: 0.35),
@@ -144,7 +144,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 children: <Widget>[
                   Text(
                     next.slot.name,
+                    // أسماء الصلوات بأميري: القاهرة بترسم الهاء الوسطية حلقة
+                    // مقفولة بتلزق في الراء، فـ«الظهر» بتتقري «الظهور».
                     style: textTheme.headlineMedium?.copyWith(
+                      fontFamily: AppTheme.textFont,
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                     ),

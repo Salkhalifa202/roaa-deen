@@ -188,12 +188,13 @@ class SurahCartouche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final double? slot = slotHeight;
+    if (slot != null) {
+      return _band(slot);
+    }
     return Container(
       margin: EdgeInsets.only(bottom: compact ? 0 : 10),
-      padding: EdgeInsets.symmetric(
-        vertical: compact ? 1 : 6,
-        horizontal: 10,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
       decoration: BoxDecoration(
         color: MushafPalette.teal,
         border: Border.all(color: MushafPalette.gold.withValues(alpha: 0.9)),
@@ -209,12 +210,10 @@ class SurahCartouche extends StatelessWidget {
                 Text(
                   surahNameGlyph(surahNumber!),
                   textDirection: TextDirection.rtl,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'SurahName',
-                    fontFamilyFallback: const <String>['Amiri'],
-                    fontSize: slotHeight != null
-                        ? slotHeight! * 0.42
-                        : (compact ? 22 : 26),
+                    fontFamilyFallback: <String>['Amiri'],
+                    fontSize: 26,
                     height: 1.0,
                     color: MushafPalette.gold,
                   ),
@@ -234,15 +233,94 @@ class SurahCartouche extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${isMeccan ? 'مكية' : 'مدنية'} · ${arabicNumber(ayahCount)} آية',
+            _subtitle,
             style: theme.textTheme.labelSmall?.copyWith(
               color: MushafPalette.gold.withValues(alpha: 0.9),
-              fontSize: slotHeight != null
-                  ? slotHeight! * 0.16
-                  : (compact ? 10 : null),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String get _subtitle =>
+      '${isMeccan ? 'مكية' : 'مدنية'} · ${arabicNumber(ayahCount)} آية';
+
+  /// الخرطوشة في خانة سطر واحدة جوه صفحة المصحف: الاسم هو البطل وبيملا
+  /// ارتفاع الشريط، وسطر «مدنية · ٦٤ آية» صغير تحته.
+  ///
+  /// النص بيترسم أطول من الخانة عن طريق `OverflowBox`: شكل الثلث بيبان
+  /// بحجمه من غير ما الـColumn تعمل طفح، لأن `OverflowBox` بتسيب الرسم
+  /// بره الصندوق بدل خطوط التحذير.
+  Widget _band(double slot) {
+    final String? glyph =
+        surahNumber == null ? null : surahNameGlyph(surahNumber!);
+    final String text = glyph ?? name;
+    return SizedBox(
+      height: slot,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: slot * 0.08,
+          vertical: slot * 0.02,
+        ),
+        decoration: BoxDecoration(
+          color: MushafPalette.teal,
+          border: Border.all(
+            color: MushafPalette.gold.withValues(alpha: 0.9),
+          ),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) {
+            final TextStyle style = TextStyle(
+              fontFamily: 'SurahName',
+              fontFamilyFallback: const <String>['Amiri'],
+              fontSize: slot * 0.95,
+              height: 1.0,
+              color: MushafPalette.gold,
+            );
+            double size = style.fontSize!;
+            if (c.maxWidth > 0) {
+              final TextPainter tp = TextPainter(
+                text: TextSpan(text: text, style: style),
+                textDirection: TextDirection.rtl,
+                maxLines: 1,
+              )..layout();
+              if (tp.width > c.maxWidth && tp.width > 0) {
+                size *= c.maxWidth / tp.width;
+              }
+            }
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Expanded(
+                  child: OverflowBox(
+                    minHeight: 0,
+                    maxHeight: double.infinity,
+                    alignment: Alignment.center,
+                    child: Text(
+                      text,
+                      textDirection: TextDirection.rtl,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: style.copyWith(fontSize: size),
+                    ),
+                  ),
+                ),
+                Text(
+                  _subtitle,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: slot * 0.14,
+                    height: 1.0,
+                    color: MushafPalette.gold.withValues(alpha: 0.92),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

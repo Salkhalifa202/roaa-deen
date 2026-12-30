@@ -74,6 +74,10 @@ Future<void> _loadFonts() async {
   await load('DigitalKhatt2', <String>['assets/fonts/DigitalKhattV2.otf']);
   // خط أسماء السور: بدون تحميله هنا يطلع الاسم مربّعاً في الصور.
   await load('SurahName', <String>['assets/fonts/SurahName-Regular.ttf']);
+  await load('ReemKufi', <String>[
+    'assets/fonts/ReemKufi-Regular.ttf',
+    'assets/fonts/ReemKufi-SemiBold.ttf',
+  ]);
 
   final String? flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot != null) {
@@ -210,6 +214,40 @@ void main() {
           ),
         ),
         name: 'index_surahs',
+      );
+    });
+
+    testWidgets('تاب السور — باليتة أبيض وأخضر', (tester) async {
+      RoyalPalette.active = RoyalPaletteId.white;
+      addTearDown(() => RoyalPalette.active = RoyalPaletteId.cream);
+      final QuranRepository repository = await _repository(tester);
+      late Directory temp;
+      late QuranDownloads downloads;
+      await tester.runAsync(() async {
+        temp = await Directory.systemTemp.createTemp('golden_index_white');
+        downloads = QuranDownloads(
+          source: _IndexAudioSource(),
+          storage: QuranAudioStorage(temp),
+        );
+      });
+      addTearDown(() {
+        if (temp.existsSync()) temp.deleteSync(recursive: true);
+      });
+      await _render(
+        tester,
+        screen: Scaffold(
+          body: QuranScreen(
+            repository: repository,
+            downloads: downloads,
+            offlineSurahs: const <int>{67},
+            player: _IndexPlayer(
+              track: 2,
+              name: 'البقرة',
+              reciter: 'محمد صديق المنشاوي',
+            ),
+          ),
+        ),
+        name: 'index_surahs_white',
       );
     });
 

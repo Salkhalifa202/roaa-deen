@@ -27,6 +27,8 @@ import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
+import 'mushaf_page_images.dart';
+import 'mushaf_ready_page.dart';
 import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
@@ -49,6 +51,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.layout,
     this.showFrame = true,
     this.showSideRail = true,
+    this.startImmersive = false,
   });
 
   final QuranRepository repository;
@@ -76,6 +79,10 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// الشريط الجانبي العايم جوه الإطار. ورا فلاج عشان لو طلع مزحوم يتقفل.
   final bool showSideRail;
+
+  /// تبدأ الشاشة على الصفحة لوحدها من غير شريط التطبيق ولا الشريط السفلي.
+  /// الصفحة الجاهزة شايلة شريطها ورقمها، فالوضع ده هو اللي بيملأ الشاشة.
+  final bool startImmersive;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -121,7 +128,44 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   double? _pageSizeCache;
   String _pageSizeKey = '';
   // ملء الشاشة: لمسة تخفي الشريطين، ولمسة ترجّعهم.
-  bool _immersive = false;
+  late bool _immersive = widget.startImmersive;
+
+  /// جدول بيانات الصفحات: الجزء والحزب واسم السورة لكل صفحة.
+  MushafPagesMeta? _pagesMeta;
+
+  /// أشرطة السور: مكان كل شريط واسمه.
+  MushafBands? _bands;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pagesMeta != null) return;
+    MushafPagesMeta.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafPagesMeta meta) {
+        if (mounted) setState(() => _pagesMeta = meta);
+      },
+    );
+    MushafBands.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafBands bands) {
+        if (mounted) setState(() => _bands = bands);
+      },
+    );
+  }
+
+  /// بيانات الصفحة للشريط. لو الجدول لسه بيتحمّل، بنقع على اللي الشاشة
+  /// تعرفه أصلًا من التنقّل بدل ما الشريط يفضل فاضي.
+  MushafPageMeta _pageMeta(int page) {
+    final MushafPageMeta? meta = _pagesMeta?.of(page);
+    if (meta != null) return meta;
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    return MushafPageMeta(
+      page: page,
+      juz: 1,
+      hizb: 1,
+      surahs: <int>[widget.surahIndex],
+      names: <String>[surah?.meta.name ?? ''],
+    );
+  }
   // الشريط الجانبي: الوضع المختار، وعرضه المحجوز من نص الصفحة.
   int _railMode = 0;
   static const double _railWidth = 38;
@@ -1094,42 +1138,56 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double size = _pageFontSize(constraints.maxWidth);
-        // السطور موزّعة على ارتفاع الصفحة كله: المصحف المطبوع سطوره بتاخد
-        // الصفحة من فوق لتحت، ولو سابناها متراكمة فوق بتبقى نص الصفحة فاضي
-        // والنص يبان صغير حتى لو مقاسه صح.
-        // سطر اسم السورة في التخطيط ممكن يقع آخر الصفحة اللي قبل بداية
-        // السورة (زي النور: آخر سطر في ٣٤٩). فلو الصفحة دي بتبدأ بالبسملة،
-        // الخرطوشة بتتحط فوقها هنا كمان، عشان أي صفحة فيها بداية سورة
-        // يبان فيها الاسم — الصفحة الواحدة بتتقري لوحدها.
-        final bool opensSurah = layoutPage.lines.isNotEmpty &&
-            layoutPage.lines.first.isBasmallah;
-        // سطر واحد لكل خانة من خانات الصفحة الـ١٥: نفس مسافة السطر في كل
-        // الصفحات. الصفحة اللي فيها ١٥ سطر بتملا الارتفاع بالظبط، واللي
-        // فيها أقل (زي صفحة ٢) بتتوسّط بنفس المسافة بدل ما تتفرّق على
-        // الصفحة كلها وتطلع مفرّقة.
-        final int rowCount = layoutPage.lines.length + (opensSurah ? 1 : 0);
-        // مساحة السطر من ارتفاع الصفحة نفسه: ١٥ خانة، أو عدد الصفوف لو أكتر
-        // (الخرطوشة الزيادة في صفحة بتبدأ بسورة بتخليهم ١٦). وارتفاع السطر
-        // نفسه بيتظبط على الخانة، فالـ١٥ سطر بيملوا الصفحة بالظبط من غير
-        // ما تطفح — الطفح كان بيطلع خطوط صفرا سودا وسط الصفحة.
-        final double slots = rowCount > 15 ? rowCount.toDouble() : 15.0;
-        final double pitch = constraints.maxHeight / slots;
-        final List<Widget> rows = <Widget>[
-          if (opensSurah) _surahHeader(widget.surahIndex, size, pitch),
-          for (final MushafLine line in layoutPage.lines)
-            if (line.isSurahName)
-              _surahHeader(line.surahNumber, size, pitch)
-            else if (line.isBasmallah)
-              _basmallahLine(theme, ink, size, pitch)
-            else
-              _lineWidget(line, theme, ink, size, pitch),
-        ];
+        // شبكة ثابتة من ١٥ خانة، من فوق لتحت، ونفس ارتفاع السطر في كل
+        // صفحة: خانة = ارتفاع الصفحة ÷ ١٥. الصفحة اللي أسطرها أقل (زي
+        // صفحة ٢، ٨ أسطر) بتسيب الفراغ تحت، مش بتتوسّط ومش بتتفرّق.
+        final double pitch = constraints.maxHeight / 15.0;
+        final List<MushafLine> lines = layoutPage.lines;
+        // سطر اسم السورة في التخطيط بيقع آخر الصفحة اللي قبل بداية السورة
+        // (النور: آخر سطر في ٣٤٩)، فالصفحة اللي بتبدأ بسورة بيبان فيها
+        // الاسم برضه — الصفحة الواحدة بتتقري لوحدها.
+        final bool opensSurah =
+            lines.isNotEmpty && lines.first.isBasmallah;
+        // كل سطر في خانته برقمه في mushaf_layout.json، من غير أي إزاحة.
+        final List<Widget> slots =
+            List<Widget>.filled(15, const SizedBox.shrink());
+        for (int i = 0; i < lines.length && i < 15; i++) {
+          final MushafLine line = lines[i];
+          slots[i] = line.isSurahName
+              ? _surahHeader(line.surahNumber, size, pitch)
+              : line.isBasmallah
+                  ? _basmallahLine(theme, ink, size, pitch)
+                  : _lineWidget(line, theme, ink, size, pitch);
+        }
+        if (opensSurah) {
+          // الخرطوشة والبسملة في خانة واحدة، عشان الخانة الـ١٥ تفضل هي هي
+          // في كل الصفحات وارتفاع السطر ما يتغيّرش.
+          slots[0] = Column(
+            mainAxisSize: MainAxisSize.max,
+            children: <Widget>[
+              SizedBox(
+                height: pitch * 0.68,
+                child: _surahHeader(widget.surahIndex, size, pitch * 0.68),
+              ),
+              SizedBox(
+                height: pitch * 0.32,
+                child: Center(
+                  child: _basmallahLine(
+                      theme, ink, pitch * 0.24, pitch * 0.24),
+                ),
+              ),
+            ],
+          );
+        }
         return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            for (final Widget row in rows)
-              SizedBox(height: pitch, child: Center(child: row)),
+            for (int i = 0; i < 15; i++)
+              SizedBox(
+                key: ValueKey<String>('mushaf-slot-$pageNumber-$i'),
+                height: pitch,
+                child: Center(child: slots[i]),
+              ),
           ],
         );
       },
@@ -1361,7 +1419,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final Color? paper = _tone.paper;
+    // الصفحة الجاهزة ورقتها جوه الصورة، فورق الشاشة لازم يطابقها بالظبط
+    // عشان الحد بين الصورة والشاشة ما يبانش. الوضع الليلي هو اللي بيختار.
+    final Color? paper = pageImagesAvailable
+        ? (theme.brightness == Brightness.dark
+            ? kPagePaperNight
+            : kPagePaperDay)
+        : _tone.paper;
     final Color? ink = _tone.ink;
     final List<List<Ayah>> pages = _pagesOf(surah);
     // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
@@ -1524,6 +1588,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 itemCount: pages.length,
                 onPageChanged: (int index) {
                   setState(() => _visiblePage = pageNumbers[index]);
+                  // الصفحة والتي قبلها والتي بعدها بس.
+                  precacheMushafPages(context, pageNumbers[index]);
                 },
                 itemBuilder: (BuildContext context, int index) {
                   final List<Ayah> page = pages[index];
@@ -1531,6 +1597,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   return MushafPageView(
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
+                    bare: pageImagesAvailable,
                     showFrame: widget.showFrame,
                     reservedRight:
                         widget.showSideRail && !_immersive ? _railWidth : 0,
@@ -1542,7 +1609,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             surahNumber: widget.surahIndex,
                           )
                         : null,
-                    child: _pageBody(page, pageNumber, theme, ink),
+                    // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
+                    // من النص شغال زي ما هو.
+                    child: pageImagesAvailable
+                        ? MushafReadyPage(
+                            pageNumber: pageNumber,
+                            brightness: theme.brightness,
+                            meta: _pageMeta(pageNumber),
+                            bands: _bands?.of(pageNumber) ??
+                                const <MushafBand>[],
+                            bandsIndex: _bands,
+                          )
+                        : _pageBody(page, pageNumber, theme, ink),
                   );
                 },
               ),

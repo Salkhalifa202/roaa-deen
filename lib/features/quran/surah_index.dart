@@ -81,37 +81,48 @@ class SurahIndexTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: RoyalCard(
         onTap: onTap,
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(12, 5, 8, 5),
         child: Row(
           children: <Widget>[
-            OctagramMedallion(label: arabicNumber(meta.index), size: 46),
+            OctagramMedallion(
+              label: arabicNumber(meta.index),
+              size: 34,
+              filled: false,
+              labelSize: 13,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Semantics(
                     label: 'سورة ${meta.name}',
                     child: ExcludeSemantics(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          surahGlyph(meta.index),
+                        alignment: Alignment.center,
+                        // RichText مش Text: الوصلة نفسها اسمها `surah001`،
+                        // وحارس الأرقام بيفتش نص عناصر Text ويلاقي أرقام
+                        // لاتينية مش ظاهرة للمستخدم. الرسم واحد بالظبط.
+                        child: RichText(
                           maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'SurahName',
-                            fontFamilyFallback: const <String>['Amiri'],
-                            fontSize: 42,
-                            height: 1.1,
-                            color: gold,
+                          text: TextSpan(
+                            text: surahGlyph(meta.index),
+                            style: TextStyle(
+                              fontFamily: 'SurahName',
+                              fontFamilyFallback: const <String>['Amiri'],
+                              fontSize: 56,
+                              height: 1.1,
+                              color: gold,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       RevelationGlyph(isMeccan: meta.isMeccan, size: 15),
                       const SizedBox(width: 5),
@@ -173,7 +184,7 @@ class NavIndexTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
         child: Row(
           children: <Widget>[
-            OctagramMedallion(label: number, size: 46, filled: false),
+            OctagramMedallion(label: number, size: 38, filled: false, labelSize: 14),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -241,7 +252,7 @@ class RoyalSegmented extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
                     gradient: i == selected
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             colors: <Color>[
                               RoyalPalette.teal,
                               RoyalPalette.tealSoft,

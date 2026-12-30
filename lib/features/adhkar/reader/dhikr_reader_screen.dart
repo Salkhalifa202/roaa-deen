@@ -15,6 +15,8 @@ import '../../../data/models.dart';
 import '../../../theme/app_theme.dart';
 import 'adhkar_search_screen.dart';
 import 'dhikr_share_card.dart';
+import '../../../theme/royal_ornament.dart';
+
 
 /// قارئ الأذكار: كارت واحد لكل ذكر، عدّاد دائري كبير، تنقّل، فهرس أرقام،
 /// حجم خط، إظهار/إخفاء التشكيل (أذكار فقط)، مفضلة، بحث، ومشاركة كارت ذهبي.
@@ -181,11 +183,9 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
     final progress = dhikr.repeat == 0 ? 0.0 : (count / dhikr.repeat).clamp(0.0, 1.0);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          category.title,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
+      appBar: royalAppBar(
+        context,
+        title: category.title,
         actions: <Widget>[
           IconButton(
             tooltip: S.quranSearch,

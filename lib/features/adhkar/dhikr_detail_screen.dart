@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../data/adhkar_repository.dart';
 import '../../data/models.dart';
 import '../../core/arabic_digits.dart';
+import '../../theme/royal_ornament.dart';
 
 /// شاشة الذكر الواحد: النص كامل، المصدر، والعدّاد التفاعلي.
 class DhikrDetailScreen extends StatefulWidget {
@@ -82,8 +83,9 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
     final hasNext = _index + 1 < widget.category.items.length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.category.title),
+      appBar: royalAppBar(
+        context,
+        title: widget.category.title,
         actions: <Widget>[
           AnimatedBuilder(
             animation: AdhkarRepository.favourites,

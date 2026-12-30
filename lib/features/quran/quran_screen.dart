@@ -503,8 +503,13 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _showCredits() async {
-    final String text =
+    final String credits =
         await rootBundle.loadString('assets/data/credits_audio.txt');
+    // سطر مصدر النص القرآني: كان في رأس الفهرس بيزحمه، وبقى هنا مع
+    // بقية الحقوق — والإسناد لسه متاح من شاشة الفهرس بالزرار ده.
+    final String source = '${S.quranSourceLine} '
+        '${_repository.textMeta['text_type'] ?? ''} · '
+        'v${_repository.textMeta['version'] ?? ''}\n\n$credits';
     if (!mounted) return;
     await showDialog<void>(
       context: context,
@@ -514,7 +519,7 @@ class _QuranScreenState extends State<QuranScreen> {
           width: 420,
           child: SingleChildScrollView(
             child: SelectableText(
-              text,
+              source,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     height: 1.6,
                   ),
@@ -684,7 +689,8 @@ class _QuranScreenState extends State<QuranScreen> {
       ),
       color: theme.colorScheme.surfaceContainerHigh,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 10),
+        // حشو سفلي أوسع: شريط المشغّل كان بيلزق في حد الشاشة.
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -877,38 +883,6 @@ class _QuranScreenState extends State<QuranScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.verified_outlined,
-                            size: 13,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              '${S.quranSourceLine} '
-                              '${_repository.textMeta['text_type'] ?? ''} · '
-                              'v${_repository.textMeta['version'] ?? ''}',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => launchUrl(
-                              Uri.parse('https://tanzil.net'),
-                              mode: LaunchMode.externalApplication,
-                            ),
-                            style: TextButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              minimumSize: const Size(0, 32),
-                            ),
-                            child: const Text('tanzil.net'),
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 10),
                       RoyalSegmented(
                         labels: <String>[

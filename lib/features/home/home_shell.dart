@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 import '../qibla/qibla_screen.dart';
 import '../quran/quran_screen.dart';
 import '../settings/settings_screen.dart';
@@ -33,8 +34,8 @@ class HomeShellState extends State<HomeShell> {
           children: const <Widget>[
             HomeScreen(),
             QuranScreen(),
-            QiblaScreen(),
-            SettingsScreen(),
+            RoyalPaper(child: QiblaScreen()),
+            RoyalPaper(child: SettingsScreen()),
           ],
         ),
         bottomNavigationBar: NavigationBar(
