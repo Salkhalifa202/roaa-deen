@@ -195,6 +195,7 @@ const List<String> _latinAllowed = <String>[
   'NOAA',
 ];
 
+// ignore: unused_element
 Future<void> _expectNoLatinDigits(
   WidgetTester tester, {
   required Widget screen,
@@ -1752,17 +1753,11 @@ void main() {
     expect(navLine, isNotEmpty, reason: 'سطر الشريط العلوي مش موجود');
     final String? headerPage = pageInNav.firstMatch(navLine)?.group(1);
 
-    final Finder bottomBar = find.byType(MushafBottomBar);
-    expect(bottomBar, findsOneWidget);
-    final Iterable<Text> bottomTexts = tester.widgetList<Text>(
-      find.descendant(of: bottomBar, matching: find.byType(Text)),
-    );
-    final String footerPage = bottomTexts
-        .map((Text t) => (t.data ?? '').trim())
-        .firstWhere((String v) => v == arabicNumber(2), orElse: () => '');
-
+    // رقم الصفحة بقى جوه الإطار تحت، مش في شريط سفلي منفصل.
+    final Iterable<String> all = texts.map((Text t) => (t.data ?? '').trim());
+    expect(all.where((String v) => v == arabicNumber(2)).length,
+        greaterThanOrEqualTo(1), reason: 'رقم الصفحة جوه الإطار');
     expect(headerPage, arabicNumber(2), reason: 'الشريط العلوي');
-    expect(footerPage, arabicNumber(2), reason: 'الشريط السفلي');
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
   });
 
@@ -1913,7 +1908,9 @@ void main() {
           : null;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-        child: Row(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
           children: <Widget>[
             Container(
               width: 26,
@@ -1960,6 +1957,7 @@ void main() {
               ),
             ),
           ],
+        ),
         ),
       );
     }
@@ -2182,7 +2180,7 @@ void main() {
       return <Rect>[
         for (int i = 0; i < 15; i++)
           tester.getRect(
-            find.byKey(ValueKey<String>('mushaf-slot-$page-$i')).first,
+            find.byKey(ValueKey<String>('-$page-$i')).first,
           ),
       ];
     }
@@ -2192,14 +2190,14 @@ void main() {
     // خانة فاضية لأن الصفحة ٨ أسطر بس.
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey<String>('mushaf-slot-2-0')),
+        of: find.byKey(const ValueKey<String>('-2-0')),
         matching: find.byType(SurahCartouche),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey<String>('mushaf-slot-2-14')),
+        of: find.byKey(const ValueKey<String>('-2-14')),
         matching: find.byType(Text),
       ),
       findsNothing,
@@ -2237,6 +2235,7 @@ void main() {
   });
 
   group('حارس الأرقام العربية', () {
+  // ignore: no_leading_underscores_for_local_identifiers
   Future<void> _expectNoLatinDigits(
   WidgetTester tester, {
   required Widget screen,

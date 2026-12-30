@@ -39,12 +39,15 @@ NAMES = 'assets/quran/v4/surah_name.json'
 BANDS = 'assets/quran/surah_bands'
 BAND = f'{BANDS}/band_emerald.png'
 PLAQUES = f'{BANDS}/names'
-NAV = 'assets/quran/navigation.json'
+SURAHS = 'assets/quran/surahs.json'
 BISMILLAH_FONT = f'{FONT_DIR}/bismillah.woff2'
 UI_FONT = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf'
 
-FS = 0.055 * W                  # ٥١٫٨
-LH = 1.8 * FS                   # ٩٣٫٢
+# الحجم من الطبع: قِسنا فجوات الكلمات في سطر الطبع (وسيط ٧ بكسل على صفحة
+# ١٠٨٠) وقارنّاها برندرنا؛ الحجم اللي بيوصّل نفس الفجوة ٦٫٢٣٪ من العرض،
+# والمسافة بين السطور ٩٤ بكسل (وسيط أطوار الطبع) = ١٫٦ × الحجم.
+FS = 0.0608 * W                 # ٥٧٫٣
+LH = 1.6 * FS                   # ٩٣٫٩
 PAD = 0.02 * W                  # ١٨٫٨ — الهامش المقيس (٩٦٪ من النافذة)
 BAND_H = W * 125 / 988          # ١١٩٫٢ بنسبة الشريط الأصلية
 CREAM = (241, 227, 190)
@@ -130,10 +133,23 @@ def band_image(surah, name_text):
         d = ImageDraw.Draw(base)
         size = int(bh * 0.42)
         f = ImageFont.truetype(UI_FONT, size)
-        tw = d.textlength(name_text, font=f)
-        d.text(((bw - tw) / 2, bh * 0.24), name_text, font=f, fill=CREAM + (255,))
+        bb = d.textbbox((0, 0), name_text, font=f, direction='rtl', language='ar')
+        d.text(((bw - (bb[2] - bb[0])) / 2 - bb[0], (bh - (bb[3] - bb[1])) / 2 - bb[1]),
+               name_text, font=f, fill=CREAM + (255,), direction='rtl', language='ar')
     base.save(out)
     return out
+
+
+
+def ink_metrics(font, gs, gname):
+    """عرض الحبر وأطرافه بالوحدات — الطبع بيرصف الكلمات بحبرھا مش بمسافة الجليف،
+    والمسافة الجانبية في الخط هي اللي كانت بتعمل الفجوات الكبيرة."""
+    bp = BoundsPen(gs)
+    gs[gname].draw(bp)
+    if not bp.bounds:
+        return 0.0, 0.0, 0.0
+    x0, y0, x1, y1 = bp.bounds
+    return (x1 - x0), x0, x1
 
 
 def draw_centered(font, gs, gname, target_w, cx, baseline, palette, color_id=0):
@@ -207,12 +223,13 @@ def basmala_strip(width):
     return out
 
 
-def render(page, out):
-    global LH, BAND_H
-    LH = 1.8 * FS
+def render(page, out, _calib=True):
+    global LH, BAND_H, FS
+    LH = 1.6 * FS
     BAND_H = W * 125 / 988
     pages = json.load(open(LAYOUT))
     names = json.load(open(NAMES))
+    surah_ar = [x['name'] for x in json.load(open(SURAHS))['suras']]
 
     entry = pages[page - 1] if isinstance(pages, list) else pages[str(page)]
     rows = entry['lines']
@@ -258,26 +275,28 @@ def render(page, out):
         if not gnames:
             y += LH
             continue
-        widths = [hm[g][0] / upm * FS for g in gnames]
         box = W - 2 * PAD
-        natural = sum(widths)
+        metrics = [ink_metrics(font, gs, g) for g in gnames]
+        ink_w = [m[0] / upm for m in metrics]
+        natural = sum(ink_w) * FS
         gaps = max(1, len(gnames) - 1)
-        last_of_surah = False
         idx = rows.index(r)
         nxt = rows[idx + 1]['line_type'] if idx + 1 < len(rows) else None
         last_of_surah = nxt in (None, 'surah_name')
         centered = r.get('is_centered') or (last_of_surah and natural < 0.85 * box)
         if centered:
-            gap = 0.15 * FS
-            total = natural + gap * (len(gnames) - 1)
-            x = (W + total) / 2
+            gap = 0.10 * FS
+            total = natural + gap * gaps
+            cursor = (W + total) / 2
         else:
             gap = (box - natural) / gaps
-            x = W - PAD
-        for g, w in zip(gnames, widths):
-            for d, rgb in paths(font, gs, g, FS, x - w, y + LH * 0.80, pal):
+            cursor = W - PAD
+        for g, (w, x0, x1) in zip(gnames, metrics):
+            sc = FS / upm
+            gx = cursor - x1 * sc
+            for d, rgb in paths(font, gs, g, FS, gx, y + LH * 0.80, pal):
                 parts.append(('path', d, rgb))
-            x -= w + gap
+            cursor -= w * sc + gap
         y += LH
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">']
@@ -304,7 +323,9 @@ def render(page, out):
     page_img.alpha_composite(text_layer, (dx, 0))
     img = page_img
     for surah, by in band_at:
-        nm = names[surah - 1] if 0 < surah <= len(names) else ''
+        nm = ''
+        if 0 < surah <= len(surah_ar):
+            nm = 'سُورَةُ ' + surah_ar[surah - 1]
         bimg = Image.open(band_image(surah, nm)).convert('RGBA')
         img.alpha_composite(bimg, (0, int(round(by))))
 
@@ -322,6 +343,33 @@ def render(page, out):
     d.text(((W - tw) / 2, H - 36), num, font=fnum, fill=GREEN + (255,))
 
     img.convert('RGB').save(out)
+    # معايرة الحجم: الطبع بيوصل عرض السطر بعرض النافذة بحبره هو، مش بمدّ
+    # المسافات. فبنقيس أعرض سطر في الرندر ونعيد ضبط الحجم مرة واحدة.
+    if _calib:
+        arr = np.array(Image.open(out).convert('RGB'))
+        ink = (arr.sum(2) < 600)
+        ys = np.where(ink.any(1))[0]
+        best = 0
+        run = []
+        bands = []
+        inb = False
+        rowsum = ink.sum(1)
+        for i, v in enumerate(rowsum):
+            if v > 6 and not inb:
+                st = i; inb = True
+            elif v <= 6 and inb:
+                bands.append((st, i)); inb = False
+        for (a0, b0) in bands:
+            if b0 - a0 < 25:
+                continue
+            cols = np.where(ink[a0:b0].any(0))[0]
+            if len(cols):
+                best = max(best, cols.max() - cols.min() + 1)
+        box = W - 2 * PAD
+        if best > 0 and abs(best - box) > 6:
+            FS = FS * box / best
+            render(page, out, _calib=False)
+            return
     print(f'page {page} -> {out}')
 
 
