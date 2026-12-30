@@ -319,3 +319,35 @@ class TajweedText {
     return bad;
   }
 }
+
+/// ألوان التجويد كما هي في الصفحة المطبوعة — مأخوذة من لوحة CPAL جوه خط
+/// الصفحة نفسه (`v4-tajweed`، لوحة ٠)، مش مخترعة عندنا:
+/// 000000 نص عادي · A5A5A5 وA3A5A5 رمادي · B50000 · FF7B00 · CE9E00 ·
+/// 09B000 · 3F48E6 · 2FADFF · F40000 · 2CA4AB · FF0080 · D8E9D8 ملء الشريط.
+///
+/// الأسماء اللي جنبها مصدر منشور (QUL/Tarteel، خط V4 نفسه):
+/// https://support.tarteel.ai/en/articles/14936922-understanding-tajweed-colors-in-the-tarteel-mushaf
+/// والاتنين اللي بلا اسم (تركوازي 2CA4AB، وردي FF0080) الصفحة بتستخدمهم
+/// فعلًا ومفيش مصدر بيسمّيهم — سايبينهم بلا اسم بدل التخمين.
+class TajweedSwatch {
+  const TajweedSwatch({required this.color, this.labelAr, this.source});
+
+  final Color color;
+
+  /// فاضي = اللون مستخدم في الصفحة ومش مسمّى في أي مصدر.
+  final String? labelAr;
+  final String? source;
+}
+
+const List<TajweedSwatch> mushafPageSwatches = <TajweedSwatch>[
+  TajweedSwatch(color: Color(0xFFB50000), labelAr: 'مد لازم', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFFF40000), labelAr: 'مد واجب متصل', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFFFF7B00), labelAr: 'مد جائز', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFFCE9E00), labelAr: 'مد طبيعي', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFF09B000), labelAr: 'غنة', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFF2FADFF), labelAr: 'قلقلة', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFF3F48E6), labelAr: 'تفخيم', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFFA5A5A5), labelAr: 'حرف لا يُنطق', source: 'QUL/Tarteel V4'),
+  TajweedSwatch(color: Color(0xFF2CA4AB)),
+  TajweedSwatch(color: Color(0xFFFF0080)),
+];

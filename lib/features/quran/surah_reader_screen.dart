@@ -1578,9 +1578,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 surahName: surah.meta.name,
                 juz: juzNow,
                 hizb: hizbNow,
+                // المفتاح من ألوان الصفحة نفسها، مش من قايمة قواعد مخترعة.
                 legend: <MushafLegendItem>[
-                  for (final TajweedRule rule in tajweedRules.take(8))
-                    MushafLegendItem(rule.labelAr, rule.color),
+                  for (final TajweedSwatch s in mushafPageSwatches)
+                    MushafLegendItem(s.labelAr ?? '', s.color),
                 ],
               ),
             ],
