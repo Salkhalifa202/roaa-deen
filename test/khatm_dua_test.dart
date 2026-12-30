@@ -1,24 +1,26 @@
 import 'package:deen/features/khatma/khatm_dua.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+String get _allContent => <String>[
+      KhatmDua.headline,
+      KhatmDua.headlineNote,
+      KhatmDua.anasText,
+      KhatmDua.anasSource,
+      KhatmDua.anasNote,
+      KhatmDua.mujahidText,
+      KhatmDua.mujahidSource,
+      KhatmDua.imamsNote,
+      KhatmDua.suggestedTitle,
+      KhatmDua.suggestedText,
+      KhatmDua.suggestedSource,
+      KhatmDua.suggestedGrading,
+      KhatmDua.excludedNote,
+    ].join('\n');
+
 void main() {
   group('دعاء الختم: قواعد النسبة والدرجة', () {
     test('ما فيش نص بينسب للنبي ﷺ على إنه دعاء ختم', () {
-      final String all = <String>[
-        KhatmDua.headline,
-        KhatmDua.headlineNote,
-        KhatmDua.anasText,
-        KhatmDua.anasSource,
-        KhatmDua.anasNote,
-        KhatmDua.mujahidText,
-        KhatmDua.mujahidSource,
-        KhatmDua.imamsNote,
-        KhatmDua.suggestedTitle,
-        KhatmDua.suggestedText,
-        KhatmDua.suggestedSource,
-        KhatmDua.suggestedGrading,
-        KhatmDua.excludedNote,
-      ].join('\n');
+      final String all = _allContent;
       // أي عبارة بتنسب الدعاء للنبي ﷺ ممنوعة
       expect(all.contains('دعا رسول الله عند الختم'), isFalse);
       // «سنة ثابتة» مسموح بيها بس منفية
@@ -36,13 +38,12 @@ void main() {
       expect(KhatmDua.anasNote.contains('موقوف'), isTrue);
     });
 
-    test('الصيغة المشهورة «اللهم ارحمني بالقرآن» مش مطبوعة كنص دعاء', () {
-      // بتتذكر بس للتنبيه إنها بلا إسناد، ومش معروضة كدعاء يتقال
-      expect(KhatmDua.suggestedText.contains('ارحمني بالقرآن'), isFalse);
+    test('الصيغة المشهورة مش موجودة في الشاشة بأي شكل، ولا جوه التنبيه', () {
+      // التنبيه بيوصف الصيغة من غير ما ينطقها: «الصيغة المشهورة المطبوعة
+      // في آخر المصاحف لا إسناد لها». مفيش كلمة من الدعاء نفسه في التطبيق.
+      expect(_allContent.contains('ارحمني بالقرآن'), isFalse);
+      expect(_allContent.contains('اللهم ارحمني'), isFalse);
       expect(KhatmDua.headlineNote.contains('لا إسناد لها'), isTrue);
-      // والنص نفسه مش مطبوع في التطبيق بأي شكل، ولا حتى جوه التنبيه
-      expect(KhatmDua.headlineNote.contains('ارحمني بالقرآن'), isFalse);
-      expect(KhatmDua.excludedNote.contains('ارحمني بالقرآن'), isFalse);
     });
 
     test('صيغة ابن مسعود بدرجتها واختلاف أهل العلم فيها', () {
