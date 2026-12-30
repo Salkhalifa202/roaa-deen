@@ -495,6 +495,10 @@ class S {
 
   // خلفية القراءة والتمرير التلقائي
   // السنن المهجورة
+  // التراخيص
+  static const legalTitle = 'التراخيص والمصادر';
+  static const legalLoadFailed = 'تعذّر تحميل نص التراخيص من ملفات التطبيق.';
+
   // الأوسمة
   static const badgesTitle = 'الأوسمة';
   static const badgesSubtitle =

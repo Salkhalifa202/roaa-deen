@@ -9,6 +9,7 @@ import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
+import 'legal_notices_screen.dart';
 import 'backup_card.dart';
 import '../../widgets/row_chevron.dart';
 import '../../core/arabic_digits.dart';
@@ -228,6 +229,24 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   trailing: const RowChevron(),
                   onTap: () => _showAdhanCredits(context),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: ListTile(
+                  title: Text(S.legalTitle),
+                  leading: Icon(
+                    Icons.gavel_rounded,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => Scaffold(
+                        appBar: AppBar(title: Text(S.legalTitle)),
+                        body: const LegalNoticesScreen(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
