@@ -1,43 +1,89 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
 import '../../core/tasbih_state.dart';
+import 'dhikr_library_screen.dart';
+import 'misbaha_painter.dart';
+import 'tasbih_dhikr_library.dart';
+import 'tasbih_stats.dart';
+import 'tasbih_stats_screen.dart';
+import 'tasbih_texts.dart';
 
-/// المسبحة: عدّاد دائري، أهداف 33 / 99 / 100 / 1000، حفظ آخر رقم،
-/// اهتزاز خفيف عند الضغط، وتبديل سريع بين الوضع الفاتح والداكن.
+/// المسبحة شبه المجسمة: عنقود ٣٣ حبة مرسوم بالكود بإضاءة ليلية، والتسبيح
+/// بلمس الشاشة أو بأزرار الصوت في الجهاز، مع مكتبة الأذكار والإحصائيات.
 class TasbihScreen extends StatefulWidget {
-  const TasbihScreen({super.key});
+  const TasbihScreen({super.key, this.now});
+
+  /// وقت ثابت في الاختبارات عشان صور الإحصائيات ما تتغيّرش.
+  final DateTime? now;
 
   @override
   State<TasbihScreen> createState() => _TasbihScreenState();
 }
 
 class _TasbihScreenState extends State<TasbihScreen> {
-  bool _justCompleted = false;
+  bool _reached = false;
+
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    TasbihStats.ensureLoaded(_now);
+    // أزرار الصوت في الجهاز بتسبّح زي لمس الشاشة.
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (key == LogicalKeyboardKey.audioVolumeUp ||
+        key == LogicalKeyboardKey.audioVolumeDown) {
+      _tap();
+      return true;
+    }
+    return false;
+  }
 
   Future<void> _tap() async {
-    final target = TasbihState.target.value;
-    final next = await TasbihState.increment();
-    final reached = target > 0 && next % target == 0;
+    final int target = TasbihState.target.value;
+    final int next = await TasbihState.increment();
+    final bool reached = target > 0 && next % target == 0;
+
+    if (TasbihState.haptic.value) {
+      if (reached) {
+        await HapticFeedback.mediumImpact();
+      } else {
+        await HapticFeedback.selectionClick();
+      }
+    }
+    if (TasbihState.sound.value) {
+      await SystemSound.play(SystemSoundType.click);
+    }
 
     if (!mounted) return;
+    setState(() => _reached = reached);
     if (reached) {
-      await HapticFeedback.mediumImpact();
-    } else {
-      await HapticFeedback.lightImpact();
-    }
-    if (!mounted) return;
-    setState(() => _justCompleted = reached);
-    if (reached) {
-      final messenger = ScaffoldMessenger.of(context);
+      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('${S.tasbihDone} · $target'),
+            content: Text(
+              '${TasbihTexts.targetReached} · ${arabicNumber(target)}',
+            ),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -45,30 +91,64 @@ class _TasbihScreenState extends State<TasbihScreen> {
   }
 
   Future<void> _reset() async {
-    await HapticFeedback.selectionClick();
+    if (TasbihState.haptic.value) await HapticFeedback.selectionClick();
     await TasbihState.reset();
-    if (mounted) setState(() => _justCompleted = false);
+    if (mounted) setState(() => _reached = false);
   }
 
   Future<void> _toggleTheme() async {
-    final settings = SettingsController.instance;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final SettingsController settings = SettingsController.instance;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     await settings.setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
+  }
+
+  Future<void> _openLibrary() async {
+    final TasbihDhikr? picked = await Navigator.of(context).push<TasbihDhikr>(
+      MaterialPageRoute<TasbihDhikr>(
+        builder: (_) => const DhikrLibraryScreen(),
+      ),
+    );
+    if (picked != null) {
+      await TasbihState.setDhikr(picked);
+      if (mounted) setState(() => _reached = false);
+    }
+  }
+
+  void _openStats() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => TasbihStatsScreen(now: _now)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: isDark ? Brand.ink : Brand.cream,
+      // الخلفية بترسم على الشاشة كلها تحت شريط العنوان، فما يبقاش فيه
+      // خط فاصل بين الشريط والتدرّج.
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: Text(
           S.navTasbih,
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
         actions: <Widget>[
+          IconButton(
+            tooltip: TasbihTexts.library,
+            onPressed: _openLibrary,
+            icon: const Icon(Icons.menu_book_rounded),
+          ),
+          IconButton(
+            tooltip: TasbihTexts.stats,
+            onPressed: _openStats,
+            icon: const Icon(Icons.insights_rounded),
+          ),
           IconButton(
             tooltip: isDark ? S.themeLight : S.themeDark,
             onPressed: _toggleTheme,
@@ -79,180 +159,355 @@ class _TasbihScreenState extends State<TasbihScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: SafeArea(
-        child: Column(
+      body: CustomPaint(
+        painter: TasbihNightPainter(dark: isDark),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.only(top: kToolbarHeight),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _tap,
+              child: Column(
+                children: <Widget>[
+                  Expanded(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: TasbihState.count,
+                      builder: (BuildContext context, int count, _) {
+                        final int target = TasbihState.target.value;
+                        final int within = target > 0 ? count % target : count;
+                        return _MisbahaView(
+                          count: count,
+                          within: within,
+                          target: target,
+                          reached: _reached,
+                          dark: isDark,
+                          dhikr: TasbihState.dhikr,
+                        );
+                      },
+                    ),
+                  ),
+                  _Controls(
+                    onReset: _reset,
+                    onSound: () =>
+                        TasbihState.setSound(!TasbihState.sound.value),
+                    onHaptic: () =>
+                        TasbihState.setHaptic(!TasbihState.haptic.value),
+                  ),
+                  _Targets(),
+                  _TodayStrip(now: _now),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// العنقود نفسه: الرسم + الرقم والذكر في وسط الحلقة.
+class _MisbahaView extends StatelessWidget {
+  const _MisbahaView({
+    required this.count,
+    required this.within,
+    required this.target,
+    required this.reached,
+    required this.dark,
+    required this.dhikr,
+  });
+
+  final int count;
+  final int within;
+  final int target;
+  final bool reached;
+  final bool dark;
+  final TasbihDhikr dhikr;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color ink = dark ? const Color(0xFFF2EFE7) : const Color(0xFF1B1A17);
+    final Color gold = dark ? Brand.goldBright : Brand.goldDeep;
+    final int lit = count == 0 ? 0 : ((count - 1) % 33) + 1;
+    final double progress = target > 0 ? within / target : 0;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double loopHeight = math.min(
+          math.max(200, constraints.maxHeight - 40),
+          constraints.maxWidth * 1.30,
+        );
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: <Widget>[
-                  ValueListenableBuilder<int>(
-                    valueListenable: TasbihState.count,
-                    builder: (context, value, _) => Text(
-                      '${S.tasbihSaved}: $value',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: _reset,
-                    icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                    label: const Text(S.tasbihReset),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
             SizedBox(
-              height: 38,
-              child: ValueListenableBuilder<int>(
-                valueListenable: TasbihState.phraseIndex,
-                builder: (context, selected, _) => ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: S.tasbihPhrases.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final isSelected = index == selected;
-                    return ChoiceChip(
-                      label: Text(S.tasbihPhrases[index]),
-                      selected: isSelected,
-                      onSelected: (_) => TasbihState.setPhraseIndex(
-                        index,
-                        S.tasbihPhrases.length,
-                      ),
-                      labelStyle: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: isSelected
-                            ? theme.colorScheme.onSecondary
-                            : theme.colorScheme.onSurface,
-                      ),
-                      selectedColor: theme.colorScheme.secondary,
-                      showCheckmark: false,
-                      backgroundColor: theme.colorScheme.surface,
-                      side: BorderSide(color: theme.dividerColor),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: ValueListenableBuilder<int>(
-                  valueListenable: TasbihState.count,
-                  builder: (context, count, _) {
-                    final target = TasbihState.target.value;
-                    final withinTarget = target == 0 ? 0 : count % target;
-                    final progress = target == 0
-                        ? 0.0
-                        : (withinTarget == 0 && count > 0
-                            ? 1.0
-                            : withinTarget / target);
-                    return GestureDetector(
-                      onTap: _tap,
-                      child: SizedBox(
-                        width: 290,
-                        height: 290,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: <Widget>[
-                            SizedBox(
-                              width: 290,
-                              height: 290,
-                              child: CircularProgressIndicator(
-                                value: progress,
-                                strokeWidth: 10,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor:
-                                    theme.colorScheme.surfaceContainerHighest,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Brand.gold,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 244,
-                              height: 244,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: theme.colorScheme.surface,
-                                border: Border.all(
-                                  color: isDark
-                                      ? Brand.hairlineDark
-                                      : Brand.hairlineLight,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    S.tasbihHint,
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$withinTarget',
-                                    style: textTheme.displayLarge?.copyWith(
-                                      fontSize: 82,
-                                      height: 1.1,
-                                      fontWeight: FontWeight.w700,
-                                      color: _justCompleted
-                                          ? Brand.gold
-                                          : theme.colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${S.tasbihTarget} $target · '
-                                    '${S.tasbihSaved} $count',
-                                    style: textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+              width: constraints.maxWidth,
+              height: loopHeight,
+              child: CustomPaint(
+                painter: MisbahaPainter(lit: lit, beadCount: 33, dark: dark),
+                child: Align(
+                  alignment: const Alignment(0, 0.06),
+                  child: SizedBox(
+                    width: constraints.maxWidth * 0.54,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          dhikr.text,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 22,
+                            height: 1.35,
+                            fontWeight: FontWeight.w700,
+                            color: reached ? gold : ink,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  for (final value in TasbihState.targets)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: TasbihState.target,
-                        builder: (context, selected, _) => ChoiceChip(
-                          label: Text('$value'),
-                          selected: selected == value,
-                          onSelected: (_) => TasbihState.setTarget(value),
-                          showCheckmark: false,
-                          selectedColor: theme.colorScheme.secondary,
-                          backgroundColor: theme.colorScheme.surface,
-                          side: BorderSide(color: theme.dividerColor),
+                        const SizedBox(height: 6),
+                        Text(
+                          arabicNumber(within),
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 80,
+                            height: 1.05,
+                            fontWeight: FontWeight.w700,
+                            color: reached ? gold : ink,
+                            shadows: <Shadow>[
+                              Shadow(
+                                color: Colors.black.withValues(
+                                  alpha: dark ? 0.55 : 0.12,
+                                ),
+                                blurRadius: 18,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${TasbihTexts.ofTarget} ${arabicNumber(target)}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: SizedBox(
+                            width: 96,
+                            height: 3,
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              backgroundColor: theme
+                                  .colorScheme
+                                  .onSurfaceVariant
+                                  .withValues(alpha: 0.22),
+                              valueColor: AlwaysStoppedAnimation<Color>(gold),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              TasbihTexts.hint,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                letterSpacing: 0.6,
               ),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls({
+    required this.onReset,
+    required this.onSound,
+    required this.onHaptic,
+  });
+
+  final Future<void> Function() onReset;
+  final Future<void> Function() onSound;
+  final Future<void> Function() onHaptic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: <Widget>[
+          _ControlButton(
+            icon: Icons.restart_alt_rounded,
+            label: TasbihTexts.reset,
+            onTap: onReset,
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: TasbihState.sound,
+            builder: (BuildContext context, bool on, _) => _ControlButton(
+              icon: on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+              label: TasbihTexts.sound,
+              on: on,
+              onTap: onSound,
+            ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: TasbihState.haptic,
+            builder: (BuildContext context, bool on, _) => _ControlButton(
+              icon: Icons.vibration,
+              label: TasbihTexts.haptic,
+              on: on,
+              onTap: onHaptic,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ControlButton extends StatelessWidget {
+  const _ControlButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.on,
+  });
+
+  final IconData icon;
+  final String label;
+  final Future<void> Function() onTap;
+  final bool? on;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool active = on ?? true;
+    final Color color = on == null
+        ? theme.colorScheme.onSurfaceVariant
+        : (active
+              ? (theme.brightness == Brightness.dark
+                    ? Brand.goldBright
+                    : Brand.goldDeep)
+              : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55));
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 21, color: color),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _Targets extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: TasbihState.target,
+      builder: (BuildContext context, int selected, _) {
+        final Set<int> values = <int>{...TasbihState.targets, selected};
+        final List<int> sorted = values.toList()..sort();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              for (final int value in sorted)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text(arabicNumber(value)),
+                    selected: selected == value,
+                    showCheckmark: false,
+                    labelStyle: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontWeight: FontWeight.w700,
+                      color: selected == value
+                          ? theme.colorScheme.onSecondary
+                          : theme.colorScheme.onSurface,
+                    ),
+                    onSelected: (_) => TasbihState.setTarget(value),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TodayStrip extends StatelessWidget {
+  const _TodayStrip({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextStyle? style = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(
+            Icons.today_rounded,
+            size: 14,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+          ValueListenableBuilder<int>(
+            valueListenable: TasbihStats.today,
+            builder: (BuildContext context, int value, _) => Text(
+              '${TasbihTexts.today} ${arabicNumber(value)}',
+              style: style,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Icon(
+            Icons.local_fire_department_rounded,
+            size: 14,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+          ValueListenableBuilder<int>(
+            valueListenable: TasbihStats.streak,
+            builder: (BuildContext context, int value, _) => Text(
+              '${TasbihTexts.streak} ${arabicNumber(value)}',
+              style: style,
+            ),
+          ),
+        ],
       ),
     );
   }

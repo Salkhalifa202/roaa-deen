@@ -1,0 +1,282 @@
+import 'dart:io';
+
+import 'package:deen/core/settings_controller.dart';
+import 'package:deen/core/storage.dart';
+import 'package:deen/core/tasbih_state.dart';
+import 'package:deen/features/tasbih/dhikr_detail_screen.dart';
+import 'package:deen/features/tasbih/dhikr_library_screen.dart';
+import 'package:deen/features/tasbih/tasbih_dhikr_library.dart';
+import 'package:deen/features/tasbih/tasbih_screen.dart';
+import 'package:deen/features/tasbih/tasbih_stats.dart';
+import 'package:deen/features/tasbih/tasbih_stats_screen.dart';
+import 'package:deen/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// صور شاشات المسبحة وحدها، بمقاس موبايل حقيقي 1080×2400 عند 2.75x
+/// (مساحة منطقية 393×873) — نفس مقاس باقي صور التطبيق.
+///
+/// التشغيل:
+///   flutter test --update-goldens test/golden_tasbih_test.dart
+/// الصور تتكتب في test/goldens/.
+const Size _physical = Size(1080, 2400);
+const double _dpr = 2.75;
+
+/// وقت ثابت لكل الصور اللي فيها تاريخ أو إحصائيات.
+final DateTime _fixedNow = DateTime(2026, 12, 28, 9, 30);
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, List<String> assets) async {
+    final FontLoader loader = FontLoader(family);
+    for (final String asset in assets) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
+  }
+
+  await load('Cairo', <String>[
+    'assets/fonts/Cairo-Regular.ttf',
+    'assets/fonts/Cairo-Medium.ttf',
+    'assets/fonts/Cairo-SemiBold.ttf',
+    'assets/fonts/Cairo-Bold.ttf',
+  ]);
+  await load('Amiri', <String>[
+    'assets/fonts/Amiri-Regular.ttf',
+    'assets/fonts/Amiri-Bold.ttf',
+  ]);
+
+  final String? flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot != null) {
+    final File icons = File(
+      '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+    if (icons.existsSync()) {
+      final FontLoader loader = FontLoader('MaterialIcons')
+        ..addFont(Future<ByteData>.value(
+          ByteData.view(icons.readAsBytesSync().buffer),
+        ));
+      await loader.load();
+    }
+  }
+}
+
+/// الأصول بتتقرأ من القرص: تحميل الأصول عبر القناة الافتراضية مش متاح
+/// جوه هارنس الاختبار.
+class _FileAssetBundle extends CachingAssetBundle {
+  _FileAssetBundle(this.root);
+
+  final String root;
+
+  @override
+  Future<ByteData> load(String key) async {
+    final File file = File('$root/$key');
+    if (!file.existsSync()) {
+      throw FlutterError('asset not found: $key');
+    }
+    return ByteData.view(file.readAsBytesSync().buffer);
+  }
+}
+
+Widget _app({required Widget home, required Brightness brightness}) {
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(),
+    darkTheme: AppTheme.dark(),
+    themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+    locale: const Locale('ar'),
+    supportedLocales: const <Locale>[Locale('ar')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    builder: (BuildContext context, Widget? child) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: child ?? const SizedBox.shrink(),
+    ),
+    home: home,
+  );
+}
+
+Future<void> _render(
+  WidgetTester tester, {
+  required Widget screen,
+  required Brightness brightness,
+  required String name,
+}) async {
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+      child: _app(home: screen, brightness: brightness),
+    ),
+  );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+}
+
+/// حارس الأرقام: أي نص للمستخدم فيه رقم لاتيني بيفشل الاختبار.
+final RegExp _latinDigit = RegExp(r'[0-9]');
+
+Future<void> _expectNoLatinDigits(
+  WidgetTester tester, {
+  required Widget screen,
+  required String label,
+}) async {
+  tester.view.physicalSize = _physical;
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+      child: _app(home: screen, brightness: Brightness.light),
+    ),
+  );
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+
+  final List<String> offenders = <String>[];
+  for (final Element element in find.byType(Text).evaluate()) {
+    final Text widget = element.widget as Text;
+    final String text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
+    if (_latinDigit.hasMatch(text)) offenders.add(text);
+  }
+  expect(offenders, isEmpty, reason: '$label: نصوص فيها أرقام لاتينية');
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadFonts();
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'tasbih.count': 214,
+      'tasbih.target': 33,
+      'tasbih.phrase': 0,
+      'tasbih.phraseCount': 4,
+      'tasbih.dhikr': 'subhanallah',
+      'tasbih.today': 214,
+      'tasbih.todayKey': '2026-12-28',
+      'tasbih.total': 3184,
+      'tasbih.best': 9,
+      'tasbih.history':
+          '{"2026-12-16":33,"2026-12-17":66,"2026-12-18":33,"2026-12-20":99,'
+              '"2026-12-21":33,"2026-12-22":40,"2026-12-23":33,"2026-12-25":99,'
+              '"2026-12-26":66,"2026-12-27":132,"2026-12-28":214}',
+    });
+    await AppStorage.init();
+    SettingsController.instance.load();
+    TasbihState.load();
+    TasbihStats.load(_fixedNow);
+  });
+
+  testWidgets('tasbih light', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: TasbihScreen(now: _fixedNow),
+      brightness: Brightness.light,
+      name: 'tasbih_light',
+    );
+  });
+
+  testWidgets('tasbih dark', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: TasbihScreen(now: _fixedNow),
+      brightness: Brightness.dark,
+      name: 'tasbih_dark',
+    );
+  });
+
+  testWidgets('tasbih library', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: const DhikrLibraryScreen(),
+      brightness: Brightness.light,
+      name: 'tasbih_library',
+    );
+  });
+
+  testWidgets('tasbih library dark', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: const DhikrLibraryScreen(),
+      brightness: Brightness.dark,
+      name: 'tasbih_library_dark',
+    );
+  });
+
+  testWidgets('tasbih dhikr detail', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: DhikrDetailScreen(
+        dhikr: tasbihDhikrById('subhanallah-wabihamdih'),
+      ),
+      brightness: Brightness.light,
+      name: 'tasbih_dhikr_detail',
+    );
+  });
+
+  testWidgets('tasbih stats', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: TasbihStatsScreen(now: _fixedNow),
+      brightness: Brightness.light,
+      name: 'tasbih_stats',
+    );
+  });
+
+  testWidgets('tasbih stats dark', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: TasbihStatsScreen(now: _fixedNow),
+      brightness: Brightness.dark,
+      name: 'tasbih_stats_dark',
+    );
+  });
+
+  group('حارس الأرقام العربية', () {
+    testWidgets('المسبحة', (WidgetTester tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'المسبحة',
+        screen: TasbihScreen(now: _fixedNow),
+      );
+    });
+
+    testWidgets('مكتبة الأذكار', (WidgetTester tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'مكتبة الأذكار',
+        screen: const DhikrLibraryScreen(),
+      );
+    });
+
+    testWidgets('تفاصيل الذكر', (WidgetTester tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'تفاصيل الذكر',
+        screen: DhikrDetailScreen(dhikr: tasbihLibrary.first),
+      );
+    });
+
+    testWidgets('الإحصائيات', (WidgetTester tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الإحصائيات',
+        screen: TasbihStatsScreen(now: _fixedNow),
+      );
+    });
+  });
+}
