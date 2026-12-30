@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'tafsir.dart';
@@ -88,7 +89,8 @@ class _TafsirSheetState extends State<TafsirSheet> {
                   ),
                 ),
                 Text(
-                  '${widget.surahName} · ${S.ayahWord} ${widget.ayah}',
+                  '${widget.surahName} · ${S.ayahWord} '
+                  '${arabicNumber(widget.ayah)}',
                   style: textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

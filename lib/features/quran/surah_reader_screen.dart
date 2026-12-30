@@ -1351,6 +1351,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             isMeccan: surah.meta.isMeccan,
                           ),
                         _pageBody(page, pageNumber, theme, ink),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: Text(
+                            arabicNumber(pageNumber),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.secondary
+                                  .withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

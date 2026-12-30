@@ -1573,6 +1573,20 @@ void main() {
       );
     });
 
+    testWidgets('ورقة غريب الآية', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'غريب الآية',
+        screen: Scaffold(
+          body: GhareebSheet(
+            surah: 2,
+            ayah: 255,
+            surahName: 'البقرة',
+          ),
+        ),
+      );
+    });
+
     testWidgets('الأذكار', (tester) async {
       await _expectNoLatinDigits(
         tester,

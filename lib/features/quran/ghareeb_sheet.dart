@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'ghareeb.dart';
@@ -52,7 +53,7 @@ class _GhareebSheetState extends State<GhareebSheet> {
             children: <Widget>[
               Text(
                 '${S.ghareebTitle} · سورة ${widget.surahName} · '
-                '${S.ayahWord} ${widget.ayah}',
+                '${S.ayahWord} ${arabicNumber(widget.ayah)}',
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
