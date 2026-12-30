@@ -309,10 +309,11 @@ class _TasbihQuickCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     ValueListenableBuilder<int>(
-                      valueListenable: TasbihState.phraseIndex,
+                      // الذكر المختار من مكتبة المسبحة، مش الأربعة الكلاسيك:
+                      // لو المستخدم اختار ذكر تاني، الكارت لازم يتبعه.
+                      valueListenable: TasbihState.dhikrIndex,
                       builder: (context, index, _) => Text(
-                        S.tasbihPhrases[
-                            index.clamp(0, S.tasbihPhrases.length - 1)],
+                        TasbihState.dhikr.text,
                         style: textTheme.bodyLarge?.copyWith(
                           fontFamily: 'Amiri',
                           fontSize: 22,
