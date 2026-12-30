@@ -9,6 +9,36 @@ on:
     branches: [ main ]
 
 jobs:
+  # حارس الشجرة: كوميت بيمسح التطبيق (أو أصوله) لازم يفشل بصوت عالي، مش
+  # يعدّي أخضر. حصل فعلًا في a32461c: الوكيل رفع كوميت فيه ٣ عناصر بس
+  # وmain بقى فاضي — والوظايف التانية ما اشتغلتش أصلًا فمحدش لاحظ.
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: التطبيق وأصوله موجودين
+        run: |
+          set -e
+          missing=0
+          for f in lib/main.dart pubspec.yaml .github/workflows/build.yml \
+                   assets/quran/frame/frame_emerald.png \
+                   assets/quran/surah_bands/base.webp \
+                   assets/data/mushaf_pages_meta.json \
+                   assets/data/mushaf_crop.json; do
+            if [ ! -f "$f" ]; then echo "::error::ناقص: $f"; missing=1; fi
+          done
+          n=$(git ls-files | wc -l)
+          echo "ملفات الشجرة: $n"
+          if [ "$n" -lt 500 ]; then
+            echo "::error::الشجرة فيها $n ملف بس — ده مش التطبيق، ده كوميت حذف."
+            missing=1
+          fi
+          if [ "$(git ls-files 'lib/**/*.dart' | wc -l)" -lt 80 ]; then
+            echo "::error::عدد ملفات Dart أقل من ٨٠ — الشجرة مقطوعة."
+            missing=1
+          fi
+          exit $missing
+
   verify:
     runs-on: ubuntu-latest
     # المواقيت في الصور بتتحسب بالتوقيت المحلي للعملية (adhan بيرجّع toLocal)،
