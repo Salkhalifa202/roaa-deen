@@ -13,17 +13,18 @@ class TajweedGuideEntry {
   final String name;
 }
 
-/// ثمانية مداخل دار المعرفة. الألوان مقيسة من بكسلات صفحة المصحف نفسها
-/// (لوحة CPAL لخط v4-tajweed) ومطابقة لمفتاحهم المنشور في شاشة التطبيق.
+/// ثمانية مداخل دار المعرفة. القيم دي **حبر الطبع**، مقيسة من نقاط المفتاح
+/// المطبوع تحت صفحة ٣٥٠ من طبعة المجود (كل نقطة ٣٣×٣٣ بكسل)، مش من لوحة
+/// الخط الرقمي: الطبع بيرسم قاعدتي المد بماجنتا، والخط بيرسمهم بأحمر.
 const List<TajweedGuideEntry> kDarAlMarifaKey = <TajweedGuideEntry>[
-  TajweedGuideEntry(Color(0xFFCE9E00), 'مدّ حركتان'),
-  TajweedGuideEntry(Color(0xFFFF7B00), 'مدّ ٢ أو ٤ أو ٦ جوازًا'),
-  TajweedGuideEntry(Color(0xFFF40000), 'مدّ واجب ٤ أو ٥ حركات'),
-  TajweedGuideEntry(Color(0xFFB50000), 'مدّ ٦ حركات لزومًا'),
-  TajweedGuideEntry(Color(0xFF09B000), 'إخفاء ومواقع الغنّة (حركتان)'),
-  TajweedGuideEntry(Color(0xFFA5A5A5), 'إدغام، وما لا يُلفظ'),
-  TajweedGuideEntry(Color(0xFF3F48E6), 'تفخيم'),
-  TajweedGuideEntry(Color(0xFF2FADFF), 'قلقلة'),
+  TajweedGuideEntry(Color(0xFFF8BE19), 'مدّ حركتان'),
+  TajweedGuideEntry(Color(0xFFEC8618), 'مدّ ٢ أو ٤ أو ٦ جوازًا'),
+  TajweedGuideEntry(Color(0xFFE21181), 'مدّ واجب ٤ أو ٥ حركات'),
+  TajweedGuideEntry(Color(0xFFB10F67), 'مدّ ٦ حركات لزومًا'),
+  TajweedGuideEntry(Color(0xFF0D9747), 'إخفاء ومواقع الغنّة (حركتان)'),
+  TajweedGuideEntry(Color(0xFFA8A8A6), 'إدغام، وما لا يُلفظ'),
+  TajweedGuideEntry(Color(0xFF0D6D94), 'تفخيم'),
+  TajweedGuideEntry(Color(0xFF15A3E0), 'قلقلة'),
 ];
 
 class TajweedGuideScreen extends StatelessWidget {
