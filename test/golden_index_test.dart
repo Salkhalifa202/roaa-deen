@@ -159,8 +159,21 @@ Future<void> _render(
 }
 
 /// قسم داخل هيكله الملكي كما يراه المستخدم: ورق، أركان، خرطوشة، وفاصل.
-Widget _section(String title, Widget child) =>
-    RoyalSectionScaffold(title: title, showBack: true, child: child);
+Widget _section(
+  String title,
+  Widget child, {
+  String? titleFont,
+  double? titleSize,
+  FontWeight? titleWeight,
+}) =>
+    RoyalSectionScaffold(
+      title: title,
+      showBack: true,
+      titleFont: titleFont,
+      titleSize: titleSize,
+      titleWeight: titleWeight,
+      child: child,
+    );
 
 Future<QuranRepository> _repository(WidgetTester tester) async {
   final QuranRepository repository =
@@ -427,7 +440,13 @@ void main() {
       });
       await _render(
         tester,
-        screen: _section(S.asmaTitle, AsmaScreen(data: data)),
+        screen: _section(
+          S.asmaTitle,
+          AsmaScreen(data: data),
+          titleFont: 'Amiri',
+          titleSize: 27,
+          titleWeight: FontWeight.w700,
+        ),
         name: 'index_asma',
       );
     });
@@ -534,7 +553,16 @@ void main() {
     testWidgets('الإعدادات', (tester) async {
       await _render(
         tester,
-        screen: _section(S.settingsTitle, const SettingsScreen()),
+        // الإعدادات بتحطّ خرطوشتها بنفسها جوه الجسم، فالهيكل هنا بيدّيها
+        // الورق والأركان بس من غير خرطوشة تانية (كانت بتطلع مرتين).
+        screen: Scaffold(
+          body: RoyalPaper(
+            child: SafeArea(
+              bottom: false,
+              child: const SettingsScreen(),
+            ),
+          ),
+        ),
         name: 'index_settings',
       );
     });

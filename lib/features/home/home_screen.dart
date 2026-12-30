@@ -488,7 +488,17 @@ class _AsmaCard extends StatelessWidget {
       title: S.asmaOpen,
       subtitle: S.asmaSubtitle,
       icon: Icons.auto_awesome_rounded,
-      onTap: () => openSection(context, S.asmaTitle, const AsmaScreen()),
+      onTap: () => openSection(
+        context,
+        S.asmaTitle,
+        const AsmaScreen(),
+        // «الحسنى» بخط أميري: خط العناوين بيلزق حاءها في سينها.
+        // أميري بوزن ونِسَبِه أصغر بصرياً من خط الأقسام، فبنكبّره وبنثقّله
+        // عشان يقعد مع باقي الخراطيش.
+        titleFont: 'Amiri',
+        titleSize: 27,
+        titleWeight: FontWeight.w700,
+      ),
     );
   }
 }
@@ -681,10 +691,23 @@ class _MosqueCard extends StatelessWidget {
 ///
 /// الخرطوشة في رأس القسم بتحمل اسم القسم، والشاشات ما بتكتبش عنواناً
 /// كبيراً بنفسها عشان الاسم ما يتكرّرش مرتين ورا بعض.
-void openSection(BuildContext context, String title, Widget screen) {
+void openSection(
+  BuildContext context,
+  String title,
+  Widget screen, {
+  String? titleFont,
+  double? titleSize,
+  FontWeight? titleWeight,
+}) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => RoyalSectionScaffold(title: title, child: screen),
+      builder: (_) => RoyalSectionScaffold(
+        title: title,
+        titleFont: titleFont,
+        titleSize: titleSize,
+        titleWeight: titleWeight,
+        child: screen,
+      ),
     ),
   );
 }

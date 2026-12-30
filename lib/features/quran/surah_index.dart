@@ -208,7 +208,7 @@ class NavIndexTile extends StatelessWidget {
                 ],
               ),
             ),
-            RowChevron(size: 18, color: theme.colorScheme.secondary),
+            RowChevron(size: 18, color: RoyalPalette.metaInk),
           ],
         ),
       ),

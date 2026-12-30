@@ -30,275 +30,288 @@ class SettingsScreen extends StatelessWidget {
       animation: settings,
       builder: (context, _) {
         return SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          child: Column(
             children: <Widget>[
+              const SizedBox(height: 6),
               Center(child: RoyalCartouche(title: S.settingsTitle)),
-              const SizedBox(height: 18),
-              const BackupCard(),
-              const SizedBox(height: 18),
-              _SectionTitle(S.appearance),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: SegmentedButton<ThemeMode>(
-                    segments: const <ButtonSegment<ThemeMode>>[
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.system,
-                        label: Text(S.themeSystem),
-                      ),
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.light,
-                        label: Text(S.themeLight),
-                      ),
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.dark,
-                        label: Text(S.themeDark),
-                      ),
-                    ],
-                    selected: <ThemeMode>{settings.themeMode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (value) =>
-                        settings.setThemeMode(value.first),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.calculation),
-              Card(
-                child: Column(
+              const SizedBox(height: 4),
+              const RoyalRule(height: 10),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: <Widget>[
-                    ListTile(
-                      title: Text(
-                        prayerMethodByKey(settings.methodKey).label,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: const Text(S.method),
-                      trailing: const RowChevron(),
-                      onTap: () => _pickMethod(context, settings),
-                    ),
-                    Divider(height: 1, color: theme.dividerColor),
-                    SwitchListTile(
-                      title: Text(S.asrMadhab),
-                      subtitle: Text(
-                        settings.hanafi ? S.madhabHanafi : S.madhabShafi,
-                      ),
-                      value: settings.hanafi,
-                      onChanged: settings.setHanafi,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.locationSection),
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    Icons.place_outlined,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  title: Text(
-                    settings.locationLabel ?? PrayerLocation.cairo.label,
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    settings.hasLocation
-                        ? '${arabicDigits(settings.latitude!.toStringAsFixed(3))}، '
-                            '${arabicDigits(settings.longitude!.toStringAsFixed(3))}\n'
-                            '${S.locationHint}'
-                        : S.locationHint,
-                    style: textTheme.labelSmall?.copyWith(height: 1.6),
-                  ),
-                  isThreeLine: settings.hasLocation,
-                  trailing: TextButton(
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text(S.locating)),
-                      );
-                      await PrayerService.locate();
-                      if (!context.mounted) return;
-                      messenger
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              SettingsController.instance.locationLabel ??
-                                  S.locationDefault,
+                    const BackupCard(),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.appearance),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const <ButtonSegment<ThemeMode>>[
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              label: Text(S.themeSystem),
                             ),
-                          ),
-                        );
-                    },
-                    child: const Text(S.updateLocation),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.adhanSection),
-              const AdhanSettingsCard(),
-              const SizedBox(height: 18),
-              _SectionTitle(S.quranTitle),
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    Icons.gavel_rounded,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  title: const Text('النص القرآني والرخصة'),
-                  subtitle: const Text('Tanzil Project · CC BY 3.0'),
-                  trailing: const RowChevron(),
-                  onTap: () async {
-                    final notice = await rootBundle
-                        .loadString('assets/quran/NOTICE.txt');
-                    if (!context.mounted) return;
-                    await showDialog<void>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text('حقوق النص القرآني'),
-                        content: SingleChildScrollView(
-                          child: Text(
-                            notice,
-                            textDirection: TextDirection.ltr,
-                            style: theme.textTheme.bodySmall,
-                          ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              label: Text(S.themeLight),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              label: Text(S.themeDark),
+                            ),
+                          ],
+                          selected: <ThemeMode>{settings.themeMode},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (value) =>
+                              settings.setThemeMode(value.first),
                         ),
-                        actions: <Widget>[
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text(S.ok),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.calculation),
+                    Card(
+                      child: Column(
+                        children: <Widget>[
+                          ListTile(
+                            title: Text(
+                              prayerMethodByKey(settings.methodKey).label,
+                              style: textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: const Text(S.method),
+                            trailing: const RowChevron(),
+                            onTap: () => _pickMethod(context, settings),
+                          ),
+                          Divider(height: 1, color: theme.dividerColor),
+                          SwitchListTile(
+                            title: Text(S.asrMadhab),
+                            subtitle: Text(
+                              settings.hanafi ? S.madhabHanafi : S.madhabShafi,
+                            ),
+                            value: settings.hanafi,
+                            onChanged: settings.setHanafi,
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.qiblaCreditsTitle),
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    Icons.explore_rounded,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  title: const Text(S.qiblaCreditsTitle),
-                  subtitle: const Text(S.qiblaCreditsSubtitle),
-                  trailing: const RowChevron(),
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text(S.qiblaCreditsTitle),
-                      content: SingleChildScrollView(
-                        child: Text(
-                          S.qiblaCreditsBody,
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.locationSection),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.place_outlined,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        title: Text(
+                          settings.locationLabel ?? PrayerLocation.cairo.label,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          settings.hasLocation
+                              ? '${arabicDigits(settings.latitude!.toStringAsFixed(3))}، '
+                                    '${arabicDigits(settings.longitude!.toStringAsFixed(3))}\n'
+                                    '${S.locationHint}'
+                              : S.locationHint,
+                          style: textTheme.labelSmall?.copyWith(height: 1.6),
+                        ),
+                        isThreeLine: settings.hasLocation,
+                        trailing: TextButton(
+                          onPressed: () async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            messenger.showSnackBar(
+                              const SnackBar(content: Text(S.locating)),
+                            );
+                            await PrayerService.locate();
+                            if (!context.mounted) return;
+                            messenger
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    SettingsController.instance.locationLabel ??
+                                        S.locationDefault,
+                                  ),
+                                ),
+                              );
+                          },
+                          child: const Text(S.updateLocation),
                         ),
                       ),
-                      actions: <Widget>[
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text(S.ok),
-                        ),
-                      ],
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.adhanCreditsTitle),
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    Icons.graphic_eq_rounded,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  title: const Text(S.adhanCreditsTitle),
-                  subtitle: Text(
-                    adhanSounds.length > 1
-                        ? '${arabicNumber(adhanSounds.length - 1)} تسجيل مضمّن · التراخيص والمصادر'
-                        : S.adhanCreditsEmpty,
-                    style: textTheme.labelSmall?.copyWith(height: 1.6),
-                  ),
-                  trailing: const RowChevron(),
-                  onTap: () => _showAdhanCredits(context),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: ListTile(
-                  title: Text(S.legalTitle),
-                  leading: Icon(
-                    Icons.gavel_rounded,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (BuildContext context) => Scaffold(
-                        appBar: AppBar(title: Text(S.legalTitle)),
-                        body: const LegalNoticesScreen(),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.adhanSection),
+                    const AdhanSettingsCard(),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.quranTitle),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.gavel_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        title: const Text('النص القرآني والرخصة'),
+                        subtitle: const Text('Tanzil Project · CC BY 3.0'),
+                        trailing: const RowChevron(),
+                        onTap: () async {
+                          final notice = await rootBundle.loadString(
+                            'assets/quran/NOTICE.txt',
+                          );
+                          if (!context.mounted) return;
+                          await showDialog<void>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('حقوق النص القرآني'),
+                              content: SingleChildScrollView(
+                                child: Text(
+                                  notice,
+                                  textDirection: TextDirection.ltr,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                              actions: <Widget>[
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  child: const Text(S.ok),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _SectionTitle(S.about),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (BuildContext context) => const AboutScreen(),
-                    ),
-                  ),
-                  child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: <Widget>[
-                      const BrandMark(size: 42),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              '${Brand.appNameAr} · ${Brand.appNameEn}',
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.qiblaCreditsTitle),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.explore_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        title: const Text(S.qiblaCreditsTitle),
+                        subtitle: const Text(S.qiblaCreditsSubtitle),
+                        trailing: const RowChevron(),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text(S.qiblaCreditsTitle),
+                            content: SingleChildScrollView(
+                              child: Text(
+                                S.qiblaCreditsBody,
+                                textDirection: TextDirection.ltr,
+                                style: theme.textTheme.bodySmall,
                               ),
                             ),
-                            Text(
-                              '${S.version} 1.0.0 (MVP) · ${Brand.packageId}',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            actions: <Widget>[
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text(S.ok),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              S.aboutNotProofread,
-                              style: textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              S.brandNote,
-                              style: textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  ),
+                    ),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.adhanCreditsTitle),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.graphic_eq_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        title: const Text(S.adhanCreditsTitle),
+                        subtitle: Text(
+                          adhanSounds.length > 1
+                              ? '${arabicNumber(adhanSounds.length - 1)} تسجيل مضمّن · التراخيص والمصادر'
+                              : S.adhanCreditsEmpty,
+                          style: textTheme.labelSmall?.copyWith(height: 1.6),
+                        ),
+                        trailing: const RowChevron(),
+                        onTap: () => _showAdhanCredits(context),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Card(
+                      child: ListTile(
+                        title: Text(S.legalTitle),
+                        leading: Icon(
+                          Icons.gavel_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext context) => Scaffold(
+                              appBar: AppBar(title: Text(S.legalTitle)),
+                              body: const LegalNoticesScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _SectionTitle(S.about),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext context) =>
+                                const AboutScreen(),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: <Widget>[
+                              const BrandMark(size: 42),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      '${Brand.appNameAr} · ${Brand.appNameEn}',
+                                      style: textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${S.version} 1.0.0 (MVP) · ${Brand.packageId}',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      S.aboutNotProofread,
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      S.brandNote,
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -330,8 +343,9 @@ class SettingsScreen extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           sound.name,
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         Text(
                           '${sound.credit ?? ''}\n${sound.licence ?? ''}',
@@ -403,7 +417,9 @@ class _SectionTitle extends StatelessWidget {
       child: Text(
         text,
         style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+          // عنوان القسم بالحبر الذهبي الغامق، زي سطور البيانات في الفهرس،
+          // بدل الرمادي عشان اللغة اللونية تفضل واحدة.
+          color: RoyalPalette.metaInk,
           fontWeight: FontWeight.w700,
         ),
       ),

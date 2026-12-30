@@ -379,9 +379,9 @@ class RevelationGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool dark = RoyalPalette.isDark(context);
     final Color accent = RoyalPalette.goldFor(context);
-    final Color body = isMeccan
-        ? (dark ? const Color(0xFFE8E2D2) : const Color(0xFF2B2A26))
-        : (dark ? const Color(0xFF7FD1A0) : const Color(0xFF1E6B3A));
+    // الشكل هو اللي بيفرّق مكية من مدنية، مش اللون: الأيقونتين بنفس حبر
+    // سطر البيانات عشان السطر يتقرا وحدة واحدة.
+    final Color body = dark ? const Color(0xFFE8E2D2) : RoyalPalette.metaInk;
     return Semantics(
       label: isMeccan ? 'مكية' : 'مدنية',
       child: SizedBox(
@@ -536,26 +536,47 @@ class RoyalPaper extends StatelessWidget {
 /// كانت أكبر من الاسم والزخرفة الخضراء بتزحمه. العنوان دلوقتي هو البطل،
 /// والفاصل الذهبي هو الزخرفة.
 class RoyalCartouche extends StatelessWidget {
-  const RoyalCartouche({super.key, required this.title, this.dense = false});
+  const RoyalCartouche({
+    super.key,
+    required this.title,
+    this.dense = false,
+    this.fontFamily,
+    this.fontSize,
+    this.fontWeight,
+  });
 
   final String title;
   final bool dense;
 
+  /// خط العنوان لو غير خط الأقسام الافتراضي. مستخدم في «أسماء الله الحسنى»:
+  /// خط العناوين (ReemKufi) بيلزق حاء «الحسنى» في سينها فبتتقري «السنى»،
+  /// والاسم ما ينفعش يتقرا غلط.
+  final String? fontFamily;
+
+  /// مقاس/وزن العنوان لو الخط المحوّل بصرياً أصغر أو أخف من خط الأقسام.
+  final double? fontSize;
+  final FontWeight? fontWeight;
+
   @override
   Widget build(BuildContext context) {
     final bool dark = RoyalPalette.isDark(context);
-    return Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontFamily: AppTheme.titleFont,
-        fontSize: dense ? 17 : 23,
-        height: 1.25,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-        color: dark ? RoyalPalette.paper : RoyalPalette.teal,
+    // العناوين الطويلة («أسماء الله الحسنى») كانت بتتقص عند آخر حرف.
+    // FittedBox بيصغّر العنوان لما يزيد عن العرض بدل ما يقطعه.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        title,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: fontFamily ?? AppTheme.titleFont,
+          fontSize: fontSize ?? (dense ? 17 : 23),
+          height: 1.25,
+          fontWeight: fontWeight ?? FontWeight.w600,
+          letterSpacing: 0,
+          color: dark ? RoyalPalette.paper : RoyalPalette.teal,
+        ),
       ),
     );
   }
@@ -724,11 +745,19 @@ class RoyalSectionScaffold extends StatelessWidget {
     required this.child,
     this.actions = const <Widget>[],
     this.showBack,
+    this.titleFont,
+    this.titleSize,
+    this.titleWeight,
   });
 
   final String title;
   final Widget child;
   final List<Widget> actions;
+
+  /// خط خرطوشة العنوان، لو القسم محتاج خطاً غير الافتراضي.
+  final String? titleFont;
+  final double? titleSize;
+  final FontWeight? titleWeight;
 
   /// يُمرَّر صريحاً في الصور لأن `canPop` ما بيعرفش الراوتر في الاختبار.
   final bool? showBack;
@@ -758,7 +787,14 @@ class RoyalSectionScaffold extends StatelessWidget {
                           : null,
                     ),
                     Expanded(
-                      child: Center(child: RoyalCartouche(title: title)),
+                      child: Center(
+                        child: RoyalCartouche(
+                          title: title,
+                          fontFamily: titleFont,
+                          fontSize: titleSize,
+                          fontWeight: titleWeight,
+                        ),
+                      ),
                     ),
                     SizedBox(
                       width: sideWidth,

@@ -387,12 +387,14 @@ const List<String> hijriMonths = <String>[
   'ذو الحجة',
 ];
 
-/// التاريخ الهجري بتقويم أم القرى: «14 رجب 1448 هـ».
+/// التاريخ الهجري بتقويم أم القرى: «14 رجب 1448 هجري».
 ///
 /// ده حساب فلكي للتقويم، مش رؤية هلال: بداية الشهر عندنا ممكن تفرق يوم
 /// عن إعلان دار الإفتاء، والفرق ده بيظهر في الكارت للناس.
 String hijriLabel(DateTime date) {
   final HijriCalendar hijri = HijriCalendar.fromDate(date);
   final String month = hijriMonths[(hijri.hMonth - 1).clamp(0, 11)];
-  return '${arabicNumber(hijri.hDay)} $month ${arabicNumber(hijri.hYear)} هـ';
+  // «هجري» بالكلمة: «هـ» بالتطويل كانت بتتقري زي شرطة جنب السنة في خط
+  // الواجهة، والسطر ده فيه أرقام فمينفعش يبقى فيه أي التباس.
+  return '${arabicNumber(hijri.hDay)} $month ${arabicNumber(hijri.hYear)} هجري';
 }
