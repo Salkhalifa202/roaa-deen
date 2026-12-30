@@ -1149,7 +1149,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
             maxLines: 1,
             softWrap: false,
+            // علامة الآية «﴿﴾» مش في خط صفحة المصحف، فبتطلع «؟؟؟». بنرسمها
+            // بخط أميري اللي فيه الجليف، والرقم جواه.
             style: wordStyle.copyWith(
+              fontFamily: 'Amiri',
               fontSize: _fontSize * 0.62,
               color: note?.mark != null ? _markColour(note!.mark!) : gold,
             ),
@@ -1161,6 +1164,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(
         textDirection: TextDirection.rtl,
+        // خط أساس واحد لكل كلمات السطر. من غيره كل كلمة بتقف على ارتفاع
+        // حسب صندوقها، والسطر بيطلع مبعثر رأسيًا بدل ما يبقى سطر مطبوع.
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         mainAxisAlignment: line.centered
             ? MainAxisAlignment.center
             : MainAxisAlignment.spaceBetween,
