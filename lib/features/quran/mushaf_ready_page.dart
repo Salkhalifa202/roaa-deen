@@ -386,7 +386,6 @@ class MushafReadyPage extends StatelessWidget {
     // الشريط نفسه بيتكبّر مع الصفحة، فالاسم لازم يتكبّر بنفس النسبة —
     // من غير كده بيتحسب بوحدات الورقة ويطلع بره الشريط.
     final double s = band.box.width * k / MushafBands.slot.width;
-    final Rect? name = bandsIndex?.nameBox(band.surah);
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
@@ -396,42 +395,28 @@ class MushafReadyPage extends StatelessWidget {
         Positioned.fill(
           child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
         ),
-        if (name == null)
-          // مفيش رسم للفاتحة في الحزمة، فالاسم بيتكتب بخط أسماء السور
-          // نفسه جوه نفس الكارتوش — نفس الشكل، مصدر تاني.
-          Positioned(
-            left: 285.6 * s,
-            top: 16.4 * s,
-            width: 416.8 * s,
-            height: 93.1 * s,
-            child: Center(
-              child: Text(
-                String.fromCharCode(0xE000 + band.surah),
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'SurahName',
-                  // مقاس مضبوط على الرسوم الجاهزة بالقياس مش بالتخمين:
-                  // الرسوم ارتفاع حبرها ٥٣–٦٠ بكسل في الشريط، والخط ده عند
-                  // ١٠٥ بيطلع ٧٨ — فنزلنا لـ٧٦ عشان يبان بنفس الوزن.
-                  fontSize: 76 * s,
-                  height: 1.0,
-                  color: const Color(0xFF1A1200),
-                  decoration: TextDecoration.none,
-                ),
+        // اسم السورة بلون واحد غامق من خط أسماء السور (غير ملوّن) — مش
+        // رسم QUL الملوّن. FittedBox بيمنعه يطلع بره الكارتوش لو الاسم طويل.
+        Positioned(
+          left: 285.6 * s,
+          top: 16.4 * s,
+          width: 416.8 * s,
+          height: 93.1 * s,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              String.fromCharCode(0xE000 + band.surah),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: 'SurahName',
+                fontSize: 76 * s,
+                height: 1.0,
+                color: const Color(0xFF1A1200),
+                decoration: TextDecoration.none,
               ),
             ),
           ),
-        if (name != null)
-          Positioned(
-            left: name.left * s,
-            top: name.top * s,
-            width: name.width * s,
-            height: name.height * s,
-            child: Image.asset(
-              MushafBands.nameAsset(band.surah),
-              fit: BoxFit.fill,
-            ),
-          ),
+        ),
       ],
     );
   }
