@@ -194,6 +194,7 @@ class MushafReadyPage extends StatelessWidget {
     this.shapes = const <MushafAyahShape>[],
     this.playing,
     this.highlight,
+    this.imageOverride,
   });
 
   final int pageNumber;
@@ -207,6 +208,10 @@ class MushafReadyPage extends StatelessWidget {
   final List<MushafAyahShape> shapes;
   final int? playing;
   final Color? highlight;
+
+  /// صورة الصفحة جاهزة من بره — الاختبارات بتحمّلها من الملف مباشرة،
+  /// والتطبيق بيسيبها فاضية عشان يقراها من الأصول.
+  final ImageProvider? imageOverride;
 
   bool get _night => brightness == Brightness.dark;
 
@@ -259,11 +264,26 @@ class MushafReadyPage extends StatelessWidget {
             top: -kPageCropTop * k,
             width: w,
             height: fullH,
-            child: Image.asset(
-              imagePathFor(pageNumber, brightness: brightness),
+            child: Image(
+              image: imageOverride ??
+                  AssetImage(imagePathFor(pageNumber, brightness: brightness)),
               fit: BoxFit.fill,
               filterQuality: FilterQuality.medium,
               gaplessPlayback: true,
+              // صفحة ناقصة تبان كلام مكتوب، مش ورقة بيضا فاضية.
+              errorBuilder: (BuildContext context, Object error, StackTrace? s) {
+                return Center(
+                  child: Text(
+                    'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      color: _chrome,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           if (shapes.isNotEmpty)

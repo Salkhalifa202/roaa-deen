@@ -5,6 +5,7 @@ import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
+import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
@@ -1753,27 +1754,33 @@ void main() {
   });
 
   // الصفحات الجاهزة: الصورة هي الصفحة كاملة (ورق وزخرفة وتجويد)، وفوقها
-  // شريط الجزء/الحزب والسورة ورقم الصفحة — نهار وليل، صفحة ٢ وصفحة ٣٥٠.
+  // شريط الجزء/الحزب والسورة، وتحتها مفتاح التجويد وسطر الحالة — نهار وليل،
+  // صفحة ٢ وصفحة ٣٥٠.
+  //
+  // الصورة بتتحمّل من الملف مباشرة (MemoryImage): الاختبار بيفحص الشاشة
+  // نفسها، ومش بيفحص طريقة تحميل الأصول.
   group('mushaf ready pages', () {
-    for (final int surah in <int>[2, 24]) {
-      final int page = surah == 2 ? 2 : 350;
+    for (final int page in <int>[2, 350]) {
       for (final bool night in <bool>[false, true]) {
         final String name = 'ready_p$page${night ? '_night' : '_day'}';
         testWidgets(name, (tester) async {
-          final repository = QuranRepository(
-            bundle: _FileAssetBundle('build/unit_test_assets'),
-          );
-          await tester.runAsync(() => repository.load());
-          final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-            () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-          );
+          final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
+            () => MushafPagesMeta.load(
+              bundle: _FileAssetBundle('build/unit_test_assets'),
+            ),
+          ))!;
+          final String theme = night ? 'dark' : 'light';
+          final String file = 'assets/quran-pages-sakina/$theme/'
+              'p${page.toString().padLeft(3, '0')}.png';
+          final ImageProvider image =
+              MemoryImage(File(file).readAsBytesSync());
           await _render(
             tester,
-            screen: SurahReaderScreen(
-              repository: repository,
-              surahIndex: surah,
-              layout: layout,
-              startImmersive: true,
+            screen: MushafReadyPage(
+              pageNumber: page,
+              meta: meta.of(page)!,
+              brightness: night ? Brightness.dark : Brightness.light,
+              imageOverride: image,
             ),
             brightness: night ? Brightness.dark : Brightness.light,
             name: name,
