@@ -236,7 +236,8 @@ class S {
 
   // تعديل دقائق المسجد
   static const offsetsTitle = 'ضبط دقائق المسجد';
-  static const offsetsHint = 'عدّل كل صلاة على حدة حتى تطابق مسجدك (±30 دقيقة).';
+  static const offsetsHint =
+      'عدّل كل صلاة على حدة حتى تطابق مسجدك (±٣٠ دقيقة).';
   static const offsetsAdjusted = 'معدّل';
   static const offsetsReset = 'تصفير التعديلات';
   static const minuteShort = 'دقيقة';

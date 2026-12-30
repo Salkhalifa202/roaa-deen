@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/brand.dart';
 import '../../core/capture.dart';
+import '../../core/arabic_digits.dart';
 import '../../core/settings_controller.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
@@ -548,7 +549,9 @@ class _OffsetRow extends StatelessWidget {
         SizedBox(
           width: 58,
           child: Text(
-            adjusted ? (minutes > 0 ? '+$minutes' : '$minutes') : '0',
+            adjusted
+                ? (minutes > 0 ? '+${arabicNumber(minutes)}' : arabicNumber(minutes))
+                : arabicNumber(0),
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
