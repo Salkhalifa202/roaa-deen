@@ -26,8 +26,12 @@ import 'mushaf_page_images.dart';
 const Size kReadySheet = Size(1080, 2160);
 
 /// اللي بيتقص من فوق وتحت كل صفحة قبل التكبير.
-const double kPageCropTop = 200;
-const double kPageCropBottom = 200;
+///
+/// ٩٠ و٥٠ مش أرقام مزاج: قِسنا حدود الحبر في الـ٦٠٤ صفحة كلها، وأعلى حبر
+/// في أي صفحة بيبدأ عند ٩٧ بكسل وأوّط حبر بينتهي عند ٢١٠٧. فالقص ده آمن
+/// على كل الصفحات ومابياكلش شريط سورة ولا كلمة.
+const double kPageCropTop = 90;
+const double kPageCropBottom = 50;
 
 /// ارتفاع الصفحة الظاهر بعد القص، من الورقة (٢١٦٠ − ٢٠٠ − ٢٠٠).
 const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
@@ -393,26 +397,31 @@ class MushafReadyPage extends StatelessWidget {
     );
   }
 
-  /// سطر الحالة: سورة النور · ٣٥٠ · جزء ١٨ · الحزب ٣٥.
+  /// رقم الصفحة لوحده في خرطوشة صغيرة تحت. الجزء والحزب والسورة فوق في
+  /// الشريط، فمفيش تكرار.
   Widget _status(double w) {
-    final String mark = meta.rubMark ?? '';
-    final String line = 'سورة ${meta.label} · ${arabicNumber(pageNumber)}'
-        ' · ${S.quranJuz} ${arabicNumber(meta.juz)}'
-        '${mark.isEmpty ? '' : ' $mark'}'
-        ' · ${S.quranHizb} ${arabicNumber(meta.hizb)}';
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-      child: Text(
-        line,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontFamily: 'Cairo',
-          fontSize: 11,
-          height: 1.0,
-          color: _chrome,
-          decoration: TextDecoration.none,
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: _chrome.withValues(alpha: 0.5),
+              width: 0.8,
+            ),
+          ),
+          child: Text(
+            arabicNumber(pageNumber),
+            style: TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 12,
+              height: 1.0,
+              color: _chrome,
+              decoration: TextDecoration.none,
+            ),
+          ),
         ),
       ),
     );
