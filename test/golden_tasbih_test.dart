@@ -5,6 +5,7 @@ import 'package:deen/core/storage.dart';
 import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/tasbih/dhikr_detail_screen.dart';
 import 'package:deen/features/tasbih/dhikr_library_screen.dart';
+import 'package:deen/features/tasbih/tasbih_calendar_screen.dart';
 import 'package:deen/features/tasbih/tasbih_dhikr_library.dart';
 import 'package:deen/features/tasbih/tasbih_materials.dart';
 import 'package:deen/features/tasbih/tasbih_screen.dart';
@@ -247,6 +248,26 @@ void main() {
     );
   });
 
+  testWidgets('tasbih calendar light', (WidgetTester tester) async {
+    await TasbihState.setMaterial(TasbihMaterial.royalOnyx);
+    await _render(
+      tester,
+      screen: TasbihCalendarScreen(now: _fixedNow),
+      brightness: Brightness.light,
+      name: 'tasbih3d_calendar_light',
+    );
+  });
+
+  testWidgets('tasbih calendar dark', (WidgetTester tester) async {
+    await TasbihState.setMaterial(TasbihMaterial.royalOnyx);
+    await _render(
+      tester,
+      screen: TasbihCalendarScreen(now: _fixedNow),
+      brightness: Brightness.dark,
+      name: 'tasbih3d_calendar_dark',
+    );
+  });
+
   for (final TasbihMaterial material in TasbihMaterial.values) {
     for (final bool dark in <bool>[false, true]) {
       testWidgets('tasbih material ${material.id} ${dark ? 'dark' : 'light'}',
@@ -311,6 +332,14 @@ void main() {
         tester,
         label: 'تفاصيل الذكر',
         screen: DhikrDetailScreen(dhikr: tasbihLibrary.first),
+      );
+    });
+
+    testWidgets('التقويم الشهري', (WidgetTester tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'التقويم الشهري',
+        screen: TasbihCalendarScreen(now: _fixedNow),
       );
     });
 

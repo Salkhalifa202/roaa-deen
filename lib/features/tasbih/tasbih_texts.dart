@@ -50,6 +50,45 @@ class TasbihTexts {
   static const String targetReached = 'أتممت الهدف';
   static const String todayGoal = 'هدف اليوم';
   static const String bestDay = 'أعلى يوم';
+
+  static const String calendarTitle = 'التقويم الشهري';
+  static const String calendarLink = 'التقويم الشهري';
+  static const String previousMonth = 'الشهر السابق';
+  static const String nextMonth = 'الشهر التالي';
+  static const String monthTotal = 'إجمالي الشهر';
+  static const String monthActiveDays = 'أيام فيها تسبيح';
+  static const String monthPeak = 'أعلى يوم';
+  static const String less = 'أقل';
+  static const String more = 'أكثر';
+
+  /// أسماء الشهور الميلادية بالعربية.
+  static const List<String> months = <String>[
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  static String monthName(int month) => months[(month - 1).clamp(0, 11)];
+
+  /// رؤوس أعمدة التقويم — الأسبوع يبدأ بالسبت.
+  static const List<String> calendarWeekdays = <String>[
+    'السبت',
+    'الأحد',
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+  ];
   static const String activeDays = 'أيام فيها تسبيح';
 
   /// صيغة العدد مع كلمة «يوم» بالعربية الصحيحة.

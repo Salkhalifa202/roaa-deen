@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/brand.dart';
 import '../../core/tasbih_state.dart';
+import 'tasbih_calendar_screen.dart';
 import 'tasbih_stats.dart';
 import 'tasbih_texts.dart';
 
@@ -96,6 +97,16 @@ class _TasbihStatsScreenState extends State<TasbihStatsScreen> {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => TasbihCalendarScreen(now: widget.now),
+                ),
+              ),
+              icon: const Icon(Icons.calendar_month_rounded, size: 18),
+              label: const Text(TasbihTexts.calendarLink),
             ),
             const SizedBox(height: 14),
             Row(

@@ -220,8 +220,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         TasbihState.setHaptic(!TasbihState.haptic.value),
                   ),
                   _Targets(),
-                  _TodayStrip(now: _now),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                 ],
               ),
             ),
@@ -262,9 +261,11 @@ class _MisbahaView extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        // الحلقة قريبة من دايرة: المسبحة في اليد دايرة أو بيضاوية خفيفة،
+        // مش ممدودة رأسيًا. العرض هو اللي بيحدد الحجم.
         final double loopHeight = math.min(
-          math.max(200, constraints.maxHeight - 40),
-          constraints.maxWidth * 1.30,
+          math.max(220, constraints.maxHeight - 40),
+          constraints.maxWidth * 0.94,
         );
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -349,7 +350,7 @@ class _MisbahaView extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             Text(
               TasbihTexts.hint,
               style: theme.textTheme.labelSmall?.copyWith(
@@ -357,6 +358,8 @@ class _MisbahaView extends StatelessWidget {
                 letterSpacing: 0.6,
               ),
             ),
+            const SizedBox(height: 22),
+            const _QuickStats(),
           ],
         );
       },
@@ -496,55 +499,68 @@ class _Targets extends StatelessWidget {
   }
 }
 
-class _TodayStrip extends StatelessWidget {
-  const _TodayStrip({required this.now});
-
-  final DateTime now;
+/// ثلاثة أرقام سريعة تحت العنقود: اليوم، والسلسلة، والإجمالي.
+class _QuickStats extends StatelessWidget {
+  const _QuickStats();
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextStyle? style = theme.textTheme.labelMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Icon(
-            Icons.today_rounded,
-            size: 14,
-            color: theme.colorScheme.onSurfaceVariant,
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color gold = isDark ? Brand.goldBright : Brand.goldDeep;
+
+    Widget pill(IconData icon, String label, ValueNotifier<int> value,
+        {String? suffix}) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.14),
           ),
-          const SizedBox(width: 4),
-          ValueListenableBuilder<int>(
-            valueListenable: TasbihStats.today,
-            builder: (BuildContext context, int value, _) => Text(
-              '${TasbihTexts.today} ${arabicNumber(value)}',
-              style: style,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 13, color: gold),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10.5,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Icon(
-            Icons.local_fire_department_rounded,
-            size: 14,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 4),
-          ValueListenableBuilder<int>(
-            valueListenable: TasbihStats.streak,
-            builder: (BuildContext context, int value, _) => Text(
-              '${TasbihTexts.streak} ${arabicNumber(value)}',
-              style: style,
+            const SizedBox(width: 4),
+            ValueListenableBuilder<int>(
+              valueListenable: value,
+              builder: (BuildContext context, int v, _) => Text(
+                suffix == null ? arabicNumber(v) : '$v $suffix',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        pill(Icons.today_rounded, TasbihTexts.today, TasbihStats.today),
+        const SizedBox(width: 8),
+        pill(Icons.local_fire_department_rounded, TasbihTexts.streak,
+            TasbihStats.streak),
+        const SizedBox(width: 8),
+        pill(Icons.functions_rounded, TasbihTexts.total, TasbihStats.total),
+      ],
     );
   }
 }
-
 /// ورقة اختيار الخامة: أربع خامات، كل واحدة بمعاينة صغيرة لألوان حباتها.
 class MaterialSheet extends StatelessWidget {
   const MaterialSheet({super.key, required this.selected, required this.dark});

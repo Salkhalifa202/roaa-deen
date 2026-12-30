@@ -85,6 +85,9 @@ class TasbihStats {
     }
   }
 
+  /// عدد التسبيح في يوم واحد.
+  static int countOn(DateTime day) => _history[dayKey(day)] ?? 0;
+
   /// آخر [count] يوم منتهية باليوم الحالي (الأقدم الأول) مع عدد كل يوم.
   static List<({DateTime date, int count})> lastDays(DateTime now, int count) {
     final DateTime day = DateTime(now.year, now.month, now.day);
