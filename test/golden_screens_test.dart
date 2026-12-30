@@ -6,6 +6,7 @@ import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
+import 'package:deen/features/quran/mushaf_page_images.dart';
 import 'package:deen/features/quran/mushaf_page_frame.dart';
 import 'package:deen/features/quran/mushaf_royal_cartouche.dart';
 import 'package:deen/theme/royal_ornament.dart';
@@ -1736,7 +1737,7 @@ void main() {
     // اللي بعد كلمة «الصفحة»، وبنقارنه بالرقم اللي في الشريط السفلي.
     final RegExp pageInNav = RegExp('${S.quranPage} ([٠-٩]+)');
     final Iterable<Text> texts = tester.widgetList<Text>(find.byType(Text));
-    final String? navLine = texts
+    final String navLine = texts
         .map((Text t) => t.data ?? '')
         .firstWhere(pageInNav.hasMatch, orElse: () => '');
     expect(navLine, isNotEmpty, reason: 'سطر الشريط العلوي مش موجود');
@@ -1747,7 +1748,7 @@ void main() {
     final Iterable<Text> bottomTexts = tester.widgetList<Text>(
       find.descendant(of: bottomBar, matching: find.byType(Text)),
     );
-    final String? footerPage = bottomTexts
+    final String footerPage = bottomTexts
         .map((Text t) => (t.data ?? '').trim())
         .firstWhere((String v) => v == arabicNumber(2), orElse: () => '');
 
