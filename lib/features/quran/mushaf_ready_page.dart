@@ -471,7 +471,7 @@ class MushafReadyPage extends StatelessWidget {
                             (BuildContext context, Object e, StackTrace? s) {
                           return Center(
                             child: Text(
-                              'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                              'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontFamily: 'Cairo',
@@ -544,7 +544,7 @@ class MushafReadyPage extends StatelessWidget {
               errorBuilder: (BuildContext context, Object error, StackTrace? s) {
                 return Center(
                   child: Text(
-                    'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                    'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: 'Cairo',

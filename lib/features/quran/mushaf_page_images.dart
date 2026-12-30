@@ -146,9 +146,14 @@ class MushafPageImage extends StatelessWidget {
     this.paper,
     this.aspectRatio,
     this.tone,
+    this.path,
   });
 
   final int pageNumber;
+
+  /// مسار صورة بعينها بدل مسار المصدر. للاختبار بس (مسار مش موجود).
+  @visibleForTesting
+  final String? path;
 
   /// وضع الصفحة: الورق الأخضر بيتحوّل لورق الوضع بمصفوفة ألوان وقت العرض.
   final MushafTone? tone;
@@ -175,7 +180,7 @@ class MushafPageImage extends StatelessWidget {
           ),
           child: _toned(
             Image.asset(
-              imagePathFor(pageNumber),
+              path ?? imagePathFor(pageNumber),
               fit: BoxFit.contain,
             // الصفحة الجديدة تتحل محل القديمة من غير وميض بين الاتنين.
             gaplessPlayback: true,
@@ -276,7 +281,7 @@ class _Missing extends StatelessWidget {
           Icon(Icons.image_not_supported_outlined, size: 26, color: gold),
           const SizedBox(height: 8),
           Text(
-            '${S.quranPage} ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+            '${S.quranPage} ${arabicNumber(pageNumber)} — الصورة غير موجودة',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

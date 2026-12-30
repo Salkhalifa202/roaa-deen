@@ -74,7 +74,7 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
   ),
   AboutCredit(
     'MP3Quran',
-    'mp3quran.net — التلاوات الصوتية (بثّ، مش مضمّنة)',
+    'mp3quran.net — التلاوات الصوتية (بثّ، غير مضمّنة)',
     url: 'mp3quran.net',
   ),
   AboutCredit(
