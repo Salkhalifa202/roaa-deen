@@ -199,6 +199,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         if (t.name == saved) _tone = t;
       }
     }
+    // القراءة نفسها سبب كافٍ إن الشاشة تفضل صاحية، إلا لو المستخدم قافل
+    // الإعداد. المسكة دي بتتشال لوحدها لما نسيب الشاشة.
+    if (ScreenAwake.readingEnabled) ScreenAwake.hold('reading');
     _scroll.addListener(_trackVisiblePage);
     widget.player?.addListener(_followPlayer);
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
@@ -288,7 +291,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
     _taps.clear();
     _autoScroll?.cancel();
-    ScreenAwake.set(false);
+    ScreenAwake.releaseAll();
     _scroll.dispose();
     super.dispose();
   }
@@ -353,10 +356,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (_autoScroll != null) {
       _autoScroll!.cancel();
       setState(() => _autoScroll = null);
-      ScreenAwake.set(false);
+      ScreenAwake.release('autoscroll');
       return;
     }
-    ScreenAwake.set(true);
+    ScreenAwake.hold('autoscroll');
     setState(() {
       _autoScroll = Timer.periodic(const Duration(milliseconds: 250), (Timer t) {
         if (!_scroll.hasClients) return;
@@ -365,7 +368,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         if (next >= max) {
           t.cancel();
           setState(() => _autoScroll = null);
-          ScreenAwake.set(false);
+          ScreenAwake.release('autoscroll');
           return;
         }
         _scroll.jumpTo(next);
@@ -955,6 +958,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  // فاصل السكوت بين الآيات: بدون / ثانيتان / خمس ثوانٍ.
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(52, 32),
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: () =>
+                        player.setAyahGap(nextAyahGap(player.ayahGap)),
+                    child: Text(
+                      player.ayahGap == AyahGap.none
+                          ? S.listenGapNone
+                          : player.ayahGap.labelAr,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),

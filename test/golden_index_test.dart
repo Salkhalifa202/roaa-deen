@@ -637,6 +637,12 @@ Future<(List<RuqyaPassage>, List<RuqyaHadith>, String)> _ruqyaData() async {
 /// مشغّل مزيّف: الشريط السفلي لازم يبان في صورة الفهرس.
 class _IndexPlayer extends QuranPlayer {
   @override
+  AyahGap get ayahGap => AyahGap.none;
+
+  @override
+  Future<void> setAyahGap(AyahGap gap) async {}
+
+  @override
   double get speed => 1;
 
   @override

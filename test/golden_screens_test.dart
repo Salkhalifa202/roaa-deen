@@ -350,6 +350,12 @@ class _GoldenAudioSource implements QuranAudioSource {
 /// مشغّل مزيّف بحالة ثابتة: بيصوّر شكل شريط التشغيل بدون صوت حقيقي.
 class _GoldenPlayer extends QuranPlayer {
   @override
+  AyahGap get ayahGap => AyahGap.none;
+
+  @override
+  Future<void> setAyahGap(AyahGap gap) async {}
+
+  @override
   double get speed => 1;
 
   @override

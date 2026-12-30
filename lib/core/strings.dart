@@ -562,6 +562,11 @@ class S {
   static const listenWithinSurahNote =
       'النطاق يُشغَّل داخل هذه السورة؛ وإذا امتدت الصفحة أو الجزء بعدها، '
       'يتوقف التشغيل عند آخر آية فيها.';
+  static const keepAwakeTitle = 'إبقاء الشاشة مضاءة أثناء القراءة';
+  static const keepAwakeNote =
+      'الشاشة لا تنطفئ وحدها وأنت تقرأ. يتوقف عند الخروج من صفحة المصحف.';
+
+  static const listenGapNone = 'بدون فاصل';
   static const listenSpeed = 'السرعة';
   static const listenRepeat = 'تكرار';
   static const listenPlaying = 'يُقرأ الآن';

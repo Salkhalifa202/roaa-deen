@@ -82,6 +82,9 @@ class K {
   /// دقائق تعديل وقت كل صلاة لمطابقة المسجد (سالب أو موجب).
   static String offset(String prayer) => 'settings.offset.$prayer';
 
+  /// إبقاء الشاشة مضاءة أثناء القراءة (الافتراضي مفعّل).
+  static const keepAwake = 'settings.keepAwake';
+
   static const quranLastSurah = 'quran.lastSurah';
   static const quranRecent = 'quran.recent';
   static const quranNotes = 'quran.notes';

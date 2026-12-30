@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
 import '../../core/settings_controller.dart';
+import '../../core/screen_awake.dart';
+import '../../core/storage.dart';
 import '../../core/strings.dart';
 import '../../theme/royal_ornament.dart';
 import '../../widgets/brand_mark.dart';
@@ -147,6 +149,8 @@ class SettingsScreen extends StatelessWidget {
                     const AdhanSettingsCard(),
                     const SizedBox(height: 18),
                     _SectionTitle(S.quranTitle),
+                    const Card(child: KeepAwakeTile()),
+                    const SizedBox(height: 12),
                     Card(
                       child: ListTile(
                         leading: Icon(
@@ -423,6 +427,42 @@ class _SectionTitle extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+
+/// مفتاح «إبقاء الشاشة مضاءة»: بيحفظ الاختيار، وصفحة المصحف بتقراه وقت الفتح.
+class KeepAwakeTile extends StatefulWidget {
+  const KeepAwakeTile({super.key});
+
+  @override
+  State<KeepAwakeTile> createState() => _KeepAwakeTileState();
+}
+
+class _KeepAwakeTileState extends State<KeepAwakeTile> {
+  late bool _on = ScreenAwake.readingEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return SwitchListTile(
+      value: _on,
+      onChanged: (bool v) async {
+        setState(() => _on = v);
+        await AppStorage.setBool(K.keepAwake, v);
+        if (v) {
+          await ScreenAwake.hold('reading');
+        } else {
+          await ScreenAwake.release('reading');
+        }
+      },
+      secondary: Icon(
+        Icons.light_mode_rounded,
+        color: theme.colorScheme.secondary,
+      ),
+      title: const Text(S.keepAwakeTitle),
+      subtitle: const Text(S.keepAwakeNote),
     );
   }
 }

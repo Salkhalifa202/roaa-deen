@@ -9,6 +9,38 @@ import '../../core/strings.dart';
 import 'quran_audio_source.dart';
 import 'quran_downloads.dart';
 
+/// فواصل السكوت بين الآيات في التلاوة المتتابعة.
+///
+/// «بمقدار الآية» محتاج معرفة مدة كل آية قبل تشغيلها، وده مش متاح مع البثّ
+/// المقطّع؛ الفواصل الثابتة بتتحقق بسكوت حقيقي بين الملفات في قايمة التشغيل.
+enum AyahGap {
+  none('بدون فاصل', null),
+  two('ثانيتان', Duration(seconds: 2)),
+  five('خمس ثوانٍ', Duration(seconds: 5));
+
+  const AyahGap(this.labelAr, this.duration);
+
+  final String labelAr;
+  final Duration? duration;
+}
+
+/// الفاصل اللي بعد [current] في اللفة.
+AyahGap nextAyahGap(AyahGap current) =>
+    AyahGap.values[(current.index + 1) % AyahGap.values.length];
+
+/// قايمة التشغيل مع سكوت بين الآيات: كل آية وبعدها سكوت [gap]، إلا الأخيرة.
+///
+/// السكوت بيتحط بين الملفات مش جوه الآية، فالصوت نفسه ما بيتغيّرش.
+List<AudioSource> withAyahGaps(List<AudioSource> ayahs, Duration? gap) {
+  if (gap == null || gap <= Duration.zero || ayahs.length < 2) return ayahs;
+  final List<AudioSource> out = <AudioSource>[];
+  for (int i = 0; i < ayahs.length; i++) {
+    out.add(ayahs[i]);
+    if (i != ayahs.length - 1) out.add(SilenceAudioSource(duration: gap));
+  }
+  return out;
+}
+
 /// سرعات التلاوة المسموح بها، بالترتيب اللي زرار السرعة بيلف بيه.
 const List<double> kRecitationSpeeds = <double>[0.75, 1, 1.25, 1.5];
 
@@ -77,6 +109,12 @@ abstract class QuranPlayer extends ChangeNotifier {
 
   /// تغيير السرعة (٠٫٧٥ / ١ / ١٫٢٥ / ١٫٥) — بيتطبّق على الشغّال فورًا.
   Future<void> setSpeed(double value);
+
+  /// الفاصل الحالي بين الآيات في التشغيل المتتابع.
+  AyahGap get ayahGap;
+
+  /// تغيير الفاصل؛ بيتطبّق من التشغيل الجاي (القايمة بتتبني وقت التشغيل).
+  Future<void> setAyahGap(AyahGap gap);
 }
 
 class QuranAudioPlayer extends QuranPlayer {
@@ -237,19 +275,22 @@ class QuranAudioPlayer extends QuranPlayer {
     notifyListeners();
     try {
       await _player.setAudioSources(
-        <AudioSource>[
-          for (int i = 0; i < urls.length; i++)
-            AudioSource.uri(
-              Uri.parse(urls[i]),
-              tag: MediaItem(
-                id: '${urls[i]}#$i',
-                title: 'سورة $surahName — ${S.ayahWord} '
-                    '${arabicNumber(ayahs[i])}',
-                artist: reciterName,
-                album: 'رؤى — القرآن الكريم',
+        withAyahGaps(
+          <AudioSource>[
+            for (int i = 0; i < urls.length; i++)
+              AudioSource.uri(
+                Uri.parse(urls[i]),
+                tag: MediaItem(
+                  id: '${urls[i]}#$i',
+                  title: 'سورة $surahName — ${S.ayahWord} '
+                      '${arabicNumber(ayahs[i])}',
+                  artist: reciterName,
+                  album: 'رؤى — القرآن الكريم',
+                ),
               ),
-            ),
-        ],
+          ],
+          _ayahGap.duration,
+        ),
       );
       await _player.play();
     } on QuranAudioException catch (e) {
@@ -277,6 +318,16 @@ class QuranAudioPlayer extends QuranPlayer {
 @override
   Future<void> seek(Duration position) async {
     await _player.seek(position);
+  }
+
+  @override
+  AyahGap get ayahGap => _ayahGap;
+  AyahGap _ayahGap = AyahGap.none;
+
+  @override
+  Future<void> setAyahGap(AyahGap gap) async {
+    _ayahGap = gap;
+    notifyListeners();
   }
 
   @override
