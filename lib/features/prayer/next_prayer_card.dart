@@ -144,7 +144,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 children: <Widget>[
                   Text(
                     next.slot.name,
+                    // أسماء الصلوات بأميري: القاهرة بترسم الهاء الوسطية حلقة
+                    // مقفولة بتلزق في الراء، فـ«الظهر» بتتقري «الظهور».
                     style: textTheme.headlineMedium?.copyWith(
+                      fontFamily: AppTheme.textFont,
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                     ),
