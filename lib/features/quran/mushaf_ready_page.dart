@@ -261,7 +261,13 @@ class MushafReadyPage extends StatelessWidget {
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints c) {
             final double w = c.maxWidth;
-            final double h = c.maxHeight;
+            // الارتفاع ممكن ييجي غير محدود لو الصفحة اتحطت جوه قائمة؛ من غير
+            // السطر ده الإطار بيتحسب على ما لا نهاية والصفحة تختفي.
+            final double h = c.hasBoundedHeight
+                ? c.maxHeight
+                : (MediaQuery.maybeSizeOf(context)?.height.isFinite ?? false)
+                    ? MediaQuery.sizeOf(context).height
+                    : w * 2.2;
             // نافذة الإطار: نفس نسبة السمك في الصورة، فالإطار بيتحط على
             // المساحة كلها والصفحة جواه بالظبط.
             final double ix = w * kFrameInsetX;
