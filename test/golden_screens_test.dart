@@ -4,6 +4,7 @@ import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/ghareeb_sheet.dart';
+import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
 import 'package:deen/features/tools/zakat_screen.dart';
