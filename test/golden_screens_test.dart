@@ -2146,6 +2146,33 @@ void main() {
     }
   });
 
+  // إثبات بنود العرض: نفس الصفحة ونفس المقاس، والكروم مخفي مرة وظاهر مرة.
+  // الصورتين دول هما الدليل اللي بيتبعت لسيد.
+  group('mushaf chrome', () {
+    for (final bool hidden in <bool>[true, false]) {
+      testWidgets('chrome_${hidden ? 'hidden' : 'visible'}', (tester) async {
+        final repository = QuranRepository(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        );
+        await tester.runAsync(() => repository.load());
+        final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+          () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+        );
+        await _render(
+          tester,
+          screen: SurahReaderScreen(
+            repository: repository,
+            surahIndex: 24,
+            layout: layout,
+            startImmersive: hidden,
+          ),
+          brightness: Brightness.light,
+          name: 'chrome_${hidden ? 'hidden' : 'visible'}',
+        );
+      });
+    }
+  });
+
   // شبكة الصفحة: ١٥ خانة من فوق لتحت، وارتفاع السطر واحد بالبكسل في كل
   // الصفحات. الرقم بيتقاس من الـrects نفسها، مش من الكود.
   testWidgets('mushaf grid - one pitch for every page', (tester) async {
