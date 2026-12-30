@@ -89,7 +89,7 @@ class RoyalSurahCartouche extends StatelessWidget {
                                 style: TextStyle(
                                   fontFamily: AppTheme.titleFont,
                                   fontFamilyFallback: const <String>['Amiri'],
-                                  fontSize: height * 1.05,
+                                  fontSize: height * 0.74,
                                   height: 1.0,
                                   fontWeight: FontWeight.w700,
                                   color: gold,

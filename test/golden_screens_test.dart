@@ -2105,7 +2105,7 @@ class _MushafRealPage extends StatelessWidget {
               isMeccan: page != 350,
               tone: tone,
               height: 56,
-              widthFactor: 0.42,
+              widthFactor: 0.52,
               showMeta: false,
             ),
             const SizedBox(height: 6),
