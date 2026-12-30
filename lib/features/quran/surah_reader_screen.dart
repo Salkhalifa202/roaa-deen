@@ -47,6 +47,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.reciterName,
     this.pageFontFamily,
     this.layout,
+    this.showFrame = true,
   });
 
   final QuranRepository repository;
@@ -67,6 +68,10 @@ class SurahReaderScreen extends StatefulWidget {
 
   /// تخطيط الصفحات جاهزًا (للاختبار)، وإلا بيتحمّل من الأصول.
   final MushafLayout? layout;
+
+  /// الإطار الزخرفي حوالين الصفحة. لما يتقفل، النص بياخد العرض كله للحواف
+  /// والشريط السفلي بيفضل زي ما هو.
+  final bool showFrame;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -1330,7 +1335,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
     final int juzNow = (hizbNow + 1) ~/ 2;
 
-    final Widget appBarWidget = AppBar(
+    final PreferredSizeWidget appBarWidget = AppBar(
             centerTitle: false,
             titleSpacing: 6,
             title: Column(
@@ -1484,6 +1489,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   return MushafPageView(
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
+                    showFrame: widget.showFrame,
                     header: (index == 0 && _layout?.pages[pageNumber] == null)
                         ? SurahCartouche(
                             name: surah.meta.name,

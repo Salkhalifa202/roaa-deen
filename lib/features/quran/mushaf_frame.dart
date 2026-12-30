@@ -151,38 +151,48 @@ class MushafPageView extends StatelessWidget {
     required this.pageNumber,
     required this.child,
     this.header,
+    this.showFrame = true,
   });
 
   final int pageNumber;
   final Widget child;
   final Widget? header;
 
+  /// لما يتقفل: مفيش زخرفة على الحواف، والنص بياخد العرض كله.
+  final bool showFrame;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color gold = theme.colorScheme.secondary;
-    return CustomPaint(
-      painter: const MushafBorderPainter(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(26, 22, 26, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (header != null) header!,
-            Expanded(child: child),
-            const SizedBox(height: 4),
-            Center(
-              child: Text(
-                arabicNumber(pageNumber),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: gold.withValues(alpha: 0.85),
-                  fontWeight: FontWeight.w700,
-                ),
+    final Widget page = Padding(
+      padding: showFrame
+          ? const EdgeInsets.fromLTRB(26, 22, 26, 16)
+          : const EdgeInsets.fromLTRB(2, 8, 2, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          header?,
+          Expanded(child: child),
+          const SizedBox(height: 4),
+          Center(
+            child: Text(
+              arabicNumber(pageNumber),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: gold.withValues(alpha: 0.85),
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    if (!showFrame) {
+      return page;
+    }
+    return CustomPaint(
+      painter: const MushafBorderPainter(),
+      child: page,
     );
   }
 }
