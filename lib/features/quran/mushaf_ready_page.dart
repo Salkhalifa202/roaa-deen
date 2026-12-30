@@ -41,6 +41,43 @@ const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
 /// في المطبوعة بتتوسّط، فشريطها بيكون واطي، وده اللي بيلخبط التركيب.
 const double kBandTopMargin = 40;
 
+/// نافذة القص: مقاس ثابت لكل الصفحات، وموضع مختلف لكل صفحة حسب صندوق حبرها.
+///
+/// قِسنا صندوق الحبر في الـ٦٠٤ صفحة: أعلى حبر بيبدأ بين ٩٦ و٦٤٠، وأطول حبر
+/// ٢٠٠٩ بكسل (الصفحات ٦٠١–٦٠٤). النافذة ١٠٨٠×٢٠٥٠ بتتوسّط على صندوق كل
+/// صفحة وتتقص على حدود الورقة، فالمقاس واحد في كل الصفحات (حجم الحرف ما
+/// بيتغيّرش) والبياض بينقسم بالتساوي فوق وتحت بدل ما يتكدّس في ناحية.
+class MushafCrop {
+  MushafCrop._(this.window, this._tops);
+
+  final double window;
+  final Map<int, double> _tops;
+
+  static MushafCrop? _cached;
+
+  static Future<MushafCrop> load({AssetBundle? bundle}) async {
+    final MushafCrop? cached = _cached;
+    if (cached != null) return cached;
+    final ByteData data =
+        await (bundle ?? rootBundle).load('assets/data/mushaf_crop.json');
+    final Map<String, dynamic> json =
+        jsonDecode(utf8.decode(data.buffer.asUint8List()))
+            as Map<String, dynamic>;
+    final Map<String, dynamic> tops =
+        (json['tops'] as Map).cast<String, dynamic>();
+    return _cached = MushafCrop._(
+      (json['window'] as num).toDouble(),
+      <int, double>{
+        for (final MapEntry<String, dynamic> e in tops.entries)
+          int.parse(e.key): (e.value as num).toDouble(),
+      },
+    );
+  }
+
+  /// أعلى النافذة على الورقة (١٠٨٠×٢١٦٠).
+  double topFor(int page) => _tops[page] ?? 67;
+}
+
 /// بيانات الصفحة اللي مش جوه الصورة: الجزء والحزب والربع والسور.
 class MushafPageMeta {
   const MushafPageMeta({
@@ -231,7 +268,13 @@ class MushafReadyPage extends StatelessWidget {
     this.bands = const <MushafBand>[],
     this.bandsIndex,
     this.style = MushafStyle.emerald,
+    this.cropTop = 67,
+    this.cropWindow = 2050,
   });
+
+  /// أعلى نافذة القص على الورقة، وارتفاعها — من `assets/data/mushaf_crop.json`.
+  final double cropTop;
+  final double cropWindow;
 
   final int pageNumber;
   final MushafPageMeta meta;
@@ -280,8 +323,7 @@ class MushafReadyPage extends StatelessWidget {
             final Rect window = Rect.fromLTRB(ix, iy, w - ix, h - iy);
             // الورقة بعرض النافذة بعد قص ثابت (٩٠ فوق و٥٠ تحت) — كل صفحة
             // بنفس المقاس ونفس القص، فالشريط بيقع في نفس المكان في الشاشة.
-            final double pageH =
-                window.width * kVisibleSheetHeight / kReadySheet.width;
+            final double pageH = window.width * cropWindow / kReadySheet.width;
             final double top = window.top + (window.height - pageH) / 2;
             // Stack مع أطفال متمركزين بس بياخد أصغر مقاس لو القيود مرنة،
             // والصفحة تختفي. SizedBox.expand بيثبّت المقاس على المساحة.
@@ -348,7 +390,7 @@ class MushafReadyPage extends StatelessWidget {
     // الـ٦٠٤ بيبدأ عند ٩٧ (صفحة ٦٠٤) و٦٤٣ في الفاتحة و٦٢٢ في البقرة و٢٤٧
     // في النور — فمفيش قيمة تخلّي الشريط لازق في كل الصفحات، و٩٠ هي أقصى
     // قص آمن (٧ بكسل فاصل عن أعلى حبر).
-    final double top = -kPageCropTop * k;
+    final double top = -cropTop * k;
     return ClipRect(
       child: Stack(
         clipBehavior: Clip.hardEdge,
@@ -385,7 +427,7 @@ class MushafReadyPage extends StatelessWidget {
           for (final MushafBand band in bands)
             Positioned(
               left: band.box.left * k,
-              top: (band.box.top - kPageCropTop) * k,
+              top: (band.box.top - cropTop) * k,
               width: band.box.width * k,
               height: band.box.height * k,
               child: _band(band, k),

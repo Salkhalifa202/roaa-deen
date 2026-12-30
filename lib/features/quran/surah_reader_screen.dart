@@ -140,6 +140,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   /// أشرطة السور: مكان كل شريط واسمه.
   MushafBands? _bands;
+  MushafCrop? _crop;
 
   @override
   void didChangeDependencies() {
@@ -153,6 +154,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     MushafBands.load(bundle: DefaultAssetBundle.of(context)).then(
       (MushafBands bands) {
         if (mounted) setState(() => _bands = bands);
+      },
+    );
+    MushafCrop.load(bundle: DefaultAssetBundle.of(context)).then(
+      (MushafCrop crop) {
+        if (mounted) setState(() => _crop = crop);
       },
     );
   }
@@ -1624,6 +1630,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     child: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
+                            cropTop: _crop?.topFor(pageNumber) ?? 67,
+                            cropWindow: _crop?.window ?? 2050,
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
