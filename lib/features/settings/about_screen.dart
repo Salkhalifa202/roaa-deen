@@ -15,15 +15,30 @@ import 'legal_notices_screen.dart';
 
 /// مصدر واحد في قائمة الشكر: الاسم، اللي بيقدّمه، والرابط.
 class AboutCredit {
-  const AboutCredit(this.name, this.role, {this.url});
+  const AboutCredit(this.name, this.role, {this.url, this.english});
 
   final String name;
   final String role;
   final String? url;
+
+  /// النص الإنجليزي لما المصدر بيطلب صيغة إنجليزية معتمدة.
+  final String? english;
 }
 
 /// المصادر اللي التطبيق مبني عليها.
 const List<AboutCredit> kAboutCredits = <AboutCredit>[
+  // النص ده معتمد من مجمع الملك فهد بالنص، ومينفعش يتغيّر أو يتقصّر.
+  AboutCredit(
+    'صفحات المصحف الشريف',
+    'مصحف المدينة النبوية، من إنتاج مجمع الملك فهد لطباعة المصحف الشريف '
+        'بالمدينة المنورة (qurancomplex.gov.sa)، وقد اعتمد المجمع نشر نسخته '
+        'الرقمية لجميع المسلمين ليُستفاد منها في التطبيقات الحاسوبية.',
+    url: 'qurancomplex.gov.sa',
+    english: "Qur'an pages: the Madinah Mushaf, produced by the King Fahd "
+        "Glorious Qur'an Printing Complex, Madinah (qurancomplex.gov.sa). "
+        'The Complex has approved publication of its digital edition for all '
+        'Muslims, to be used in computer applications.',
+  ),
   AboutCredit(
     'مشروع تنزيل',
     'نص القرآن الكريم العثماني',
@@ -183,6 +198,18 @@ class _CreditRow extends StatelessWidget {
                         height: 1.6,
                       ),
                     ),
+                    if (credit.english != null) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(
+                        credit.english!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: muted.withValues(alpha: 0.8),
+                          height: 1.5,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
