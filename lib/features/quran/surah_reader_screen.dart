@@ -1088,7 +1088,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     String surahName,
     int pageNumber,
     Ayah firstVisible,
-    Color paper,
+    Color? paper,
   ) {
     final ThemeData theme = Theme.of(context);
     final QuranNavigation? nav = _nav;
