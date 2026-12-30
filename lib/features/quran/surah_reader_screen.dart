@@ -31,7 +31,6 @@ import 'mushaf_page_images.dart';
 import 'mushaf_ready_page.dart';
 import 'mushaf_green_nav.dart';
 import 'mushaf_style.dart';
-import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
