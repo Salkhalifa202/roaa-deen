@@ -466,11 +466,10 @@ void main() {
       }
     });
 
-    test('محرف اسم السورة لكل سورة', () {
-      expect(surahGlyph(1).codeUnitAt(0), 0xE001);
-      expect(surahGlyph(114).codeUnitAt(0), 0xE072);
-      // السورة ١٠٢ على U+E102 لأن الخط ما فيهوش محرف على U+E066.
-      expect(surahGlyph(102).codeUnitAt(0), 0xE102);
+    test('وصلة اسم السورة لكل سورة', () {
+      expect(surahGlyph(1), 'surah001');
+      expect(surahGlyph(102), 'surah102');
+      expect(surahGlyph(114), 'surah114');
     });
 
     test('صيغة عدد الآيات', () {
