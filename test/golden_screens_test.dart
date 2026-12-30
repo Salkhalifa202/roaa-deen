@@ -2077,20 +2077,35 @@ class _MushafRealPage extends StatelessWidget {
   final MushafTone tone;
   final bool frame;
 
+  /// حدود كتلة الحبر في صورة الصفحة (بنسب ٠..١)، مقيسة من قناة الشفافية.
+  static const Map<int, Rect> inkBoxes = <int, Rect>{
+    350: Rect.fromLTRB(0.2386, 0.204, 0.881, 0.8638),
+    1: Rect.fromLTRB(0.10, 0.363, 0.8987, 0.8583),
+  };
+
   @override
   Widget build(BuildContext context) {
     final Color paper = MushafToneMatrix.paperFor(tone);
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
+    final Rect inkBox = inkBoxes[page] ?? const Rect.fromLTRB(0.1, 0.1, 0.9, 0.9);
+    final double inkAspect = (inkBox.width * 1530) / (inkBox.height * 2188);
     return Scaffold(
       backgroundColor: paper,
-      body: Column(
-        children: <Widget>[
-          // الخرطوشة شريط رفيع فوق، والصفحة هي البطل.
-          SizedBox(
-            height: 64,
-            child: Center(
-              child: RoyalSurahCartouche(
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          // الصفحة من الحرف للحرف: البرواز بنسبة كتلة النص، والنص بيملا
+          // البرواز كله (fill = ١). الفراغ الباقي بيروح للخرطوشة والتذييل.
+          double w = c.maxWidth;
+          double h = w / inkAspect;
+          if (h > c.maxHeight) {
+            h = c.maxHeight;
+            w = h * inkAspect;
+          }
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              RoyalSurahCartouche(
                 surahNumber: page == 350 ? 24 : 1,
                 name: page == 350 ? 'النور' : 'الفاتحة',
                 ayahCount: page == 350 ? 64 : 7,
@@ -2100,35 +2115,39 @@ class _MushafRealPage extends StatelessWidget {
                 widthFactor: 0.62,
                 showMeta: false,
               ),
-            ),
-          ),
-          // الصفحة من الحرف للحرف: البرواز شعرة على حرف الشاشة، وبيترسم
-          // فوق هامش الصورة المطبوع، مش بيزوّد هامش جديد.
-          Expanded(
-            child: MushafPageFrame(
-              overlay: true,
-              enabled: frame,
-              tone: tone,
-              inset: 2,
-              thickness: 6,
-              child: MushafPageImage(
-                pageNumber: page,
-                paper: paper,
-                tone: tone,
+              const SizedBox(height: 10),
+              SizedBox(
+                width: w,
+                height: h,
+                child: MushafPageFrame(
+                  overlay: true,
+                  enabled: frame,
+                  tone: tone,
+                  inset: 1,
+                  thickness: 6,
+                  child: MushafInkPage(
+                    pageNumber: page,
+                    inkBox: inkBox,
+                    tone: tone,
+                    paper: paper,
+                    fill: 0.995,
+                    shapes: _royalShapes(page),
+                    playing: 1,
+                    highlight: gold.withValues(alpha: 0.26),
+                  ),
+                ),
               ),
-            ),
-          ),
-          SizedBox(
-            height: 46,
-            child: MushafPageFooter(
-              pageNumber: page,
-              juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
-              hizb: page == 350 ? 35 : 1,
-              tone: tone,
-              height: 32,
-            ),
-          ),
-        ],
+              const SizedBox(height: 8),
+              MushafPageFooter(
+                pageNumber: page,
+                juzName: page == 350 ? 'الجزء الثامن عشر' : 'الجزء الأول',
+                hizb: page == 350 ? 35 : 1,
+                tone: tone,
+                height: 32,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
