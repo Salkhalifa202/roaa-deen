@@ -287,7 +287,16 @@ class MushafReadyPage extends StatelessWidget {
     this.cropTop = 67,
     this.cropWindow = 2050,
     this.plain = false,
+    this.highlightRect,
+    this.imageSize = const Size(1080, 1609),
   });
+
+  /// مستطيل التظليل بإحداثيات الصورة (بكسل)، بيتحول لنِسَب وقت الرسم.
+  /// بيستخدم في الصفحة المطبوعة اللي معندهاش مضلّعات آيات.
+  final Rect? highlightRect;
+
+  /// مقاس الصورة اللي [highlightRect] محسوب عليه.
+  final Size imageSize;
 
   /// الصفحة الجاهزة هي الصفحة: الصورة بتتعرض على قد المساحة، متوسّطة،
   /// ومن غير إطار من عندنا ولا نافذة ولا شريط ولا قص. الوضع ده هو مسار
@@ -496,7 +505,35 @@ class MushafReadyPage extends StatelessWidget {
                         : img;
                     return Align(
                       alignment: Alignment.topCenter,
-                      child: SizedBox(width: w, height: h, child: body),
+                      child: SizedBox(
+                        width: w,
+                        height: h,
+                        child: Stack(
+                          clipBehavior: Clip.hardEdge,
+                          children: <Widget>[
+                            Positioned.fill(child: body),
+                            if (highlightRect != null)
+                              Positioned.fromRect(
+                                rect: Rect.fromLTRB(
+                                  highlightRect!.left / imageSize.width * w,
+                                  highlightRect!.top / imageSize.height * h,
+                                  highlightRect!.right / imageSize.width * w,
+                                  highlightRect!.bottom / imageSize.height * h,
+                                ),
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: (highlight ??
+                                              const Color(0xFFD4A017))
+                                          .withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     );
                   },
                 ),

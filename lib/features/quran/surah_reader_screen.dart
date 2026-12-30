@@ -27,6 +27,7 @@ import 'reciters.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
+import 'mushaf_highlight.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
@@ -186,6 +187,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   int? _followedPage;
   double _fontSize = 26;
   Ayah? _shareAyah;
+
+  /// صفوف الصفحات المقيسة، للتظليل على الصفحة المطبوعة.
+  MushafRowMap? _rowMap;
   ReaderTone _tone = ReaderTone.day;
   Timer? _autoScroll;
 
@@ -193,6 +197,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   void initState() {
     super.initState();
     QuranNotes.load();
+    MushafRowMap.load().then((MushafRowMap? m) {
+      if (mounted && m != null) setState(() => _rowMap = m);
+    });
     final String? saved = AppStorage.getString(_toneKey);
     if (saved != null) {
       for (final ReaderTone t in ReaderTone.values) {
@@ -341,6 +348,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (chosen == null || chosen == _tone) return;
     setState(() => _tone = chosen);
     await AppStorage.setString(_toneKey, chosen.name);
+  }
+
+  /// مستطيل تظليل الآية اللي بتتقرأ على الصفحة [pageNumber]، أو null.
+  ///
+  /// التظليل بيشتغل على الصفحة المطبوعة بس، وبيغطي السطر (أو السطور) اللي
+  /// فيها الآية — مفيش تخمين لمكان الكلمة. الصفحات اللي قياسها تقديري
+  /// مابيتحطلوهاش تظليل.
+  Rect? _highlightRectFor(int pageNumber) {
+    final QuranPlayer? player = widget.player;
+    final MushafRowMap? rows = _rowMap;
+    final MushafPage? page = _layout?.pages[pageNumber];
+    final int? ayah = player?.currentAyah;
+    if (player == null || rows == null || page == null || ayah == null) {
+      return null;
+    }
+    if (player.surah != widget.surahIndex) return null;
+    return highlightRectFor(rows: rows, page: page, ayah: ayah);
   }
 
   /// سرعة التلاوة بالأرقام العربية، زي ما بتتعرض في الشريط.
@@ -1786,6 +1810,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             // الشريط بقى جوه صفحتنا، فمش بنحط شريط تاني فوقها.
                             bands: const <MushafBand>[],
                             bandsIndex: _bands,
+                            highlightRect: _highlightRectFor(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),
                   );
