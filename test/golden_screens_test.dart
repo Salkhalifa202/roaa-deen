@@ -624,6 +624,27 @@ void main() {
     );
   });
 
+  testWidgets('home light bottom', (tester) async {
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: HomeScreen(
+          now: _fixedNow,
+          repository: AdhkarRepository(
+            bundle: _FileAssetBundle('build/unit_test_assets'),
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'home_light_bottom',
+      after: (WidgetTester tester) async {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -1400));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+
   testWidgets('prayer light', (tester) async {
     await _render(
       tester,

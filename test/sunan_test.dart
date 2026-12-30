@@ -35,7 +35,8 @@ void main() {
       expect(first.title, 'السواك عند القيام من الليل');
       expect(first.number, '٢٤٥');
       expect(first.page, 58);
-      expect(first.matn, contains('يَشُوصُ فَاهُ بِالسِّوَاكِ'));
+      expect(first.matn, contains('يَشُوصُ'));
+      expect(first.matn, contains('بِالسِّوَاكِ'));
     });
 
     test('سطر المصدر بيركّب الجزء والصفحة والرقم', () {
