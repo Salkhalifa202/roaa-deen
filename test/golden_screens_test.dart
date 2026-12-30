@@ -2157,19 +2157,15 @@ class _MushafRealPage extends StatelessWidget {
   }
 }
 
-/// آية ١ على صفحة ٣٥٠: مستطيل لكل سطر من سطريها (مقيسين من قناة الشفافية).
+/// إحداثيات الآيات الحقيقية لصفحة ٣٥٠ من `shapes/p350.json` (بكسل الكانفس).
 List<MushafAyahShape> _royalShapes(int page) {
-  if (page == 350) {
-    return const <MushafAyahShape>[
-      MushafAyahShape(
-        ayah: 1,
-        polygon: <Offset>[],
-        lines: <Rect>[
-          Rect.fromLTRB(0.250, 0.238, 0.866, 0.273),
-          Rect.fromLTRB(0.250, 0.286, 0.866, 0.322),
-        ],
-      ),
-    ];
-  }
-  return const <MushafAyahShape>[];
+  final File file = File('test/fixtures/shapes/p$page.json');
+  if (!file.existsSync()) return const <MushafAyahShape>[];
+  final List<dynamic> list =
+      jsonDecode(file.readAsStringSync()) as List<dynamic>;
+  return MushafPageShapes.fromPageList(
+    list,
+    canvas: const Size(1530, 2188),
+    page: page,
+  ).ayahs;
 }

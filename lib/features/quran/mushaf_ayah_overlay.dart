@@ -264,12 +264,15 @@ class _OverlayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final int? current = playing;
     if (current == null) return;
+    // تظليل ناعم: مستطيل مدوّر لكل سطر، وحوافه مطموسة شوية بحيث ما يبانش
+    // كتلة صلبة.
     final Paint paint = Paint()
       ..style = PaintingStyle.fill
-      ..color = tint;
+      ..color = tint
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, area.height * 0.004);
     final RRect Function(Rect) round = (Rect r) => RRect.fromRectAndRadius(
           r,
-          Radius.circular(math.min(r.height, area.height * 0.02) * 0.6),
+          Radius.circular(math.min(r.height * 0.45, area.height * 0.012)),
         );
     for (final MushafAyahShape shape in shapes) {
       if (shape.ayah != current) continue;
