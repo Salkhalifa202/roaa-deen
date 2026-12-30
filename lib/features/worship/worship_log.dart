@@ -73,4 +73,30 @@ class WorshipLog {
       (items ?? today.value).where(all.contains).length;
 
   static int get total => all.length;
+
+  /// تاريخ السجل كله: كل يوم محفوظ وما فيه.
+  ///
+  /// الأيام بتتقرأ من مفاتيح التخزين نفسها، فما فيش عدّاد موازي يقدر
+  /// يختلف عن السجل الأصلي.
+  static Map<DateTime, Set<String>> history() {
+    final Map<DateTime, Set<String>> out = <DateTime, Set<String>>{};
+    for (final String key in AppStorage.keys()) {
+      if (!key.startsWith('worship.')) continue;
+      final DateTime? day = DateTime.tryParse(key.substring('worship.'.length));
+      if (day == null) continue;
+      final String? raw = AppStorage.getString(key);
+      if (raw == null) continue;
+      try {
+        final Object? decoded = jsonDecode(raw);
+        if (decoded is! List) continue;
+        out[DateTime(day.year, day.month, day.day)] = <String>{
+          for (final Object? item in decoded)
+            if (item is String && all.contains(item)) item,
+        };
+      } on FormatException {
+        continue;
+      }
+    }
+    return out;
+  }
 }

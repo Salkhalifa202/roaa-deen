@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/badges/badges_screen.dart';
+import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ghareeb_sheet.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
@@ -1484,6 +1486,23 @@ void main() {
   // الاختبارات دي كانت بتعلّق خطوة الرسم (مش بتفشل، بتقف). اتشالت من هنا
   // لحد ما تتكتب من جديد على نمط مثبت، والصور بتتراجع بالعين من التشغيل.
 
+
+  testWidgets('badges screen', (tester) async {
+    final DateTime base = DateTime(2026, 12, 1);
+    final Map<DateTime, Set<String>> days = <DateTime, Set<String>>{
+      for (int i = 0; i < 9; i++)
+        base.add(Duration(days: i)): i.isEven
+            ? WorshipLog.all.toSet()
+            : <String>{'fajr', 'dhuhr', 'asr', 'morning', 'evening'},
+    };
+    await _render(
+      tester,
+      screen: BadgesScreen(days: days, pagesRead: 302),
+      brightness: Brightness.light,
+      name: 'badges_screen',
+    );
+  });
+
   group('حارس الأرقام العربية', () {
     testWidgets('الرئيسية', (tester) async {
       await _expectNoLatinDigits(
@@ -1551,6 +1570,17 @@ void main() {
         tester,
         label: 'سجود السهو',
         screen: SujudSahwScreen(),
+      );
+    });
+
+    testWidgets('الأوسمة', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'الأوسمة',
+        screen: BadgesScreen(
+          days: <DateTime, Set<String>>{},
+          pagesRead: 0,
+        ),
       );
     });
   });

@@ -495,6 +495,16 @@ class S {
 
   // خلفية القراءة والتمرير التلقائي
   // السنن المهجورة
+  // الأوسمة
+  static const badgesTitle = 'الأوسمة';
+  static const badgesSubtitle =
+      'أوسمة تُحسب من سجل العبادات ومن الختمة وقت فتح الشاشة، بلا عدّاد جديد '
+      'ولا إشعارات. الوسم يتحقّق بشرطه المكتوب تحته.';
+  static const badgesWorship = 'سجل العبادات';
+  static const badgesKhatma = 'الختمة';
+  static const badgesAchieved = 'تحقّق';
+  static const badgesOf = 'من';
+
   static const sunanTitle = 'سنن مهجورة';
   static const sunanOpen = 'سنن مهجورة';
   static const sunanSubtitle = 'سنن يومية بنصوصها من صحيح البخاري، برقمها وطبعتها.';

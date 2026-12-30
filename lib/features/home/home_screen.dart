@@ -20,6 +20,7 @@ import '../daily/daily_card.dart';
 import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../nawawi/nawawi_screen.dart';
+import '../badges/badges_screen.dart';
 import '../khatma/khatma_screen.dart';
 import '../worship/worship_card.dart';
 import '../tools/calendar_screen.dart';
@@ -176,6 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _DuasCard(),
           const _NawawiCard(),
           const _KhatmaCard(),
+          const _BadgesCard(),
           const _CalendarCard(),
           const _ZakatCard(),
           const _SujudCard(),
@@ -822,6 +824,40 @@ class _SunanCard extends StatelessWidget {
             builder: (BuildContext context) => Scaffold(
               appBar: AppBar(title: const Text(S.sunanTitle)),
               body: const SunanScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// كارت الأوسمة: مدخل هادي، ما بيعرضش عدّاد ولا إشعار.
+class _BadgesCard extends StatelessWidget {
+  const _BadgesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.badgesTitle),
+        subtitle: Text(
+          S.badgesSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.workspace_premium_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.badgesTitle)),
+              body: const BadgesScreen(),
             ),
           ),
         ),

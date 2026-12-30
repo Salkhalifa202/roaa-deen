@@ -37,6 +37,9 @@ class AppStorage {
       _prefs.setBool(key, value);
 
   static Future<void> remove(String key) => _prefs.remove(key);
+
+  /// كل المفاتيح المحفوظة — بيستخدمها سجل العبادات لقراءة تاريخه كله.
+  static Set<String> keys() => _prefs.getKeys();
 }
 
 /// مفاتيح التخزين في مكان واحد.
