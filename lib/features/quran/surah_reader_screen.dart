@@ -106,6 +106,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   QuranNavigation? _nav;
   MushafLayout? _layout;
   int _visiblePage = 1;
+  // مقاس خط الصفحة محسوب على أوسع سطر في السورة كلها، مش في الصفحة الحالية،
+  // عشان كل صفحات المصحف تطلع بنفس المقاس.
+  double? _pageSizeCache;
+  String _pageSizeKey = '';
   int? _followedPage;
   double _fontSize = 26;
   Ayah? _shareAyah;
@@ -1097,25 +1101,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final String family = widget.pageFontFamily ?? AppTheme.textFont;
-        // مقاس واحد للسطر بيتحسب مرة واحدة للصفحة كلها: عرضًا وارتفاعًا.
-        // لازم كل سطور الصفحة تبقى بنفس الحجم، والسطر ما يطفحش بره الإطار،
-        // والصفحة كلها تدخل في الشاشة زي المطبوع.
-        final double width = constraints.maxWidth;
-        final double screen = MediaQuery.sizeOf(context).height;
-        final double height = (screen - 220).clamp(240.0, 2400.0);
-        double size = _fontSize;
-        double widest = 0;
-        for (final MushafLine line in layoutPage.lines) {
-          final double lineWidth = _lineWidth(line, size, family);
-          if (lineWidth > widest) widest = lineWidth;
-        }
-        if (widest > width && widest > 0) size = size * width / widest;
-        // سقف الارتفاع محسوب على ١٥ سطرًا لكل الصفحات، مش على سطور الصفحة
-        // الحالية. من غير كده الصفحة اللي فيها ٦ سطور بتطلع بخط أكبر من
-        // اللي فيها ١٥، والمصحف كله لازم يبقى بمقاس واحد.
-        final double heightCap = (height - 30) / (1.9 * 15);
-        if (heightCap > 0 && size > heightCap) size = heightCap;
+        final double size = _pageFontSize(constraints.maxWidth);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -1125,6 +1111,38 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         );
       },
     );
+  }
+
+  /// مقاس خط واحد لكل صفحات السورة: بنقيس أوسع سطر في كل صفحاتها مرة واحدة
+  /// ونصغّر عليه. لو حسبناه لكل صفحة لوحدها، الصفحة اللي سطورها قصيرة
+  /// (زي البقرة ص٢ بسطورها الستة) بتطلع بخط أكبر من صفحة مليانة ١٥ سطرًا.
+  double _pageFontSize(double width) {
+    final String family = widget.pageFontFamily ?? AppTheme.textFont;
+    final String key = '${widget.surahIndex}|$family|${width.round()}|'
+        '${_fontSize.toStringAsFixed(2)}|${_nav == null}|${_layout == null}';
+    final double? cached = _pageSizeCache;
+    if (cached != null && key == _pageSizeKey) return cached;
+    final MushafLayout? layout = _layout;
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (layout == null || surah == null) return _fontSize;
+    final double screen = MediaQuery.sizeOf(context).height;
+    final double height = (screen - 220).clamp(240.0, 2400.0);
+    double size = _fontSize;
+    final double heightCap = (height - 30) / (1.9 * 15);
+    if (heightCap > 0 && size > heightCap) size = heightCap;
+    double widest = 0;
+    for (final List<Ayah> block in _pagesOf(surah)) {
+      final MushafPage? page = layout.pages[_pageNumberFor(block.first)];
+      if (page == null) continue;
+      for (final MushafLine line in page.lines) {
+        final double lineWidth = _lineWidth(line, size, family);
+        if (lineWidth > widest) widest = lineWidth;
+      }
+    }
+    if (widest > width && widest > 0) size = size * width / widest;
+    _pageSizeCache = size;
+    _pageSizeKey = key;
+    return size;
   }
 
   /// عرض السطر الطبيعي بالمقاس ده — بنقيس قبل الرسم عشان نعرف نصغّر بكام.
