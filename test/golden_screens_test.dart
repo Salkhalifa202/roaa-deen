@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:deen/features/badges/badges_screen.dart';
+import 'package:deen/features/worship/worship_log.dart';
+import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
@@ -192,7 +195,11 @@ const List<String> _latinAllowed = <String>[
   'NOAA',
 ];
 
- async {
+Future<void> _expectNoLatinDigits(
+  WidgetTester tester, {
+  required Widget screen,
+  required String label,
+}) async {
   tester.view.physicalSize = _physical;
   tester.view.devicePixelRatio = _dpr;
   addTearDown(tester.view.reset);
