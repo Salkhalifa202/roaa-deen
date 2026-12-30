@@ -142,7 +142,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   /// أشرطة السور: مكان كل شريط واسمه.
   MushafBands? _bands;
-  MushafCrop? _crop;
 
   @override
   void didChangeDependencies() {
@@ -156,11 +155,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     MushafBands.load(bundle: DefaultAssetBundle.of(context)).then(
       (MushafBands bands) {
         if (mounted) setState(() => _bands = bands);
-      },
-    );
-    MushafCrop.load(bundle: DefaultAssetBundle.of(context)).then(
-      (MushafCrop crop) {
-        if (mounted) setState(() => _crop = crop);
       },
     );
   }
@@ -1720,13 +1714,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     child: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
-                            cropTop: _crop?.topFor(pageNumber) ?? 67,
-                            cropWindow: _crop?.window ?? 2050,
+                            // الصورة هي الصفحة: مفيش إطار من عندنا ولا نافذة
+                            // ولا قص — الصورة بتحمل إطارها وورقها بنفسها.
+                            plain: true,
+                            cropTop: 0,
+                            cropWindow: 1736,
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
-                            bands: _bands?.of(pageNumber) ??
-                                const <MushafBand>[],
+                            // الشريط بقى جوه صفحتنا، فمش بنحط شريط تاني فوقها.
+                            bands: const <MushafBand>[],
                             bandsIndex: _bands,
                           )
                         : _pageBody(page, pageNumber, theme, ink),
@@ -1737,7 +1734,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   ),
                 // سطر التذييل الرفيع تحت الإطار: اسم السورة يمين، رقم الصفحة
                 // في النص، والجزء والحزب والربع شمال — زي الطبع.
-                _footerLine(
+                if (!kPlainMushafPage)
+                  _footerLine(
                   context,
                   surah.meta.name,
                   pageNumbers[pageIndex],
@@ -1763,7 +1761,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             ),
           ),
         if (!_immersive)
-          Positioned(left: 0, right: 0, bottom: 0, child: navBarWidget),
+          // الشريط السفلي بقى برّه Scaffold، فمحتاج Material بتاعه (الـSlider
+          // وInkWell بيرفضوا يتبنوا من غيره).
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Material(
+              color: Colors.transparent,
+              child: navBarWidget,
+            ),
+          ),
         // الشريط الجانبي بيقع فوق الإطار في وضع المصحف المصوّر، ومفيش
         // مساحة برّه الإطار (سمكه ٢٤ بكسل). أوامره موجودة في البار العلوي.
         if (widget.showSideRail && !_immersive && !pageImagesAvailable)

@@ -23,7 +23,9 @@ import 'mushaf_page_images.dart';
 import 'mushaf_style.dart';
 
 /// ورقة الصفحة الجاهزة بالبكسل: نفس المقاس لكل الصفحات.
-const Size kReadySheet = Size(1080, 2160);
+/// مقاس ورقة الصفحة اللي بنرسمها إحنا: النافذة ١٠٨٠×١٧٣٦ (نفس نسبة
+/// نافذة إطار ١٤٤١ عند عرض ١٠٨٠). الصور القديمة كانت ١٠٨٠×٢١٦٠.
+const Size kReadySheet = Size(1080, 1736);
 
 /// اللي بيتقص من فوق وتحت كل صفحة قبل التكبير.
 ///
@@ -257,6 +259,16 @@ const String kFrameAsset = 'assets/quran/frame/frame_1441_1080x1660.png';
 const double kFrameInsetX = 69 / 1080;
 const double kFrameInsetY = 73 / 1660;
 
+/// أسماء الأجزاء الثلاثين زي ما الطبع بيكتبها في الهامش.
+const List<String> kJuzNames = <String>[
+  'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع',
+  'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر', 'الثالث عشر',
+  'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
+  'التاسع عشر', 'العشرون', 'الحادي والعشرون', 'الثاني والعشرون',
+  'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون',
+  'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون',
+];
+
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
 class MushafReadyPage extends StatelessWidget {
   const MushafReadyPage({
@@ -273,7 +285,13 @@ class MushafReadyPage extends StatelessWidget {
     this.style = MushafStyle.emerald,
     this.cropTop = 67,
     this.cropWindow = 2050,
+    this.plain = false,
   });
+
+  /// الصفحة الجاهزة هي الصفحة: الصورة بتتعرض على قد المساحة، متوسّطة،
+  /// ومن غير إطار من عندنا ولا نافذة ولا شريط ولا قص. الوضع ده هو مسار
+  /// الشحن لما صور المصدر بقت بتحمل إطارها بنفسها.
+  final bool plain;
 
   /// أعلى نافذة القص على الورقة، وارتفاعها — من `assets/data/mushaf_crop.json`.
   final double cropTop;
@@ -302,13 +320,11 @@ class MushafReadyPage extends StatelessWidget {
 
   bool get _night => brightness == Brightness.dark;
 
-  /// حبر الكروم المطبوع جوه الصفحة (رقم الصفحة والجزء): أخضر غامق زي الطبع.
-  Color get _inkSoft => _night ? const Color(0xFF9DBFA8) : const Color(0xFF0E4A36);
-
   Color get _paper => _night ? kPagePaperNight : style.paper;
 
   @override
   Widget build(BuildContext context) {
+    if (plain) return _plainPage();
     return ColoredBox(
       color: _paper,
       child: SafeArea(
@@ -365,39 +381,6 @@ class MushafReadyPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                // رقم الصفحة وسطر الجزء/الحزب جوه الإطار، زي الطبع — مش في
-                // شريط سفلي بره الصفحة.
-                Positioned(
-                  left: window.left,
-                  right: w - window.right,
-                  bottom: 6,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        'الجزء ${arabicNumber(meta.juz)} · الحزب ${arabicNumber(meta.hizb)}',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 11,
-                          color: _inkSoft,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                      Text(
-                        arabicNumber(pageNumber),
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: _inkSoft,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 if (shapes.isNotEmpty)
                   Positioned.fromRect(
                     rect: window,
@@ -417,6 +400,87 @@ class MushafReadyPage extends StatelessWidget {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  /// الصفحة وحدها: الورقة على قد المساحة مع الحفاظ على نسبتها، في النص،
+  /// والمساحة الفاضية فوق وتحت بنفس لون ورق الصفحة. مفيش قص ومفيش تكبير
+  /// بيطلع بره الشاشة، فالنسبة المطبوعة بتفضل زي ما هي.
+  Widget _plainPage() {
+    final Color ground = _night ? kNightPaper : kPagePaper;
+    final Color ink = _night ? const Color(0xFFBFCFC5) : const Color(0xFF1A1A1A);
+    final TextStyle label = TextStyle(
+      fontFamily: 'Cairo',
+      fontSize: 13,
+      height: 1.0,
+      color: ink,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.none,
+    );
+    final Widget page = Image(
+      image: imageOverride ??
+          AssetImage(imagePathFor(pageNumber, brightness: brightness)),
+      fit: BoxFit.contain,
+      alignment: Alignment.center,
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+      errorBuilder: (BuildContext context, Object error, StackTrace? s) {
+        return Center(
+          child: Text(
+            'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 12,
+              decoration: TextDecoration.none,
+            ),
+          ),
+        );
+      },
+    );
+    return ColoredBox(
+      color: ground,
+      child: SizedBox.expand(
+        child: Column(
+          children: <Widget>[
+            // الجزء شمال واسم السورة يمين، صغيرين، فوق شريط السورة — زي الطبع.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
+              child: Row(
+                children: <Widget>[
+                  Text(meta.names.join(' · '),
+                      style: label, textDirection: TextDirection.rtl),
+                  const Spacer(),
+                  Text('الجزء ${kJuzNames[(meta.juz - 1).clamp(0, 29)]}',
+                      style: label, textDirection: TextDirection.rtl),
+                ],
+              ),
+            ),
+            Expanded(
+              child: _night
+                  ? ColorFiltered(
+                      colorFilter: const ColorFilter.matrix(<double>[
+                        kNightDim, 0, 0, 0, 0, //
+                        0, kNightDim, 0, 0, 0, //
+                        0, 0, kNightDim, 0, 0, //
+                        0, 0, 0, 1, 0, //
+                      ]),
+                      child: page,
+                    )
+                  : page,
+            ),
+            // رقم الصفحة في النص تحت، زي كارتوشة الطبع.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10, top: 4),
+              child: Text(
+                arabicNumber(pageNumber),
+                style: label.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
+                textDirection: TextDirection.rtl,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -28,7 +28,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.misc.transform import Transform
 from fontTools.ttLib import TTFont
 
-W, H = 942, 1514
+W = int(os.environ.get('RW', 942))
+H = int(os.environ.get('RH', 1514))
 PAPER = (255, 255, 255)
 INK = (26, 18, 0)
 FOOTER = 96
@@ -387,6 +388,15 @@ def render(page, out, _calib=True):
 
     # التذييل: رقم الصفحة وسطر الجزء/الحزب، جوه الإطار تحت
     d = ImageDraw.Draw(img)
+    if os.environ.get('NO_FOOTER') == '1':
+        # التذييل (رقم الصفحة والجزء/الحزب) بترسمه الشاشة من بيانات، مش الصورة.
+        img.convert('RGB').save(out)
+        if FULL:
+            full = Image.new('RGBA', (PAGE_W, PAGE_H), (255, 255, 255, 255))
+            full.alpha_composite(img, (FRAME_X, FRAME_Y))
+            full.alpha_composite(Image.open(FRAME).convert('RGBA'), (0, 0))
+            full.convert('RGB').save(out.replace('.png', '_full.png'))
+        return
     fnum = ImageFont.truetype(UI_FONT, 26)
     fsmall = ImageFont.truetype(UI_FONT, 17)
     num = ar(page)

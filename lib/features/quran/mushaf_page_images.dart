@@ -50,25 +50,50 @@ class MushafPageSource {
 const int firstPage = 1;
 const int lastPage = 604;
 
-/// المصدر الحالي: صفحات المصحف الجاهزة — ورقة واحدة ١٠٨٠×٢١٦٠ لكل صفحة.
+/// المصدر الحالي: صفحات مجمع الملك فهد الجاهزة من `QuranHub/quran-pages-images`
+/// (`kfgqpc/hafs-wasat`، رخصة Unlicense).
 ///
-/// الورق والزخرفة وأرقام الآيات وتلوين التجويد كلهم جوه الصورة نفسها،
-/// فالصفحة بتتعرض زي ما هي من غير أي رسم فوقها غير الشريط ورقم الصفحة.
+/// الورق والإطار والزخرفة وأرقام الآيات وتلوين التجويد كلهم جوه الصورة
+/// نفسها، فالصفحة بتتعرض زي ما هي — من غير إطار من عندنا ولا نافذة ولا
+/// شريط ولا أي رسم فوقها.
 const MushafPageSource pageSource = MushafPageSource(
-  directory: 'assets/quran-pages-sakina/light',
+  directory: 'assets/quran-pages-1441/light',
   extension: 'png',
   width: 1080,
-  height: 2160,
+  height: 1736,
 );
 
-/// نفس الصفحات على ورق غامق `#0D0F12`: نفس المقاس ونفس المواضع، والحبر
-/// بيبيضّ وألوان التجويد بتفضل زي ما هي.
+/// الوضع الليلي: نفس الصفحة المطبوعة. الورق ورق، والغامق في الشاشة حوالين
+/// الورقة بس — مفيش نسخة غامقة من الصفحة، لأن قلب الألوان بيضيّع التجويد.
 const MushafPageSource nightPageSource = MushafPageSource(
-  directory: 'assets/quran-pages-sakina/dark',
+  directory: 'assets/quran-pages-1441/light',
   extension: 'png',
   width: 1080,
-  height: 2160,
+  height: 1736,
 );
+
+/// لون ورق الصفحة المطبوعة، مقيس من الصور نفسها: أكتر لون متكرر في الـ٦٠٤
+/// صفحة هو `#F8F8F8`. الشاشة بتصبغ اللي حوالين الصورة بنفس اللون ده، فالصفحة
+/// بتدوب في الشاشة واللي بيتشاف هو الإطار، مش مستطيل صورة.
+const Color kPagePaper = Color(0xFFF8F8F8);
+
+/// معامل التعتيم في الوضع الليلي: بيتضرب في الصفحة كلها — الورق والحبر
+/// والتجويد — بنفس الرقم، فالعلاقة بين الألوان بتفضل زي ما هي. مش قلب ألوان:
+/// القلب بيحوّل أحمر التجويد سماوي والأخضر أرجواني.
+const double kNightDim = 0.42;
+
+/// الورق بعد التعتيم، وهو أرضية الشاشة في الوضع الليلي.
+Color get kNightPaper => Color.fromARGB(
+      255,
+      (kPagePaper.r * 255 * kNightDim).round(),
+      (kPagePaper.g * 255 * kNightDim).round(),
+      (kPagePaper.b * 255 * kNightDim).round(),
+    );
+
+/// الصورة هي الصفحة بكل حاجة: إطارها وورقها وتذييلها المطبوع. لما تكون
+/// `true` الشاشة بتحط الصورة وخلاص — مفيش إطار من عندنا ولا شريط ولا سطر
+/// تذييل من عندنا، لأن الصفحة المطبوعة فيها كل ده.
+const bool kPlainMushafPage = true;
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
 const bool pageImagesAvailable = true;
