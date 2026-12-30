@@ -2112,7 +2112,8 @@ class _MushafRealPage extends StatelessWidget {
             const SizedBox(height: 8),
             // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
             // شريط المشغّل.
-            Expanded(
+            SizedBox(
+              height: 576,
               child: Align(
                 alignment: Alignment.topCenter,
                 child: AspectRatio(
@@ -2137,15 +2138,17 @@ class _MushafRealPage extends StatelessWidget {
                 ),
               ),
             ),
-            MushafPlayerBar(
+            const SizedBox(height: 8),
+            Expanded(
+              child: MushafPlayerBar(
               pageNumber: page,
               surahName: page == 350 ? 'النور' : 'الفاتحة',
               ayah: 1,
               juzName: page == 350 ? 'الجزء ١٨' : 'الجزء ١',
               hizb: page == 350 ? 35 : 1,
-              reciter: 'مشاري راشد العفاسي',
-              tone: tone,
-              height: 106,
+                reciter: 'مشاري راشد العفاسي',
+                tone: tone,
+              ),
             ),
           ],
         ),

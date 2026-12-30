@@ -21,7 +21,7 @@ class MushafPlayerBar extends StatelessWidget {
     required this.reciter,
     this.tone = MushafTone.cream,
     this.playing = true,
-    this.height = 106,
+    this.height,
     this.position = 0.18,
     this.elapsed = '٠:٤٢',
     this.total = '٤:١٢',
@@ -41,8 +41,8 @@ class MushafPlayerBar extends StatelessWidget {
   final MushafTone tone;
   final bool playing;
 
-  /// ارتفاع الشريط كله.
-  final double height;
+  /// ارتفاع الشريط. لو `null` بيملا المساحة المتاحة (بياخد الفراغ كله).
+  final double? height;
 
   /// نسبة التقدّم ٠..١.
   final double position;
@@ -57,13 +57,22 @@ class MushafPlayerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double? fixed = height;
+    if (fixed != null) return _bar(context, fixed);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) =>
+          _bar(context, c.maxHeight),
+    );
+  }
+
+  Widget _bar(BuildContext context, double height) {
     final bool dark = tone == MushafTone.night;
     final Color gold = dark ? RoyalPalette.goldBright : RoyalPalette.gold;
     final Color emerald = dark ? RoyalPalette.tealSoft : RoyalPalette.teal;
     final Color ink = dark ? const Color(0xFFF5EFE2) : const Color(0xFF2A2318);
-    final double progressRow = height * 0.17;
+    final double progressRow = height * 0.14;
     final double mainRow = height * 0.50;
-    final double controlsRow = height * 0.33;
+    final double controlsRow = height * 0.36;
     return SizedBox(
       height: height,
       child: DecoratedBox(
@@ -114,14 +123,50 @@ class MushafPlayerBar extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: height * 0.07),
                 child: Row(
                   children: <Widget>[
+                    // غلاف السورة: مربّع زمردي مدوّر فيه اسم السورة.
+                    Container(
+                      width: mainRow * 0.62,
+                      height: mainRow * 0.62,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.all(mainRow * 0.06),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: <Color>[emerald, RoyalPalette.tealSoft],
+                        ),
+                        borderRadius: BorderRadius.circular(mainRow * 0.14),
+                        border: Border.all(
+                          color: gold.withValues(alpha: 0.75),
+                          width: 1,
+                        ),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          surahName,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontFamily: AppTheme.titleFont,
+                            fontFamilyFallback: const <String>['Amiri'],
+                            fontSize: mainRow * 0.22,
+                            height: 1.0,
+                            fontWeight: FontWeight.w700,
+                            color: gold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: height * 0.05),
                     Semantics(
                       button: true,
                       label: playing ? 'إيقاف' : 'تشغيل',
                       child: GestureDetector(
                         onTap: onPlay,
                         child: Container(
-                          width: height * 0.30,
-                          height: height * 0.30,
+                          width: height * 0.22,
+                          height: height * 0.22,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(
@@ -142,7 +187,7 @@ class MushafPlayerBar extends StatelessWidget {
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,
                             color: emerald,
-                            size: height * 0.19,
+                            size: height * 0.14,
                           ),
                         ),
                       ),
