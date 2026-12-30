@@ -250,6 +250,9 @@ def render(page, out, _calib=True):
     upm = font['head'].unitsPerEm
     hm = font['hmtx']
     pal = [(c.red, c.green, c.blue) for c in font['CPAL'].palettes[0]]
+    # نسخة «عادي»: نفس الجليفات بنفس اللوحة بس كل الألوان بترجع لحبر واحد.
+    if os.environ.get('PLAIN'):
+        pal = [(26, 18, 0) for _ in pal]
     cmap = font.getBestCmap()
 
     # صفحة الفاتحة في الطبع أكبر وممتدة لتحت: حبرها من ١٢٪ لـ٨١٪ من نافذة
