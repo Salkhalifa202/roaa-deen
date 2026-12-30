@@ -26,6 +26,8 @@ import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
 import 'mushaf_layout.dart';
+import 'mushaf_ornament.dart';
+import 'tajweed.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
@@ -1148,7 +1150,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     if (surah == null) return const SizedBox.shrink();
     return Padding(
       padding: EdgeInsets.symmetric(vertical: size * 0.25),
-      child: SurahHeaderOrnament(
+      child: SurahCartouche(
         name: surah.meta.name,
         ayahCount: surah.meta.ayas,
         isMeccan: surah.meta.isMeccan,
@@ -1264,18 +1266,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         ),
       );
       if (ayahNumber != null) {
+        // وردة رقم الآية: شكل زخرفي والرقم جواه بحجم مقروء من بعيد.
         parts.add(
-          Text(
-            '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
-            maxLines: 1,
-            softWrap: false,
-            // علامة الآية «﴿﴾» مش في خط صفحة المصحف، فبتطلع «؟؟؟». بنرسمها
-            // بخط أميري اللي فيه الجليف، والرقم جواه.
-            style: wordStyle.copyWith(
-              fontFamily: 'Amiri',
-              fontSize: size * 0.85,
-              color: note?.mark != null ? _markColour(note!.mark!) : gold,
-            ),
+          Baseline(
+            baseline: size * 0.42,
+            baselineType: TextBaseline.alphabetic,
+            child: AyahRosette(number: ayahNumber, size: size * 0.9),
           ),
         );
       }
@@ -1329,6 +1325,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     int pageIndex = pageNumbers.indexOf(_visiblePage);
     if (pageIndex < 0) pageIndex = 0;
     final Ayah firstVisible = pages[pageIndex].first;
+
+    final QuranNavigation? navNow = _nav;
+    final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
+    final int juzNow = (hizbNow + 1) ~/ 2;
 
     final Widget appBarWidget = AppBar(
             centerTitle: false,
@@ -1446,34 +1446,15 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               _listenBar(),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  border: Border(
-                    top: BorderSide(
-                      color: theme.colorScheme.secondary.withValues(alpha: 0.25),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(
-                      Icons.menu_book_rounded,
-                      size: 14,
-                      color: theme.colorScheme.secondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${S.quranPage} ${arabicNumber(_visiblePage)}',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
+              MushafBottomBar(
+                pageNumber: _visiblePage,
+                surahName: surah.meta.name,
+                juz: juzNow,
+                hizb: hizbNow,
+                legend: <MushafLegendItem>[
+                  for (final TajweedRule rule in tajweedRules.take(8))
+                    MushafLegendItem(rule.labelAr, rule.color),
+                ],
               ),
             ],
           );
@@ -1504,7 +1485,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
                     header: (index == 0 && _layout?.pages[pageNumber] == null)
-                        ? SurahHeaderOrnament(
+                        ? SurahCartouche(
                             name: surah.meta.name,
                             ayahCount: surah.meta.ayas,
                             isMeccan: surah.meta.isMeccan,

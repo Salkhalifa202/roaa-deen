@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import 'mushaf_ornament.dart';
 
 /// إطار صفحة: خطّان ذهبيان رقيقان وأربع زخارف في الزوايا.
 ///
@@ -161,7 +162,7 @@ class MushafPageView extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final Color gold = theme.colorScheme.secondary;
     return CustomPaint(
-      painter: _PageBorderPainter(gold),
+      painter: const MushafBorderPainter(),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(26, 22, 26, 16),
         child: Column(
