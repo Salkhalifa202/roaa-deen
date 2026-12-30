@@ -111,6 +111,10 @@ class S {
   // الأذكار
   static const adhkarTitle = 'الأذكار';
   static const adhkarSourceLine = 'المصدر:';
+  static const adhkarSourceNote =
+      'النص منقول من نسخة رقمية: مستودع HisnElMuslim برخصة MIT، '
+      'ولم يُقابل على طبعة مطبوعة.';
+
   static const favourites = 'المفضلة';
   static const guidance = 'إرشاد';
   static const guidanceNote = 'هذا إرشاد من الكتاب، وليس نص ذكر — لا عدّاد عليه.';

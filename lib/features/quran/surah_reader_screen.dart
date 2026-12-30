@@ -25,6 +25,7 @@ import 'ghareeb_sheet.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
+import 'mushaf_layout.dart';
 import 'quran_navigation.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
@@ -95,6 +96,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final Map<int, GlobalKey> _pageKeys = <int, GlobalKey>{};
   final Map<int, TapGestureRecognizer> _taps = <int, TapGestureRecognizer>{};
   QuranNavigation? _nav;
+  MushafLayout? _layout;
   int _visiblePage = 1;
   double _fontSize = 26;
   Ayah? _shareAyah;
@@ -116,6 +118,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     QuranNavigation.load().then((QuranNavigation nav) {
       if (!mounted) return;
       setState(() => _nav = nav);
+    });
+    MushafLayout.load().then((MushafLayout? layout) {
+      if (!mounted || layout == null) return;
+      setState(() => _layout = layout);
     });
   }
 
@@ -955,6 +961,99 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     return spans;
   }
 
+  /// جسم الصفحة: تخطيط سطور من QUL لو موجود، وإلا نص مبرَّر واحد.
+  Widget _pageBody(List<Ayah> page, int pageNumber, ThemeData theme, Color? ink) {
+    final MushafPage? layoutPage = _layout?.pages[pageNumber];
+    if (layoutPage != null) {
+      final List<Widget> lines = <Widget>[];
+      for (final MushafLine line in layoutPage.lines) {
+        lines.add(_lineWidget(line, theme, ink));
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: lines,
+      );
+    }
+    return Text.rich(
+      TextSpan(children: _spans(page, theme, ink)),
+      textAlign: TextAlign.justify,
+      textDirection: TextDirection.rtl,
+      style: TextStyle(
+        fontFamily: AppTheme.textFont,
+        fontSize: _fontSize,
+        height: 2.0,
+        color: ink ?? theme.colorScheme.onSurface,
+      ),
+    );
+  }
+
+  /// سطر مطبوع: الكلمات موزّعة على عرض الصفحة، ورقم الآية مزخرف.
+  Widget _lineWidget(MushafLine line, ThemeData theme, Color? ink) {
+    final Color gold = theme.colorScheme.secondary;
+    final TextStyle wordStyle = TextStyle(
+      fontFamily: AppTheme.textFont,
+      fontSize: _fontSize,
+      height: 1.9,
+      color: ink ?? theme.colorScheme.onSurface,
+    );
+    final List<Widget> parts = <Widget>[];
+    for (final MushafWord word in line.words) {
+      final int? ayahNumber = word.ayah;
+      final QuranNote? note = ayahNumber == null
+          ? null
+          : QuranNotes.get(widget.surahIndex, ayahNumber);
+      final bool playing = ayahNumber != null && widget.player?.currentAyah == ayahNumber;
+      parts.add(
+        Flexible(
+          child: GestureDetector(
+            onTap: ayahNumber == null ? null : () => _ayahActionsOf(ayahNumber),
+            child: Text(
+              word.text,
+              style: wordStyle.copyWith(
+                backgroundColor: playing ? gold.withValues(alpha: 0.16) : null,
+                decoration: note != null ? TextDecoration.underline : null,
+                decorationColor: gold.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+        ),
+      );
+      if (ayahNumber != null) {
+        parts.add(
+          Text(
+            '\uFD3F${arabicNumber(ayahNumber)}\uFD3E',
+            style: wordStyle.copyWith(
+              fontSize: _fontSize * 0.62,
+              color: note?.mark != null ? _markColour(note!.mark!) : gold,
+            ),
+          ),
+        );
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        mainAxisAlignment: line.centered
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
+        children: parts,
+      ),
+    );
+  }
+
+  /// لمس كلمة في سطر مطبوع بيفتح أدوات الآية اللي بتنتهي عنده.
+  void _ayahActionsOf(int ayahNumber) {
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    for (final Ayah ayah in surah.ayahs) {
+      if (ayah.number == ayahNumber) {
+        _ayahActions(ayah);
+        return;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1154,17 +1253,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             ayahCount: surah.meta.ayas,
                             isMeccan: surah.meta.isMeccan,
                           ),
-                        Text.rich(
-                          TextSpan(children: _spans(page, theme, ink)),
-                          textAlign: TextAlign.justify,
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: AppTheme.textFont,
-                            fontSize: _fontSize,
-                            height: 2.0,
-                            color: ink ?? theme.colorScheme.onSurface,
-                          ),
-                        ),
+                        _pageBody(page, pageNumber, theme, ink),
                       ],
                     ),
                   ),
