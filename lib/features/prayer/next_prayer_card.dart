@@ -87,7 +87,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
             gradient: const LinearGradient(
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
-              colors: <Color>[Color(0xFF1E1C17), Brand.ink],
+              colors: <Color>[Color(0xFF17514E), Color(0xFF0E3B3A)],
             ),
             border: Border.all(
               color: Brand.gold.withValues(alpha: 0.35),

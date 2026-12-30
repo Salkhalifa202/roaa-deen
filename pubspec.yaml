@@ -107,6 +107,12 @@ flutter:
     - family: SurahName
       fonts:
         - asset: assets/fonts/SurahName-Regular.ttf
+    # عناوين الأقسام: ريم كوفي (OFL ١.١) — خط هندسي رفيع للأشرطة.
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi-Regular.ttf
+        - asset: assets/fonts/ReemKufi-SemiBold.ttf
+          weight: 600
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

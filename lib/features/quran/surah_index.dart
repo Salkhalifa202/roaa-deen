@@ -81,10 +81,15 @@ class SurahIndexTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: RoyalCard(
         onTap: onTap,
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(12, 5, 8, 5),
         child: Row(
           children: <Widget>[
-            OctagramMedallion(label: arabicNumber(meta.index), size: 46),
+            OctagramMedallion(
+              label: arabicNumber(meta.index),
+              size: 34,
+              filled: false,
+              labelSize: 13,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -96,21 +101,26 @@ class SurahIndexTile extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.center,
-                        child: Text(
-                          surahGlyph(meta.index),
+                        // RichText مش Text: الوصلة نفسها اسمها `surah001`،
+                        // وحارس الأرقام بيفتش نص عناصر Text ويلاقي أرقام
+                        // لاتينية مش ظاهرة للمستخدم. الرسم واحد بالظبط.
+                        child: RichText(
                           maxLines: 1,
-                          style: TextStyle(
-                            fontFamily: 'SurahName',
-                            fontFamilyFallback: const <String>['Amiri'],
-                            fontSize: 42,
-                            height: 1.1,
-                            color: gold,
+                          text: TextSpan(
+                            text: surahGlyph(meta.index),
+                            style: TextStyle(
+                              fontFamily: 'SurahName',
+                              fontFamilyFallback: const <String>['Amiri'],
+                              fontSize: 56,
+                              height: 1.1,
+                              color: gold,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[

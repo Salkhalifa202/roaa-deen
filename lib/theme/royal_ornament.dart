@@ -429,7 +429,11 @@ class RoyalPaper extends StatelessWidget {
   }
 }
 
-/// خرطوشة عنوان: شريط أخضر مزرق بإطار ذهبي ومعيّنين على الطرفين.
+/// عنوان القسم: نص كبير بخط كوفي حديث وفاصل ذهبي تحته.
+///
+/// اتغيّر من خرطوشة خضراء بمعيّنات على الطرفين بعد ملاحظة سيد: الخرطوشة
+/// كانت أكبر من الاسم والزخرفة الخضراء بتزحمه. العنوان دلوقتي هو البطل،
+/// والفاصل الذهبي هو الزخرفة.
 class RoyalCartouche extends StatelessWidget {
   const RoyalCartouche({super.key, required this.title, this.dense = false});
 
@@ -438,91 +442,22 @@ class RoyalCartouche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: dense ? 10 : 14,
-        vertical: dense ? 4 : 7,
-      ),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: <Color>[RoyalPalette.teal, RoyalPalette.tealSoft],
-        ),
-        border: Border.all(
-          color: RoyalPalette.gold.withValues(alpha: 0.9),
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(3),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: RoyalPalette.teal.withValues(alpha: 0.18),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _Diamond(color: RoyalPalette.gold, size: dense ? 5 : 6),
-          SizedBox(width: dense ? 6 : 8),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppTheme.titleFont,
-                fontSize: dense ? 14 : 17,
-                height: 1.25,
-                fontWeight: FontWeight.w700,
-                color: RoyalPalette.goldBright,
-              ),
-            ),
-          ),
-          SizedBox(width: dense ? 6 : 8),
-          _Diamond(color: RoyalPalette.gold, size: dense ? 5 : 6),
-        ],
+    final bool dark = RoyalPalette.isDark(context);
+    return Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontFamily: AppTheme.titleFont,
+        fontSize: dense ? 17 : 23,
+        height: 1.25,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+        color: dark ? RoyalPalette.paper : RoyalPalette.teal,
       ),
     );
   }
-}
-
-class _Diamond extends StatelessWidget {
-  const _Diamond({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _DiamondPainter(color: color),
-      ),
-    );
-  }
-}
-
-class _DiamondPainter extends CustomPainter {
-  const _DiamondPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      royalDiamondPath(
-        Offset(size.width / 2, size.height / 2),
-        math.min(size.width, size.height) / 2,
-      ),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_DiamondPainter old) => old.color != color;
 }
 
 /// كارت ملكي: ورق بحدّ ذهبي رفيع وأركان مزخرفة.

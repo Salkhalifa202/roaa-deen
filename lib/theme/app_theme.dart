@@ -111,7 +111,18 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: isDark ? Brand.inkSurface : Brand.creamSurface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.secondary.withValues(alpha: 0.18),
+        // التبويب النشط أخضر غامق (نفس زمردي الخرطوشة) على مؤشّر خفيف.
+        indicatorColor: isDark
+            ? const Color(0xFF17514E)
+            : const Color(0xFF0E3B3A).withValues(alpha: 0.10),
+        iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+          final bool selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? (isDark ? Brand.goldBright : const Color(0xFF0E3B3A))
+                : scheme.onSurfaceVariant,
+          );
+        }),
         labelTextStyle: WidgetStatePropertyAll(
           textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
