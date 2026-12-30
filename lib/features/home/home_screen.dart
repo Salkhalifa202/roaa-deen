@@ -24,6 +24,7 @@ import '../khatma/khatma_screen.dart';
 import '../worship/worship_card.dart';
 import '../tools/calendar_screen.dart';
 import '../tools/sujud_sahw_screen.dart';
+import '../tools/sunan_screen.dart';
 import '../tools/zakat_screen.dart';
 import '../ruqya/ruqya_screen.dart';
 import '../../core/arabic_digits.dart';
@@ -178,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _CalendarCard(),
           const _ZakatCard(),
           const _SujudCard(),
+          const _SunanCard(),
           const _MosqueCard(),
           const _StoriesCard(),
         ],
@@ -787,6 +789,39 @@ class _CalendarCard extends StatelessWidget {
             builder: (BuildContext context) => Scaffold(
               appBar: AppBar(title: const Text(S.calendarTitle)),
               body: const CalendarScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت السنن المهجورة.
+class _SunanCard extends StatelessWidget {
+  const _SunanCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        title: const Text(S.sunanOpen),
+        subtitle: Text(
+          S.sunanSubtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: Icon(
+          Icons.auto_awesome_rounded,
+          color: theme.colorScheme.secondary,
+        ),
+        trailing: RowChevron(size: 18, color: theme.colorScheme.secondary),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => Scaffold(
+              appBar: AppBar(title: const Text(S.sunanTitle)),
+              body: const SunanScreen(),
             ),
           ),
         ),

@@ -494,6 +494,11 @@ class S {
   static const nawawiEditionsTitle = 'الطبعات';
 
   // خلفية القراءة والتمرير التلقائي
+  static const sunanTitle = 'سنن مهجورة';
+  static const sunanOpen = 'سنن مهجورة';
+  static const sunanSubtitle = 'سنن يومية بنصوصها من صحيح البخاري، برقمها وطبعتها.';
+  static const sunanHadithWord = 'حديث';
+  static const sunanEmpty = 'مفيش سنن محمّلة.';
   static const sujudTitle = 'سجود السهو';
   static const sujudOpen = 'سجود السهو';
   static const sujudSubtitle = 'متن المقنع لابن قدامة، بالنص وبصفحته.';
