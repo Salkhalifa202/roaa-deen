@@ -1162,16 +1162,22 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Row(
+      // السطر ممكن يطلع أعرض من الصفحة لو الخط كبير: من غير التصغير الكلمات
+      // بتتراكب على بعضها. scaleDown بيصغّر السطر الزايد بس، وبيسيب الباقي.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.center,
+        child: Row(
         textDirection: TextDirection.rtl,
         // خط أساس واحد لكل كلمات السطر. من غيره كل كلمة بتقف على ارتفاع
         // حسب صندوقها، والسطر بيطلع مبعثر رأسيًا بدل ما يبقى سطر مطبوع.
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
-        mainAxisAlignment: line.centered
-            ? MainAxisAlignment.center
-            : MainAxisAlignment.spaceBetween,
-        children: parts,
+          mainAxisAlignment: line.centered
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceBetween,
+          children: parts,
+        ),
       ),
     );
   }
