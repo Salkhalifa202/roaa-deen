@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:deen/features/badges/badges_screen.dart';
 import 'package:deen/features/worship/worship_log.dart';
 import 'package:deen/features/quran/ayah_share_card.dart';
-import 'package:deen/features/quran/ghareeb_sheet.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
@@ -781,20 +780,6 @@ void main() {
       screen: Scaffold(body: SujudSahwScreen()),
       brightness: Brightness.light,
       name: 'sujud_screen',
-    );
-  });
-
-  testWidgets('ghareeb sheet', (tester) async {
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: SizedBox(
-          height: 1200,
-          child: GhareebSheet(surah: 2, ayah: 255, surahName: 'البقرة'),
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'ghareeb_sheet',
     );
   });
 
@@ -1725,20 +1710,6 @@ void main() {
           surahName: 'البقرة',
           ayahNumber: 255,
           text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',
-        ),
-      );
-    });
-
-    testWidgets('ورقة غريب الآية', (tester) async {
-      await _expectNoLatinDigits(
-        tester,
-        label: 'غريب الآية',
-        screen: Scaffold(
-          body: GhareebSheet(
-            surah: 2,
-            ayah: 255,
-            surahName: 'البقرة',
-          ),
         ),
       );
     });

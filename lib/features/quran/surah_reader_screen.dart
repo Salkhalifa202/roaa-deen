@@ -22,7 +22,6 @@ import 'quran_navigation.dart';
 import 'quran_search.dart';
 import 'quran_search_screen.dart';
 import 'reciters.dart';
-import 'ghareeb_sheet.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
@@ -325,11 +324,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               onTap: () => Navigator.of(context).pop('mark'),
             ),
             ListTile(
-              leading: const Icon(Icons.translate_rounded),
-              title: const Text(S.ghareebMenu),
-              onTap: () => Navigator.of(context).pop('ghareeb'),
-            ),
-            ListTile(
               leading: const Icon(Icons.edit_note_rounded),
               title: const Text(S.ayahNoteAction),
               onTap: () => Navigator.of(context).pop('note'),
@@ -392,23 +386,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       await _note(ayah);
     } else if (action == 'colour') {
       await _colour(ayah);
-    } else if (action == 'ghareeb') {
-      await showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (BuildContext context) => ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7,
-          ),
-          child: GhareebSheet(
-            surah: widget.surahIndex,
-            ayah: ayah.number,
-            surahName:
-                widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
-          ),
-        ),
-      );
     } else if (action == 'listen') {
       await _listen(ayah);
     } else if (action == 'copyPlain') {
