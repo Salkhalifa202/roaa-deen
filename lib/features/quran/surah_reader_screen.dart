@@ -98,6 +98,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   QuranNavigation? _nav;
   MushafLayout? _layout;
   int _visiblePage = 1;
+  int? _followedPage;
   double _fontSize = 26;
   Ayah? _shareAyah;
   ReaderTone _tone = ReaderTone.day;
@@ -114,6 +115,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       }
     }
     _scroll.addListener(_trackVisiblePage);
+    widget.player?.addListener(_followPlayer);
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
     QuranNavigation.load().then((QuranNavigation nav) {
       if (!mounted) return;
@@ -123,6 +125,43 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       if (!mounted || layout == null) return;
       setState(() => _layout = layout);
     });
+  }
+
+  /// متابعة التلاوة: الصفحة اللي فيها الآية الجارية تتحرك لها تلقائيًا.
+  ///
+  /// الحركة على مستوى الصفحة، لأن الصفحة هي الوحدة اللي ليها موضع معروف
+  /// في القائمة. التظليل نفسه على مستوى الآية، وهو مضبوط لأن التشغيل
+  /// بملفات آية-آية.
+  void _followPlayer() {
+    final QuranPlayer? player = widget.player;
+    final int? ayah = player?.currentAyah;
+    if (player == null || ayah == null || !player.playing) return;
+    final int page = _pageNumberForNumber(ayah);
+    if (page == _followedPage) return;
+    _followedPage = page;
+    final BuildContext? ctx = _pageKeys[page]?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+      alignment: 0.05,
+    );
+  }
+
+  int _pageNumberForNumber(int ayahNumber) {
+    final QuranNavigation? nav = _nav;
+    if (nav == null) return 1;
+    int page = 1;
+    for (final QuranNavPoint p in nav.pages) {
+      if (p.surah < widget.surahIndex ||
+          (p.surah == widget.surahIndex && p.ayah <= ayahNumber)) {
+        page = p.index;
+      } else {
+        break;
+      }
+    }
+    return page;
   }
 
   /// الصفحة الظاهرة: بنقيس آخر إطار صفحة لسه طرفه فوق في الشاشة.
@@ -148,6 +187,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   @override
   void dispose() {
+    widget.player?.removeListener(_followPlayer);
     for (final TapGestureRecognizer tap in _taps.values) {
       tap.dispose();
     }
@@ -723,6 +763,62 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   }
 
   /// شريط صغير تحت القراءة: الآية اللي بتتقرأ، تشغيل/إيقاف، وتكرارها.
+  /// كارت القارئ: دائرة ذهبية بحروف الاسم الأولى، بلا صورة شخصية.
+  ///
+  /// مفيش عندنا حقوق صورة أي شيخ، فالكارت بيحمل الاسم والحروف الأولى فقط.
+  Widget _reciterCard(ThemeData theme, int? ayah) {
+    final String name = widget.reciterName ?? widget.recitation?.riwayah ?? '';
+    final List<String> words = name
+        .split(RegExp(r'\s+'))
+        .where((String w) => w.trim().isNotEmpty)
+        .toList();
+    final String initials = words.isEmpty
+        ? '﷽'
+        : words.take(2).map((String w) => w.substring(0, 1)).join();
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: <Color>[
+                  theme.colorScheme.secondary.withValues(alpha: 0.95),
+                  theme.colorScheme.secondary.withValues(alpha: 0.55),
+                ],
+              ),
+            ),
+            child: Text(
+              initials,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontFamily: AppTheme.textFont,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 96),
+            child: Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _listenBar() {
     final QuranPlayer? player = widget.player;
     final QuranRecitation? recitation = widget.recitation;
@@ -753,6 +849,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       color: theme.colorScheme.secondary,
                     ),
                   ),
+                  _reciterCard(theme, ayah),
                   Expanded(
                     child: Text(
                       ayah == null
