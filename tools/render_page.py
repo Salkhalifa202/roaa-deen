@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""راسم صفحات طبعة ١٤٤١: من الخط نفسه، بمقاس خانة الإطار بالظبط.
+"""راسم صفحة مصحف من بيانات طبعة ١٤٤١ الرسمية.
 
-المدخلات: خط الصفحة (KFGQPC V4، جليف لكل كلمة/رقم آية بلون COLR)، وترتيب
-الكلمات في `assets/quran/mushaf_layout.json`. المخرج: صفحة ٩٤٢×١٥١٤ بلا أي
-تصغير في التطبيق، بارتفاع سطر واحد لكل الصفحات.
+المصدر الوحيد: `assets/quran/v4/quran_pages.json` (QUL، KFGQPC V4 layout) —
+لكل صفحة سطورها بالترتيب، ولكل سطر نوعه (اسم سورة / بسملة / آية) وهل هو
+متوسّط أم مضبوط، ومحتواه جليفات بكوداتها. مفيش أي اشتقاق محلي.
 
-الاستخدام: python3 tools/render_page.py 350 [out.png]
+المقاسات من نفس المصدر (index.html): الخط ٥٫٥٪ من العرض، الهامش الجانبي ٤٪،
+ارتفاع السطر ١٫٨ × الخط، والبسملة ٥٫٥٪ بارتفاع سطر ٢، واسم السورة شريط.
+
+الاستخدام: python3 tools/render_page.py 350 out.png
 """
+import hashlib
 import json
 import os
-import subprocess
 import sys
 
 import cairosvg
@@ -19,21 +22,22 @@ from fontTools.misc.transform import Transform
 from fontTools.ttLib import TTFont
 
 W, H = 942, 1514
+PAPER = '#F7EFD8'
 FOOTER = 90
 FONT_DIR = '/tmp/v4l/KFGQPC_V4_layout/fonts'
 CACHE = '/tmp/pagefont_cache'
-LAYOUT = 'assets/quran/mushaf_layout.json'
+LAYOUT = 'assets/quran/v4/quran_pages.json'
+NAMES = 'assets/quran/v4/surah_name.json'
 BAND = 'assets/quran/surah_bands/band_emerald.png'
-NAMES = 'assets/quran/surah_bands/names'
-PAPER = '#F7EFD8'
-INK = '#0E4A36'
-AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+BAND_RATIO = 125 / 988          # من أصل الشريط
+NAME_FONT = f'{FONT_DIR}/NeoHeader_COLOR-Regular.woff2'
+BISMILLAH_FONT = f'{FONT_DIR}/bismillah.woff2'
 
-SIZE = 54.6          # بكسل لكل em — من أطول سطر في المصحف
-LINE_H = 95.0        # ارتفاع السطر: ثابت لكل الصفحات
-BAND_H = 0.1265      # ارتفاع الشريط نسبةً لعرضه (من أصل الشريط ٩٨٨×١٢٥)
+FS = 0.055 * W                  # ٥١٫٨ — حجم الخط
+PAD = 0.04 * W                  # ٣٧٫٧ — هامش السطر
+LH = 1.8 * FS                   # ٩٣٫٢ — ارتفاع السطر
+BAND_H = W * BAND_RATIO
 
-# حبر الطبع: لوحة الخط (CPAL) بعد إعادة التعيين لقيم المفتاح المطبوع
 PRINT = {
     (0xCE, 0x9E, 0x00): (0xF8, 0xBE, 0x19),
     (0xFF, 0x7B, 0x00): (0xEC, 0x86, 0x18),
@@ -48,146 +52,137 @@ PRINT = {
 }
 
 
-def page_font(page):
+def load_font(path, name):
     os.makedirs(CACHE, exist_ok=True)
-    out = f'{CACHE}/p{page}.ttf'
+    out = f'{CACHE}/{name}.ttf'
     if not os.path.exists(out):
-        f = TTFont(f'{FONT_DIR}/p{page}.woff2')
+        f = TTFont(path)
         f.flavor = None
         f.save(out)
     return TTFont(out)
 
 
-def words_of(entry):
-    if isinstance(entry, list):
-        return entry
-    if isinstance(entry, dict):
-        return entry.get('w') or []
-    return []
-
-
-def palette(font):
-    return [(c.red, c.green, c.blue) for c in font['CPAL'].palettes[0]]
-
-
-def glyph_paths(font, gs, name, size, x, y, pal, depth=0):
-    """(مسار SVG, لون) لكل طبقة COLR في الجليف، عند (x, y) وy لتحت."""
-    colr = font['COLR'].ColorLayers
+def paths(font, gs, gname, size, x, y, pal):
+    colr = font['COLR'].ColorLayers if 'COLR' in font else {}
     out = []
 
-    def walk(gname, color_id, d=0):
+    def walk(name, color_id, d=0):
         if d > 4:
             return
-        layers = colr.get(gname)
-        if layers and not (len(layers) == 1 and layers[0].name == gname):
+        layers = colr.get(name) if colr else None
+        if layers and not (len(layers) == 1 and layers[0].name == name):
             for l in layers:
                 walk(l.name, l.colorID if l.colorID != 0xFFFF else color_id, d + 1)
             return
         pen = SVGPathPen(gs)
         s = size / font['head'].unitsPerEm
-        gs[gname].draw(TransformPen(pen, Transform(s, 0, 0, -s, x, y)))
+        gs[name].draw(TransformPen(pen, Transform(s, 0, 0, -s, x, y)))
         d_cmd = pen.getCommands()
         if d_cmd:
             rgb = pal[color_id] if color_id < len(pal) else (0, 0, 0)
             out.append((d_cmd, PRINT.get(rgb, rgb)))
 
-    walk(name, 0, depth)
+    walk(gname, 0)
     return out
 
 
-def build(page, out):
+def render(page, out):
     data = json.load(open(LAYOUT))
-    entry = next(p for p in data['pages'] if p['p'] == page)
-    font = page_font(page)
+    entry = next(p for p in data if p['page_number'] == page)
+    names = json.load(open(NAMES))
+    font = load_font(f'{FONT_DIR}/p{page}.woff2', f'p{page}')
     gs = font.getGlyphSet()
     hm = font['hmtx']
     upm = font['head'].unitsPerEm
-    pal = palette(font)
+    pal = [(c.red, c.green, c.blue) for c in font['CPAL'].palettes[0]]
+    cmap = font.getBestCmap()
 
-    rows = []      # ('band', surah) أو ('line', [(glyph, advance_em), ...]) أو ('basmallah',)
-    idx = 0
-    for e in entry['l']:
-        t = e.get('t') if isinstance(e, dict) else None
-        if t == 'surah_name':
-            rows.append(('band', e.get('s', 1)))
-            continue
-        if t == 'basmallah':
-            rows.append(('basmallah',))
-            continue
-        ws = words_of(e)
-        if not ws:
-            continue
-        line = []
-        for w in ws:
-            g = f'uni{0xFC41 + idx:04X}'
-            idx += 1
-            line.append((g, hm[g][0] / upm))
-            if isinstance(w, list):
-                g2 = f'uni{0xFC41 + idx:04X}'
-                idx += 1
-                line.append((g2, hm[g2][0] / upm))
-        rows.append(('line', line))
+    def glyph_of(ch):
+        return cmap.get(ord(ch))
 
-    band_h = W * BAND_H
-    band_rows = sum(1 for r in rows if r[0] == 'band')
-    line_rows = len(rows) - band_rows
-    avail = H - FOOTER - band_rows * band_h
-    line_h = min(LINE_H, avail / max(1, line_rows))
-    block = band_rows * band_h + line_rows * line_h
-    # الشريط مثبّت فوق زي الطبع، والنص بيتوسّط في المساحة اللي تحته.
-    band_block = band_rows * band_h
-    text_block = block - band_block
-    top = 0 if band_rows else max(0, (H - FOOTER - block) / 2)
-    text_top = band_block + max(0, (H - FOOTER - band_block - text_block) / 2)
+    rows = entry['lines']
+    n_band = sum(1 for r in rows if r['line_type'] == 'surah_name')
+    n_other = len(rows) - n_band
+    block = n_band * BAND_H + n_other * LH
+    top = max(0.0, (H - FOOTER - block) / 2)
 
     parts = []
-    y = text_top
-    first_band = True
+    y = top
     for r in rows:
-        if r[0] == 'band':
-            surah = r[1]
-            by = y if not first_band else top
-            parts.append(('band', surah, by))
-            y += band_h
-            first_band = False
-        elif r[0] == 'basmallah':
-            y += line_h
-        else:
-            line = r[1]
-            n = len(line)
-            natural = sum(a for _, a in line) * SIZE
-            box = W - 24
-            gaps = max(1, n - 1)
-            # الضبط زي الطبع: بنمدّ المسافات بين الكلمات بس، والكلمة نفسها
-            # ما بتتمدّش. السطر اللي أقصر من ٩٢٪ من الصندوق بيتوسّط من غير
-            # ضبط (آخر سطر في الصفحة، وسطور الصفحات القصيرة).
-            is_last = (r is rows[-1])
-            if is_last or natural < box * 0.92:
-                gap = 0.18 * SIZE
-            else:
-                gap = (box - natural) / gaps
-            total = natural + gap * (n - 1)
-            x = W - 12 - (box - total) / 2 - 0
+        if r['line_type'] == 'surah_name':
+            surah = r.get('surah_number') or 1
+            parts.append(('band', surah, y))
+            parts.append(('name', surah, y))
+            y += BAND_H
+            continue
+        if r['line_type'] == 'basmallah':
+            bf = load_font(BISMILLAH_FONT, 'bismillah')
+            bgs = bf.getGlyphSet()
+            bcm = bf.getBestCmap()
+            cand = [(bf['hmtx'][bcm[k]][0], bcm[k]) for k in bcm if k > 0x20]
+            gname = max(cand)[1]
+            gb = bf['glyf'][gname]
+            ymax = getattr(gb, 'yMax', 1) or 1
+            ymin = getattr(gb, 'yMin', 0) or 0
+            bsize = (LH * 0.42) * bf['head'].unitsPerEm / (ymax - ymin)
+            sc = bsize / bf['head'].unitsPerEm
+            gx0, gx1 = getattr(gb, 'xMin', 0), getattr(gb, 'xMax', 0)
+            gwd = (gx1 - gx0) * sc
+            for d_cmd, rgb in paths(bf, bgs, gname, bsize, (W + gwd) / 2 - gx0 * sc, y + LH * 0.82, [(26, 18, 0)]):
+                parts.append(('path', d_cmd, rgb))
+            y += LH
+            continue
+        chars = [c for c in r['content'] if c.strip()]
+        gnames = [glyph_of(c) for c in chars]
+        gnames = [g for g in gnames if g]
+        widths = [hm[g][0] / upm * FS for g in gnames]
+        box = W - 2 * PAD
+        natural = sum(widths)
+        gaps = max(1, len(gnames) - 1)
+        centered = r.get('is_centered')
+        if centered:
+            gap = 0.15 * FS
+            total = natural + gap * (len(gnames) - 1)
             x = (W + total) / 2
-            for gname, adv in line:
-                wpx = adv * SIZE
-                for d_cmd, rgb in glyph_paths(font, gs, gname, SIZE, x - wpx, y + line_h * 0.72, pal):
-                    parts.append(('path', d_cmd, rgb))
-                x -= wpx + gap
-            y += line_h
+        else:
+            gap = (box - natural) / gaps if natural < box else 0.02 * FS
+            x = W - PAD
+        for g, w in zip(gnames, widths):
+            for d_cmd, rgb in paths(font, gs, g, FS, x - w, y + LH * 0.78, pal):
+                parts.append(('path', d_cmd, rgb))
+            x -= w + gap
+        y += LH
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">',
            f'<rect width="100%" height="100%" fill="{PAPER}"/>']
-    for item in parts:
-        if item[0] == 'path':
-            _, d_cmd, rgb = item
-            svg.append(f'<path d="{d_cmd}" fill="rgb({rgb[0]},{rgb[1]},{rgb[2]})"/>')
-    # الأشرطة والرقم بعد المسارات عشان يفضلوا فوق
-    for item in parts:
-        if item[0] == 'band':
-            _, surah, by = item
-            svg.append(f'<image href="file://{os.path.abspath(BAND)}" x="0" y="{by:.1f}" '
-                       f'width="{W}" height="{band_h:.1f}" preserveAspectRatio="none"/>')
+    for it in parts:
+        if it[0] == 'path':
+            svg.append(f'<path d="{it[1]}" fill="rgb({it[2][0]},{it[2][1]},{it[2][2]})"/>')
+    for it in parts:
+        if it[0] == 'band':
+            svg.append(f'<image href="file://{os.path.abspath(BAND)}" x="0" y="{it[2]:.1f}" '
+                       f'width="{W}" height="{BAND_H:.1f}" preserveAspectRatio="none"/>')
+    # اسم السورة جوه كارتوش الشريط، من خط أسماء السور الرسمي
+    nf = load_font(NAME_FONT, 'header')
+    ngs = nf.getGlyphSet()
+    ncm = nf.getBestCmap()
+    npal = [(c.red, c.green, c.blue) for c in nf['CPAL'].palettes[0]] if 'CPAL' in nf else [(26, 18, 0)]
+    for it in parts:
+        if it[0] == 'name':
+            surah, by = it[1], it[2]
+            text = names[surah - 1] if 0 < surah <= len(names) else ''
+            gnames = [ncm[ord(c)] for c in text if c.strip() and ord(c) in ncm]
+            if not gnames:
+                continue
+            ymax = max((getattr(nf['glyf'][g], 'yMax', 0) or 1) for g in gnames)
+            size = (BAND_H * 0.42) * nf['head'].unitsPerEm / ymax
+            ws = [nf['hmtx'][g][0] / nf['head'].unitsPerEm * size for g in gnames]
+            total = sum(ws)
+            x = (W + total) / 2
+            for g, wd in zip(gnames, ws):
+                for d_cmd, rgb in paths(nf, ngs, g, size, x - wd, by + BAND_H * 0.82, npal):
+                    svg.append(f'<path d="{d_cmd}" fill="rgb({rgb[0]},{rgb[1]},{rgb[2]})"/>')
+                x -= wd
     svg.append('</svg>')
     cairosvg.svg2png(bytestring=''.join(svg).encode(), write_to=out,
                      output_width=W, output_height=H, unsafe=True)
@@ -196,4 +191,4 @@ def build(page, out):
 
 if __name__ == '__main__':
     p = int(sys.argv[1]) if len(sys.argv) > 1 else 350
-    build(p, sys.argv[2] if len(sys.argv) > 2 else f'/tmp/rp_{p}.png')
+    render(p, sys.argv[2] if len(sys.argv) > 2 else f'/tmp/rp_{p}.png')
