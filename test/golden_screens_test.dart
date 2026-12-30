@@ -248,11 +248,14 @@ Future<void> _render(
   );
 
   // ملف الأذكار وصورة العلامة بيتحمّلوا من الأصول: لازم زمن حقيقي في الاختبار.
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 1100));
-  });
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
+  // أول لقطة في المجموعة بتدفع تمن تحميل صورة الإطار من الأصول؛ ٦ دورات
+  // بينها pump بتضمن إن الصورة اتلوّنت قبل ما نلتقط، مش إن أول لقطة تطلع بيضا.
+  for (int i = 0; i < 6; i++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    });
+    await tester.pump();
+  }
   await tester.pump(const Duration(milliseconds: 300));
 
   if (after != null) await after(tester);
