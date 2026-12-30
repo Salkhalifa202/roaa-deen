@@ -9,7 +9,6 @@ import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/features/settings/about_screen.dart';
 import 'package:deen/core/arabic_digits.dart';
-import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
 import 'package:deen/features/tools/zakat_screen.dart';
@@ -1745,19 +1744,18 @@ void main() {
     // رقم الصفحة مش widget لوحده: هو جزء من سطر واحد مدمج في الشريط العلوي
     // («الجزء ١ · الحزب ٢ · ... · الصفحة ٢»). فبنقرا السطر، بنستخرج الرقم
     // اللي بعد كلمة «الصفحة»، وبنقارنه بالرقم اللي في الشريط السفلي.
-    final RegExp pageInNav = RegExp('${S.quranPage} ([٠-٩]+)');
-    final Iterable<Text> texts = tester.widgetList<Text>(find.byType(Text));
-    final String navLine = texts
-        .map((Text t) => t.data ?? '')
-        .firstWhere(pageInNav.hasMatch, orElse: () => '');
-    expect(navLine, isNotEmpty, reason: 'سطر الشريط العلوي مش موجود');
-    final String? headerPage = pageInNav.firstMatch(navLine)?.group(1);
-
-    // رقم الصفحة بقى جوه الإطار تحت، مش في شريط سفلي منفصل.
-    final Iterable<String> all = texts.map((Text t) => (t.data ?? '').trim());
+    // الصفحة الجاهزة: اسم السورة يمين والجزء شمال في سطر صغير فوق، ورقم
+    // الصفحة لوحده تحت في نص الشاشة. مفيش سطر شريط علوي فيه «الصفحة ٢» زي
+    // التصميم القديم، فالمقارنة بقت بين الرقم اللي تحت والصفحة اللي اتفتحت.
+    final Iterable<String> all = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((Text t) => (t.data ?? '').trim());
     expect(all.where((String v) => v == arabicNumber(2)).length,
-        greaterThanOrEqualTo(1), reason: 'رقم الصفحة جوه الإطار');
-    expect(headerPage, arabicNumber(2), reason: 'الشريط العلوي');
+        greaterThanOrEqualTo(1), reason: 'رقم الصفحة تحت');
+    expect(all.where((String v) => v.contains('البقرة')).isNotEmpty, isTrue,
+        reason: 'اسم السورة في السطر العلوي');
+    expect(all.where((String v) => v.startsWith('الجزء ')).isNotEmpty, isTrue,
+        reason: 'الجزء في السطر العلوي');
   });
 
   // «عن التطبيق»: الهوية، الوصف، الشكر والتقدير، ومدخل التراخيص.

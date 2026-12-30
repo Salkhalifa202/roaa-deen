@@ -40,6 +40,11 @@ import '../../core/arabic_digits.dart';
 import '../../core/arabic_text.dart';
 
 /// قراءة سورة: النص العثماني كما هو، رقم كل آية، وعلامة قراءة تُحفظ.
+/// ارتفاع الشريطين العايمين في وضع المصحف المصوّر (شريط علوي ٥٦ ومنيو سفلي ٧٥).
+/// الصفحة بتقصّ من مساحتها قدهم لما يكونوا ظاهرين، فالترويسة ورقم الصفحة
+/// ما يختفوش تحتهم.
+const double kMushafChromeBottom = 75;
+
 class SurahReaderScreen extends StatefulWidget {
   const SurahReaderScreen({
     super.key,
@@ -1674,7 +1679,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           body: SafeArea(
             top: false,
             bottom: true,
-            child: Column(
+            // الصفحة المطبوعة شريط السورة على أولها، والشريطين عايمين فوقها.
+            // فلو الشريط ظاهر والصفحة واخدة الشاشة كلها، الترويسة بتختفي تحته.
+            // بنقصّ من المساحة المتاحة للصفحة قد الشريطين بالظبط، فالترويسة
+            // تفضل كاملة ورقم الصفحة يفضل باين، وبيرجع زي ما هو لما يختفوا.
+            child: Padding(
+              padding: pageImagesAvailable && !_immersive
+                  ? EdgeInsets.only(
+                      top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+                      bottom: kMushafChromeBottom,
+                    )
+                  : EdgeInsets.zero,
+              child: Column(
               children: <Widget>[
                 Expanded(
                   child: GestureDetector(
@@ -1743,6 +1759,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   paper,
                 ),
               ],
+              ),
             ),
           ),
         ),
