@@ -127,7 +127,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScroll());
     QuranNavigation.load().then((QuranNavigation nav) {
       if (!mounted) return;
-      setState(() => _nav = nav);
+      setState(() {
+        _nav = nav;
+        // الصفحة الظاهرة تبدأ من أول صفحة فيها السورة، مش من ١. البقرة
+        // بتبدأ في صفحة ٢، فالافتراضي ١ كان بيخلّي الفوتر يقول ١ والشريط
+        // العلوي يقول ٢ في نفس الشاشة.
+        final Surah? surah = widget.repository.surah(widget.surahIndex);
+        if (surah != null && surah.ayahs.isNotEmpty) {
+          _visiblePage = _pageNumberForNumber(surah.ayahs.first.number);
+        }
+      });
     });
     if (widget.layout != null) {
       _layout = widget.layout;
@@ -1176,7 +1185,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final Color? paper = _tone.paper;
     final Color? ink = _tone.ink;
     final List<List<Ayah>> pages = _pagesOf(surah);
-    final int pageIndex = (_visiblePage - 1).clamp(0, pages.length - 1);
+    // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
+    // رقم الصفحة الظاهرة على أرقام البلوكات بدل ما نعتبره فهرسًا.
+    final List<int> pageNumbers = <int>[
+      for (final List<Ayah> block in pages) _pageNumberFor(block.first),
+    ];
+    int pageIndex = pageNumbers.indexOf(_visiblePage);
+    if (pageIndex < 0) pageIndex = 0;
     final Ayah firstVisible = pages[pageIndex].first;
 
     return Stack(

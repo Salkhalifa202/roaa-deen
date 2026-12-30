@@ -1547,6 +1547,34 @@ void main() {
     );
   });
 
+  // حارس: رقم الصفحة ما ينفعش يتناقض في نفس الشاشة. البقرة بتبدأ في صفحة ٢،
+  // فالشريط العلوي والفوتر لازم يتفقوا على ٢ — قبل الإصلاح الفوتر كان بيقول ١
+  // لأن الصفحة الظاهرة كانت بتبدأ من ١ بدل أول صفحة فيها السورة.
+  testWidgets('mushaf page - page number agrees', (tester) async {
+    final repository = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repository.load());
+    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
+      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: SurahReaderScreen(
+            repository: repository,
+            surahIndex: 2,
+            layout: layout,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('الصفحة ٢'), findsOneWidget);
+    expect(find.text('الصفحة ١'), findsNothing);
+  });
+
   testWidgets('badges screen', (tester) async {
     final DateTime base = DateTime(2026, 12, 1);
     final Map<DateTime, Set<String>> days = <DateTime, Set<String>>{
