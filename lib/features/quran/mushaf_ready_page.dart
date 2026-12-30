@@ -35,6 +35,11 @@ const double kPageCropBottom = 50;
 /// ارتفاع الصفحة الظاهر بعد القص، من الورقة (٢١٦٠ − ٢٠٠ − ٢٠٠).
 const double kVisibleSheetHeight = 2160 - kPageCropTop - kPageCropBottom;
 
+/// قد إيه بيبان من الورقة فوق شريط السورة. ثابت لكل الصفحات، فالشريط بيقع
+/// على نفس الإحداثي في الشاشة مهما كان موضعه في الورقة — الصفحات القصيرة
+/// في المطبوعة بتتوسّط، فشريطها بيكون واطي، وده اللي بيلخبط التركيب.
+const double kBandTopMargin = 40;
+
 /// بيانات الصفحة اللي مش جوه الصورة: الجزء والحزب والربع والسور.
 class MushafPageMeta {
   const MushafPageMeta({
@@ -263,16 +268,26 @@ class MushafReadyPage extends StatelessWidget {
 
   /// الصورة كاملة، مقصوص منها [kPageCropTop] فوق و[kPageCropBottom] تحت،
   /// والباقي مكبّر لحد ما يملأ العرض.
+  /// أعلى الورقة اللي بيتقص عنده: فوق شريط الصفحة دي بمقدار ثابت، فالشريط
+  /// بيبان في نفس المكان على الشاشة في كل الصفحات.
+  double get _cropTop {
+    final List<MushafBand> b = bands;
+    if (b.isEmpty) return kPageCropTop;
+    final double top = b.first.box.top - kBandTopMargin;
+    return top < 0 ? 0 : top;
+  }
+
   Widget _page(double w) {
     final double k = w / kReadySheet.width;
     final double fullH = kReadySheet.height * k;
+    final double cropTop = _cropTop;
     return ClipRect(
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: <Widget>[
           Positioned(
             left: 0,
-            top: -kPageCropTop * k,
+            top: -cropTop * k,
             width: w,
             height: fullH,
             child: Image(
@@ -300,7 +315,7 @@ class MushafReadyPage extends StatelessWidget {
           for (final MushafBand band in bands)
             Positioned(
               left: band.box.left * k,
-              top: (band.box.top - kPageCropTop) * k,
+              top: (band.box.top - cropTop) * k,
               width: band.box.width * k,
               height: band.box.height * k,
               child: _band(band, k),
@@ -311,7 +326,7 @@ class MushafReadyPage extends StatelessWidget {
                 shapes: shapes,
                 playing: playing,
                 color: highlight,
-                imageRect: Rect.fromLTWH(0, -kPageCropTop * k, w, fullH),
+                imageRect: Rect.fromLTWH(0, -cropTop * k, w, fullH),
               ),
             ),
         ],
@@ -335,6 +350,28 @@ class MushafReadyPage extends StatelessWidget {
         Positioned.fill(
           child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
         ),
+        if (name == null)
+          // مفيش رسم للفاتحة في الحزمة، فالاسم بيتكتب بخط أسماء السور
+          // نفسه جوه نفس الكارتوش — نفس الشكل، مصدر تاني.
+          Positioned(
+            left: 285.6 * s,
+            top: 16.4 * s,
+            width: 416.8 * s,
+            height: 93.1 * s,
+            child: Center(
+              child: Text(
+                String.fromCharCode(0xE000 + band.surah),
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'SurahName',
+                  fontSize: 80 * s,
+                  height: 1.0,
+                  color: const Color(0xFF1A1200),
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ),
         if (name != null)
           Positioned(
             left: name.left * s,
