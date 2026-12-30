@@ -44,5 +44,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tasbih-goldens-${{ github.sha }}
-          path: test/goldens/tasbih_*.png
+          path: test/goldens/tasbih*.png
           if-no-files-found: error
