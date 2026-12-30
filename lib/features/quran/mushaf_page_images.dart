@@ -57,19 +57,19 @@ const int lastPage = 604;
 /// نفسها، فالصفحة بتتعرض زي ما هي — من غير إطار من عندنا ولا نافذة ولا
 /// شريط ولا أي رسم فوقها.
 const MushafPageSource pageSource = MushafPageSource(
-  directory: 'assets/quran-pages-1441/light',
-  extension: 'png',
+  directory: 'assets/quran-pages-tajweed/light',
+  extension: 'webp',
   width: 1080,
-  height: 1742,
+  height: 1609,
 );
 
 /// الوضع الليلي: نفس الصفحة المطبوعة. الورق ورق، والغامق في الشاشة حوالين
 /// الورقة بس — مفيش نسخة غامقة من الصفحة، لأن قلب الألوان بيضيّع التجويد.
 const MushafPageSource nightPageSource = MushafPageSource(
-  directory: 'assets/quran-pages-1441/light',
-  extension: 'png',
+  directory: 'assets/quran-pages-tajweed/light',
+  extension: 'webp',
   width: 1080,
-  height: 1742,
+  height: 1609,
 );
 
 /// لون ورق الصفحة المطبوعة، مقيس من الصور نفسها: أكتر لون متكرر في الـ٦٠٤
@@ -94,6 +94,22 @@ Color get kNightPaper => Color.fromARGB(
 /// `true` الشاشة بتحط الصورة وخلاص — مفيش إطار من عندنا ولا شريط ولا سطر
 /// تذييل من عندنا، لأن الصفحة المطبوعة فيها كل ده.
 const bool kPlainMushafPage = true;
+
+/// نسبة عرض الصفحة لطولها في الأصل (١٠٨٠×١٦٠٩).
+const double kPageAspect = 1609 / 1080;
+
+/// نسبة صفحة بعينها. صفحتا ١ و٢ (الفاتحة وبداية البقرة) في المجموعة داخل
+/// إطار مطبوع، فقصّهن على خانة النص بيدّي مقاس مختلف (١٠٨٠×١٤٨٠).
+double pageAspect(int pageNumber) =>
+    (pageNumber == 1 || pageNumber == 2) ? 1480 / 1080 : kPageAspect;
+
+/// معامل التمدد الرأسي للصفحة على الشاشة.
+///
+/// مرجع سيد (تطبيق quran.com) بيعرض ١٥ سطر على ارتفاع الشاشة كلها تقريبًا:
+/// ٢١٢٤ بكسل على عرض ١٠٨٠، وده ١٫٣٢ مرة طول صورتنا بنفس العرض. التمدد
+/// ثابت لكل الصفحات فالنسب بين الصفحات ما بتتغيّرش، والصفحة القصيرة بتفضل
+/// قصيرة زي مرجعه.
+const double kPageStretch = 1.32;
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
 const bool pageImagesAvailable = true;

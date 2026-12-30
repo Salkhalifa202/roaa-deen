@@ -1819,7 +1819,7 @@ void main() {
   // (الجزء والحزب يمين، رقم الصفحة في النص، اسم السورة شمال) من غير مفتاح
   // تجويد — المفتاح مرفوض.
   group('mushaf ready screen', () {
-    for (final int page in <int>[1, 2, 350, 355, 604]) {
+    for (final int page in <int>[1, 2, 3, 350, 355, 604]) {
       testWidgets('screen_p$page', (tester) async {
         final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
           () => MushafPagesMeta.load(
@@ -1835,8 +1835,8 @@ void main() {
         // الصورة من الملف مباشرة: تحميلها من الأصول جوه الاختبار بياخد
         // وقت أطول من نافذة الرندر، فالصفحة كانت بتطلع بيضا في اللقطة.
         final ImageProvider image = MemoryImage(
-          File('assets/quran-pages-sakina/light/'
-                  'p${page.toString().padLeft(3, '0')}.png')
+          File('assets/quran-pages-tajweed/light/'
+                  'p${page.toString().padLeft(3, '0')}.webp')
               .readAsBytesSync(),
         );
         await _render(
@@ -1850,6 +1850,7 @@ void main() {
                   imageOverride: image,
                   bands: bands.of(page),
                   bandsIndex: bands,
+                  plain: true,
                 ),
               ),
               MushafBottomBar(

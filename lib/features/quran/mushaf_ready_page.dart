@@ -13,6 +13,7 @@
 // الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
 // الشريط المطبوع اللي جوه الورقة نفسها.
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -419,27 +420,6 @@ class MushafReadyPage extends StatelessWidget {
       fontWeight: FontWeight.w600,
       decoration: TextDecoration.none,
     );
-    final Widget page = Image(
-      image: imageOverride ??
-          AssetImage(imagePathFor(pageNumber, brightness: brightness)),
-      fit: BoxFit.contain,
-      alignment: Alignment.center,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
-      errorBuilder: (BuildContext context, Object error, StackTrace? s) {
-        return Center(
-          child: Text(
-            'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12,
-              decoration: TextDecoration.none,
-            ),
-          ),
-        );
-      },
-    );
     return ColoredBox(
       color: ground,
       child: SizedBox.expand(
@@ -459,17 +439,68 @@ class MushafReadyPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: _night
-                  ? ColorFiltered(
-                      colorFilter: const ColorFilter.matrix(<double>[
-                        kNightDim, 0, 0, 0, 0, //
-                        0, kNightDim, 0, 0, 0, //
-                        0, 0, kNightDim, 0, 0, //
-                        0, 0, 0, 1, 0, //
-                      ]),
-                      child: page,
-                    )
-                  : page,
+              child: ClipRect(
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints c) {
+                    // الصفحة بعرض الشاشة، والطول بنسبة الصورة مضروبة في معامل
+                    // التمدد الرأسي. المصدر نسبة عرضه ٠٫٦٧ والشاشة ٠٫٤٥، فمن
+                    // غير التمدد بتفضل مساحة بيضا فوق وتحت زي مرجع سيد بالظبط
+                    // ما هي مش موجودة. التمدد ثابت لكل الصفحات، فالصفحة
+                    // القصيرة (الفاتحة، ص٢) بتفضل قصيرة وبيضا حوالينها.
+                    final double w = c.maxWidth;
+                    // الطول: نسبة الصفحة بعرض الشاشة، بحد أقصى معامل التمدد.
+                    // الصفحة المليانة (١٥ سطر) بتوصل لحد المساحة بالظبط،
+                    // والقصيرة (الفاتحة) بتفضل قصيرة وبيضا تحتها.
+                    final double h = math.min(
+                      c.maxHeight,
+                      w * pageAspect(pageNumber) * kPageStretch,
+                    );
+                    final Widget img = SizedBox(
+                      width: w,
+                      height: h,
+                      child: Image(
+                        image: imageOverride ??
+                            AssetImage(imagePathFor(
+                                pageNumber,
+                                brightness: brightness)),
+                        fit: BoxFit.fill,
+                        alignment: Alignment.topCenter,
+                        filterQuality: FilterQuality.medium,
+                        gaplessPlayback: true,
+                        errorBuilder:
+                            (BuildContext context, Object e, StackTrace? s) {
+                          return Center(
+                            child: Text(
+                              'الصفحة ${arabicNumber(pageNumber)} — الصورة مش موجودة',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 12,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                    final Widget body = _night
+                        ? ColorFiltered(
+                            colorFilter: const ColorFilter.matrix(<double>[
+                              kNightDim, 0, 0, 0, 0, //
+                              0, kNightDim, 0, 0, 0, //
+                              0, 0, kNightDim, 0, 0, //
+                              0, 0, 0, 1, 0, //
+                            ]),
+                            child: img,
+                          )
+                        : img;
+                    return Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(width: w, height: h, child: body),
+                    );
+                  },
+                ),
+              ),
             ),
             // رقم الصفحة في النص تحت، زي كارتوشة الطبع.
             Padding(

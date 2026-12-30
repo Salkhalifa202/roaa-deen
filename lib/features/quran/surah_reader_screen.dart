@@ -1718,7 +1718,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             // ولا قص — الصورة بتحمل إطارها وورقها بنفسها.
                             plain: true,
                             cropTop: 0,
-                            cropWindow: 1742,
+                            cropWindow: 1609,
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
