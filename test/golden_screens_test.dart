@@ -2112,7 +2112,7 @@ class _MushafRealPage extends StatelessWidget {
             const SizedBox(height: 8),
             // البرواز ملزوق في الخرطوشة من فوق، والفراغ الباقي كله فوق
             // شريط المشغّل.
-            Flexible(
+            Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
                 child: AspectRatio(
@@ -2137,7 +2137,6 @@ class _MushafRealPage extends StatelessWidget {
                 ),
               ),
             ),
-            const Spacer(),
             MushafPlayerBar(
               pageNumber: page,
               surahName: page == 350 ? 'النور' : 'الفاتحة',
