@@ -252,7 +252,7 @@ class RoyalSegmented extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
                     gradient: i == selected
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             colors: <Color>[
                               RoyalPalette.teal,
                               RoyalPalette.tealSoft,

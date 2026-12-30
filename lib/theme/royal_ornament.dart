@@ -11,16 +11,73 @@ import 'app_theme.dart';
 /// نفس لغة صفحة المصحف: ذهبي + أخضر مزرق + ورق كريمي. الرسم كله بالكود
 /// (`CustomPaint`) — لا صور ولا أصول خارجية ولا إيموجي، فالوحدات تتدرّج مع
 /// أي مقاس وتتلوّن مع الوضع الداكن.
+/// الباليتات المتاحة للتطبيق كله.
+///
+/// `cream` = الورق الكريمي والذهبي (الحالي). `white` = أبيض وأخضر، على شكل
+/// صفحة مصحف المدينة المطبوعة. التبديل من هنا بس: `RoyalPalette.active`.
+enum RoyalPaletteId { cream, white }
+
+/// ألوان باليتة واحدة. كل شاشاتي بتاخد ألوانها من `RoyalPalette`، فالتبديل
+/// بين الباليتين مش محتاج لمس أي ويدجت.
+class _RoyalSet {
+  const _RoyalSet({
+    required this.teal,
+    required this.tealSoft,
+    required this.gold,
+    required this.goldDeep,
+    required this.goldBright,
+    required this.paper,
+    required this.paperDeep,
+  });
+
+  final Color teal;
+  final Color tealSoft;
+  final Color gold;
+  final Color goldDeep;
+  final Color goldBright;
+  final Color paper;
+  final Color paperDeep;
+}
+
+/// ورق كريمي + ذهبي.
+const _RoyalSet _creamSet = _RoyalSet(
+  teal: Color(0xFF0E3B3A),
+  tealSoft: Color(0xFF17514E),
+  gold: Brand.gold,
+  goldDeep: Brand.goldDeep,
+  goldBright: Brand.goldBright,
+  paper: Color(0xFFF7F1E1),
+  paperDeep: Color(0xFFF0E7D2),
+);
+
+/// ورق أبيض + أخضر: الزخرفة والحدود والأرقام بقت أخضر غامق بدل الذهبي،
+/// والورق أبيض صريح زي صفحة المصحف المطبوعة.
+const _RoyalSet _whiteSet = _RoyalSet(
+  teal: Color(0xFF0E3B3A),
+  tealSoft: Color(0xFF17514E),
+  gold: Color(0xFF1E5C50),
+  goldDeep: Color(0xFF143F38),
+  goldBright: Color(0xFF2E7D6B),
+  paper: Color(0xFFFFFFFF),
+  paperDeep: Color(0xFFF1F5F3),
+);
+
 class RoyalPalette {
   const RoyalPalette._();
 
-  static const Color teal = Color(0xFF0E3B3A);
-  static const Color tealSoft = Color(0xFF17514E);
-  static const Color gold = Brand.gold;
-  static const Color goldDeep = Brand.goldDeep;
-  static const Color goldBright = Brand.goldBright;
-  static const Color paper = Color(0xFFF7F1E1);
-  static const Color paperDeep = Color(0xFFF0E7D2);
+  /// الباليتة النشطة. غيّرها هنا وبس.
+  static RoyalPaletteId active = RoyalPaletteId.cream;
+
+  static _RoyalSet get _set =>
+      active == RoyalPaletteId.white ? _whiteSet : _creamSet;
+
+  static Color get teal => _set.teal;
+  static Color get tealSoft => _set.tealSoft;
+  static Color get gold => _set.gold;
+  static Color get goldDeep => _set.goldDeep;
+  static Color get goldBright => _set.goldBright;
+  static Color get paper => _set.paper;
+  static Color get paperDeep => _set.paperDeep;
 
   /// الذهبي اللي يبان على خلفية الشاشة الحالية.
   static Color goldFor(BuildContext context) =>
@@ -414,7 +471,7 @@ class RoyalPaper extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: dark
               ? const <Color>[Color(0xFF0B0B0C), Color(0xFF151517)]
-              : const <Color>[RoyalPalette.paper, Brand.cream],
+              : <Color>[RoyalPalette.paper, Brand.cream],
         ),
       ),
       child: CustomPaint(
