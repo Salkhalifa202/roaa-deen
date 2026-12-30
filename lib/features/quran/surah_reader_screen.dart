@@ -54,7 +54,7 @@ class SurahReaderScreen extends StatefulWidget {
     this.layout,
     this.showFrame = true,
     this.showSideRail = true,
-    this.startImmersive = false,
+    this.startImmersive = true,
     this.style = MushafStyle.emerald,
   });
 
@@ -1080,6 +1080,69 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   }
 
   /// سطر الشريط العلوي: الجزء والحزب والربع والصفحة للآية اللي فوق.
+  /// سطر التذييل الرفيع تحت الإطار: اسم السورة يمين، رقم الصفحة في النص،
+  /// والجزء والحزب والربع شمال. الأرقام من `assets/quran/navigation.json`
+  /// (Quran.com API v4 metadata) — مش مخترعة ولا محسوبة باليد.
+  Widget _footerLine(
+    BuildContext context,
+    String surahName,
+    int pageNumber,
+    Ayah firstVisible,
+    Color paper,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final QuranNavigation? nav = _nav;
+    final int hizb = nav == null ? 0 : _indexAt(nav.hizbs, firstVisible);
+    final int rub = nav == null ? 0 : _indexAt(nav.rubs, firstVisible);
+    final int juz = hizb == 0 ? 0 : (hizb + 1) ~/ 2;
+    final Color ink = theme.brightness == Brightness.dark
+        ? const Color(0xFF9DBFA8)
+        : const Color(0xFF0E4A36);
+    final TextStyle side = TextStyle(
+      fontFamily: AppTheme.textFont,
+      fontSize: 11,
+      height: 1.1,
+      color: ink.withValues(alpha: 0.78),
+      fontWeight: FontWeight.w600,
+    );
+    final TextStyle centre = side.copyWith(
+      fontSize: 12,
+      fontWeight: FontWeight.w800,
+      color: ink,
+    );
+    return Container(
+      height: 26,
+      color: paper,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              'سورة $surahName',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: side,
+            ),
+          ),
+          const Spacer(),
+          Text(arabicNumber(pageNumber), style: centre),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              nav == null
+                  ? ''
+                  : '${S.quranJuz} ${arabicNumber(juz)} · ${S.quranHizb} '
+                      '${arabicNumber(hizb)} · ${S.quranRub} ${arabicNumber(rub)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: side,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _navLine(Ayah ayah) {
     final QuranNavigation? nav = _nav;
     if (nav == null) return '';
@@ -1611,16 +1674,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       children: <Widget>[
         Scaffold(
           backgroundColor: paper,
-          // الصفحة بتمشي تحت الأشرطة، والأشرطة شبه شفافة فوقها — زي المرجع.
+          // مفيش AppBar خالص: الإطار بيملا الشاشة من فوق لتحت زي ما سيد طلب،
+          // والأشرطة بتظهر عايمة فوق الصفحة عند اللمس وبتختفي باللمة اللي بعدها.
           extendBody: true,
-          // الصفحة بتمشي تحت الشريط العلوي كمان، فالضباب بيبان على الحبر.
-          extendBodyBehindAppBar: !_immersive,
-          appBar: _immersive ? null : appBarWidget,
-          bottomNavigationBar: _immersive ? null : navBarWidget,
           body: SafeArea(
             top: false,
-            bottom: !_immersive,
-            child: GestureDetector(
+            bottom: true,
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _immersive = !_immersive),
               child: PageView.builder(
@@ -1669,10 +1732,39 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                         : _pageBody(page, pageNumber, theme, ink),
                   );
                 },
-              ),
+                  ),
+                ),
+                  ),
+                ),
+                // سطر التذييل الرفيع تحت الإطار: اسم السورة يمين، رقم الصفحة
+                // في النص، والجزء والحزب والربع شمال — زي الطبع.
+                _footerLine(
+                  context,
+                  surah.meta.name,
+                  pageNumbers[pageIndex],
+                  firstVisible,
+                  paper,
+                ),
+              ],
             ),
           ),
         ),
+        // الشريط العلوي عايم فوق الصفحة عند اللمس، ومش بيزقّ الإطار لتحت.
+        if (!_immersive)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Material(
+              color: Colors.transparent,
+              child: Padding(
+                padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                child: SizedBox(height: kToolbarHeight, child: appBarWidget),
+              ),
+            ),
+          ),
+        if (!_immersive)
+          Positioned(left: 0, right: 0, bottom: 0, child: navBarWidget),
         // الشريط الجانبي بيقع فوق الإطار في وضع المصحف المصوّر، ومفيش
         // مساحة برّه الإطار (سمكه ٢٤ بكسل). أوامره موجودة في البار العلوي.
         if (widget.showSideRail && !_immersive && !pageImagesAvailable)
