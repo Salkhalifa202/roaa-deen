@@ -1824,7 +1824,7 @@ void main() {
   // (الجزء والحزب يمين، رقم الصفحة في النص، اسم السورة شمال) من غير مفتاح
   // تجويد — المفتاح مرفوض.
   group('mushaf ready screen', () {
-    for (final int page in <int>[1, 2, 350, 355]) {
+    for (final int page in <int>[1, 2, 350, 355, 604]) {
       testWidgets('screen_p$page', (tester) async {
         final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
           () => MushafPagesMeta.load(
