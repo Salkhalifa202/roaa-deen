@@ -1,0 +1,131 @@
+// «دليل وقواعد ألوان التجويد» — شاشة مستقلة بترتيب مفتاح دار المعرفة.
+//
+// المفتاح منقوش من مصحف التجويد (دار المعرفة) كما في شاشة المستخدم: ثمانية
+// مداخل، لون لكل حكم. ترتيب الصفوف هو ترتيب مفتاحهم، مش ترتيبنا.
+import 'package:material_ui/material_ui.dart';
+
+import 'mushaf_style.dart';
+
+/// مدخل واحد في المفتاح: لون + اسم الحكم كما في مفتاح دار المعرفة.
+class TajweedGuideEntry {
+  const TajweedGuideEntry(this.color, this.name);
+  final Color color;
+  final String name;
+}
+
+/// ثمانية مداخل دار المعرفة. الألوان مقيسة من بكسلات صفحة المصحف نفسها
+/// (لوحة CPAL لخط v4-tajweed) ومطابقة لمفتاحهم المنشور في شاشة التطبيق.
+const List<TajweedGuideEntry> kDarAlMarifaKey = <TajweedGuideEntry>[
+  TajweedGuideEntry(Color(0xFFCE9E00), 'مدّ حركتان'),
+  TajweedGuideEntry(Color(0xFFFF7B00), 'مدّ ٢ أو ٤ أو ٦ جوازًا'),
+  TajweedGuideEntry(Color(0xFFF40000), 'مدّ واجب ٤ أو ٥ حركات'),
+  TajweedGuideEntry(Color(0xFFB50000), 'مدّ ٦ حركات لزومًا'),
+  TajweedGuideEntry(Color(0xFF09B000), 'إخفاء ومواقع الغنّة (حركتان)'),
+  TajweedGuideEntry(Color(0xFFA5A5A5), 'إدغام، وما لا يُلفظ'),
+  TajweedGuideEntry(Color(0xFF3F48E6), 'تفخيم'),
+  TajweedGuideEntry(Color(0xFF2FADFF), 'قلقلة'),
+];
+
+class TajweedGuideScreen extends StatelessWidget {
+  const TajweedGuideScreen({super.key, this.style = MushafStyle.tezhip});
+
+  final MushafStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF3F6B52),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF3F6B52),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          title: const Text(
+            'التجويد',
+            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+          ),
+        ),
+        body: Center(
+          child: Container(
+            margin: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7EFD8),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const Text(
+                  'دليل وقواعد ألوان التجويد',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1E3B2A),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDF8EC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE0D3AE)),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      for (int i = 0; i < kDarAlMarifaKey.length; i += 2)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(child: _entry(kDarAlMarifaKey[i])),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: i + 1 < kDarAlMarifaKey.length
+                                    ? _entry(kDarAlMarifaKey[i + 1])
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _entry(TajweedGuideEntry e) {
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(color: e.color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            e.name,
+            style: const TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF23301F),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -59,6 +59,7 @@ import 'package:deen/features/quran/quran_repository.dart';
 import 'package:deen/features/quran/quran_screen.dart';
 import 'package:deen/features/quran/memorisation_screen.dart';
 import 'package:deen/features/quran/mushaf_style.dart';
+import 'package:deen/features/quran/tajweed_guide_screen.dart';
 import 'package:deen/features/quran/surah_reader_screen.dart';
 import 'package:deen/features/quran/tajweed.dart';
 import 'package:deen/features/quran/tajweed_screen.dart';
@@ -1875,6 +1876,16 @@ void main() {
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
   // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
+  // شاشة «دليل وقواعد ألوان التجويد» بترتيب مفتاح دار المعرفة.
+  testWidgets('tajweed_guide', (tester) async {
+    await _render(
+      tester,
+      screen: const TajweedGuideScreen(),
+      brightness: Brightness.light,
+      name: 'tajweed_guide',
+    );
+  });
+
   // ورقة الإثبات: كل لون حبر في صفحة ٣٥٠ (مرتّب بالعدد، الأغزر الأول) جنبه
   // كلمة حقيقية من الصفحة نفسها ×٤، وجنبه اسم القاعدة من مفتاح سيد لو فيه
   // مقابل، أو «بلا اسم» لو مفيش. وفي الآخر القواعد اللي مالهاش حبر في الصفحة.
@@ -1882,21 +1893,24 @@ void main() {
     // (الاسم، hex الحبر، العدد، ملف الكلمة، اسم القاعدة من مفتاح سيد)
     const List<(String, String, int, String, String?)> inks =
         <(String, String, int, String, String?)>[
-      ('رمادي', '#A5A5A5', 16781, 'grey', 'همزة وصل · لام شمسية · حرف لا يُنطق'),
-      ('أزرق', '#3F48E6', 8523, 'blue', null),
+      ('رمادي', '#A5A5A5', 16781, 'grey', 'إدغام وما لا يُلفظ'),
+      ('أزرق', '#3F48E6', 8523, 'blue', 'تفخيم'),
       ('وردي', '#FF0080', 5744, 'pink', null),
-      ('تركوازي', '#2CA4AB', 4703, 'teal', 'إدغام شفوي · إدغام بغير غنة'),
-      ('أخضر', '#09B000', 4333, 'green', 'إدغام ببغنة'),
-      ('ذهبي', '#CE9E00', 2681, 'gold', 'غنة'),
-      ('برتقالي', '#FF7B00', 2493, 'orange', null),
-      ('أزرق فاتح', '#2FADFF', 1016, 'lightblue', null),
-      ('أحمر', '#F40000', 952, 'red', null),
+      ('تركوازي', '#2CA4AB', 4703, 'teal', null),
+      ('أخضر', '#09B000', 4333, 'green', 'إخفاء ومواقع الغنّة'),
+      ('ذهبي', '#CE9E00', 2681, 'gold', 'مدّ حركتان'),
+      ('برتقالي', '#FF7B00', 2493, 'orange', 'مدّ ٢ أو ٤ أو ٦ جوازًا'),
+      ('أزرق فاتح', '#2FADFF', 1016, 'lightblue', 'قلقلة'),
+      ('أحمر', '#F40000', 952, 'red', 'مدّ واجب ٤ أو ٥ حركات'),
+      ('أحمر غامق', '#B50000', 0, 'darkred', 'مدّ ٦ حركات لزومًا'),
     ];
     Color hex(String h) => Color(int.parse('FF${h.substring(1)}', radix: 16));
 
     Widget row(String label, String h, int n, String file, String? rule) {
-      final ImageProvider img =
-          MemoryImage(File('test/fixtures/proof/$file.png').readAsBytesSync());
+      final bool hasCrop = File('test/fixtures/proof/$file.png').existsSync();
+      final ImageProvider? img = hasCrop
+          ? MemoryImage(File('test/fixtures/proof/$file.png').readAsBytesSync())
+          : null;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
         child: Row(
@@ -1925,7 +1939,12 @@ void main() {
                 color: Colors.white,
                 border: Border.all(color: const Color(0xFFDDDDDD)),
               ),
-              child: Image(image: img, fit: BoxFit.contain),
+              child: img == null
+                  ? const Center(
+                      child: Text('مفيش حبر باللون ده في صفحة ٣٥٠',
+                          style: TextStyle(fontFamily: 'Cairo', fontSize: 10)),
+                    )
+                  : Image(image: img, fit: BoxFit.contain),
             ),
             const SizedBox(width: 8),
             SizedBox(
@@ -1955,23 +1974,13 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Text('ألوان حبر صفحة ٣٥٠ مقابل مفتاح سيد — الأغزر الأول',
+              const Text('ألوان حبر صفحة ٣٥٠ مقابل مفتاح دار المعرفة — الأغزر الأول',
                   style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               for (final (String, String, int, String, String?) i in inks)
                 row(i.$1, i.$2, i.$3, i.$4, i.$5),
               const Divider(height: 12),
-              const Text('قواعد في مفتاح سيد مالهاش حبر في الصفحة',
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 13, fontWeight: FontWeight.w800)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                child: Row(
-                  children: <Widget>[
-                    Container(width: 26, height: 26, color: const Color(0xFF8C6E63)),
-                    const SizedBox(width: 8),
-                    const Text('إدغام متجانسين (#8C6E63) — مفيش بني في حبر الصفحة؛ أقرب مرشح رمادي #A5A5A5 أو تركوازي #2CA4AB',
-                        style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: Color(0xFFB00020))),
-                  ],
+            ],
                 ),
               ),
             ],

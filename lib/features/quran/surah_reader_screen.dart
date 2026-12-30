@@ -1450,7 +1450,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
     final QuranNavigation? navNow = _nav;
     final int hizbNow = navNow == null ? 1 : _indexAt(navNow.hizbs, firstVisible);
-    final int juzNow = (hizbNow + 1) ~/ 2;
 
     final PreferredSizeWidget appBarWidget = AppBar(
             backgroundColor: widget.style.barColor.withValues(alpha: 0.94),
