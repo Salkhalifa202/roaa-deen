@@ -6,6 +6,7 @@ import 'package:deen/features/quran/ayah_share_card.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
+import 'package:deen/features/settings/about_screen.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/core/strings.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
@@ -1751,6 +1752,16 @@ void main() {
     expect(headerPage, arabicNumber(2), reason: 'الشريط العلوي');
     expect(footerPage, arabicNumber(2), reason: 'الشريط السفلي');
     expect(headerPage, footerPage, reason: 'الاتنين لازم يتفقوا');
+  });
+
+  // «عن التطبيق»: الهوية، الوصف، الشكر والتقدير، ومدخل التراخيص.
+  testWidgets('about screen', (tester) async {
+    await _render(
+      tester,
+      screen: const AboutScreen(),
+      brightness: Brightness.light,
+      name: 'about_screen',
+    );
   });
 
   // الصفحات الجاهزة: الصورة هي الصفحة كاملة (ورق وزخرفة وتجويد)، وفوقها

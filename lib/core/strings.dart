@@ -177,6 +177,12 @@ class S {
   static const locationSection = 'الموقع';
   static const updateLocation = 'تحديث الموقع';
   static const about = 'عن التطبيق';
+  static const aboutIntro =
+      'رُؤى تطبيق للقرآن الكريم: مصحف مصوَّر بتلوين التجويد، وأذكار الصباح '
+      'والمساء، ومواقيت الصلاة والقبلة، ومسبحة إلكترونية، وأدعية وأحاديث '
+      'مختارة.';
+  static const aboutThanks = 'شكر وتقدير';
+  static const aboutLegalHint = 'نص التراخيص الكامل وإشعارات المصادر';
   static const qiblaCreditsTitle = 'حسابات القبلة';
   static const qiblaCreditsSubtitle = 'qibla_math · MIT · WMM2025 (NOAA)';
   static const qiblaCreditsBody =

@@ -10,6 +10,7 @@ import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
+import 'about_screen.dart';
 import 'legal_notices_screen.dart';
 import 'backup_card.dart';
 import '../../widgets/row_chevron.dart';
@@ -248,7 +249,14 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               _SectionTitle(S.about),
               Card(
-                child: Padding(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => const AboutScreen(),
+                    ),
+                  ),
+                  child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: <Widget>[
@@ -289,6 +297,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
               ),
