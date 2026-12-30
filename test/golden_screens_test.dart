@@ -95,6 +95,14 @@ Future<void> _loadFonts() async {
   await load('AmiriQuran', <String>[
     'assets/fonts/AmiriQuran-Regular.ttf',
   ]);
+  // خطوط صفحة المصحف. من غيرهم كل حرف بيطلع مربّع ناقص (tofu)، والخطّان
+  // بيبقوا متطابقين في الصور لأن الاتنين بيرجعوا لنفس الخط الافتراضي.
+  await load('DigitalKhatt1', <String>[
+    'assets/fonts/DigitalKhattV1.otf',
+  ]);
+  await load('DigitalKhatt2', <String>[
+    'assets/fonts/DigitalKhattV2.otf',
+  ]);
 
   // خط أيقونات Material من داخل Flutter SDK (مش من أصول التطبيق).
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
