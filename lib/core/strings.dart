@@ -379,17 +379,17 @@ class S {
   static const ghareebMenu = 'غريب الآية';
   static const ghareebSource =
       'السراج في بيان غريب القرآن — محمد بن عبد العزيز الخضيري';
-  static const ghareebEmpty = 'مفيش مدخل لهذه الآية في السراج.';
+  static const ghareebEmpty = 'لا يوجد مدخل لهذه الآية في السراج.';
   static const tajweedLegendTitle = 'قواعد التجويد لرواية حفص عن عاصم';
   static const tajweedBanner =
-      'وضع قراءة منفصل: النص هنا نص التجويد كما وصل من Quran.com، مش نص المصحف اللي في التطبيق.';
+      'وضع قراءة مستقل: يُعرض هنا نص التجويد كما ورد من Quran.com، وليس نص المصحف الأساسي في التطبيق.';
   static const tajweedSeparateNote =
-      'الوضع ده نصه لوحده ومش بيغيّر نص المصحف. التلوين بيوضّح القاعدة اللي بتنطبق على الحرف.';
+      'هذا الوضع مستقل بنصه، ولا يغيّر نص المصحف. التلوين يبيّن القاعدة المنطبقة على الحرف.';
   static const tajweedSilentNote =
-      'الهمزة واللام الشمسية والحروف اللي ما بتتنطقش ما بتاخدش لون، لأن اللون هنا معناه «إزاي تتلفظ».';
+      'الهمزة واللام الشمسية والحروف غير المنطوقة لا تأخذ لونًا، لأن اللون هنا يدل على كيفية النطق.';
   static const tajweedSourceNote =
-      'النص والتلوين من Quran.com (uthmani_tajweed). مفيش تعديل ولا تطبيع للنص جوه التطبيق.';
-  static const tajweedLoadFailed = 'نص التجويد مش محمّل على الجهاز.';
+      'النص والتلوين من Quran.com (uthmani_tajweed). لا تعديل ولا تطبيع للنص داخل التطبيق.';
+  static const tajweedLoadFailed = 'نص التجويد غير محمّل على الجهاز.';
   static const memFromHere = 'احفظ من هذه الآية';
   static const memFrom = 'من الآية';
   static const memTo = 'إلى الآية';
@@ -409,28 +409,28 @@ class S {
   static const backupTitle = 'نسخة احتياطية';
   static const backupNote =
       'ملف صغير فيه خطط الختمة وسجل العبادات وآخر مواضع القراءة والعدادات '
-      'والإعدادات. الموقع مش جواه، بيتحدد من جديد على أي جهاز.';
+      'والإعدادات. الموقع غير مشمول، ويُحدَّد من جديد على أي جهاز.';
   static const backupExport = 'تصدير';
   static const backupRestore = 'استرجاع';
   static const backupPasteHint = 'الصق نص النسخة هنا';
-  static const backupRestored = 'اترجعت مفاتيح:';
-  static const backupInvalid = 'النص ده مش نسخة صالحة من رُؤى.';
+  static const backupRestored = 'تم استرجاع المفاتيح:';
+  static const backupInvalid = 'هذا النص ليس نسخة صالحة من رُؤى.';
 
   // حاسبة الزكاة
   static const zakatTitle = 'حاسبة الزكاة';
   static const zakatSubtitle =
-      'زكاة المال والذهب. النصاب ٨٥ جرام ذهب بسعر اليوم اللي بتكتبه، والزكاة ٢٫٥٪.';
+      'زكاة المال والذهب. النصاب ٨٥ جرامًا من الذهب بسعر اليوم الذي تدخله، والزكاة ٢٫٥٪.';
   static const zakatCash = 'المال السائل (نقد + حساب بنكي)';
   static const zakatGoldPrice = 'سعر جرام الذهب النهاردة';
-  static const zakatGoldGrams = 'وزن الذهب اللي تملكه (جرام)';
+  static const zakatGoldGrams = 'وزن الذهب الذي تملكه (جرام)';
   static const zakatResult = 'النتيجة';
   static const zakatNisab = 'النصاب';
   static const zakatTotal = 'إجمالي مالك';
   static const zakatDue = 'الزكاة الواجبة';
   static const zakatBelowNisab = 'مالك أقل من النصاب، فلا زكاة فيه.';
   static const zakatNote =
-      'الحساب على سعر الذهب اللي بتكتبه إنت، والتطبيق مش بيجيب أسعار لحظية. '
-      'الديون والحاجات الأساسية بتتخصم قبل الحساب، وده بيدخله الفقيه.';
+      'الحساب على سعر الذهب الذي تدخله، والتطبيق لا يجلب أسعارًا لحظية. '
+      'تُخصم الديون والحاجات الأساسية قبل الحساب، وهذا تقدير يرجع إلى الفقيه.';
   static const zakatCurrency = 'ج.م';
   static const zakatOpen = 'حاسبة الزكاة';
 
@@ -440,18 +440,18 @@ class S {
       'التاريخ الهجري والميلادي، وأيام الصيام المستحبة الجاية.';
   static const calendarToday = 'النهاردة';
   static const calendarFasting = 'صيام مستحب جاي';
-  static const calendarNoFasting = 'مفيش أيام صيام قريبة.';
+  static const calendarNoFasting = 'لا توجد أيام صيام قريبة.';
   static const calendarMonday = 'صيام الاثنين';
   static const calendarThursday = 'صيام الخميس';
   static const calendarWhiteDays = 'الأيام البيض (١٣ و١٤ و١٥)';
   static const calendarReminderNight = 'التنبيه ليلة';
   static const calendarNote =
-      'التواريخ الهجرية تقديرية بحساب أم القرى، وبداية الشهر بتتحدد بالرؤية.';
+      'التواريخ الهجرية تقديرية بحساب أم القرى، وبداية الشهر تُحدَّد بالرؤية.';
   static const calendarOpen = 'التقويم والصيام';
 
   // أقرب مسجد
   static const mosqueOpen = 'أقرب مسجد';
-  static const mosqueSubtitle = 'بيفتح خرائط جوجل على المساجد حواليك.';
+  static const mosqueSubtitle = 'يفتح خرائط جوجل على المساجد القريبة منك.';
 
   // سجل العبادات اليومي
   static const worshipTitle = 'سجل العبادات النهاردة';
@@ -462,7 +462,7 @@ class S {
   // ختمة القرآن
   static const khatmaTitle = 'ختمة القرآن';
   static const khatmaSubtitle =
-      'حدّد في كام يوم عايز تختم، والتطبيق يحسب وردك اليومي بالصفحات ويتابعه معاك.';
+      'حدّد عدد الأيام التي تريد الختم فيها، ويحسب التطبيق وردك اليومي بالصفحات ويتابعه معك.';
   static const khatmaOpen = 'ختمة القرآن';
   static const khatmaPlanDays = 'المدة (أيام)';
   static const khatmaPerDay = 'وردك اليومي';
@@ -499,12 +499,12 @@ class S {
   static const sunanOpen = 'سنن مهجورة';
   static const sunanSubtitle = 'سنن يومية بنصوصها من صحيح البخاري، برقمها وطبعتها.';
   static const sunanHadithWord = 'حديث';
-  static const sunanEmpty = 'مفيش سنن محمّلة.';
+  static const sunanEmpty = 'لا توجد سنن محمّلة.';
   static const sujudTitle = 'سجود السهو';
   static const sujudOpen = 'سجود السهو';
   static const sujudSubtitle = 'متن المقنع لابن قدامة، بالنص وبصفحته.';
   static const sujudSource = 'المقنع لابن قدامة، ت التركي';
-  static const sujudEmpty = 'مفيش نصوص محمّلة.';
+  static const sujudEmpty = 'لا توجد نصوص محمّلة.';
   static const qiyamLabel = 'الثلث الأخير';
   static const qiyamTitle = 'الثلث الأخير من الليل';
   static const qiyamAlarm = 'منبّه القيام';
@@ -522,18 +522,18 @@ class S {
   static const listenFrom = 'من الآية';
   static const listenTo = 'إلى الآية';
   static const listenUnavailable =
-      'التلاوة دي مش متاحة آية-آية؛ الاستماع ليها على مستوى السورة.';
+      'هذه التلاوة غير متاحة آية بآية؛ الاستماع إليها على مستوى السورة.';
   static const listenWithinSurahNote =
-      'النطاق بيتشغّل جوّه السورة دي؛ لو الصفحة أو الجزء بيكمّل بعدها، '
-      'التشغيل بيقف عند آخر آية فيها.';
+      'النطاق يُشغَّل داخل هذه السورة؛ وإذا امتدت الصفحة أو الجزء بعدها، '
+      'يتوقف التشغيل عند آخر آية فيها.';
   static const listenRepeat = 'تكرار';
-  static const listenPlaying = 'بيتقرأ الآن';
+  static const listenPlaying = 'يُقرأ الآن';
   static const quranStarred = 'المفضّلة';
   static const quranStarAdd = 'إضافة للمفضّلة';
   static const quranStarRemove = 'إزالة من المفضّلة';
   static const ayahCopyPlain = 'نسخ الآية بدون تشكيل';
   static const ayahCopyFull = 'نسخ الآية بالتشكيل';
-  static const ayahCopied = 'اتنسخت';
+  static const ayahCopied = 'نُسخ';
   static const readerToneTitle = 'خلفية القراءة';
   static const readerToneDay = 'نهار — بيضاء';
   static const readerToneCream = 'ورقية — كريمية';

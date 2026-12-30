@@ -251,8 +251,8 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
             ],
             const SizedBox(height: 10),
             Text(
-              'الخطة بتتحسب على ٦٠٤ صفحات، والورد بالصفحات مش بالسور، عشان تقدر '
-              'تتابع من أي نسخة مصحف بنفس الترقيم.',
+              'تُحسب الخطة على ٦٠٤ صفحات، والورد بالصفحات لا بالسور، لتتمكن '
+              'من المتابعة من أي نسخة مصحف بالترقيم نفسه.',
               style: textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.6,
