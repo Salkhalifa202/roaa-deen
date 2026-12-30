@@ -117,6 +117,12 @@ class MainActivity : AudioServiceActivity() {
                         AdhanPlaybackService.stop(this)
                         result.success(null)
                     }
+                    "updateWidget" -> {
+                        val prayer = call.argument<String>("prayer") ?: ""
+                        val remaining = call.argument<String>("remaining") ?: ""
+                        RoaaWidgetProvider.save(this, prayer, remaining)
+                        result.success(null)
+                    }
                     "keepScreenOn" -> {
                         val on = call.argument<Boolean>("on") ?: false
                         if (on) {

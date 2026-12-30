@@ -121,6 +121,23 @@ class AdhanController {
     );
 
     await syncCountdown();
+    await syncWidget();
+  }
+
+  /// ودجت الرئيسية: الصلاة القادمة والوقت الباقي، بالأرقام العربية.
+  static Future<void> syncWidget() async {
+    final SettingsController settings = SettingsController.instance;
+    final NextPrayer next = PrayerService.next(
+      location: PrayerService.savedOrDefault(),
+      methodKey: settings.methodKey,
+      hanafi: settings.hanafi,
+    );
+    await NotificationBridge.updateWidget(
+      prayer: '${next.slot.name} · ${formatClock(next.slot.time)}',
+      remaining: next.isTomorrow
+          ? S.countdownTomorrow
+          : formatRemaining(next.remaining),
+    );
   }
 
   /// إشعار العدّاد الثابت: بيتحدّث لما المواقيت تتغير بس، والنظام هو اللي

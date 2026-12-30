@@ -69,6 +69,24 @@ class NotificationBridge {
   }
 
   /// يسلّم الجدول للجانب الأصلي (أو يلغيه لما التنبيه مقفول).
+  /// يحدّث ودجت الرئيسية: اسم الصلاة القادمة والوقت الباقي.
+  ///
+  /// الودجت بيقرا القيم من التخزين في الجانب الأصلي، فالتطبيق هو المصدر
+  /// الوحيد للمواقيت. لو القناة مش موجودة (اختبارات) النداء بيفشل بهدوء.
+  static Future<void> updateWidget({
+    required String prayer,
+    required String remaining,
+  }) async {
+    try {
+      await channel.invokeMethod<void>('updateWidget', <String, Object?>{
+        'prayer': prayer,
+        'remaining': remaining,
+      });
+    } catch (_) {
+      // مفيش قناة أصلية: مفيش ودجت يتحدّث.
+    }
+  }
+
   static Future<void> syncAdhan({
     required bool enabled,
     required bool sound,
