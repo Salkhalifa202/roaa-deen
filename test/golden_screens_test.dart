@@ -2228,12 +2228,16 @@ void main() {
     final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
       () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
     );
+    final MushafRowMap? rows = await tester.runAsync<MushafRowMap?>(
+      () => MushafRowMap.load(_FileAssetBundle('build/unit_test_assets')),
+    );
     await _render(
       tester,
       screen: SurahReaderScreen(
         repository: repository,
         surahIndex: 24,
         layout: layout,
+        rowMap: rows,
         startImmersive: false,
         player: _GoldenPlayer(
           track: 24,
