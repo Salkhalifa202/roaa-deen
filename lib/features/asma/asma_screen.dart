@@ -34,8 +34,8 @@ class AsmaName {
     final String page = pageLine;
     if (tafsir == 'الميسر') {
       return page.isEmpty
-          ? 'من التفسير الميسر — مجمع الملك فهد'
-          : 'من التفسير الميسر — مجمع الملك فهد، $page';
+          ? 'من التفسير الميسر، مجمع الملك فهد'
+          : 'من التفسير الميسر، مجمع الملك فهد، $page';
     }
     if (tafsir == 'القحطاني') {
       return page.isEmpty
@@ -214,8 +214,8 @@ class _AsmaScreenState extends State<AsmaScreen> {
             const SizedBox(height: 6),
             Text(
               data.extra.isEmpty
-                  ? '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}'
-                  : '${data.source} — ${data.compiler}\n${data.publisher}\n${data.url}\n${data.extra}',
+                  ? '${data.source}، ${data.compiler}\n${data.publisher}\n${data.url}'
+                  : '${data.source}، ${data.compiler}\n${data.publisher}\n${data.url}\n${data.extra}',
               style: textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.7,

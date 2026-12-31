@@ -12,11 +12,11 @@ class S {
   static const navSettings = 'الإعدادات';
   static const navQuran = 'القرآن';
   static const navQibla = 'القبلة';
-  static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — في مرحلة قادمة.';
-  static const qiblaComingSoon = 'بوصلة القبلة نحو الكعبة من موقعك — في مرحلة قادمة.';
+  static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة. يتوفّر في مرحلة قادمة.';
+  static const qiblaComingSoon = 'بوصلة القبلة نحو الكعبة من موقعك. تتوفّر في مرحلة قادمة.';
   static const qiblaBearingOf = 'اتجاه القبلة من الشمال الحقيقي';
   static const qiblaBearingRef =
-      'اتجاه القبلة من الشمال الحقيقي — مرجعي، والقراءة الحالية غير دقيقة';
+      'اتجاه القبلة من الشمال الحقيقي مرجعي، والقراءة الحالية غير دقيقة.';
   static const qiblaNeedBetterReading =
       'لن نعرض زاوية غير موثوقة. ثبّت الجهاز بعيداً عن المعادن، وحرّكه على شكل '
       'ثمانية عند الحاجة، ثم يظهر الاتجاه.';
@@ -60,7 +60,7 @@ class S {
   static const surahIndexTitle = 'فهرس السور';
   static const pageWord = 'صفحة';
   static const indexStartsAt = 'يبدأ من سورة';
-  static const quranSourceLine = 'النص: مشروع تنزيل —';
+  static const quranSourceLine = 'النص: مشروع تنزيل.';
   static const quranNotice =
       'النص العثماني من مشروع تنزيل (tanzil.net) منقول كما هو دون أي تعديل. '
       'حقوق النشر ولاحظات الرخصة في ملف NOTICE داخل التطبيق.';
@@ -71,7 +71,7 @@ class S {
   static const quranRub = 'الربع';
   static const quranPage = 'الصفحة';
   static const quranSearch = 'بحث في القرآن';
-  static const quranSearchHint = 'اكتب كلمة أو جزءاً من آية — يتجاهل البحث التشكيل.';
+  static const quranSearchHint = 'اكتب كلمة أو جزءاً من آية. يتجاهل البحث التشكيل.';
   static const quranNoResults = 'لا توجد نتائج مطابقة.';
   static const surahsTab = 'السور';
   static const juzsTab = 'الأجزاء';
@@ -94,7 +94,7 @@ class S {
   static const openEveningAdhkar = 'أذكار المساء';
   static const locationDefault = 'الموقع الافتراضي';
   static const locationFallbackNote =
-      'نستخدم الموقع المحفوظ لأن إذن الموقع غير متاح — ويُحسب الاتجاه من هذا المكان.';
+      'نستخدم الموقع المحفوظ لأن إذن الموقع غير متاح. ويُحسب الاتجاه من هذا المكان.';
   static const enableLocation = 'تحديد موقعي';
   static const prayerTimesToday = 'مواقيت اليوم';
   static const sectionTasbih = 'المسبحة الإلكترونية';
@@ -120,7 +120,7 @@ class S {
 
   static const favourites = 'المفضلة';
   static const guidance = 'إرشاد';
-  static const guidanceNote = 'هذا إرشاد من الكتاب، وليس نص ذكر — لا عدّاد عليه.';
+  static const guidanceNote = 'هذا إرشاد من الكتاب، وليس نص ذكر. لا عدّاد عليه.';
   static const favouritesEmpty =
       'لا توجد أذكار في المفضلة بعد. اضغط النجمة بجانب أي ذكر ليظهر هنا.';
   static const favouriteAdd = 'أضف إلى المفضلة';
@@ -135,7 +135,7 @@ class S {
   static const showTashkeel = 'إظهار التشكيل';
   static const digitalCopyNote = 'منقول من النسخة الرقمية لحصن المسلم';
   static const adhkarSearch = 'بحث في الأذكار';
-  static const adhkarSearchHint = 'اكتب كلمة من الذكر — يتجاهل البحث التشكيل.';
+  static const adhkarSearchHint = 'اكتب كلمة من الذكر. يتجاهل البحث التشكيل.';
   static const aboutNotProofread =
       'الأبواب المأخوذة من المستودع المفتوح (asellam/HisnElMuslim، رخصة MIT) '
       'لم تُراجع نصاً نصاً. النص الأصلي للكتاب لصاحبه.';
@@ -159,7 +159,7 @@ class S {
   static const refresh = 'تحديث';
   static const locating = 'جارٍ تحديد الموقع…';
   static const locationDenied =
-      'الموقع غير متاح — المواقيت محسوبة على القاهرة. فعّل الموقع من الإعدادات أو '
+      'الموقع غير متاح. المواقيت محسوبة على القاهرة. فعّل الموقع من الإعدادات أو '
       'من إعدادات النظام.';
   static const prayerNow = 'الآن';
   static const nextPrayerIn = 'بعد';
@@ -227,7 +227,7 @@ class S {
   static const adhanCountdownTitle = 'عدّاد الصلاة القادمة في شريط الإشعارات';
   static const adhanCountdownSubtitle =
       'إشعار ثابت في شريط الإشعارات يعرض الصلاة القادمة ووقتها وعدّاداً تنازلياً، '
-      'ويتحرّك من النظام دون إيقاظ التطبيق. مقفل افتراضياً لأنه إشعار دائم — '
+      'ويتحرّك من النظام دون إيقاظ التطبيق. مقفل افتراضياً لأنه إشعار دائم. '
       'فعّله إن أردت.';
   static const adhanSoundPick = 'مكتبة الأصوات';
   static const adhanSoundPreview = 'تجربة الصوت';
@@ -295,7 +295,7 @@ class S {
   /// دعاء بعد الأذان — النص كما كتبه المستخدم بالحرف، بالتشكيل.
   static const adhanDua =
       'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
-  static const adhanPreviewNote = 'معاينة — هذا هو الصوت والخلفية اللذان '
+  static const adhanPreviewNote = 'معاينة. هذا هو الصوت والخلفية اللذان '
       'سيعملان وقت الأذان.';
   static const adhanScreenStop = 'إيقاف الأذان';
   static const adhanPreviewScreen = 'معاينة صفحة الأذان';
@@ -320,7 +320,7 @@ class S {
 
   /// تحذير الباقة يقول الرقم نفسه، لا تحذيراً عاماً.
   static String quranLargeFileHint(String size) =>
-      'سيأخذ هذا الملف $size من باقة الإنترنت — يُفضّل تنزيله على الواي فاي.';
+      'سيأخذ هذا الملف $size من باقة الإنترنت. يُفضّل تنزيله على الواي فاي.';
   static const quranOfflineBadge = 'محمّلة';
   static const quranDeleteDownloadTitle = 'مسح التنزيل';
   static const quranDeleteDownloadBody =
@@ -348,7 +348,7 @@ class S {
   static const tafsirTitle = 'تفسير الآية';
   static const tafsirEmpty = 'لا يوجد نص لهذه الآية في هذا التفسير.';
   static const tafsirFailed =
-      'تعذّر جلب التفسير الآن — تحقّق من الاتصال ثم أعد المحاولة.';
+      'تعذّر جلب التفسير الآن. تحقّق من الاتصال ثم أعد المحاولة.';
   static const ayahMarkAction = 'حفظ علامة القراءة';
 
   // أسماء الله الحسنى
@@ -420,7 +420,7 @@ class S {
   static const memHideText = 'إخفاء النص';
   static const memShowText = 'إظهار النص';
   static const memTapToReveal = 'اضغط لكشف الآية';
-  static const memRangeDone = 'خلصت النطاق — راجعه من الأول.';
+  static const memRangeDone = 'خلصت النطاق. راجعه من الأول.';
   static const notesTitle = 'ملاحظاتي';
   static const rubWord = 'الربع';
   static const drivingTitle = 'وضع القيادة';
@@ -508,7 +508,7 @@ class S {
   static const nawawiOpen = 'الأربعين النووية';
   static String nawawiHadithLabel(String ordinal) => 'الحديث $ordinal';
   static const nawawiOutsideSahihayn =
-      'ليس في الصحيحين — التخريج من المجموعة المذكورة';
+      'ليس في الصحيحين. التخريج من المجموعة المذكورة';
   static const nawawiTakhrijTitle = 'تخريج النووي';
   static const nawawiSharhTitle = 'شرح ابن رجب';
   static const nawawiShare = 'مشاركة';
@@ -579,9 +579,9 @@ class S {
   static const ayahCopyFull = 'نسخ الآية بالتشكيل';
   static const ayahCopied = 'نُسخ';
   static const readerToneTitle = 'خلفية القراءة';
-  static const readerToneDay = 'نهار — بيضاء';
-  static const readerToneCream = 'ورقية — كريمية';
-  static const readerToneNight = 'ليل — داكنة';
+  static const readerToneDay = 'نهار: بيضاء';
+  static const readerToneCream = 'ورقية: كريمية';
+  static const readerToneNight = 'ليل: داكنة';
   static const readerAutoScroll = 'تمرير تلقائي';
   static const readerAutoScrollStop = 'إيقاف التمرير';
 }
