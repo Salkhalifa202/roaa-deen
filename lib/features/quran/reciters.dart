@@ -24,7 +24,7 @@ class QuranRecitation {
   /// عدد السور اللي ليها ملف صوت في التلاوة دي.
   final int surahCount;
 
-  String get label => '$riwayah — $style';
+  String get label => '$riwayah: $style';
 }
 
 class QuranReciter {

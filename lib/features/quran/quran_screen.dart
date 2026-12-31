@@ -814,10 +814,11 @@ class _QuranScreenState extends State<QuranScreen> {
       child: SafeArea(
         child: Column(
         children: <Widget>[
+          RoyalBand(title: S.surahIndexTitle),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              itemCount: rows + 3,
+              itemCount: rows + 2,
               itemBuilder: (context, position) {
                 if (position == 0) {
                   return Column(
@@ -825,12 +826,6 @@ class _QuranScreenState extends State<QuranScreen> {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          const Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: RoyalCartouche(title: S.surahIndexTitle),
-                            ),
-                          ),
                           IconButton(
                             tooltip: S.drivingTitle,
                             onPressed: _player == null
@@ -933,8 +928,11 @@ class _QuranScreenState extends State<QuranScreen> {
                                       ),
                                       Text(
                                         _recitation.label,
-                                        style:
-                                            textTheme.labelSmall?.copyWith(
+                                        // Amiri بمقاس أكبر: «حَفْص» كانت
+                                        // بتتقري «خفض» في المقاس الصغير.
+                                        style: textTheme.labelSmall?.copyWith(
+                                          fontFamily: 'Amiri',
+                                          fontSize: 15,
                                           color: theme
                                               .colorScheme.onSurfaceVariant,
                                         ),
@@ -1017,7 +1015,7 @@ class _QuranScreenState extends State<QuranScreen> {
                     ],
                   );
                 }
-                if (position == rows + 2) {
+                if (position == rows + 1) {
                   return Padding(
                     padding: const EdgeInsets.only(top: 14),
                     child: Column(
