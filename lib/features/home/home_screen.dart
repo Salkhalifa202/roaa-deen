@@ -64,41 +64,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return RoyalPaper(
       child: SafeArea(
-        child: ListView(
+        child: Column(
+          children: <Widget>[
+            _HomeBand(
+              onSettings: () => HomeShell.of(context)?.openTab(3),
+            ),
+            Expanded(
+              child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              const BrandMark(size: 44),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    Brand.appNameAr,
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    Brand.tagline,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: S.settingsTitle,
-                onPressed: () => HomeShell.of(context)?.openTab(3),
-                icon: const Icon(Icons.settings_outlined),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const RoyalRule(height: 10),
-          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
@@ -190,8 +164,70 @@ class _HomeScreenState extends State<HomeScreen> {
           const _MosqueCard(),
           const _StoriesCard(),
         ],
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// شريط علوي أخضر: هوية التطبيق على أرضية خضرا، والورق الكريمي تحته.
+class _HomeBand extends StatelessWidget {
+  const _HomeBand({required this.onSettings});
+
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    return Column(
+      children: <Widget>[
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: <Color>[Color(0xFF17514E), Color(0xFF0E3B3A)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+          ),
+          child: Row(
+            children: <Widget>[
+              const BrandMark(size: 40),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    Brand.appNameAr,
+                    style: textTheme.titleLarge?.copyWith(
+                      color: Brand.cream,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    Brand.tagline,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: Brand.cream.withValues(alpha: 0.72),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: S.settingsTitle,
+                onPressed: onSettings,
+                icon: const Icon(Icons.settings_outlined, color: Brand.cream),
+              ),
+            ],
+          ),
+        ),
+        Container(height: 1, color: Brand.gold.withValues(alpha: 0.45)),
+      ],
     );
   }
 }

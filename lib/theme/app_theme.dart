@@ -111,23 +111,23 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? Brand.inkSurface : Brand.creamSurface,
+        // شريط سفلي أخضر زي الشريط العلوي: الشاشة بتتقفل أخضر/كريمي/أخضر.
+        backgroundColor: const Color(0xFF0E3B3A),
         surfaceTintColor: Colors.transparent,
-        // التبويب النشط أخضر غامق (نفس زمردي الخرطوشة) على مؤشّر خفيف.
-        indicatorColor: isDark
-            ? const Color(0xFF17514E)
-            : const Color(0xFF0E3B3A).withValues(alpha: 0.10),
+        indicatorColor: Brand.gold.withValues(alpha: 0.18),
         iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           final bool selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected
-                ? (isDark ? Brand.goldBright : const Color(0xFF0E3B3A))
-                : scheme.onSurfaceVariant,
+            color: selected ? Brand.goldBright : Brand.cream.withValues(alpha: 0.72),
           );
         }),
-        labelTextStyle: WidgetStatePropertyAll(
-          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
+        labelTextStyle: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+          final bool selected = states.contains(WidgetState.selected);
+          return textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: selected ? Brand.goldBright : Brand.cream.withValues(alpha: 0.72),
+          );
+        }),
         elevation: 0,
       ),
       dividerTheme: DividerThemeData(
