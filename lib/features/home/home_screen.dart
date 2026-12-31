@@ -133,18 +133,22 @@ class _HomeScreenState extends State<HomeScreen> {
           RoyalSectionHeader(
             title: S.sectionAdhkar,
             action: 'الكل',
-            onAction: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AdhkarScreen()),
+            onAction: () => openSection(
+              context,
+              S.navAdhkar,
+              const AdhkarScreen(),
+              band: true,
             ),
           ),
           const SizedBox(height: 10),
           _AdhkarCard(
             repository: _repository,
             now: _now,
-            onOpen: (period) => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AdhkarScreen(initialCategoryId: period),
-              ),
+            onOpen: (period) => openSection(
+              context,
+              S.navAdhkar,
+              AdhkarScreen(initialCategoryId: period),
+              band: true,
             ),
           ),
 
@@ -731,6 +735,7 @@ void openSection(
   String? titleFont,
   double? titleSize,
   FontWeight? titleWeight,
+  bool band = false,
 }) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -739,6 +744,7 @@ void openSection(
         titleFont: titleFont,
         titleSize: titleSize,
         titleWeight: titleWeight,
+        band: band,
         child: screen,
       ),
     ),

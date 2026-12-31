@@ -165,6 +165,7 @@ Widget _section(
   String? titleFont,
   double? titleSize,
   FontWeight? titleWeight,
+  bool band = false,
 }) =>
     RoyalSectionScaffold(
       title: title,
@@ -172,6 +173,7 @@ Widget _section(
       titleFont: titleFont,
       titleSize: titleSize,
       titleWeight: titleWeight,
+      band: band,
       child: child,
     );
 
@@ -406,6 +408,7 @@ void main() {
         tester,
         screen: _section(
           S.navAdhkar,
+          band: true,
           AdhkarScreen(
             repository: AdhkarRepository(
               bundle: _FileAssetBundle('build/unit_test_assets'),

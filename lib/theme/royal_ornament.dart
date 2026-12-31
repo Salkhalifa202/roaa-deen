@@ -543,10 +543,14 @@ class RoyalCartouche extends StatelessWidget {
     this.fontFamily,
     this.fontSize,
     this.fontWeight,
+    this.color,
   });
 
   final String title;
   final bool dense;
+
+  /// لون العنوان لو الخرطوشة على أرضية غامقة (الشريط الأخضر): كريمي.
+  final Color? color;
 
   /// خط العنوان لو غير خط الأقسام الافتراضي. مستخدم في «أسماء الله الحسنى»:
   /// خط العناوين (ReemKufi) بيلزق حاء «الحسنى» في سينها فبتتقري «السنى»،
@@ -575,7 +579,7 @@ class RoyalCartouche extends StatelessWidget {
           height: 1.25,
           fontWeight: fontWeight ?? FontWeight.w700,
           letterSpacing: 0,
-          color: dark ? RoyalPalette.paper : RoyalPalette.teal,
+          color: color ?? (dark ? RoyalPalette.paper : RoyalPalette.teal),
         ),
       ),
     );
@@ -748,11 +752,15 @@ class RoyalSectionScaffold extends StatelessWidget {
     this.titleFont,
     this.titleSize,
     this.titleWeight,
+    this.band = false,
   });
 
   final String title;
   final Widget child;
   final List<Widget> actions;
+
+  /// شريط أخضر علوي بدل الخرطوشة على الورق: نفس اتجاه الشاشة الرئيسية.
+  final bool band;
 
   /// خط خرطوشة العنوان، لو القسم محتاج خطاً غير الافتراضي.
   final String? titleFont;
@@ -772,7 +780,62 @@ class RoyalSectionScaffold extends StatelessWidget {
           bottom: false,
           child: Column(
             children: <Widget>[
-              Padding(
+              if (band)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: <Color>[Color(0xFF17514E), Color(0xFF0E3B3A)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                    borderRadius:
+                        BorderRadius.vertical(bottom: Radius.circular(18)),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: sideWidth,
+                        child: canPop
+                            ? IconButton(
+                                tooltip: 'رجوع',
+                                onPressed: () => Navigator.of(context).maybePop(),
+                                icon: const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Brand.cream,
+                                ),
+                              )
+                            : null,
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: RoyalCartouche(
+                            title: title,
+                            fontFamily: titleFont,
+                            fontSize: titleSize,
+                            fontWeight: titleWeight,
+                            color: Brand.cream,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: sideWidth,
+                        child: actions.isEmpty
+                            ? null
+                            : IconTheme(
+                                data: const IconThemeData(color: Brand.cream),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: actions,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Padding(
                 padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
                 child: Row(
                   children: <Widget>[
@@ -808,8 +871,12 @@ class RoyalSectionScaffold extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
-              const RoyalRule(height: 10),
+              if (band)
+                Container(height: 1, color: Brand.gold.withValues(alpha: 0.45))
+              else ...<Widget>[
+                const SizedBox(height: 6),
+                const RoyalRule(height: 10),
+              ],
               Expanded(child: child),
             ],
           ),
