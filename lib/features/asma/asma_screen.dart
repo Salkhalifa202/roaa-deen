@@ -214,8 +214,8 @@ class _AsmaScreenState extends State<AsmaScreen> {
             const SizedBox(height: 6),
             Text(
               data.extra.isEmpty
-                  ? '${data.source}، ${data.compiler}\n${data.publisher}\n${data.url}'
-                  : '${data.source}، ${data.compiler}\n${data.publisher}\n${data.url}\n${data.extra}',
+                  ? '${data.source}: ${data.compiler}\n${data.publisher}\n${data.url}'
+                  : '${data.source}: ${data.compiler}\n${data.publisher}\n${data.url}\n${data.extra}',
               style: textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.7,
