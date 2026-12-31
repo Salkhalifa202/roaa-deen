@@ -572,7 +572,8 @@ class _QuranScreenState extends State<QuranScreen> {
                   ),
                 ),
                 child: Text(
-                  '$count',
+                  // أرقام عربية زي باقي الشاشة: كان هنا رقم لاتيني في الشارة.
+                  arabicNumber(count),
                   style: TextStyle(
                     fontSize: 8.5,
                     height: 1.0,

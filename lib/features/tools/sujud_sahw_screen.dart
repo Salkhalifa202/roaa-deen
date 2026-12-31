@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 import '../../theme/app_theme.dart';
 
 /// كارت واحد من متن «المقنع»: عنوان من عندنا، ونص ابن قدامة كما هو، وصفحته.
@@ -112,7 +113,13 @@ class _SujudSahwScreenState extends State<SujudSahwScreen> {
               ),
             ),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
+        // فاصل ذهبي بين المقدمة وبطاقات السجود.
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: RoyalRule(height: 12),
+        ),
+        const SizedBox(height: 4),
         for (final SujudCard card in cards) ...<Widget>[
           const SizedBox(height: 8),
           Card(

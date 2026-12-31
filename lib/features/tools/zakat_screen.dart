@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 
 /// حاسبة الزكاة: المال والذهب.
 ///
@@ -72,7 +73,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
+        // فاصل ذهبي بين مدخلات الزكاة والناتج.
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: RoyalRule(height: 12),
+        ),
+        const SizedBox(height: 8),
         Card(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),

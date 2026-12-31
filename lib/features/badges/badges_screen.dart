@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' hide Badge;
 import '../../core/arabic_digits.dart';
 import '../../core/storage.dart';
 import '../../core/strings.dart';
+import '../../theme/royal_ornament.dart';
 import '../worship/worship_log.dart';
 import 'badges.dart';
 
@@ -45,7 +46,13 @@ class BadgesScreen extends StatelessWidget {
             height: 1.7,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        // فاصل ذهبي بين المقدمة وأقسام الأوسمة.
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: RoyalRule(height: 12),
+        ),
+        const SizedBox(height: 8),
         _section(context, S.badgesWorship, worship),
         const SizedBox(height: 12),
         _section(context, S.badgesKhatma, khatma),
