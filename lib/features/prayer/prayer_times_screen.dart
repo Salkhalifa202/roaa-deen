@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/brand.dart';
+import '../../theme/royal_ornament.dart';
 import '../../core/capture.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/settings_controller.dart';
@@ -248,7 +249,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          // فاصل ذهبي بين المواقيت وأوقات القيام: نفس فاصل الفهرس.
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: RoyalRule(height: 14),
+          ),
+          const SizedBox(height: 8),
           if (lastThird != null) ...<Widget>[
             Card(
               child: Column(

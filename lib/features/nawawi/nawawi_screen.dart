@@ -85,6 +85,11 @@ class _NawawiScreenState extends State<NawawiScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 4),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RoyalRule(height: 12),
+            ),
             Expanded(
               child: content == null
                   ? const Center(

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/brand.dart';
+import '../../theme/royal_ornament.dart';
 import '../../core/capture.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
@@ -109,6 +110,11 @@ class _DuasScreenState extends State<DuasScreen> {
                   Tab(text: S.duasQuranTab),
                   Tab(text: S.duasSunnahTab),
                 ],
+              ),
+              const SizedBox(height: 4),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: RoyalRule(height: 12),
               ),
               Expanded(
                 child: content == null

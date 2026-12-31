@@ -164,6 +164,11 @@ class AdhkarScreenState extends State<AdhkarScreen>
               total: book.categories.length,
               onTap: () => _pickCategory(book),
             ),
+            const SizedBox(height: 2),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RoyalRule(height: 12),
+            ),
             Expanded(
               child: _CategoryList(
                 // مفتاح مربوط بالقسم: تغيير القسم يعيد بناء القائمة من أولها
