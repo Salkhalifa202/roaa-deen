@@ -48,6 +48,7 @@ import 'package:deen/data/adhkar_repository.dart';
 import 'package:deen/core/storage.dart';
 import 'package:deen/core/tasbih_state.dart';
 import 'package:deen/features/adhkar/adhkar_screen.dart';
+import 'package:deen/features/adhkar/reader/dhikr_reader_screen.dart';
 import 'package:deen/features/home/home_screen.dart';
 import 'package:deen/features/prayer/prayer_times_screen.dart';
 import 'package:deen/features/quran/quran_repository.dart';
@@ -635,6 +636,20 @@ void main() {
           repository: AdhkarRepository(
             bundle: GhFileAssetBundle('build/unit_test_assets'),
           ),
+        ),
+      );
+    });
+
+    testWidgets('ذكر القارئ', (tester) async {
+      await ghExpectNoLatinDigits(
+        tester,
+        label: 'ذكر القارئ',
+        screen: DhikrReaderScreen(
+          repository: AdhkarRepository(
+            bundle: GhFileAssetBundle('build/unit_test_assets'),
+          ),
+          categoryId: 'morning',
+          index: 0,
         ),
       );
     });

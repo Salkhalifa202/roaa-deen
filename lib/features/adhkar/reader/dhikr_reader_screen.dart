@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/brand.dart';
+import '../../../core/arabic_digits.dart';
 import '../../../core/capture.dart';
 import '../../../core/share_card_layer.dart';
 import '../../../core/strings.dart';
@@ -290,7 +291,8 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                         Row(
                           children: <Widget>[
                             Text(
-                              '${_itemIndex + 1} / ${category.items.length}',
+                              '${arabicNumber(_itemIndex + 1)} / '
+                              '${arabicNumber(category.items.length)}',
                               style: textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -394,7 +396,9 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(
-                                  dhikr.isGuidance ? '—' : '$count',
+                                  dhikr.isGuidance
+                                      ? '—'
+                                      : arabicNumber(count),
                                   style: textTheme.headlineSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: complete
@@ -533,7 +537,7 @@ class _JumpIndex extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${index + 1}',
+                      arabicNumber(index + 1),
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: selected
