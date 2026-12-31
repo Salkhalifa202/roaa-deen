@@ -10,6 +10,7 @@ import '../../core/capture.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
 import 'occasion_share_card.dart';
+import '../../theme/royal_ornament.dart';
 import 'occasions_content.dart';
 
 /// قسم بطاقات المناسبات: الجمعة، رمضان، والعيدين. كل مناسبة بكارت ذهبي
@@ -84,7 +85,13 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                   height: 1.7,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 6),
+              // فاصل ذهبي بين المقدمة وقائمة المناسبات.
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: RoyalRule(height: 12),
+              ),
+              const SizedBox(height: 6),
               if (content == null)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 28),

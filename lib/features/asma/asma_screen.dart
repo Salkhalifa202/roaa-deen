@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/royal_ornament.dart';
 import '../../widgets/row_chevron.dart';
 
 /// اسم واحد من أسماء الله الحسنى مع شرحه.
@@ -203,7 +204,13 @@ class _AsmaScreenState extends State<AsmaScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
+            // فاصل ذهبي بين فضل الأسماء وقائمة الأسماء.
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: RoyalRule(height: 12),
+            ),
+            const SizedBox(height: 8),
             for (final AsmaName name in data.names) ...<Widget>[
               _NameCard(
                 name: name,

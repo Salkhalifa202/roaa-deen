@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/strings.dart';
 import 'khatm_dua_screen.dart';
 import 'khatma_state.dart';
+import '../../theme/royal_ornament.dart';
 import '../../core/arabic_digits.dart';
 
 /// شاشة ختمة القرآن: المستخدم بيحدد المدة، والتطبيق بيحسب الورد اليومي
@@ -67,7 +68,13 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                       dayNumber: dayNumber,
                       finish: finish,
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 8),
+                    // فاصل ذهبي بين خطة الختمة ومدتها.
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: RoyalRule(height: 12),
+                    ),
+                    const SizedBox(height: 8),
                     _durationCard(context, days: days, started: started),
                     const SizedBox(height: 18),
                     // دعاء الختم: صفحة مستقلة، لأن نصها ودرجته محتاجين

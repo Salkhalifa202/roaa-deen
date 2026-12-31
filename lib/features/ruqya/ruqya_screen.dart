@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/royal_ornament.dart';
 
 /// موضع رقية واحد: سورة وآياتها، والنص كما هو في مصحف التطبيق.
 class RuqyaPassage {
@@ -197,6 +198,12 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
               ),
               const SizedBox(height: 12),
             ],
+          const SizedBox(height: 4),
+          // فاصل ذهبي بين آيات الرقية وأحاديثها.
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: RoyalRule(height: 12),
+          ),
           if (_hadiths.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
             Text(

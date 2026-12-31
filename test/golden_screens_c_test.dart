@@ -639,6 +639,24 @@ void main() {
       );
     });
 
+    testWidgets('جوامع الدعاء', (tester) async {
+      final DuasContent content = await ghDuasData();
+      await ghExpectNoLatinDigits(
+        tester,
+        label: 'جوامع الدعاء',
+        screen: DuasScreen(content: content),
+      );
+    });
+
+    testWidgets('الأربعون النووية', (tester) async {
+      final NawawiContent content = await ghNawawiData();
+      await ghExpectNoLatinDigits(
+        tester,
+        label: 'الأربعون النووية',
+        screen: NawawiScreen(content: content),
+      );
+    });
+
     testWidgets('الأوسمة', (tester) async {
       await ghExpectNoLatinDigits(
         tester,
