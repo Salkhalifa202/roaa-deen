@@ -43,9 +43,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _timer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
-    if (!SettingsController.instance.hasLocation) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
-    }
+    // مفيش تحديد موقع تلقائي: الشاشة كانت بتحلّ موقع من نفسها بعد أول فريم
+    // وتبدّل اللي بتحسب منه، فطلعت مواقيت مختلفة عن شريط الرئيسية لنفس اليوم.
+    // الموقع بيتحدّث بضغطة المستخدم بس، وكل الشاشات بتقرأ المخزَّن.
   }
 
   @override
