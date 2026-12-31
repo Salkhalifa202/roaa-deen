@@ -266,7 +266,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ),
                     subtitle: Text(
                       '${formatClock(lastThird)} · ${S.qiyamMethod}',
-                      style: textTheme.labelSmall?.copyWith(height: 1.5),
+                      style: textTheme.labelSmall?.copyWith(
+                        fontFamily: 'Amiri',
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                   SwitchListTile(
@@ -399,6 +403,8 @@ class _PrayerTile extends StatelessWidget {
               child: Text(
                 '$remaining',
                 style: textTheme.labelSmall?.copyWith(
+                  fontFamily: 'Amiri',
+                  fontSize: 12,
                   color: theme.colorScheme.secondary,
                   fontWeight: FontWeight.w700,
                 ),

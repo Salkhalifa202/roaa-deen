@@ -161,6 +161,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                       Text(
                         widget.timeLabel,
                         style: theme.textTheme.displaySmall?.copyWith(
+                          fontFamily: 'Amiri',
                           fontWeight: FontWeight.w700,
                           color: theme.colorScheme.secondary,
                         ),

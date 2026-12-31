@@ -157,7 +157,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Text(
                       formatClock(next.slot.time),
+                      // Amiri: أرقام الوقت لازم تتقري من غير لبس.
                       style: textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Amiri',
+                        fontSize: 17,
                         color: Brand.goldBright,
                         fontWeight: FontWeight.w700,
                       ),

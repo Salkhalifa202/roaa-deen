@@ -174,7 +174,8 @@ class PrayerShareCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
+                  // Amiri: نفس شكل أرقام الوقت في باقي التطبيق.
+                  fontFamily: 'Amiri',
                   fontSize: width * 0.155,
                   fontWeight: FontWeight.w700,
                   color: Brand.goldBright,

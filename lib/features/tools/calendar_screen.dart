@@ -60,7 +60,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 const SizedBox(height: 8),
                 Text(
                   hijriLabel(_today),
+                  // Amiri: أرقام التاريخ الهجري في نفس شكل باقي أرقام التطبيق.
                   style: textTheme.titleLarge?.copyWith(
+                    fontFamily: 'Amiri',
                     fontWeight: FontWeight.w700,
                     height: 1.6,
                   ),
@@ -68,6 +70,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Text(
                   _gregorian(_today),
                   style: textTheme.bodyMedium?.copyWith(
+                    fontFamily: 'Amiri',
+                    fontSize: 15,
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.6,
                   ),
@@ -121,6 +125,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               Text(
                                 '${_gregorian(day.date)} · ${hijriLabel(day.date)}',
                                 style: textTheme.labelSmall?.copyWith(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 13,
                                   color: theme.colorScheme.onSurfaceVariant,
                                   height: 1.6,
                                 ),
@@ -130,6 +136,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   '${S.calendarReminderNight}: '
                                   '${_gregorian(day.reminderNight!)}',
                                   style: textTheme.labelSmall?.copyWith(
+                                    fontFamily: 'Amiri',
+                                    fontSize: 13,
                                     color: theme.colorScheme.secondary,
                                     height: 1.6,
                                   ),

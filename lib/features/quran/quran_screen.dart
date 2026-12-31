@@ -746,7 +746,11 @@ class _QuranScreenState extends State<QuranScreen> {
               children: <Widget>[
                 Text(
                   formatAudioTime(player.position),
-                  style: theme.textTheme.labelSmall,
+                  // Amiri: «٤٧:٤٩» في المقاس الصغير كانت بتتقري «٢:٣٩».
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontFamily: 'Amiri',
+                    fontSize: 14,
+                  ),
                 ),
                 Expanded(
                   child: SizedBox(
@@ -780,7 +784,10 @@ class _QuranScreenState extends State<QuranScreen> {
                 ),
                 Text(
                   formatAudioTime(total),
-                  style: theme.textTheme.labelSmall,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontFamily: 'Amiri',
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
