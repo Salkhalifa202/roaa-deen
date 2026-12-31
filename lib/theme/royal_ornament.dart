@@ -535,6 +535,89 @@ class RoyalPaper extends StatelessWidget {
 /// اتغيّر من خرطوشة خضراء بمعيّنات على الطرفين بعد ملاحظة سيد: الخرطوشة
 /// كانت أكبر من الاسم والزخرفة الخضراء بتزحمه. العنوان دلوقتي هو البطل،
 /// والفاصل الذهبي هو الزخرفة.
+/// الشريط الأخضر العلوي: عنوان القسم على أرضية خضرا، وسهم رجوع لو الشاشة
+/// متدفوعة. نفس شكل شريط الرئيسية عشان التطبيق يبقى عيلة واحدة.
+class RoyalBand extends StatelessWidget {
+  const RoyalBand({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.actions = const <Widget>[],
+    this.titleFont,
+    this.titleSize,
+    this.titleWeight,
+  });
+
+  final String title;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+  final String? titleFont;
+  final double? titleSize;
+  final FontWeight? titleWeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final double side = onBack != null || actions.isNotEmpty ? 48 : 12;
+    return Column(
+      children: <Widget>[
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: <Color>[Color(0xFF17514E), Color(0xFF0E3B3A)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+          ),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: side,
+                child: onBack == null
+                    ? null
+                    : IconButton(
+                        tooltip: 'رجوع',
+                        onPressed: onBack,
+                        icon: const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Brand.cream,
+                        ),
+                      ),
+              ),
+              Expanded(
+                child: Center(
+                  child: RoyalCartouche(
+                    title: title,
+                    fontFamily: titleFont,
+                    fontSize: titleSize,
+                    fontWeight: titleWeight,
+                    color: Brand.cream,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: side,
+                child: actions.isEmpty
+                    ? null
+                    : IconTheme(
+                        data: const IconThemeData(color: Brand.cream),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: actions,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+        Container(height: 1, color: Brand.gold.withValues(alpha: 0.45)),
+      ],
+    );
+  }
+}
+
 class RoyalCartouche extends StatelessWidget {
   const RoyalCartouche({
     super.key,

@@ -34,10 +34,7 @@ class SettingsScreen extends StatelessWidget {
         return SafeArea(
           child: Column(
             children: <Widget>[
-              const SizedBox(height: 6),
-              Center(child: RoyalCartouche(title: S.settingsTitle)),
-              const SizedBox(height: 4),
-              const RoyalRule(height: 10),
+              RoyalBand(title: S.settingsTitle),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),

@@ -165,7 +165,7 @@ Widget _section(
   String? titleFont,
   double? titleSize,
   FontWeight? titleWeight,
-  bool band = false,
+  bool band = true,
 }) =>
     RoyalSectionScaffold(
       title: title,

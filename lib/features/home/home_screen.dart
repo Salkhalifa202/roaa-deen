@@ -741,7 +741,7 @@ void openSection(
   String? titleFont,
   double? titleSize,
   FontWeight? titleWeight,
-  bool band = false,
+  bool band = true,
 }) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
