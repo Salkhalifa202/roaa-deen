@@ -495,7 +495,7 @@ void main() {
     testWidgets('المواقيت', (tester) async {
       await _render(
         tester,
-        screen: _section(S.navPrayer, PrayerTimesScreen(now: _fixedNow)),
+        screen: _section(S.navPrayer, band: true, PrayerTimesScreen(now: _fixedNow)),
         name: 'index_prayer',
       );
     });
@@ -503,7 +503,7 @@ void main() {
     testWidgets('التقويم', (tester) async {
       await _render(
         tester,
-        screen: _section(S.calendarTitle, CalendarScreen(now: _fixedNow)),
+        screen: _section(S.calendarTitle, band: true, CalendarScreen(now: _fixedNow)),
         name: 'index_calendar',
       );
     });

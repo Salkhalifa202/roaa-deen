@@ -103,6 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
               context,
               S.navPrayer,
               const PrayerTimesScreen(),
+              band: true,
             ),
           ),
           const SizedBox(height: 10),
@@ -635,7 +636,12 @@ class _CalendarCard extends StatelessWidget {
       title: S.calendarOpen,
       subtitle: S.calendarSubtitle,
       icon: Icons.calendar_month_rounded,
-      onTap: () => openSection(context, S.calendarTitle, const CalendarScreen()),
+      onTap: () => openSection(
+        context,
+        S.calendarTitle,
+        const CalendarScreen(),
+        band: true,
+      ),
     );
   }
 }
