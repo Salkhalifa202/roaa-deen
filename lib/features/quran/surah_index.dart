@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import '../../core/brand.dart';
 import '../../core/strings.dart';
 import '../../theme/royal_ornament.dart';
 import '../../widgets/row_chevron.dart';
@@ -135,7 +136,11 @@ class SurahIndexTile extends StatelessWidget {
                           ' · ${S.pageWord} ${arabicNumber(page)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          // Amiri بمقاس أكبر: أرقام الآيات والصفحات في المقاس
+                          // الصغير كانت «٥» فيها بتتقري «٠».
                           style: theme.textTheme.labelSmall?.copyWith(
+                            fontFamily: 'Amiri',
+                            fontSize: 13,
                             color: RoyalPalette.metaInk,
                           ),
                         ),
@@ -255,13 +260,13 @@ class RoyalSegmented extends StatelessWidget {
                 onTap: () => onSelected(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     gradient: i == selected
-                        ? LinearGradient(
+                        ? const LinearGradient(
                             colors: <Color>[
-                              RoyalPalette.teal,
-                              RoyalPalette.tealSoft,
+                              Color(0xFF17514E),
+                              Color(0xFF0E3B3A),
                             ],
                           )
                         : null,
@@ -281,7 +286,7 @@ class RoyalSegmented extends StatelessWidget {
                     style: theme.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: i == selected
-                          ? RoyalPalette.goldBright
+                          ? Brand.cream
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

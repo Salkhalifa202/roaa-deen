@@ -942,8 +942,8 @@ class _QuranScreenState extends State<QuranScreen> {
                                 ),
                                 Icon(
                                   Icons.unfold_more_rounded,
-                                  size: 18,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                  size: 22,
+                                  color: RoyalPalette.goldFor(context),
                                 ),
                               ],
                             ),
