@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
+import '../../core/arabic_digits.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/royal_ornament.dart';
 import '../../widgets/row_chevron.dart';
@@ -62,11 +63,12 @@ class AsmaName {
 
   bool get hasText => text.trim().isNotEmpty;
 
+  // أرقام الصفحات في ملف الأصول لاتينية، والشاشة كلها بأرقام عربية.
   String get pageLine => pageFrom.isEmpty
       ? ''
       : (pageTo.isEmpty || pageTo == pageFrom
-          ? 'ص$pageFrom'
-          : 'ص$pageFrom-$pageTo');
+          ? 'ص${arabicDigits(pageFrom)}'
+          : 'ص${arabicDigits(pageFrom)}-${arabicDigits(pageTo)}');
 }
 
 /// بيانات القسم: الأسماء ونصّها من كتاب واحد مسمّى.
