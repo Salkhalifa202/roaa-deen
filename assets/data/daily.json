@@ -111,6 +111,7 @@
    "edition": "ط السلطانية",
    "volume": "١",
    "page": "١١",
+   "book": "كتاب الإيمان",
    "number": "١٠",
    "source_url": "https://shamela.ws/book/1681/23"
   },
@@ -120,6 +121,7 @@
    "edition": "ط السلطانية",
    "volume": "١",
    "page": "١٢",
+   "book": "كتاب الإيمان",
    "number": "١٣",
    "source_url": "https://shamela.ws/book/1681/29"
   },
@@ -129,6 +131,7 @@
    "edition": "ط السلطانية",
    "volume": "٦",
    "page": "١٩٢",
+   "book": "كتاب فضائل القرآن",
    "number": "٥٠٢٧",
    "source_url": "https://shamela.ws/book/1681/7490"
   },
@@ -138,6 +141,7 @@
    "edition": "ط السلطانية",
    "volume": "٨",
    "page": "١٠٠",
+   "book": "كتاب الرقاق",
    "number": "٦٤٧٥",
    "source_url": "https://shamela.ws/book/1681/9710"
   },
@@ -147,6 +151,7 @@
    "edition": "ط السلطانية",
    "volume": "٨",
    "page": "١١",
+   "book": "كتاب الأدب",
    "number": "٦٠٢١",
    "source_url": "https://shamela.ws/book/1681/9022"
   },
@@ -156,6 +161,7 @@
    "edition": "ط السلطانية",
    "volume": "٨",
    "page": "١٠",
+   "book": "كتاب الأدب",
    "number": "٦٠١٣",
    "source_url": "https://shamela.ws/book/1681/9008"
   },
@@ -165,6 +171,7 @@
    "edition": "ط السلطانية",
    "volume": "١",
    "page": "١٦",
+   "book": "كتاب الإيمان",
    "number": "٣٨",
    "source_url": "https://shamela.ws/book/1681/76"
   },
@@ -174,6 +181,7 @@
    "edition": "ط السلطانية",
    "volume": "٢",
    "page": "١٠٩",
+   "book": "كتاب الزكاة",
    "number": "١٤١٧",
    "source_url": "https://shamela.ws/book/1681/2276"
   },
@@ -183,6 +191,7 @@
    "edition": "ط السلطانية",
    "volume": "٤",
    "page": "٢٧",
+   "book": "كتاب الجهاد والسير",
    "number": "٢٨٤٣",
    "source_url": "https://shamela.ws/book/1681/4506"
   },
@@ -192,6 +201,7 @@
    "edition": "ط السلطانية",
    "volume": "١",
    "page": "٢٥",
+   "book": "كتاب العلم",
    "number": "٧١",
    "source_url": "https://shamela.ws/book/1681/135"
   },
@@ -201,6 +211,7 @@
    "edition": "ت عبد الباقي",
    "volume": "١",
    "page": "٧٤",
+   "book": "كتاب الإيمان",
    "number": "٥٥",
    "source_url": "https://shamela.ws/book/1727/160"
   },
@@ -210,6 +221,7 @@
    "edition": "ت عبد الباقي",
    "volume": "٤",
    "page": "٢٠٢٦",
+   "book": "كتاب البر والصلة والآداب",
    "number": "٢٦٢٦",
    "source_url": "https://shamela.ws/book/1727/6626"
   },
@@ -219,6 +231,7 @@
    "edition": "ت عبد الباقي",
    "volume": "٤",
    "page": "٢٠٠٣",
+   "book": "كتاب البر والصلة والآداب",
    "number": "٢٥٩٣",
    "source_url": "https://shamela.ws/book/1727/6536"
   },
@@ -228,6 +241,7 @@
    "edition": "ت عبد الباقي",
    "volume": "١",
    "page": "٢٠٣",
+   "book": "كتاب الطهارة",
    "number": "٢٢٣",
    "source_url": "https://shamela.ws/book/1727/482"
   },
@@ -237,6 +251,7 @@
    "edition": "ت عبد الباقي",
    "volume": "٤",
    "page": "٢٠٠١",
+   "book": "كتاب البر والصلة والآداب",
    "number": "٢٥٨٨",
    "source_url": "https://shamela.ws/book/1727/6527"
   },
@@ -246,6 +261,7 @@
    "edition": "ت عبد الباقي",
    "volume": "٤",
    "page": "٢٠٦٠",
+   "book": "كتاب العلم",
    "number": "٢٦٧٤",
    "source_url": "https://shamela.ws/book/1727/6739"
   },
@@ -255,6 +271,7 @@
    "edition": "ت عبد الباقي",
    "volume": "٤",
    "page": "٢٠٧٤",
+   "book": "كتاب الذكر والدعاء والتوبة والاستغفار",
    "number": "٢٦٩٩",
    "source_url": "https://shamela.ws/book/1727/6787"
   }

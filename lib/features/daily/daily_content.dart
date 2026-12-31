@@ -40,6 +40,7 @@ class DailyHadith {
   const DailyHadith({
     required this.matn,
     required this.collection,
+    this.book = '',
     required this.edition,
     required this.volume,
     required this.page,
@@ -48,12 +49,15 @@ class DailyHadith {
 
   final String matn;
   final String collection;
+  final String book;
   final String edition;
   final String volume;
   final String page;
   final String number;
 
-  String get reference => '$collection · $edition · ج$volume ص$page · حديث $number';
+  String get reference => book.isEmpty
+      ? '$collection · حديث $number'
+      : '$collection · $book · حديث $number';
 }
 
 /// محتوى «آية وحديث اليوم» من ملف الأصول، واختيار اليوم منه.
@@ -104,6 +108,7 @@ class DailyContent {
           DailyHadith(
             matn: (item['matn'] as String? ?? '').trim(),
             collection: (item['collection'] as String? ?? '').trim(),
+            book: (item['book'] as String? ?? '').trim(),
             edition: (item['edition'] as String? ?? '').trim(),
             volume: (item['volume'] as String? ?? '').trim(),
             page: (item['page'] as String? ?? '').trim(),
