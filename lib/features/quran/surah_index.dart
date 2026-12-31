@@ -81,6 +81,9 @@ class SurahIndexTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: RoyalCard(
         onTap: onTap,
+        // بدون علامات أركان: الكارت مستدير الحواف، والعلامة كانت بتلمس
+        // الحد فبتتقري عيب طباعة. النجمة الثمانية والاسم هما الزخرفة.
+        ornaments: false,
         padding: const EdgeInsets.fromLTRB(12, 5, 8, 5),
         child: Row(
           children: <Widget>[
@@ -181,6 +184,9 @@ class NavIndexTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: RoyalCard(
         onTap: onTap,
+        // بدون علامات أركان: الكارت مستدير الحواف، والعلامة كانت بتلمس
+        // الحد فبتتقري عيب طباعة. النجمة الثمانية والاسم هما الزخرفة.
+        ornaments: false,
         padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
         child: Row(
           children: <Widget>[
