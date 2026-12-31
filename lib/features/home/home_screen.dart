@@ -288,7 +288,10 @@ class _TodayTimesRow extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       formatClock(slot.time),
+                      // Amiri: أرقام «٥» و«٠» واضحة في المقاس الصغير.
                       style: theme.textTheme.labelMedium?.copyWith(
+                        fontFamily: 'Amiri',
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: next.slot.time == slot.time
                             ? theme.colorScheme.secondary

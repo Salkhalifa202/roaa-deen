@@ -408,8 +408,11 @@ class _PrayerTile extends StatelessWidget {
           const Spacer(),
           Text(
             time,
-            style: textTheme.bodyLarge?.copyWith(
-              fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
+            // الأرقام العربية في مقاس كبير: «٥» و«٠» بيتلخبطوا في مقاس صغير.
+            style: textTheme.titleMedium?.copyWith(
+              fontFamily: 'Amiri',
+              fontSize: 24,
+              fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
               color: isNext
                   ? theme.colorScheme.secondary
                   : muted
