@@ -141,7 +141,7 @@ List<Badge> computeBadges({
       id: 'full_ten',
       family: 'worship',
       title: 'عشرة أيام كاملة',
-      condition: 'عشرة أيام فيها الثمانية كلهم.',
+      condition: 'عشرة أيام فيها الثمانية كلها.',
       achieved: complete >= 10,
     ),
     Badge(

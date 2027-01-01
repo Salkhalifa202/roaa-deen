@@ -129,8 +129,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 Text(
                                   '${S.calendarReminderNight}: '
                                   '${_gregorian(day.reminderNight!)}',
+                                  // لون الحبر الباهت مش الذهبي: الذهبي على
+                                  // الكريمي تباينه ٢٫٥:١، والنص الصغير محتاج ٤٫٥:١.
                                   style: textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.secondary,
+                                    color: theme.colorScheme.onSurfaceVariant,
                                     height: 1.6,
                                   ),
                                 ),
