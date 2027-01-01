@@ -33,7 +33,10 @@ class AppTheme {
     ).copyWith(
       primary: gold,
       onPrimary: isDark ? const Color(0xFF1A1500) : Colors.white,
-      secondary: isDark ? Brand.goldBright : Brand.gold,
+      // في النهاري الذهبي الفاتح (#C9A227) تباينه ٢٫٥:١ على الكريمي، والنص
+      // الصغير محتاج ٤٫٥:١. فالدرجة الأعمق (#8A6A16) هي اللي بتستخدم في
+      // النص والأيقونة على الورق الفاتح، زي primary بالظبط.
+      secondary: gold,
       onSecondary: isDark ? const Color(0xFF1A1500) : Colors.white,
       surface: isDark ? Brand.inkSurface : Brand.creamSurface,
       onSurface: isDark ? const Color(0xFFF2EFE7) : const Color(0xFF1B1A17),
