@@ -53,9 +53,8 @@ class _WorshipCardState extends State<WorshipCard> {
                     ),
                     const Spacer(),
                     Text(
-                      '${arabicNumber(WorshipLog.doneCount(done))}/'
-                      '${arabicNumber(WorshipLog.total)}',
-                      // «٠/٨»: الصفر العربي نقطة، فبيكبر شوية عشان ما يتقريش شرطة.
+                      '${arabicNumber(WorshipLog.doneCount(done))} '
+                      'من ${arabicNumber(WorshipLog.total)}',
                       style: textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.w700,

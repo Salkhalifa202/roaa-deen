@@ -20,7 +20,8 @@ void main() {
         <Object?>['ج', <Object?>['د', 2]],
       ]);
       expect(rowsForAyah(page, 1), (first: 0, last: 0));
-      expect(rowsForAyah(page, 2), (first: 0, last: 1));
+      // الآية ١ خلصت عند آخر كلمة في سطرها، فالآية ٢ بتبدأ من السطر اللي بعده.
+      expect(rowsForAyah(page, 2), (first: 1, last: 1));
     });
 
     test('آية بتاخد تلات سطور', () {
@@ -30,7 +31,16 @@ void main() {
         <Object?>['د'],
         <Object?>['هـ', <Object?>['و', 2]],
       ]);
-      expect(rowsForAyah(page, 2), (first: 0, last: 3));
+      expect(rowsForAyah(page, 2), (first: 1, last: 3));
+    });
+
+    test('آية بتشارك سطر مع اللي قبلها، والسطر بيتظلّل كله', () {
+      final MushafPage page = _page(<Object?>[
+        <Object?>['أ', <Object?>['ب', 1], 'ج'],
+        <Object?>['د', <Object?>['هـ', 2]],
+      ]);
+      // الآية ١ ما خلصتش آخر السطر، فسطرها مشترك والآية ٢ بتضمّه.
+      expect(rowsForAyah(page, 2), (first: 0, last: 1));
     });
 
     test('آية مش في الصفحة بترجع null', () {

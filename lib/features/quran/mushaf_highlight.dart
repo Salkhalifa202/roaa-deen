@@ -82,21 +82,29 @@ class MushafRowMap {
 ({int first, int last})? rowsForAyah(MushafPage page, int ayah) {
   int? end;
   int? previousEnd;
+  // هل الآية السابقة خلصت عند آخر كلمة في سطرها؟ لو آه، الآية الجديدة بتبدأ
+  // من السطر اللي بعده، ومفيش سطر مشترك يتظلّل.
+  bool previousEndsLine = false;
   for (int i = 0; i < page.lines.length; i++) {
     final MushafLine line = page.lines[i];
-    for (final MushafWord word in line.words) {
-      final int? a = word.ayah;
+    for (int w = 0; w < line.words.length; w++) {
+      final int? a = line.words[w].ayah;
       if (a == null) continue;
       if (a == ayah) {
         end ??= i;
       } else if (a < ayah) {
         previousEnd = i;
+        previousEndsLine = w == line.words.length - 1;
       }
     }
     if (end != null) break;
   }
   if (end == null) return null;
-  final int first = (previousEnd != null && previousEnd < end) ? previousEnd : 0;
+  int first = 0;
+  if (previousEnd != null && previousEnd < end) {
+    first = previousEndsLine ? previousEnd + 1 : previousEnd;
+  }
+  if (first > end) first = end;
   return (first: first, last: end);
 }
 
