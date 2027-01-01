@@ -17,6 +17,7 @@ import 'home_shell.dart';
 import '../../widgets/row_chevron.dart';
 import '../asma/asma_screen.dart';
 import '../daily/daily_card.dart';
+import '../daily/daily_content.dart';
 import '../duas/duas_screen.dart';
 import '../occasions/occasions_screen.dart';
 import '../nawawi/nawawi_screen.dart';
@@ -38,13 +39,18 @@ import '../../theme/app_theme.dart';
 /// 3) الأذكار اليومية (صباح / مساء / نوم)
 /// 4) قصص رُؤى الدينية على يوتيوب
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository, this.now});
+  const HomeScreen({super.key, this.repository, this.now, this.daily});
 
   /// وقت ثابت يُمرَّر في الاختبارات عشان الصور ما تتغيّرش مع الساعة.
   final DateTime? now;
 
   /// يُمرَّر في الاختبارات فقط؛ التطبيق بيستخدم المستودع الافتراضي.
   final AdhkarRepository? repository;
+
+  /// محتوى «آية وحديث اليوم» يُمرَّر في الاختبارات عشان الصورة تبقى ثابتة:
+  /// الكارت بيقرا الملف بنفسه، ولو القراءة اتأخرت الصورة بتطلع على اللودر
+  /// (حصل فعلًا على CI: home dark طلعت بلودر والاختبار سقط).
+  final DailyContent? daily;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -140,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 12),
           // آية وحديث اليوم
-          DailyCard(now: _now),
+          DailyCard(now: _now, content: widget.daily),
 
           const SizedBox(height: 22),
           // 2) المسبحة

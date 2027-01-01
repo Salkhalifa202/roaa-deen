@@ -565,11 +565,13 @@ void main() {
   });
 
   testWidgets('home light', (tester) async {
+    final DailyContent daily = await _homeDaily(tester);
     await _render(
       tester,
       screen: Scaffold(
         body: HomeScreen(
           now: _fixedNow,
+          daily: daily,
           repository: AdhkarRepository(
             bundle: _FileAssetBundle('build/unit_test_assets'),
           ),
@@ -581,11 +583,13 @@ void main() {
   });
 
   testWidgets('home dark', (tester) async {
+    final DailyContent daily = await _homeDaily(tester);
     await _render(
       tester,
       screen: Scaffold(
         body: HomeScreen(
           now: _fixedNow,
+          daily: daily,
           repository: AdhkarRepository(
             bundle: _FileAssetBundle('build/unit_test_assets'),
           ),
@@ -740,11 +744,13 @@ void main() {
   });
 
   testWidgets('home light bottom', (tester) async {
+    final DailyContent daily = await _homeDaily(tester);
     await _render(
       tester,
       screen: Scaffold(
         body: HomeScreen(
           now: _fixedNow,
+          daily: daily,
           repository: AdhkarRepository(
             bundle: _FileAssetBundle('build/unit_test_assets'),
           ),
@@ -2556,6 +2562,17 @@ Future<void> _renderFixed(
 
 
 
+}
+
+
+/// محتوى «آية وحديث اليوم» محمّل قبل الرسم — الكارت بيقراه بنفسه ولو اتأخر
+/// الرسم بيطلع على اللودر، وده اللي كسر home dark على CI.
+Future<DailyContent> _homeDaily(WidgetTester tester) async {
+  late DailyContent content;
+  await tester.runAsync(() async {
+    content = await _dailyData();
+  });
+  return content;
 }
 
 /// محتوى «آية وحديث اليوم» من ملف الأصول الحقيقي.
