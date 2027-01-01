@@ -284,7 +284,7 @@ class SettingsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '${S.version} 1.0.0 (MVP) · ${Brand.packageId}',
+                                      '${S.version} ${arabicDigits(Brand.version)} (MVP) · ${Brand.packageId}',
                                       style: textTheme.labelSmall?.copyWith(
                                         color:
                                             theme.colorScheme.onSurfaceVariant,

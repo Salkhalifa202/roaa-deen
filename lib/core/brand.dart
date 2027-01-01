@@ -11,7 +11,12 @@ class Brand {
   const Brand._();
 
   static const String appNameAr = 'رُؤى';
-  static const String appNameEn = "Ru'a";
+  /// الاسم اللاتيني: النسخة القديمة كانت فيها فاصلة عليا (همزة)، وجوه سطر
+  /// عربي الفاصلة دي بتاخد شكل حركة وبتتقري غلط، فبنكتبه زي الشعار: ROAA.
+  static const String appNameEn = 'ROAA';
+
+  /// رقم الإصدار كما هو في pubspec؛ بيتعرض بالأرقام العربية على الشاشة.
+  static const String version = '1.0.0';
   static const String packageId = 'com.roaa.deen';
   static const String tagline = 'مسبحة وأذكار ومواقيت';
 

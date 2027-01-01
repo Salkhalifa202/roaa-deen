@@ -8,6 +8,7 @@
 // رسمية؛ مفيش إيميل ولا رقم مخترع.
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/arabic_digits.dart';
 import '../../core/brand.dart';
 import '../../core/strings.dart';
 import '../../widgets/brand_mark.dart';
@@ -165,7 +166,7 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           Text(
-            '${S.version} 1.0.0 · ${Brand.packageId}',
+            '${S.version} ${arabicDigits(Brand.version)} · ${Brand.packageId}',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(color: muted),
           ),
