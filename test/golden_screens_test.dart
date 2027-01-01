@@ -1109,7 +1109,7 @@ void main() {
       screen: AdhanScreen(
         prayerKey: 'maghrib',
         prayerLabel: 'المغرب',
-        timeLabel: '5:03 م',
+        timeLabel: '٥:٠٣ م',
         playSound: false,
         now: _fixedNow,
       ),
