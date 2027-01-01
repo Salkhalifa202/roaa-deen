@@ -2382,6 +2382,33 @@ void main() {
       );
     });
 
+    testWidgets('القبلة', (tester) async {
+      await _expectNoLatinDigits(
+        tester,
+        label: 'القبلة',
+        screen: QiblaView(
+          state: const QiblaState(
+            magneticHeading: 95.2,
+            trueHeading: 100.0,
+            qiblaBearing: 136.14,
+            needleAngle: 36.14,
+            declination: 4.78,
+            fieldMicroTesla: 44.0,
+            expectedMicroTesla: 44.0,
+            pitch: 4.0,
+            distanceKm: 1290,
+            quality: QiblaQuality(
+              accuracy: QiblaAccuracy.good,
+              hint: QiblaHint.none,
+              fieldRatio: 1.0,
+            ),
+          ),
+          locationLabel: 'القاهرة',
+          onRefreshLocation: () async {},
+        ),
+      );
+    });
+
     testWidgets('فهرس القرآن', (tester) async {
       await _expectNoLatinDigits(
         tester,

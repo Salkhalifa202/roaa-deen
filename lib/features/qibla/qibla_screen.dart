@@ -176,7 +176,7 @@ class QiblaView extends StatelessWidget {
           if (state.hasReading) ...<Widget>[
             Center(
               child: Text(
-                '${state.qiblaBearing!.round()}°',
+                '${arabicNumber(state.qiblaBearing!.round())}°',
                 // القراية الضعيفة ما بتاخدش عنوان كبير: الرقم مرجع،
                 // مش حاجة نمشي وراها.
                 style: (trustworthy
@@ -292,7 +292,7 @@ class _FacingLine extends StatelessWidget {
     final int degrees = turn.abs().round();
     if (degrees == 0) return const SizedBox.shrink();
     return Text(
-      '${S.qiblaTurnRight} $degrees ${S.qiblaDegrees} '
+      '${S.qiblaTurnRight} ${arabicNumber(degrees)} ${S.qiblaDegrees} '
       '${turn > 0 ? S.qiblaRight : S.qiblaLeft}',
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
@@ -405,7 +405,7 @@ class _GuideCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final String declinationLine = declination == null
         ? S.qiblaNoDeclination
-        : '${S.qiblaDeclination} ${_signed(declination!)}° · ${S.qiblaTrueNorthNote}';
+        : '${S.qiblaDeclination} ${_signed(declination!)} · ${S.qiblaTrueNorthNote}';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -460,7 +460,8 @@ class _GuideCard extends StatelessWidget {
             if (distanceKm != null) ...<Widget>[
               const SizedBox(height: 4),
               Text(
-                '${S.qiblaDistanceToKaaba} ${distanceKm!.round()} ${S.qiblaKm}',
+                '${S.qiblaDistanceToKaaba} '
+                '${arabicNumber(distanceKm!.round())} ${S.qiblaKm}',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -472,6 +473,10 @@ class _GuideCard extends StatelessWidget {
     );
   }
 
-  static String _signed(double value) => arabicDigits(
-      value >= 0 ? '+${value.toStringAsFixed(1)}' : value.toStringAsFixed(1));
+  /// الانحراف بإشارته كان بيتقري «٤٫٨+» لأن علامة الزائد بتقف في الآخر في
+  /// السياق العربي. فبنكتب الاتجاه بكلمة: «٤٫٨° شرقاً».
+  static String _signed(double value) {
+    final String magnitude = arabicDigits(value.abs().toStringAsFixed(1));
+    return value >= 0 ? '$magnitude° شرقاً' : '$magnitude° غرباً';
+  }
 }
