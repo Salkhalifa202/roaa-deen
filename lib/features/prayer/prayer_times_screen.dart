@@ -313,7 +313,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           const SizedBox(height: 12),
           Text(
             'المواقيت محسوبة فلكيًا بالموقع الحالي. لو لاحظت فرقًا عن مسجدك، '
-            'تقدر تغيّر طريقة الحساب من الإعدادات.',
+            'يمكنك تغيير طريقة الحساب من الإعدادات.',
             style: textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.6,

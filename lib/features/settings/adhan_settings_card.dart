@@ -647,8 +647,8 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                                       minutes == 15
                                           ? 'ربع ساعة'
                                           : minutes == 10
-                                              ? 'عشر دقايق'
-                                              : 'خمس دقايق',
+                                              ? 'عشر دقائق'
+                                              : 'خمس دقائق',
                                     ),
                                     selected:
                                         settings.adhanEarlyMinutes == minutes,

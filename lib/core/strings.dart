@@ -12,8 +12,6 @@ class S {
   static const navSettings = 'الإعدادات';
   static const navQuran = 'القرآن';
   static const navQibla = 'القبلة';
-  static const quranComingSoon = 'فهرس السور والنص العثماني وحفظ علامة القراءة — في مرحلة قادمة.';
-  static const qiblaComingSoon = 'بوصلة القبلة نحو الكعبة من موقعك — في مرحلة قادمة.';
   static const qiblaBearingOf = 'اتجاه القبلة من الشمال الحقيقي';
   static const qiblaBearingRef =
       'اتجاه القبلة من الشمال الحقيقي — مرجعي، والقراءة الحالية غير دقيقة';
@@ -106,7 +104,6 @@ class S {
   static const tasbihHint = 'اضغط للعد';
   static const tasbihTarget = 'الهدف';
   static const tasbihReset = 'تصفير';
-  static const tasbihSaved = 'آخر رقم محفوظ';
   static const tasbihDone = 'تم الهدف';
   static const tasbihFree = 'بلا هدف';
   static const tasbihPhrases = ['سبحان الله', 'الحمد لله', 'الله أكبر', 'لا إله إلا الله'];
@@ -420,7 +417,7 @@ class S {
   static const memHideText = 'إخفاء النص';
   static const memShowText = 'إظهار النص';
   static const memTapToReveal = 'اضغط لكشف الآية';
-  static const memRangeDone = 'خلصت النطاق — راجعه من الأول.';
+  static const memRangeDone = 'انتهى النطاق — راجعه من البداية.';
   static const notesTitle = 'ملاحظاتي';
   static const rubWord = 'الربع';
   static const drivingTitle = 'وضع القيادة';
@@ -459,9 +456,9 @@ class S {
   // التقويم والصيام
   static const calendarTitle = 'التقويم';
   static const calendarSubtitle =
-      'التاريخ الهجري والميلادي، وأيام الصيام المستحبة الجاية.';
+      'التاريخ الهجري والميلادي، وأيام الصيام المستحبة القادمة.';
   static const calendarToday = 'اليوم';
-  static const calendarFasting = 'صيام مستحب جاي';
+  static const calendarFasting = 'صيام مستحب قادم';
   static const calendarNoFasting = 'لا توجد أيام صيام قريبة.';
   static const calendarMonday = 'صيام الاثنين';
   static const calendarThursday = 'صيام الخميس';
@@ -539,15 +536,15 @@ class S {
   static const sujudTitle = 'سجود السهو';
   static const sujudOpen = 'سجود السهو';
   static const sujudSubtitle = 'متن المقنع لابن قدامة، بالنص وبصفحته.';
-  static const sujudSource = 'المقنع لابن قدامة، ت التركي';
+  static const sujudSource = 'المقنع لابن قدامة، تحقيق التركي';
   static const sujudEmpty = 'لا توجد نصوص محمّلة.';
   static const qiyamLabel = 'الثلث الأخير';
   static const qiyamTitle = 'الثلث الأخير من الليل';
   static const qiyamAlarm = 'منبّه القيام';
   static const qiyamAlarmHint =
-      'منبّه هادي وقت ما يبدأ الثلث الأخير، من غير صوت أذان.';
+      'منبّه هادئ عند بداية الثلث الأخير، دون صوت أذان.';
   static const qiyamMethod =
-      'محسوب من المغرب للفجر: الفجر ناقص ثلث طول الليل.';
+      'يُحسب من المغرب إلى الفجر: الفجر ناقص ثلث طول الليل.';
   static const listenTitle = 'استماع';
   static const listenThisAyah = 'هذه الآية';
   static const listenToEnd = 'من هنا لآخر السورة';

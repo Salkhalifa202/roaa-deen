@@ -83,7 +83,7 @@ class _EditionPickerScreenState extends State<EditionPickerScreen> {
     if (dir != null) {
       widget.onPicked?.call(e);
     } else {
-      setState(() => _error = 'فشل تنزيل «${e.name}». جرّب تاني.');
+      setState(() => _error = 'تعذّر تنزيل «${e.name}». أعد المحاولة.');
     }
   }
 
@@ -140,7 +140,7 @@ class _EditionPickerScreenState extends State<EditionPickerScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'الصفحات تتنزّل عند الطلب، فالتطبيق يبقى خفيفًا. صفحة الفاتحة مضمّنة دائمًا.',
+                  'تُنزَّل الصفحات عند الطلب، فيبقى التطبيق خفيفًا. صفحة الفاتحة مضمّنة دائمًا.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Cairo',
@@ -178,7 +178,7 @@ class _EditionPickerScreenState extends State<EditionPickerScreen> {
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: _editions!.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (BuildContext context, int i) =>
                           _tile(_editions![i]),
                     ),

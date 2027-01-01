@@ -24,7 +24,7 @@ void main() {
       // أي عبارة بتنسب الدعاء للنبي ﷺ ممنوعة
       expect(all.contains('دعا رسول الله عند الختم'), isFalse);
       // «سنة ثابتة» مسموح بيها بس منفية
-      expect(all.contains('ومش سنة ثابتة'), isTrue);
+      expect(all.contains('وليست سنة ثابتة'), isTrue);
       expect(all.contains('هي سنة ثابتة'), isFalse);
       // والتنبيه نفسه لازم يكون موجود
       expect(all.contains('لم يثبت'), isTrue);

@@ -17,11 +17,11 @@ class TajweedGuideEntry {
 /// المطبوع تحت صفحة ٣٥٠ من طبعة المجود (كل نقطة ٣٣×٣٣ بكسل)، مش من لوحة
 /// الخط الرقمي: الطبع بيرسم قاعدتي المد بماجنتا، والخط بيرسمهم بأحمر.
 const List<TajweedGuideEntry> kDarAlMarifaKey = <TajweedGuideEntry>[
-  TajweedGuideEntry(Color(0xFFF8BE19), 'مدّ حركتان'),
+  TajweedGuideEntry(Color(0xFFF8BE19), 'مدّ حركتين'),
   TajweedGuideEntry(Color(0xFFEC8618), 'مدّ ٢ أو ٤ أو ٦ جوازًا'),
   TajweedGuideEntry(Color(0xFFE21181), 'مدّ واجب ٤ أو ٥ حركات'),
   TajweedGuideEntry(Color(0xFFB10F67), 'مدّ ٦ حركات لزومًا'),
-  TajweedGuideEntry(Color(0xFF0D9747), 'إخفاء ومواقع الغنّة (حركتان)'),
+  TajweedGuideEntry(Color(0xFF0D9747), 'إخفاء ومواقع الغنّة (حركتين)'),
   TajweedGuideEntry(Color(0xFFA8A8A6), 'إدغام، وما لا يُلفظ'),
   TajweedGuideEntry(Color(0xFF0D6D94), 'تفخيم'),
   TajweedGuideEntry(Color(0xFF15A3E0), 'قلقلة'),

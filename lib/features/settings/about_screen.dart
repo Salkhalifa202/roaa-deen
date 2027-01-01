@@ -58,7 +58,7 @@ const List<AboutCredit> kAboutCredits = <AboutCredit>[
     url: 'qul.tarteel.ai',
     note: 'Naveed Ahmad وMuath Ahmed Ibn-Hassan، من مكتبة القرآن الشاملة '
         'Quranic Universal Library (qul.tarteel.ai)، رخصة CC BY 4.0. '
-        'الرسم بيتعرض كما هو من غير تعديل.',
+        'يُعرض الرسم كما هو دون تعديل.',
     english: 'Surah name artwork: Naveed Ahmad and Muath Ahmed Ibn-Hassan for '
         'the Quranic Universal Library (qul.tarteel.ai), CC BY 4.0.',
   ),

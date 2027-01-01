@@ -80,7 +80,7 @@ class _QuranDownloadsScreenState extends State<QuranDownloadsScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text(S.quranDeleteAll),
         content: Text(
-          '${arabicNumber(_rows.length)} سورة هتتشال من الجهاز '
+          '${arabicNumber(_rows.length)} سورة ستُحذف من الجهاز '
           '(${formatAudioBytes(_totalBytes)}).',
         ),
         actions: <Widget>[
