@@ -1907,7 +1907,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
                     pageNumber: pageNumber,
                     bare: pageImagesAvailable,
-                    showFrame: widget.showFrame,
+                    // الصورة بتحمل إطارها المطبوع: مفيش إطار من عندنا عليها،
+                    // فالفلاج مالوش معنى هنا ومش بنمرّره. الرسم من النص هو
+                    // اللي الفلاج بيفرق معاه.
+                    showFrame: pageImagesAvailable || widget.showFrame,
                     reservedRight:
                         widget.showSideRail && !_immersive ? _railWidth : 0,
                     header: (index == 0 && _layout?.pages[pageNumber] == null)

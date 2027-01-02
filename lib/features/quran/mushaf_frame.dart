@@ -154,7 +154,11 @@ class MushafPageView extends StatelessWidget {
     this.showFrame = true,
     this.reservedRight = 0,
     this.bare = false,
-  });
+  }) : assert(
+          !(bare && !showFrame),
+          'showFrame مالهاش معنى على صفحة صورة: الصورة بتحمل إطارها المطبوع، '
+          'فتمرير false مع bare:true بيوعد بحاجة الشاشة مش بتنفّذها.',
+        );
 
   final int pageNumber;
   final Widget child;

@@ -13,7 +13,6 @@ import 'package:deen/features/quran/mushaf_tajweed_sheet.dart';
 import 'package:deen/features/quran/mutashabihat_screen.dart';
 import 'package:deen/features/quran/tajweed_colour_guide.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
-import 'package:deen/features/settings/about_screen.dart';
 import 'package:deen/core/arabic_digits.dart';
 import 'package:deen/features/tools/sujud_sahw_screen.dart';
 import 'package:deen/features/tools/sunan_screen.dart';
@@ -1105,6 +1104,13 @@ void main() {
   });
 
   testWidgets('adhan screen - dome background', (tester) async {
+    // المكتبة بتتقرا من الشبكة في التطبيق. الاختبار بيحقن نسخة من الفهرس
+    // المحفوظ، وإلا الصورة بتعتمد على الشبكة وحالة الـsingleton.
+    AdhanLibrary.instance = AdhanLibrary.forTest(
+      sounds: _librarySoundsFromFixture(),
+      offlineForTest: true,
+    );
+    addTearDown(() => AdhanLibrary.instance = AdhanLibrary());
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(NotificationBridge.channel,
             (MethodCall call) async => null);
@@ -1130,6 +1136,13 @@ void main() {
   });
 
   testWidgets('adhan screen - arch background', (tester) async {
+    // المكتبة بتتقرا من الشبكة في التطبيق. الاختبار بيحقن نسخة من الفهرس
+    // المحفوظ، وإلا الصورة بتعتمد على الشبكة وحالة الـsingleton.
+    AdhanLibrary.instance = AdhanLibrary.forTest(
+      sounds: _librarySoundsFromFixture(),
+      offlineForTest: true,
+    );
+    addTearDown(() => AdhanLibrary.instance = AdhanLibrary());
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(NotificationBridge.channel,
             (MethodCall call) async => null);
@@ -1155,6 +1168,13 @@ void main() {
   });
 
   testWidgets('adhan muezzins', (WidgetTester tester) async {
+    // المكتبة بتتقرا من الشبكة في التطبيق. الاختبار بيحقن نسخة من الفهرس
+    // المحفوظ، وإلا الصورة بتعتمد على الشبكة وحالة الـsingleton.
+    AdhanLibrary.instance = AdhanLibrary.forTest(
+      sounds: _librarySoundsFromFixture(),
+      offlineForTest: true,
+    );
+    addTearDown(() => AdhanLibrary.instance = AdhanLibrary());
     await _render(
       tester,
       screen: const AdhanMuezzinsScreen(),
@@ -1750,17 +1770,6 @@ void main() {
         reason: 'اسم السورة في السطر العلوي');
     expect(all.where((String v) => v.startsWith('الجزء ')).isNotEmpty, isTrue,
         reason: 'الجزء في السطر العلوي');
-  });
-
-  // «عن التطبيق»: الهوية، الوصف، الشكر والتقدير، ومدخل التراخيص.
-  testWidgets('about screen', (tester) async {
-    await _loadFonts();
-    await _render(
-      tester,
-      screen: const AboutScreen(),
-      brightness: Brightness.light,
-      name: 'about_screen',
-    );
   });
 
   // الصفحات الجاهزة: الصورة هي الصفحة كاملة (ورق وزخرفة وتجويد)، وفوقها

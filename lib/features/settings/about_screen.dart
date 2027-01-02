@@ -567,18 +567,3 @@ class _DiamondPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DiamondPainter old) => old.color != color;
 }
-
-/// «عن التطبيق» كصفحة كاملة، للوصول المباشر من الإعدادات. النافذة
-/// ([showAboutSheet]) هي اللي المستخدم بيشوفها عادةً، والصفحة دي بتستخدم
-/// نفس المحتوى بالحرف.
-class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: royalAppBar(context, title: S.about),
-      body: const RoyalPaper(child: _AboutBody()),
-    );
-  }
-}
