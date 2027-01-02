@@ -61,24 +61,24 @@ const int lastPage = 604;
 /// شريط ولا أي رسم فوقها.
 const MushafPageSource pageSource = MushafPageSource(
   directory: 'assets/quran-pages-tajweed/light',
-  extension: 'webp',
+  extension: 'png',
   width: 1080,
-  height: 1609,
+  height: 2160,
 );
 
 /// الوضع الليلي: نفس الصفحة المطبوعة. الورق ورق، والغامق في الشاشة حوالين
 /// الورقة بس — مفيش نسخة غامقة من الصفحة، لأن قلب الألوان بيضيّع التجويد.
 const MushafPageSource nightPageSource = MushafPageSource(
   directory: 'assets/quran-pages-tajweed/light',
-  extension: 'webp',
+  extension: 'png',
   width: 1080,
-  height: 1609,
+  height: 2160,
 );
 
 /// لون ورق الصفحة المطبوعة، مقيس من الصور نفسها: أكتر لون متكرر في الـ٦٠٤
 /// صفحة هو `#F8F8F8`. الشاشة بتصبغ اللي حوالين الصورة بنفس اللون ده، فالصفحة
 /// بتدوب في الشاشة واللي بيتشاف هو الإطار، مش مستطيل صورة.
-const Color kPagePaper = Color(0xFFF8F8F8);
+const Color kPagePaper = Color(0xFFFFFFFF);
 
 /// معامل التعتيم في الوضع الليلي: بيتضرب في الصفحة كلها — الورق والحبر
 /// والتجويد — بنفس الرقم، فالعلاقة بين الألوان بتفضل زي ما هي. مش قلب ألوان:
@@ -98,13 +98,13 @@ Color get kNightPaper => Color.fromARGB(
 /// تذييل من عندنا، لأن الصفحة المطبوعة فيها كل ده.
 const bool kPlainMushafPage = true;
 
-/// نسبة عرض الصفحة لطولها في الأصل (١٠٨٠×١٦٠٩).
-const double kPageAspect = 1609 / 1080;
+/// نسبة عرض الصفحة لطولها في الأصل — الإصدار الجديد ورقة واحدة لكل
+/// الصفحات: ١٠٨٠×٢١٦٠ (نسبة ٢٫٠)، والقصيرة بتتوسّط على نفس الورقة.
+const double kPageAspect = 2160 / 1080;
 
 /// نسبة صفحة بعينها. صفحتا ١ و٢ (الفاتحة وبداية البقرة) في المجموعة داخل
 /// إطار مطبوع، فقصّهن على خانة النص بيدّي مقاس مختلف (١٠٨٠×١٤٨٠).
-double pageAspect(int pageNumber) =>
-    (pageNumber == 1 || pageNumber == 2) ? 1480 / 1080 : kPageAspect;
+double pageAspect(int pageNumber) => kPageAspect;
 
 /// معامل التمدد الرأسي للصفحة على الشاشة.
 ///
@@ -112,7 +112,9 @@ double pageAspect(int pageNumber) =>
 /// ٢١٢٤ بكسل على عرض ١٠٨٠، وده ١٫٣٢ مرة طول صورتنا بنفس العرض. التمدد
 /// ثابت لكل الصفحات فالنسب بين الصفحات ما بتتغيّرش، والصفحة القصيرة بتفضل
 /// قصيرة زي مرجعه.
-const double kPageStretch = 1.32;
+// مفيش تمدد: الصفحة بتتعرض بنسبتها المطبوعة بالظبط (contain)، وأي فرق
+// في الارتفاع بيتفضّى بلون ورق الصفحة — مش بتمديد بيقص الهوامش.
+const double kPageStretch = 1.0;
 
 /// هل الصور موجودة ومضاف إليها مسار في `pubspec.yaml`؟
 const bool pageImagesAvailable = true;

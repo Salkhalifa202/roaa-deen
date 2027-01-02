@@ -1821,9 +1821,10 @@ void main() {
               bundle: _FileAssetBundle('build/unit_test_assets'),
             ),
           ))!;
-          final String theme = night ? 'dark' : 'light';
-          final String file = 'assets/quran-pages-sakina/$theme/'
-              'p${page.toString().padLeft(3, '0')}.png';
+          // الإصدار الحالي: مصحف المدينة بالتجويد (١٠٨٠×٢١٦٠) — الصور
+          // المضمّنة كعيّنة هي نفسها اللي الشاشة بتنزّله.
+          final String file = 'assets/quran-pages-sample/'
+              'p${page.toString().padLeft(3, '0')}.webp';
           final ImageProvider image =
               MemoryImage(File(file).readAsBytesSync());
           final MushafBands bands = (await tester.runAsync<MushafBands>(
@@ -1869,7 +1870,7 @@ void main() {
         // الصورة من الملف مباشرة: تحميلها من الأصول جوه الاختبار بياخد
         // وقت أطول من نافذة الرندر، فالصفحة كانت بتطلع بيضا في اللقطة.
         final ImageProvider image = MemoryImage(
-          File('assets/quran-pages-tajweed/light/'
+          File('assets/quran-pages-sample/'
                   'p${page.toString().padLeft(3, '0')}.webp')
               .readAsBytesSync(),
         );
@@ -1887,13 +1888,7 @@ void main() {
                   plain: true,
                 ),
               ),
-              MushafBottomBar(
-                pageNumber: page,
-                surahName: m.label,
-                juz: m.juz,
-                hizb: m.hizb,
-                legend: const <MushafLegendItem>[],
-              ),
+
             ],
           ),
           brightness: Brightness.light,

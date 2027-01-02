@@ -19,8 +19,14 @@ class MushafPageStore {
   /// الصفحات المضمّنة في التطبيق (عيّنة صغيرة).
   static const Set<int> samplePages = <int>{1, 2, 3, 293, 350, 355, 604};
 
+  /// فهرس الإصدار الجديد: مصحف المدينة بالتجويد (KFGQPC V4، ٦٠٤ صفحة،
+  /// ورقة ١٠٨٠×٢١٦٠ لكل الصفحات) مع بصمة SHA-256 لكل صفحة.
   static const String indexUrl =
-      'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/index.json';
+      'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/index-v2.json';
+
+  /// مكان الصور نفسه: مستودع CDN عام للصفحات.
+  static const String pageBaseUrl =
+      'https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/light';
 
   /// مسار العيّنة المضمّنة لصفحة.
   static String sampleAsset(int page) =>
@@ -56,7 +62,7 @@ class MushafPageStore {
     final Directory? dir = _dir;
     if (dir == null) return null;
     final String path =
-        '${dir.path}/p${page.toString().padLeft(3, '0')}.webp';
+        '${dir.path}/p${page.toString().padLeft(3, '0')}.png';
     return File(path).existsSync() ? path : null;
   }
 
@@ -67,7 +73,7 @@ class MushafPageStore {
       final Directory dir = await _pagesDir();
       int count = 0;
       await for (final FileSystemEntity f in dir.list()) {
-        if (f is File && f.path.endsWith('.webp')) count++;
+        if (f is File && f.path.endsWith('.png')) count++;
       }
       downloaded.value = count;
       if (count >= 604) state.value = MushafPagesState.ready;
@@ -108,8 +114,7 @@ class MushafPageStore {
           continue;
         }
         final http.Response file = await http
-            .get(Uri.parse(
-                'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/$name'))
+            .get(Uri.parse('$pageBaseUrl/$name'))
             .timeout(const Duration(seconds: 45));
         if (file.statusCode != 200) {
           throw Exception('صفحة $page رجعت ${file.statusCode}');
@@ -131,7 +136,7 @@ class MushafPageStore {
       // اللي اتنزّل صح بيفضل؛ إعادة المحاولة بتكمّل من عنده.
       int count = 0;
       await for (final FileSystemEntity f in dir.list()) {
-        if (f is File && f.path.endsWith('.webp')) count++;
+        if (f is File && f.path.endsWith('.png')) count++;
       }
       downloaded.value = count;
     } finally {

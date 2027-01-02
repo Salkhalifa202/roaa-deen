@@ -4,21 +4,21 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('مسار الصورة بيتبني من المصدر', () {
-    expect(imagePathFor(1), 'assets/quran-pages-tajweed/light/p001.webp');
-    expect(imagePathFor(2), 'assets/quran-pages-tajweed/light/p002.webp');
-    expect(imagePathFor(350), 'assets/quran-pages-tajweed/light/p350.webp');
-    expect(imagePathFor(604), 'assets/quran-pages-tajweed/light/p604.webp');
+    expect(imagePathFor(1), 'assets/quran-pages-tajweed/light/p001.png');
+    expect(imagePathFor(2), 'assets/quran-pages-tajweed/light/p002.png');
+    expect(imagePathFor(350), 'assets/quran-pages-tajweed/light/p350.png');
+    expect(imagePathFor(604), 'assets/quran-pages-tajweed/light/p604.png');
   });
 
   test('الصيغة بتتغيّر من غير ما نلمس حاجة تانية', () {
-    expect(imagePathFor(2, extension: 'png'),
-        'assets/quran-pages-tajweed/light/p002.png');
-    expect(imagePathFor(2), 'assets/quran-pages-tajweed/light/p002.webp');
+    expect(imagePathFor(2, extension: 'webp'),
+        'assets/quran-pages-tajweed/light/p002.webp');
+    expect(imagePathFor(2), 'assets/quran-pages-tajweed/light/p002.png');
   });
 
   test('٦٠٤ مسار كلهم بنفس الشكل ومختلفين', () {
     final RegExp shape =
-        RegExp(r'^assets/quran-pages-tajweed/light/p\d{3}\.webp$');
+        RegExp(r'^assets/quran-pages-tajweed/light/p\d{3}\.png$');
     final Set<String> paths = <String>{};
     for (int page = firstPage; page <= lastPage; page++) {
       final String path = imagePathFor(page);
@@ -32,13 +32,14 @@ void main() {
     expect(pageAspectRatio,
         closeTo(pageSource.width / pageSource.height, 1e-9));
     // نسبة المصحف المطبوع، مش مربّع ولا عريض.
-    expect(pageAspectRatio, closeTo(0.671, 0.01));
+    // الإصدار الجديد: ورقة واحدة ١٠٨٠×٢١٦٠ لكل الصفحات، فالنسبة ٠٫٥.
+    expect(pageAspectRatio, closeTo(0.5, 0.01));
 
-    // كل الصفحات بنفس النسبة ما عدا ١ و٢، إللي اتقصّوا على خانة النص.
-    expect(pageAspect(3), kPageAspect);
-    expect(pageAspect(604), kPageAspect);
-    expect(pageAspect(1), closeTo(1480 / 1080, 1e-9));
-    expect(pageAspect(2), closeTo(1480 / 1080, 1e-9));
+    // كل الصفحات بنفس النسبة، حتى الفاتحة وبداية البقرة (بتتوسّط على نفس
+    // الورقة بدل ما تتقصّ على خانة النص).
+    for (final int page in <int>[1, 2, 3, 604]) {
+      expect(pageAspect(page), kPageAspect, reason: 'صفحة $page');
+    }
 
     const MushafPageSource small = MushafPageSource(
       directory: 'assets/quran-pages-tajweed/light',

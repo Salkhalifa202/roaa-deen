@@ -460,19 +460,22 @@ class MushafReadyPage extends StatelessWidget {
                     // الطول: نسبة الصفحة بعرض الشاشة، بحد أقصى معامل التمدد.
                     // الصفحة المليانة (١٥ سطر) بتوصل لحد المساحة بالظبط،
                     // والقصيرة (الفاتحة) بتفضل قصيرة وبيضا تحتها.
+                    // نسبة الصورة الحقيقية: الطول من العرض، وبحد أقصى
+                    // المساحة المتاحة — الصفحة كلها بتبان بهوامشها.
                     final double h = math.min(
                       c.maxHeight,
-                      w * pageAspect(pageNumber) * kPageStretch,
+                      w * pageAspect(pageNumber),
                     );
+                    final double ww = h / pageAspect(pageNumber);
                     final Widget img = SizedBox(
-                      width: w,
+                      width: ww,
                       height: h,
                       child: Image(
                         image: imageOverride ??
                             mushafImageProvider(pageNumber,
                                 brightness: brightness),
-                        fit: BoxFit.fill,
-                        alignment: Alignment.topCenter,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.center,
                         filterQuality: FilterQuality.medium,
                         gaplessPlayback: true,
                         errorBuilder:

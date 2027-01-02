@@ -1880,7 +1880,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             // ولا قص — الصورة بتحمل إطارها وورقها بنفسها.
                             plain: true,
                             cropTop: 0,
-                            cropWindow: 1609,
+                            // ارتفاع الورقة في الإصدار الجديد (١٠٨٠×٢١٦٠).
+                            cropWindow: 2160,
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
