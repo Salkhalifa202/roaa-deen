@@ -615,6 +615,7 @@ class MushafReadyPage extends StatelessWidget {
                               number: pageNumber,
                               width: w * 0.213,
                               night: _night,
+                              sprigRight: pageNumber.isOdd,
                             ),
                           ),
                         ],
@@ -733,37 +734,82 @@ class _PageCartouche extends StatelessWidget {
     required this.number,
     required this.width,
     this.night = false,
+    this.sprigRight = true,
   });
 
   final int number;
   final double width;
   final bool night;
 
+  /// الطرف الخارجي: يمين للصفحة الفردية، شمال للزوجية.
+  final bool sprigRight;
+
   @override
   Widget build(BuildContext context) {
     final double h = width * 0.305;
-    return SizedBox(
-      width: width,
+    // الطرف الخارجي بياخد فرع الأرابيسك من شريط السورة نفسه — نفس الرسمة
+    // مش نسخة مرسومة بالإيد، فالطرفين من يد واحدة.
+    final Widget sprig = SizedBox(
+      width: h * 1.5,
       height: h,
-      child: CustomPaint(
-        painter: _CartouchePainter(night: night),
-        child: Center(
-          child: Text(
-            arabicNumber(number),
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: h * 0.46,
-              height: 1.0,
-              fontWeight: FontWeight.w600,
-              color: night ? const Color(0xFFCFE3D3) : const Color(0xFF1F5C3A),
-              decoration: TextDecoration.none,
-            ),
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: sprigRight ? Alignment.centerRight : Alignment.centerLeft,
+          minWidth: 0,
+          maxWidth: double.infinity,
+          child: Image.asset(
+            MushafBands.baseAsset,
+            height: h,
+            fit: BoxFit.fitHeight,
+            filterQuality: FilterQuality.high,
           ),
         ),
       ),
     );
+    return SizedBox(
+      width: width,
+      height: h,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: CustomPaint(painter: _CartouchePainter(night: night)),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: sprigRight ? h * 0.8 : 0,
+                left: sprigRight ? 0 : h * 0.8,
+              ),
+              child: Center(
+                child: Text(
+                  arabicNumber(number),
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: h * 0.46,
+                    height: 1.0,
+                    fontWeight: FontWeight.w600,
+                    color: night
+                        ? const Color(0xFFCFE3D3)
+                        : const Color(0xFF1F5C3A),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: sprigRight ? 0 : null,
+            left: sprigRight ? null : 0,
+            top: 0,
+            bottom: 0,
+            child: sprig,
+          ),
+        ],
+      ),
+    );
   }
+
 }
 
 class _CartouchePainter extends CustomPainter {
