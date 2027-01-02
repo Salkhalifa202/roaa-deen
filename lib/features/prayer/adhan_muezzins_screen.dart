@@ -135,7 +135,7 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 148,
+                    mainAxisExtent: 156,
                   ),
                   itemCount: adhanMuezzins.length,
                   itemBuilder: (BuildContext context, int index) {
@@ -206,6 +206,13 @@ class _Hero extends StatelessWidget {
                 painter: _DoubleFramePainter(color: gold.withValues(alpha: 0.62)),
               ),
             ),
+          ),
+          // خط ذهبي رفيع على اللحام مع الصفحة.
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: 0,
+            child: Container(height: 1, color: gold.withValues(alpha: 0.6)),
           ),
           Positioned.fill(
             child: Padding(
@@ -401,6 +408,8 @@ class _MuezzinTile extends StatelessWidget {
                       border: Border.all(color: gold, width: 2),
                     ),
                     clipBehavior: Clip.antiAlias,
+                    // العلم المقفول بيفضل بلونه الحقيقي (٥٥٪ شفافية بس) —
+                    // مش بيبهت لأخضر باهت، والحلقة الذهبية فاضلة مشبعة.
                     child: muezzin.flagCode == null
                         ? Icon(
                             Icons.mosque_rounded,
@@ -408,7 +417,7 @@ class _MuezzinTile extends StatelessWidget {
                             color: gold.withValues(alpha: 0.8),
                           )
                         : Opacity(
-                            opacity: locked ? 0.45 : 1,
+                            opacity: locked ? 0.55 : 1,
                             child: Image.asset(
                               'assets/flags/${muezzin.flagCode}.png',
                               fit: BoxFit.cover,
@@ -432,43 +441,16 @@ class _MuezzinTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (locked)
-                    PositionedDirectional(
-                      start: -10,
-                      top: -6,
-                      child: Transform.rotate(
-                        angle: -0.6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFBF3DF),
-                            border: Border.all(color: gold, width: 0.9),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            S.adhanMuezzinSoon,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 9,
-                              color: const Color(0xFF8A6A16),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 muezzin.label,
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.25,
                   fontWeight: FontWeight.w600,
                   color: locked
@@ -476,7 +458,7 @@ class _MuezzinTile extends StatelessWidget {
                       : const Color(0xFF23302A),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 2),
               Text(
                 muezzin.country ?? '',
                 maxLines: 1,
@@ -486,6 +468,28 @@ class _MuezzinTile extends StatelessWidget {
                   color: const Color(0xFF8A8577),
                 ),
               ),
+              if (locked) ...<Widget>[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 2.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFBF6E7),
+                    border: Border.all(color: const Color(0xFFD9C08A)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    S.adhanMuezzinSoon,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      color: const Color(0xFF8A6A16),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -573,7 +577,27 @@ class _HeroBackdropPainter extends CustomPainter {
     p.lineTo(size.width, base);
     p.lineTo(size.width, size.height);
     p.close();
+    // تلاشي الأفق على ٤٠dp من الطرفين عشان ولا مأذنة تتقص عند الإطار.
+    final Rect skyRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    canvas.saveLayer(skyRect, Paint());
     canvas.drawPath(p, sky);
+    canvas.drawRect(
+      skyRect,
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..shader = const LinearGradient(
+          begin: Alignment.centerRight,
+          end: Alignment.centerLeft,
+          colors: <Color>[
+            Color(0x00000000),
+            Color(0xFF000000),
+            Color(0xFF000000),
+            Color(0x00000000),
+          ],
+          stops: <double>[0.0, 0.12, 0.88, 1.0],
+        ).createShader(skyRect),
+    );
+    canvas.restore();
   }
 
   @override
