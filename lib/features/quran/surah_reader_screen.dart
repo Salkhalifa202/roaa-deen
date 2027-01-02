@@ -1677,11 +1677,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
     // الصفحة الجاهزة ورقتها جوه الصورة، فورق الشاشة لازم يطابقها بالظبط
     // عشان الحد بين الصورة والشاشة ما يبانش. الوضع الليلي هو اللي بيختار.
-    final Color? paper = pageImagesAvailable
-        ? (theme.brightness == Brightness.dark
-            ? kPagePaperNight
-            : kPagePaperDay)
-        : _tone.paper;
+    // أرضية الشاشة حوالين الصفحة لازم تكون ورق الصفحة نفسه (أبيض)، مش
+    // ورق الوضع الليلي: الصفحة المطبوعة ورقتها بيضا، وأي فرق بين الاتنين
+    // بيبان شريط أسود أو رمادي فوق الصفحة وتحتها على الجهاز.
+    final Color? paper = pageImagesAvailable ? kPagePaper : _tone.paper;
     final Color? ink = _tone.ink;
     final List<List<Ayah>> pages = _pagesOf(surah);
     // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
@@ -1938,14 +1937,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             // ارتفاع الورقة في الإصدار الجديد (١٠٨٠×٢١٦٠).
                             cropWindow: 2160,
                             pageNumber: pageNumber,
-                            brightness: theme.brightness,
+                            // الصفحة المطبوعة ورقتها بيضا، والورق جزء من
+                            // الصفحة مش من الشاشة. في الوضع الليلي كان بيتحط
+                            // ورق ليلي (٤٢٪ إضاءة = ١٠٧ رمادي) تحت صورة
+                            // شفافة، فالصفحة كلها تطلع أرضية رمادية على
+                            // الجهاز. بنعرض الصفحة دايمًا بصورتها النهارية
+                            // اللي ورقتها معاها.
+                            brightness: Brightness.light,
                             meta: _pageMeta(pageNumber),
                             // شريط السورة من رسمنا (مش من الصورة) — بس
                             // للصفحات اللي بتفتح سورة.
                             bands: _bands?.of(pageNumber) ??
                                 const <MushafBand>[],
                             bandsIndex: _bands,
-                            plainVariant: _plainPages,
+                            plainVariant: false,
                             highlightRect: _highlightRectFor(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),
