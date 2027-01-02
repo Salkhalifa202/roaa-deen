@@ -2,25 +2,92 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/royal_ornament.dart';
 import 'khatm_dua.dart';
 
-/// صفحة «دعاء ختم القرآن»: الفعل الثابت بسنده، والتنبيه، وصيغة مقترحة
-/// بدرجتها. مفيش نص بينسب للنبي ﷺ على إنه دعاء ختم، لأن ما ثبتش.
+/// صفحة «دعاء ختم القرآن»: الدعاء نفسه، بخط كبير وتنسيق فخم.
+///
+/// القرار (٢ يناير ٢٠٢٧، صاحب التطبيق): الصفحة الأساسية فيها الدعاء بس —
+/// بلا مصدر، بلا راوٍ، بلا نسبة، وبلا أي بلوك علمي ظاهر. كل الكلام العلمي
+/// اللي كان هنا انتقل لصفحة «عن الدعاء»، ورا لينك هادي في آخر الصفحة.
 class KhatmDuaScreen extends StatelessWidget {
   const KhatmDuaScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextTheme t = theme.textTheme;
-    final Color gold = theme.colorScheme.secondary;
-    final Color muted = theme.colorScheme.onSurfaceVariant;
-    return Scaffold(
-      appBar: AppBar(title: const Text(S.khatmDuaTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+    final Color gold = RoyalPalette.goldFor(context);
+    return RoyalSectionScaffold(
+      title: S.khatmDuaTitle,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
         children: <Widget>[
-          _Note(theme: theme, text: KhatmDua.headline, tone: gold),
+          const SizedBox(height: 4),
+          RoyalCard(
+            padding: const EdgeInsets.fromLTRB(20, 26, 20, 26),
+            child: SelectableText(
+              KhatmDua.suggestedText,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: AppTheme.textFont,
+                fontSize: 23,
+                height: 2.2,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Center(
+            child: SizedBox(
+              width: 120,
+              child: RoyalRule(height: 10, color: gold.withValues(alpha: 0.7)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (BuildContext context) => const KhatmDuaAboutScreen(),
+                ),
+              ),
+              child: Text(
+                S.khatmDuaAbout,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «عن الدعاء»: كل الكلام العلمي — النسبة، والفعل الثابت بسنده، وقول مجاهد،
+/// ومواقف الأئمة، ودرجة الصيغة، وما تم استبعاده. صفحة فرعية مقصودة، مش
+/// بلوك في وش المستخدم.
+class KhatmDuaAboutScreen extends StatelessWidget {
+  const KhatmDuaAboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    // خط Cairo مفيهوش رسم «ﷺ»، فكان بيطلع مربع فاضي. Amiri كخط احتياطي
+    // بيرسمه، والنص العادي بيفضل Cairo.
+    final TextTheme t = theme.textTheme.apply(
+      fontFamilyFallback: const <String>[AppTheme.textFont],
+    );
+    final Color gold = RoyalPalette.goldFor(context);
+    final Color muted = theme.colorScheme.onSurfaceVariant;
+    return RoyalSectionScaffold(
+      title: S.khatmDuaAbout,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+        children: <Widget>[
+          _Note(t: t, text: KhatmDua.headline, tone: gold),
           const SizedBox(height: 8),
           Text(
             KhatmDua.headlineNote,
@@ -73,15 +140,6 @@ class KhatmDuaScreen extends StatelessWidget {
           const SizedBox(height: 22),
           _SectionTitle(KhatmDua.suggestedTitle, gold: gold, t: t),
           const SizedBox(height: 8),
-          SelectableText(
-            KhatmDua.suggestedText,
-            textDirection: TextDirection.rtl,
-            style: t.titleMedium?.copyWith(
-              fontFamily: AppTheme.textFont,
-              height: 2.0,
-            ),
-          ),
-          const SizedBox(height: 8),
           Text(
             KhatmDua.suggestedSource,
             style: t.labelSmall?.copyWith(color: muted, height: 1.8),
@@ -129,26 +187,28 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note({required this.theme, required this.text, required this.tone});
+  const _Note({required this.t, required this.text, required this.tone});
 
-  final ThemeData theme;
+  final TextTheme t;
   final String text;
   final Color tone;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: tone.withValues(alpha: 0.35)),
+        color: tone.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
-      child: Text(
-        text,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-          height: 1.7,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Text(
+          text,
+          style: t.bodySmall?.copyWith(
+            height: 1.9,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

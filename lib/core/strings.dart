@@ -567,6 +567,9 @@ class S {
       'يتوقف التشغيل عند آخر آية فيها.';
   static const khatmDuaTitle = 'دعاء ختم القرآن';
   static const khatmDuaOpen = 'دعاء الختم';
+
+  /// لينك هادي في آخر صفحة دعاء الختم: كل الكلام العلمي وراه.
+  static const khatmDuaAbout = 'عن الدعاء';
   static const keepAwakeTitle = 'إبقاء الشاشة مضاءة أثناء القراءة';
   static const keepAwakeNote =
       'الشاشة لا تنطفئ وحدها وأنت تقرأ. يتوقف عند الخروج من صفحة المصحف.';
