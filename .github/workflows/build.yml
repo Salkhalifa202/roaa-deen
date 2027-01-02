@@ -151,6 +151,17 @@ jobs:
       - name: Build AAB (release)
         run: flutter build appbundle --release
 
+      # الهاتف بياخد الـmanifest المدمج، مش المصدر. الـINTERNET كانت في
+      # debug/profile بس، فنسخة المستخدم كانت من غير شبكة من غير ما حد ياخد
+      # باله. الخطوة دي بتطبع اللي دخل الملف فعلًا.
+      - name: Merged manifest permissions
+        run: |
+          set -e
+          f=$(find build/app/intermediates -name AndroidManifest.xml -path '*release*' | head -1)
+          echo "merged manifest: $f"
+          grep -o 'android:name="android.permission.[A-Z_]*"' "$f" | sort -u
+          grep -q 'android.permission.INTERNET' "$f" || { echo "::error::INTERNET missing from merged manifest"; exit 1; }
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

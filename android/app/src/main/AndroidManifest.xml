@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- الشبكة: التفسير والصوت وتنزيل صفحات المصحف ومكتبة الأذان.
+         كانت في debug/profile بس، يعني نسخة المستخدم كانت بتطلع من غير
+         إنترنت وكل حاجة شبكة تفشل بهدوء. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <!-- حساب مواقيت الصلاة من موقع الجهاز فقط -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
