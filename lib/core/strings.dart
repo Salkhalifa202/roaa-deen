@@ -228,18 +228,18 @@ class S {
       'فعّله إن أردت.';
 
   // «أصوات الأذان» — قايمة المؤذنين.
-  static const adhanToggleOn = 'أذان الصلاة دي اتفتح';
-  static const adhanToggleOff = 'أذان الصلاة دي اتقفل';
+  static const adhanToggleOn = 'أُفعِل أذان هذه الصلاة';
+  static const adhanToggleOff = 'أُعطِل أذان هذه الصلاة';
   static const adhanMuezzinsTitle = 'أصوات الأذان';
   static const adhanMuezzinsNote = 'التسجيلات المتاحة:';
   static const adhanMuezzinReady = 'تسجيل كامل';
-  static const adhanMuezzinNoRecording = 'التسجيل مش متاح لسه';
+  static const adhanMuezzinNoRecording = 'التسجيل غير متاح بعد';
   static const adhanMuezzinPlay = 'استماع';
   static const adhanMuezzinStop = 'إيقاف';
-  static const adhanMuezzinSelected = 'بقى أذانك:';
+  static const adhanMuezzinSelected = 'أصبح أذانك:';
   static const adhanMuezzinsLicence =
       'التسجيلات المتاحة مضمّنة بترخيص مكتوب في صفحة «عن التطبيق». '
-      'اللي مكتوب جنبه «مش متاح» بنحاول نجيب ترخيصه، ومش بنحط صوت مؤذن تاني مكانه.';
+      'والذي لم يُضَف له تسجيل بعد نحاول الحصول على ترخيصه، ولا نضع صوت مؤذن آخر مكانه.';
   static const adhanSoundPick = 'مكتبة الأصوات';
   static const adhanSoundPreview = 'تجربة الصوت';
   static const adhanSoundDeviceNote = 'لا يوجد ملف صوت مخصّص';
