@@ -158,7 +158,15 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
 /// معرّفات التسجيلات اللي في مكتبة roaa-audio البعيدة (بتتنزّل عند الطلب).
 /// أي معرّف هنا لازم يكون موجود في `index.json` في مستودع roaa-audio،
 /// والاختبار بيتأكد من الصيغة.
-const Set<String> libraryRecordingIds = <String>{'suraihi', 'makkah'};
+const Set<String> libraryRecordingIds = <String>{
+  'suraihi',
+  'makkah',
+  'madani',
+  'abdulbasit',
+  'aqsa',
+  'nafees',
+  'haramfajr',
+};
 
 /// المؤذنين اللي عندهم تسجيل فعلي في التطبيق دلوقتي.
 List<AdhanMuezzin> get adhanMuezzinsWithRecording =>
