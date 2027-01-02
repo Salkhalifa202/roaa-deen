@@ -1244,7 +1244,8 @@ void main() {
             ayah: 255,
             surahName: 'البقرة',
             repository: repository,
-            initialEdition: 4,
+            // تفسير الطبري بقى الخامس بعد ما «المختصر» اتضاف في أول القايمة.
+            initialEdition: 5,
           ),
         ),
       ),

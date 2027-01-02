@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show ByteData, rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 /// تفسير واحد متاح في نافذة الآية.
@@ -14,14 +15,29 @@ class TafsirEdition {
     required this.id,
     required this.label,
     required this.resourceName,
+    this.bundledAsset,
   });
 
   final int id;
   final String label;
   final String resourceName;
+
+  /// لو التفسير مضمّن في التطبيق: مسار الملف في الأصول. ساعتها مفيش أي شبكة.
+  final String? bundledAsset;
+
+  bool get isBundled => bundledAsset != null;
 }
 
 const List<TafsirEdition> tafsirEditions = <TafsirEdition>[
+  // المختصر في التفسير: مضمّن في التطبيق، ومفيش له أي نداء شبكة. أضافه صاحب
+  // التطبيق بقراره (٢ يناير ٢٠٢٧) مع العلم بشرط نشره في موقع المختصر؛ الشرط
+  // مسجَّل بنصه في docs/release.md والإسناد في شاشة المصادر.
+  TafsirEdition(
+    id: -1,
+    label: 'المختصر في التفسير',
+    resourceName: 'مركز تفسير للدراسات القرآنية',
+    bundledAsset: 'assets/data/tafsir_mukhtasar.json',
+  ),
   TafsirEdition(id: 16, label: 'التفسير الميسر', resourceName: 'المیسر'),
   TafsirEdition(id: 91, label: 'تفسير السعدي', resourceName: 'Arabic Saddi Tafseer'),
   TafsirEdition(id: 14, label: 'تفسير ابن كثير', resourceName: 'ابن كثير'),
@@ -81,6 +97,14 @@ class TafsirRepository {
     final String? inMemory = _memory[key];
     if (inMemory != null) return inMemory.isEmpty ? null : inMemory;
 
+    // التفسير المضمّن: من الأصول، من غير شبكة ومن غير كاش على القرص.
+    final String? asset = edition.bundledAsset;
+    if (asset != null) {
+      final Map<String, String> texts = await _bundled(asset);
+      final String? text = texts['$surah:$ayah'];
+      return (text == null || text.isEmpty) ? null : text;
+    }
+
     try {
       final Directory dir = await _storage();
       final File file = File('${dir.path}/$key.txt');
@@ -103,6 +127,27 @@ class TafsirRepository {
       // الكاش اختياري؛ النص وصل خلاص.
     }
     return plain.isEmpty ? null : plain;
+  }
+
+  /// التفسير المضمّن بيتقرا مرة واحدة ويتحفظ في الذاكرة طول عمر التطبيق.
+  final Map<String, Map<String, String>> _bundledCache =
+      <String, Map<String, String>>{};
+
+  Future<Map<String, String>> _bundled(String asset) async {
+    final Map<String, String>? cached = _bundledCache[asset];
+    if (cached != null) return cached;
+    final ByteData data = await rootBundle.load(asset);
+    final Object? decoded = jsonDecode(
+      utf8.decode(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes)),
+    );
+    final Map<String, String> out = <String, String>{};
+    if (decoded is Map) {
+      for (final MapEntry<Object?, Object?> e in decoded.entries) {
+        if (e.value is String) out['${e.key}'] = e.value! as String;
+      }
+    }
+    _bundledCache[asset] = out;
+    return out;
   }
 
   Future<String> _fetch(TafsirEdition edition, int surah, int ayah) async {

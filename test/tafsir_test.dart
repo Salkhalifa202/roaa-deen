@@ -31,8 +31,11 @@ void main() {
     final TafsirRepository repo = TafsirRepository.forTest(
       <String, String>{'16_2_255': 'نص'},
     );
-    expect(await repo.load(tafsirEditions.first, 2, 255), 'نص');
-    expect(await repo.load(tafsirEditions.first, 2, 254), isNull);
+    // الميسر بالمعرّف، مش أول القايمة: «المختصر» بقى أول واحد وله مسار تاني.
+    final TafsirEdition muyassar = tafsirEditions
+        .firstWhere((TafsirEdition e) => e.id == 16);
+    expect(await repo.load(muyassar, 2, 255), 'نص');
+    expect(await repo.load(muyassar, 2, 254), isNull);
   });
 
   test('forTest بيقول إن التفسير مش متاح', () async {
@@ -41,7 +44,11 @@ void main() {
       unavailable: true,
     );
     expect(
-      () => repo.load(tafsirEditions.first, 2, 255),
+      () => repo.load(
+        tafsirEditions.firstWhere((TafsirEdition e) => e.id == 16),
+        2,
+        255,
+      ),
       throwsA(isA<TafsirUnavailable>()),
     );
   });
