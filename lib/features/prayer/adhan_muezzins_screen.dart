@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/brand.dart';
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
@@ -163,17 +162,12 @@ class _Hero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[
-            Brand.inkSurface,
-            Color.lerp(Brand.inkSurface, gold, 0.45)!,
-            Color.lerp(gold, Colors.white, 0.10)!,
-          ],
-          stops: const <double>[0.0, 0.58, 1.0],
+          colors: <Color>[Color(0xFF0C3A2F), Color(0xFF14523F)],
         ),
-        border: Border.all(color: gold.withValues(alpha: 0.35)),
+        border: Border.all(color: gold.withValues(alpha: 0.45)),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),
@@ -182,7 +176,27 @@ class _Hero extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Stack(
+        children: <Widget>[
+          // وهج ذهبي على الطرف الشمال — بيدي انتقال أخضر/ذهبي من غير ما اللونين
+          // يتلخبطوا في زيتوني في النص.
+          PositionedDirectional(
+            start: -40,
+            top: -30,
+            bottom: -30,
+            width: 190,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: <Color>[
+                    gold.withValues(alpha: 0.42),
+                    gold.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
         children: <Widget>[
           Icon(Icons.mosque_rounded, size: 40, color: Colors.white.withValues(alpha: 0.92)),
           const SizedBox(width: 14),
@@ -209,6 +223,8 @@ class _Hero extends StatelessWidget {
             ),
           ),
         ],
+        ),
+        ],
       ),
     );
   }
@@ -225,8 +241,8 @@ class _MosqueDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Container(
-      width: 34,
-      height: 34,
+      width: 28,
+      height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -242,7 +258,7 @@ class _MosqueDot extends StatelessWidget {
       ),
       child: Icon(
         available ? Icons.mosque_rounded : Icons.mosque_outlined,
-        size: 18,
+        size: 15,
         color: available
             ? gold
             : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
@@ -268,7 +284,7 @@ class _CountryBadge extends StatelessWidget {
       );
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
@@ -290,8 +306,8 @@ class _CountryBadge extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 child: Image.asset(
                 'assets/flags/$code.png',
-                width: 22,
-                height: 15,
+                width: 18,
+                height: 12,
                 fit: BoxFit.cover,
                 errorBuilder: (BuildContext context, Object _, StackTrace? _) =>
                     const SizedBox.shrink(),
@@ -343,7 +359,7 @@ class _MuezzinRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: RoyalCard(
-        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onSelect == null ? null : () => onSelect!(),
@@ -352,77 +368,118 @@ class _MuezzinRow extends StatelessWidget {
               // علم البلد كشارة نصية مش إيموجي: الإيموجي بيعتمد على خط النظام
               // وبيطلع مربع فاضي على أجهزة كتير (وبان مربع في اللقطة).
               _MosqueDot(available: hasRecording, gold: gold),
-              const SizedBox(width: 10),
-              _CountryBadge(country: muezzin.country, code: muezzin.flagCode),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
                       muezzin.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: <Widget>[
+                        _CountryBadge(
+                          country: muezzin.country,
+                          code: muezzin.flagCode,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              if (hasRecording)
-                downloading
-                    ? const SizedBox(
-                        width: 40,
-                        height: 20,
-                        child: Center(
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+              // مساحة الطرف بعرض ثابت: كل الصفوف بقت بنفس الارتفاع وبتحاذي
+              // بعضها، والصف اللي فيه تسجيل مش بيبان مقصوص من الشمال.
+              SizedBox(
+                width: 84,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    if (hasRecording)
+                      downloading
+                          ? const SizedBox(
+                              width: 40,
+                              height: 20,
+                              child: Center(
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: playing
+                                  ? S.adhanMuezzinStop
+                                  : S.adhanMuezzinPlay,
+                              onPressed: () => onPlay!(),
+                              icon: Icon(
+                                playing
+                                    ? Icons.stop_circle_outlined
+                                    : Icons.play_circle_outline_rounded,
+                                color: theme.colorScheme.secondary,
+                              ),
+                            ),
+                    SizedBox(
+                      width: 26,
+                      child: Center(
+                        child: selected
+                            ? Icon(
+                                Icons.check_circle_rounded,
+                                size: 22,
+                                color: gold,
+                              )
+                            : hasRecording
+                                ? Icon(
+                                    Icons.radio_button_unchecked,
+                                    size: 18,
+                                    color: theme.colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.6),
+                                  )
+                                : const SizedBox.shrink(),
+                      ),
+                    ),
+                    if (!hasRecording)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          S.adhanMuezzinSoon,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      )
-                    : IconButton(
-                        tooltip:
-                            playing ? S.adhanMuezzinStop : S.adhanMuezzinPlay,
-                        onPressed: () => onPlay!(),
-                        icon: Icon(
-                          playing
-                              ? Icons.stop_circle_outlined
-                              : Icons.play_circle_outline_rounded,
-                          color: theme.colorScheme.secondary,
-                        ),
                       ),
-              if (selected)
-                Icon(Icons.check_circle_rounded, size: 22, color: gold)
-              else if (hasRecording)
-                Icon(
-                  Icons.radio_button_unchecked,
-                  size: 20,
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(7),
-                  ),
-                  child: Text(
-                    S.adhanMuezzinSoon,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  ],
                 ),
-              const SizedBox(width: 6),
+              ),
             ],
           ),
         ),
