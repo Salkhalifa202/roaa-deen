@@ -723,10 +723,10 @@ class _PageCartouche extends StatelessWidget {
     // مقاسات الطبع، كلها نسب من عرض الكارتوشة الكلي (٢١٨ px في مرجعه):
     // الفرع ارتفاعه ٢٨٫٥٪ وارتفاعه أكبر من الحقل، والحقل ٧٧٪ من ارتفاع الفرع،
     // وعرضه ٦٣٪ من الكارتوشة. الأرقام من قصّة ٣× لصفحته.
-    final double sprigH = width * 0.285;
-    final double fieldH = sprigH * 0.77;
+    final double sprigH = width * 0.300;
+    final double fieldH = sprigH * 0.74;
     final double sprigW = sprigH * 1.357;
-    final double fieldW = width - sprigW * 0.86;
+    final double fieldW = width - sprigW * 0.70;
     final Widget sprig = Transform.flip(
       flipX: !sprigRight,
       child: Image.asset(
@@ -764,8 +764,8 @@ class _PageCartouche extends StatelessWidget {
                 arabicNumber(number),
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: fieldH * 0.58,
+                  fontFamily: 'Amiri',
+                  fontSize: fieldH * 0.62,
                   height: 1.0,
                   fontWeight: FontWeight.w600,
                   color: night
@@ -799,24 +799,27 @@ class _CartouchePainter extends CustomPainter {
 
   final bool night;
 
-  /// الطرف المفتوح: بيقفل عليه الفرع المطبوع بدل ما يتقفل بخط.
+  /// الطرف المفتوح: الحقل مفتوح من ناحية الفرع، وخطّاه بيدخلوا تحته.
   final bool openRight;
 
-  /// عرض الحقل وارتفاعه — الفرع بيطول عنه، فالارتفاع الكلي أكبر.
   final double fieldW;
   final double fieldH;
 
   @override
   void paint(Canvas canvas, Size size) {
+    // خطّ الطبع أرفع وأفتح من إطار الواجهة: نفس وزن خطوط الزخرفة.
     final Color rule =
-        night ? const Color(0xFF4E7A5E) : const Color(0xFF1F5C3A);
+        night ? const Color(0xFF5E8F70) : const Color(0xFF4C8A5E);
     final Color field =
         night ? const Color(0xFF16281F) : const Color(0xFFE3EFD9);
     final double top = (size.height - fieldH) / 2;
     final double bot = top + fieldH;
-    final double openX = openRight ? fieldW : size.width - fieldW;
     final double farX = openRight ? 0 : size.width;
-    final double r = (bot - top) * 0.30;
+    final double r = (bot - top) * 0.28;
+
+    // الحقل بيمتد تحت الفرع شوية، فمفيش حدّ رأسي بيبان بينهم — الفرع هو
+    // اللي بيقفل الحقل، زي المطبوعة.
+    final double openX = openRight ? fieldW + fieldH * 0.55 : size.width - fieldW - fieldH * 0.55;
 
     final Path fieldPath = Path()
       ..moveTo(openX, top)
@@ -828,18 +831,40 @@ class _CartouchePainter extends CustomPainter {
       ..close();
     canvas.drawPath(fieldPath, Paint()..color = field);
 
+    // لفّة صغيرة جوّه كل ركن من ناحية الطرف المقفول.
+    void cornerCurl(double cy, double dirY) {
+      final double cx = openRight ? r * 0.55 : size.width - r * 0.55;
+      final Path curl = Path()
+        ..moveTo(cx + (openRight ? -r * 0.42 : r * 0.42), cy)
+        ..quadraticBezierTo(cx + (openRight ? r * 0.30 : -r * 0.30),
+            cy, cx + (openRight ? r * 0.30 : -r * 0.30), cy + dirY * r * 0.45);
+      canvas.drawPath(
+        curl,
+        Paint()
+          ..color = rule
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fieldH * 0.045
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+
     void strokeOpen(double inset, double weight) {
       final double t = top + inset;
       final double b2 = bot - inset;
       final double fx = openRight ? inset : size.width - inset;
-      final double rr = (b2 - t) * 0.30;
+      final double rr = (b2 - t) * 0.28;
+      // الخطّ بيدخل تحت الفرع وينتهي عنده، فمفيش حدّ رأسي.
+      final double endX = openRight
+          ? fieldW + fieldH * 0.35
+          : size.width - fieldW - fieldH * 0.35;
       final Path p = Path()
-        ..moveTo(openX, t)
+        ..moveTo(endX, t)
         ..lineTo(fx + (openRight ? rr : -rr), t)
         ..quadraticBezierTo(fx, t, fx, t + rr)
         ..lineTo(fx, b2 - rr)
         ..quadraticBezierTo(fx, b2, fx + (openRight ? rr : -rr), b2)
-        ..lineTo(openX, b2);
+        ..lineTo(endX, b2);
       canvas.drawPath(
         p,
         Paint()
@@ -850,8 +875,8 @@ class _CartouchePainter extends CustomPainter {
       );
     }
 
-    strokeOpen(fieldH * 0.05, fieldH * 0.085);
-    strokeOpen(fieldH * 0.20, fieldH * 0.045);
+    strokeOpen(fieldH * 0.045, fieldH * 0.055);
+    strokeOpen(fieldH * 0.175, fieldH * 0.030);
   }
 
   @override

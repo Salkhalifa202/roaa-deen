@@ -122,6 +122,15 @@ flutter:
       fonts:
         - asset: assets/fonts/SurahName-Regular.ttf
     # عناوين الأقسام: ريم كوفي (OFL ١.١) — خط هندسي رفيع للأشرطة.
+    - family: ArefRuqaa
+      fonts:
+        - asset: assets/fonts/ArefRuqaa.ttf
+    - family: Jomhuria
+      fonts:
+        - asset: assets/fonts/Jomhuria.ttf
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar.ttf
     - family: ReemKufi
       fonts:
         - asset: assets/fonts/ReemKufi-Regular.ttf
