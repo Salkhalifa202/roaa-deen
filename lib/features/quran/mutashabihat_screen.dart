@@ -107,12 +107,9 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Icon(Icons.bookmark_border_rounded,
-                          size: 16, color: kGreen),
-                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'الآية: ${_label(widget.ayahKey)}',
+                          'الآية اللي بتقراها: ${_label(widget.ayahKey)}',
                           style: const TextStyle(
                             fontFamily: 'Cairo',
                             fontSize: 13,
@@ -123,7 +120,9 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                         ),
                       ),
                       Text(
-                        '${arabicNumber(_entries.length)} إدخال',
+                        _entries.length == 1
+                            ? 'مدخل واحد'
+                            : '${arabicNumber(_entries.length)} مداخل',
                         style: const TextStyle(
                           fontFamily: 'Cairo',
                           fontSize: 11.5,
@@ -170,19 +169,23 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
   Widget _entryCard(MutashabihatEntry entry) {
     // نفس الكتاب ممكن ييجي بأكتر من معرّف (نسختين من نفس المرجع) — بنلمّ
     // العنوان مرة واحدة والمواضع وراه، بدل ما السطر يتكرر.
+    // نفس الكتاب ممكن ييجي بأكتر من معرّف — بنلمّ العنوان مرة واحدة
+    // والصفحات وراه، وبالعربي بس: مفيش لاتيني وسط السطر.
     final Map<String, List<String>> byRef = <String, List<String>>{};
     for (final String id in entry.sources.keys) {
       final String full = entry.sources[id] ?? '';
       if (full.isEmpty) continue;
-      final int cut = full.indexOf(' — ');
+      final int cut = full.indexOf('|');
       final String ref = cut < 0 ? full : full.substring(0, cut);
-      final String loc = cut < 0 ? '' : full.substring(cut + 3);
+      final String pages = cut < 0 ? '' : full.substring(cut + 1);
       byRef.putIfAbsent(ref, () => <String>[]);
-      if (loc.isNotEmpty && !byRef[ref]!.contains(loc)) byRef[ref]!.add(loc);
+      if (pages.isNotEmpty && !byRef[ref]!.contains(pages)) {
+        byRef[ref]!.add(pages);
+      }
     }
     final List<String> sourceRefs = <String>[
       for (final String ref in byRef.keys)
-        byRef[ref]!.isEmpty ? ref : '$ref (${byRef[ref]!.join('، ')})',
+        byRef[ref]!.isEmpty ? ref : '$ref — ${byRef[ref]!.join('، ')}',
     ];
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -272,9 +275,9 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   : Text(
                       words.join(' '),
                       style: const TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 15,
-                        height: 1.7,
+                        fontFamily: 'AmiriQuran',
+                        fontSize: 18,
+                        height: 2.05,
                         color: kInk,
                         decoration: TextDecoration.none,
                       ),
@@ -292,9 +295,9 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
       textDirection: TextDirection.rtl,
       text: TextSpan(
         style: const TextStyle(
-          fontFamily: 'Amiri',
-          fontSize: 15,
-          height: 1.7,
+          fontFamily: 'AmiriQuran',
+          fontSize: 18,
+          height: 2.05,
           color: kInk,
         ),
         children: <InlineSpan>[

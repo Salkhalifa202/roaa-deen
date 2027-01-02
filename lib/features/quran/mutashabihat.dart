@@ -35,7 +35,7 @@ class MutashabihatEntry {
   final String note;
   final List<MutashabihatMember> members;
 
-  /// معرّف المصدر → مرجعه (الكتاب والصفحة).
+  /// معرّف المصدر → «الكتاب|الصفحات» (المؤلف والعنوان والصفحة، وبس).
   final Map<String, String> sources;
 }
 
@@ -76,8 +76,9 @@ class Mutashabihat {
       rawSources.forEach((String key, dynamic value) {
         final Map<String, dynamic> v = (value as Map).cast<String, dynamic>();
         final String ref = (v['ref'] as String?) ?? '';
-        final String loc = (v['locator'] as String?) ?? '';
-        sources[key] = loc.isEmpty ? ref : '$ref — $loc';
+        final String pages = (v['pages'] as String?) ?? '';
+        if (ref.isEmpty) return;
+        sources[key] = pages.isEmpty ? ref : '$ref|$pages';
       });
       final List<MutashabihatMember> members = <MutashabihatMember>[];
       for (final dynamic mRaw in (e['members'] as List<dynamic>?) ?? <dynamic>[]) {
