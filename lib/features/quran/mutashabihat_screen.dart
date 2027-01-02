@@ -132,6 +132,19 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 4),
+                  // المصدر مكتوب فوق القائمة: القارئ لازم يعرف القائمة دي
+                  // تجميع آلي منشور ولا قائمة عالم، قبل ما يبني عليها حفظه.
+                  const Text(
+                    'المصدر: ${Mutashabihat.sourceLabel} — تجميع آلي '
+                    'لتشابه الألفاظ، مش قائمة عالم.',
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 10.5,
+                      color: Color(0xFF8C8474),
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   if (_entries.isEmpty)
                     Padding(
@@ -149,17 +162,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                     ),
                   for (final MutashabihatEntry entry in _entries)
                     _entryCard(entry),
-                  const SizedBox(height: 6),
-                  const Text(
-                    Mutashabihat.caveat,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 10.5,
-                      color: Color(0xFF8C8474),
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
+
                 ],
               ),
       ),

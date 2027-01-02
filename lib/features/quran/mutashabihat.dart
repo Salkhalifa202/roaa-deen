@@ -41,16 +41,26 @@ class MutashabihatEntry {
 
 /// فهرس المتشابهات: من الآية لِلإدخالات اللي فيها.
 ///
-/// البيانات إحداثيات ومصادر بس — **مفيش نص قرآن هنا**، وكل آية بتتعرض من
-/// نصنا احنا. المصدر المفتوح: ahmadjz/quran-mutashabihat (CC0)، وتحفّظه
-/// محفوظ زي ما هو: إحداثيات مراجَعة، مش تأييد علمي، وليست شاملة.
+/// البيانات **من مجموعة منشورة** (`Quran_Mutashabihat_Data`، CC0): كل إدخال
+/// آية وأخواتها المتشابهة معها. مفيش نص قرآن هنا — كل آية بتتعرض من نصنا
+/// احنا، والمصدر بيدي التجميع بس.
+///
+/// التجميع آلي ومبني على تشابه الألفاظ، مش قائمة عالم بأوجه الوقف والابتداء.
+/// الشاشة بتقول ده للقارئ، لأن مصحف بيقول «متشابهات» من غير ما يقول مصدرها
+/// بيسيب القارئ يفترض إن وراها لجنة.
 class Mutashabihat {
   Mutashabihat._(this._entries, this._byAyah);
 
-  static const String asset = 'assets/quran/mutashabihat.json';
+  static const String asset = 'assets/quran/mutashabihat_waqar.json';
 
-  /// تحفّظ المجموعة نفسه، بيتعرض صغير في الشاشة.
-  static const String caveat = 'إحداثيات مراجَعة، ليست تأييدًا علميًا، وغير شاملة';
+  /// السطر اللي بيتعرض صغير تحت القائمة.
+  static const String caveat =
+      'المصدر: Quran_Mutashabihat_Data (CC0) — تجميع آلي لتشابه الألفاظ، مش قائمة عالم.';
+
+  /// وصف المصدر اللي بيتعرض فوق القائمة.
+  static const String sourceLabel = 'متشابهات منشورة (CC0)';
+  static const String sourceUrl =
+      'https://github.com/Waqar144/Quran_Mutashabihat_Data';
 
   final List<MutashabihatEntry> _entries;
   final Map<String, List<int>> _byAyah;
@@ -63,55 +73,42 @@ class Mutashabihat {
     final String raw = await (bundle ?? rootBundle).loadString(asset);
     final Map<String, dynamic> json =
         (jsonDecode(raw) as Map).cast<String, dynamic>();
-    final List<dynamic> rawEntries =
-        (json['entries'] as List<dynamic>?) ?? <dynamic>[];
+    final List<dynamic> groups = (json['groups'] as List<dynamic>?) ?? <dynamic>[];
     final List<MutashabihatEntry> entries = <MutashabihatEntry>[];
     final Map<String, List<int>> byAyah = <String, List<int>>{};
-    for (final dynamic raw in rawEntries) {
-      if (raw is! Map) continue;
-      final Map<String, dynamic> e = raw.cast<String, dynamic>();
-      final Map<String, String> sources = <String, String>{};
-      final Map<String, dynamic> rawSources =
-          (e['sources'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
-      rawSources.forEach((String key, dynamic value) {
-        final Map<String, dynamic> v = (value as Map).cast<String, dynamic>();
-        final String ref = (v['ref'] as String?) ?? '';
-        final String pages = (v['pages'] as String?) ?? '';
-        if (ref.isEmpty) return;
-        sources[key] = pages.isEmpty ? ref : '$ref|$pages';
-      });
-      final List<MutashabihatMember> members = <MutashabihatMember>[];
-      for (final dynamic mRaw in (e['members'] as List<dynamic>?) ?? <dynamic>[]) {
-        if (mRaw is! Map) continue;
-        final Map<String, dynamic> m = mRaw.cast<String, dynamic>();
-        final List<int> diff = <int>[];
-        for (final dynamic d in (m['diff'] as List<dynamic>?) ?? <dynamic>[]) {
-          if (d is List && d.isNotEmpty) {
-            final int start = (d.first as num).toInt();
-            final int end = d.length > 1 ? (d.last as num).toInt() : start;
-            for (int i = start; i <= end; i++) {
-              diff.add(i);
-            }
-          }
-        }
-        members.add(MutashabihatMember(
-          ayah: (m['ayah'] as String?) ?? '',
-          diff: diff,
-          sources: ((m['sources'] as List<dynamic>?) ?? <dynamic>[])
-              .whereType<String>()
-              .toList(),
-        ));
-      }
-      if (members.isEmpty) continue;
+    // المجموعة المنشورة فيها الطرفين: (٢:٢٦ ← ١٣:٢٤) و(١٣:٢٤ ← ٢:٢٦).
+    // من غير الدمج ده القارئ بيشوف نفس الزوج مرتين.
+    final Set<String> seen = <String>{};
+    for (final dynamic rawGroup in groups) {
+      if (rawGroup is! Map) continue;
+      final Map<String, dynamic> g = rawGroup.cast<String, dynamic>();
+      final List<String> sources = <String>[
+        for (final dynamic a in (g['source'] as List<dynamic>?) ?? <dynamic>[])
+          if (a is String && a.contains(':')) a,
+      ];
+      final List<String> matches = <String>[
+        for (final dynamic list in (g['matches'] as List<dynamic>?) ?? <dynamic>[])
+          if (list is List)
+            for (final dynamic a in list)
+              if (a is String && a.contains(':')) a,
+      ];
+      if (sources.isEmpty || matches.isEmpty) continue;
+      final String signature = (<String>{...sources, ...matches}.toList()..sort()).join(',');
+      if (!seen.add(signature)) continue;
+      final List<MutashabihatMember> members = <MutashabihatMember>[
+        for (final String a in <String>[...sources, ...matches])
+          MutashabihatMember(ayah: a, diff: const <int>[], sources: const <String>[]),
+      ];
       final int index = entries.length;
       entries.add(MutashabihatEntry(
-        id: (e['id'] as String?) ?? '',
-        note: (e['note'] as String?) ?? '',
+        id: 'g$index',
+        // «السياق متشابه» من المصدر نفسه: التشابه في السياق مش في اللفظ.
+        note: g['context'] == true ? 'تشابه السياق' : '',
         members: members,
-        sources: sources,
+        sources: const <String, String>{},
       ));
-      for (final MutashabihatMember m in members) {
-        byAyah.putIfAbsent(m.ayah, () => <int>[]).add(index);
+      for (final String a in <String>{...sources, ...matches}) {
+        byAyah.putIfAbsent(a, () => <int>[]).add(index);
       }
     }
     return _cached = Mutashabihat._(entries, byAyah);
@@ -125,4 +122,7 @@ class Mutashabihat {
   }
 
   int get entryCount => _entries.length;
+
+  /// عدد الآيات اللي ليها متشابهات.
+  int get ayahCount => _byAyah.length;
 }

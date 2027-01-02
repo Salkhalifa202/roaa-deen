@@ -69,7 +69,7 @@
 
 | الملف | المصدر | الترخيص | التاريخ |
 |---|---|---|---|
-| `assets/quran/mutashabihat.json` | https://github.com/ahmadjz/quran-mutashabihat (v11) | CC0 للبيانات | ٢ يناير ٢٠٢٧ |
+| `assets/quran/mutashabihat_waqar.json` | https://github.com/Waqar144/Quran_Mutashabihat_Data | CC0 | ٢ يناير ٢٠٢٧ |
 
 - الملف فيه **إحداثيات ومصادر بس**: أرقام الآيات، وأرقام الكلمات المختلف
   عليها، والمراجع (كتاب وصفحة). مفيش نص قرآن منسوخ من المجموعة: نص كل آية
