@@ -40,3 +40,14 @@
 | adhan_afasy.mp3 | مشاري راشد العفاسي | https://prayertime.live/audio/adhan/154-mishary-rashid-alafasy.mp3 | لا رخصة صريحة — بقرار المالك | ٢:٣٣ | 616KB | 2027-01-02 |
 | adhan_dughairi.mp3 | حمد الدغيري | https://prayertime.live/audio/adhan/119-hamad-al-daghriri.mp3 | لا رخصة صريحة — بقرار المالك | ٣:١١ | 1.53MB | 2027-01-02 |
 | adhan_yamani.mp3 | وديع حمادي اليماني | https://prayertime.live/audio/adhan/221-wadi-hamad-al-yamani.mp3 | لا رخصة صريحة — بقرار المالك | ٣:١٧ | 1.58MB | 2027-01-02 |
+
+## شريط السورة (base.webp)
+
+| الملف | المصدر | الترخيص | التاريخ |
+|---|---|---|---|
+| `assets/quran/surah_bands/base.webp` | QUL (Tarteel) — «Surah header images / base band» — https://qul.tarteel.ai/resources/font | CC BY 4.0 (QUL) — الرسم نفسه لمجمع الملك فهد | ٢ يناير ٢٠٢٧ |
+| `assets/quran/surah_bands/names/nNNN.webp` | QUL — خط أسماء السور | CC BY 4.0 | ٣٠ ديسمبر ٢٠٢٦ |
+
+الشريط المستخدم في القراءة هو `base.webp` (أرضية سيج فاتحة، إطار أخضر غامق
+مزدوج، أرابيسك بزهور ماجنتا في التلتين، وكارتو شة فاتحة في النص باسم السورة
+بالأخضر الغامق). بلاج رقم الصفحة من رسمنا.
