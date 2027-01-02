@@ -103,6 +103,46 @@ class AdhanSound {
       };
 }
 
+/// التسجيلات اللي بتُشحن جوّه التطبيق (assets/audio)، ومش محتاجة نت ولا
+/// تنزيل. الكريدت والرخصة والمصدر مأخوذين من فهرس roaa-audio نفسه، وأي
+/// إضافة هنا لازم تكون معاها الأربعة (فيه اختبار بيفشل من غيرهم).
+const List<AdhanSound> bundledAdhanSounds = <AdhanSound>[
+  AdhanSound(
+    id: 'qassas',
+    name: 'الشيخ محمد مروان قصاص',
+    asset: 'assets/audio/adhan_qassas.m4a',
+    durationSeconds: 246,
+    muezzin: 'محمد بن مروان قصاص',
+    shortLine: 'السعودية · ٤:٠٦',
+    country: 'السعودية',
+    credit: 'محمد بن مروان قصاص — الملف قدّمه مالك التطبيق',
+    licence: 'لا رخصة من الناشر — مضمّن بقرار ومسؤولية مالك التطبيق',
+    sourceUrl: 'https://youtu.be/MzkQR4_QiZY',
+    fileName: 'adhan_qassas.m4a',
+    bytes: 4983716,
+    sha256: '06f7ddb79cea03696968bc104c3a390b0589b7495c2aba3077f442373f81542e',
+  ),
+  AdhanSound(
+    id: 'qatami',
+    name: 'الشيخ ناصر القطامي',
+    asset: 'assets/audio/adhan_qatami.m4a',
+    durationSeconds: 135,
+    muezzin: 'ناصر القطامي',
+    shortLine: 'السعودية · ٢:١٠',
+    country: 'السعودية',
+    credit: 'ناصر القطامي — Internet Archive',
+    licence: 'لا رخصة ممنوحة من المصدر — مضمّن بقرار ومسؤولية مالك التطبيق',
+    sourceUrl: 'https://archive.org',
+    fileName: 'adhan_qatami.m4a',
+    bytes: 2112258,
+    sha256: '5e5e6cdec8e41827bc1445d35c7d0001315dcb427550f0a63a2e1a30b1e3d7f5',
+  ),
+];
+
+/// معرّفات التسجيلات المضمّنة — عشان المكتبة ما تعرضهاش مرتين.
+Set<String> get bundledAdhanIds =>
+    bundledAdhanSounds.map((AdhanSound s) => s.id).toSet();
+
 /// الاختيار الافتراضي: نغمة المنبه في الجهاز.
 const AdhanSound deviceTone = AdhanSound(
   id: 'device',

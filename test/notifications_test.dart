@@ -120,8 +120,18 @@ void main() {
     }
   });
 
-  test('التسجيل المختار بيتبعت للجانب الأصلي (نغمة الجهاز = مسار فاضي)', () async {
+  test('التسجيل الافتراضي أذان مضمّن ومساره بيتبعت للجانب الأصلي', () async {
     await SettingsController.instance.setAdhanEnabled(true);
+    await AdhanController.sync();
+
+    final Map<Object?, Object?> args =
+        lastCall('syncAdhan').arguments as Map<Object?, Object?>;
+    expect(args['asset'], 'assets/audio/adhan_qassas.m4a');
+  });
+
+  test('نغمة الجهاز بتتبعت كمسار فاضي', () async {
+    await SettingsController.instance.setAdhanEnabled(true);
+    await SettingsController.instance.setAdhanSoundId('device');
     await AdhanController.sync();
 
     final Map<Object?, Object?> args =

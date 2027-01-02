@@ -23,7 +23,8 @@ class SettingsController extends ChangeNotifier {
   bool adhanSound = true;
 
   /// مفتاح التسجيل المختار من [adhanSounds]، أو 'device' لنغمة الجهاز.
-  String adhanSoundId = 'device';
+  /// الافتراضي: أذان حقيقي مضمّن (قسّاس)، مش نغمة الجهاز.
+  String adhanSoundId = 'qassas';
 
   /// صوت مختار لكل صلاة على حدة. اللي مش موجود هنا بياخد [adhanSoundId].
   Map<String, String> adhanSoundByPrayer = <String, String>{};
@@ -84,7 +85,7 @@ class SettingsController extends ChangeNotifier {
 
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
-    adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'device';
+    adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'qassas';
     adhanVibrate = AppStorage.getBool(K.adhanVibrate, true);
     adhanBackgroundId = AppStorage.getString(K.adhanBackground) ?? 'star';
     adhanEarlyEnabled = AppStorage.getBool(K.adhanEarlyEnabled);

@@ -90,7 +90,9 @@ class AdhanLibrary extends ChangeNotifier {
   List<AdhanSound> get allSounds => <AdhanSound>[
         deviceTone,
         localSound,
-        ..._sounds,
+        // المضمّن في التطبيق دايماً موجود، حتى من غير نت.
+        ...bundledAdhanSounds,
+        ..._sounds.where((AdhanSound s) => !bundledAdhanIds.contains(s.id)),
         // اللي متنزّل واختفى من الفهرس بيفضل في القايمة: الملف على الجهاز.
         ...orphaned,
       ];

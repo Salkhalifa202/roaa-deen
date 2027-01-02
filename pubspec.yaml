@@ -75,6 +75,7 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/audio/
     - assets/branding/
     - assets/quran/
     - assets/quran/surah_bands/

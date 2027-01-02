@@ -25,10 +25,31 @@ void main() {
     }
   });
 
-  test('الاختيار الافتراضي هو نغمة المنبه ومفيش ملف صوت معاه', () {
+  test('نغمة الجهاز أول القايمة ومالهاش ملف', () {
     expect(adhanSounds.first.id, 'device');
     expect(deviceTone.isDeviceTone, isTrue);
     expect(deviceTone.asset, isEmpty);
+  });
+
+  test('التسجيلات المضمّنة جوّه التطبيق وليها مسار ورخصة وكريدت', () {
+    expect(bundledAdhanSounds, isNotEmpty);
+    for (final AdhanSound sound in bundledAdhanSounds) {
+      expect(sound.asset, startsWith('assets/audio/'));
+      expect(sound.remote, isFalse);
+      expect(sound.licence, isNotEmpty);
+      expect(sound.credit, isNotEmpty);
+      expect(sound.sourceUrl, isNotNull);
+    }
+  });
+
+  test('المضمّن بيظهر في قايمة الأصوات من غير نت', () {
+    for (final AdhanSound sound in bundledAdhanSounds) {
+      expect(
+        adhanSounds.any((AdhanSound s) => s.id == sound.id && s.asset == sound.asset),
+        isTrue,
+        reason: '${sound.id} مش ظاهر في القايمة',
+      );
+    }
   });
 
   test('معرّف مش معروف بيرجع لنغمة المنبه بدل ما يفشل', () {
