@@ -741,6 +741,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               onTap: () => Navigator.of(context).pop('juz'),
             ),
             ListTile(
+              leading: const Icon(Icons.grid_view_rounded),
+              title: const Text(S.listenRub),
+              onTap: () => Navigator.of(context).pop('rub'),
+            ),
+            ListTile(
               leading: const Icon(Icons.tune_rounded),
               title: const Text(S.listenCustom),
               onTap: () => Navigator.of(context).pop('custom'),
@@ -797,6 +802,21 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             surah: widget.surahIndex,
             from: ayah.number,
             to: _juzEnd(nav, ayah.number, last),
+          );
+        }
+        break;
+      case 'rub':
+        {
+          final QuranNavigation nav = await QuranNavigation.load();
+          range = AyahRange(
+            surah: widget.surahIndex,
+            from: ayah.number,
+            to: rubEndFor(
+              nav.rubs,
+              surah: widget.surahIndex,
+              ayah: ayah.number,
+              last: last,
+            ),
           );
         }
         break;

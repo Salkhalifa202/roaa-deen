@@ -555,6 +555,9 @@ class S {
   static const listenThisAyah = 'هذه الآية';
   static const listenToEnd = 'من هنا لآخر السورة';
   static const listenWholeSurah = 'السورة كاملة';
+
+  /// ربع الحزب: ٢٤٠ ربعًا في المصحف، وكل حزب ٤ أرباع.
+  static const listenRub = 'الربع/الحزب';
   static const listenPage = 'من هنا لآخر الصفحة';
   static const listenJuz = 'من هنا لآخر الجزء';
   static const listenCustom = 'نطاق مخصّص';

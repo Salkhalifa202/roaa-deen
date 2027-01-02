@@ -20,6 +20,23 @@ class QuranNavPoint {
 /// الأرقام دي بيانات تنقّل مش نص قرآني: النص في التطبيق من تنزيل، والخريطة
 /// من Quran.com API v4 (rub_el_hizb_number وhizb_number وpage_number)،
 /// ومكتوب مصدرها في نفس الملف.
+/// آخر آية في الربع اللي فيه [ayah] جوه السورة [surah].
+///
+/// الربع بيربط آية بآية جوه السورة زي الجزء والصفحة؛ لو الربع بيكمّل في
+/// السورة اللي بعدها، النطاق بيقف عند آخر آية في السورة الحالية.
+int rubEndFor(
+  List<QuranNavPoint> rubs, {
+  required int surah,
+  required int ayah,
+  required int last,
+}) {
+  for (final QuranNavPoint r in rubs) {
+    if (r.surah == surah && r.ayah > ayah) return (r.ayah - 1).clamp(1, last);
+    if (r.surah > surah) return last;
+  }
+  return last;
+}
+
 class QuranNavigation {
   const QuranNavigation({
     required this.rubs,
