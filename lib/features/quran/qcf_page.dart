@@ -7,10 +7,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show AssetBundle, ByteData, FontLoader, rootBundle;
+import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import 'mushaf_page_composition.dart';
+import 'qcf_font_preload.dart';
 
 /// مصدر خطوط الصفحات ونصوصها. الواجهة موجودة عشان الصفحة تتجرّب من غير
 /// ما الـ٦٠٤ خط يكونوا في الشجرة.
@@ -54,7 +55,10 @@ class AssetQcfPageSource implements QcfPageSource {
   Future<List<String>?> linesFor(int page) async {
     try {
       final ByteData data = await _assets.load(textKey(page));
-      final String raw = String.fromCharCodes(
+      // الملف UTF-8: القراءة بـfromCharCodes بتاخد البايتات كأنها نقاط كود،
+      // فالنص بيطلع مشوّه (ef b1 81 بدل fc41) والخط بيرسم مربّعات — على
+      // الجهاز زي بيت الاختبار. لازم فك ترميز UTF-8.
+      final String raw = utf8.decode(
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
       );
       final Map<String, dynamic> json =
@@ -148,17 +152,15 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
   Future<void> _load() async {
     final int page = widget.pageNumber;
     final QcfPageSource source = _source ?? widget.source;
-    final Uint8List? font = await source.fontFor(page);
+    // الخط بيتسجّل من الـpreloader، مش من هنا: التسجيل بعد أول إطار
+    // بيسجّل العائلة والنص بيرسم مربّعات. لو الخط مش متاح، بنقع على الصورة.
+    await QcfFonts.ensure(page, source: source);
     final List<String>? lines = await source.linesFor(page);
     if (!mounted || page != widget.pageNumber) return;
-    if (font == null || lines == null || lines.isEmpty) {
+    if (!QcfFonts.isLoaded(page) || lines == null || lines.isEmpty) {
       setState(() => _failed = true);
       return;
     }
-    final FontLoader loader = FontLoader(qcfFamily(page))
-      ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
-    await loader.load();
-    if (!mounted || page != widget.pageNumber) return;
     setState(() {
       _lines = lines;
       _fontReady = true;
