@@ -2,6 +2,38 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/brand.dart';
 
+/// مقياس واحد للخطوط: ٧ درجات بس، وأي مقاس برّه الجدول يتقرّب لأقرب درجة.
+/// الرقم اللي مش في الجدول هو اللي بيعمل «مشاكل في الخطوط» — ٢٩ مقاس مختلف
+/// كانوا في الشجرة قبل المقياس ده.
+class AppTypography {
+  const AppTypography._();
+
+  /// رقم العدّاد الكبير والعنوان الرئيسي.
+  static const double display = 40;
+
+  /// عنوان شاشة أو قسم.
+  static const double title = 22;
+
+  /// عنوان كارت.
+  static const double subtitle = 18;
+
+  /// نص عادي.
+  static const double body = 15;
+
+  /// نص ثانوي.
+  static const double bodySmall = 13.5;
+
+  /// أزرار ولافتات.
+  static const double label = 12.5;
+
+  /// شرح صغير ومصدر.
+  static const double caption = 11;
+
+  /// المسافات بين السطور: واسعة للنصوص العربية الطويلة، عادية للواجهة.
+  static const double longTextHeight = 1.8;
+  static const double uiHeight = 1.4;
+}
+
 /// المظهر: الذهبي أساسي، وضع نهاري هادئ ووضع داكن مريح للقراءة.
 /// خط Cairo للواجهة، وAmiri لنصوص الأذكار.
 class AppTheme {
@@ -75,12 +107,79 @@ class AppTheme {
         );
 
     // العناوين بخط Cairo Bold، والنصوص الطويلة بخط Amiri.
-    final TextTheme titled = textTheme.copyWith(
+    // المقاسات كلها من [AppTypography] — ممنوع رقم محلي جديد.
+    final TextTheme scaled = textTheme.copyWith(
+      displayLarge: textTheme.displayLarge?.copyWith(
+        fontFamily: textFont,
+        fontSize: AppTypography.display,
+        fontWeight: FontWeight.w700,
+        height: 1.25,
+      ),
+      displayMedium: textTheme.displayMedium?.copyWith(
+        fontFamily: textFont,
+        fontSize: AppTypography.display,
+        fontWeight: FontWeight.w700,
+        height: 1.25,
+      ),
       headlineSmall: textTheme.headlineSmall?.copyWith(
         fontFamily: titleFont,
+        fontSize: AppTypography.title,
         fontWeight: FontWeight.w700,
+        height: AppTypography.uiHeight,
       ),
-      titleLarge: textTheme.titleLarge?.copyWith(fontFamily: titleFont),
+      titleLarge: textTheme.titleLarge?.copyWith(
+        fontFamily: titleFont,
+        fontSize: AppTypography.title,
+        fontWeight: FontWeight.w700,
+        height: AppTypography.uiHeight,
+      ),
+      titleMedium: textTheme.titleMedium?.copyWith(
+        fontFamily: titleFont,
+        fontSize: AppTypography.subtitle,
+        fontWeight: FontWeight.w700,
+        height: AppTypography.uiHeight,
+      ),
+      titleSmall: textTheme.titleSmall?.copyWith(
+        fontFamily: titleFont,
+        fontSize: AppTypography.body,
+        fontWeight: FontWeight.w600,
+        height: AppTypography.uiHeight,
+      ),
+      bodyLarge: textTheme.bodyLarge?.copyWith(
+        fontSize: AppTypography.body,
+        fontWeight: FontWeight.w500,
+        height: AppTypography.uiHeight,
+      ),
+      bodyMedium: textTheme.bodyMedium?.copyWith(
+        fontSize: AppTypography.body,
+        fontWeight: FontWeight.w500,
+        height: AppTypography.uiHeight,
+      ),
+      bodySmall: textTheme.bodySmall?.copyWith(
+        fontSize: AppTypography.bodySmall,
+        fontWeight: FontWeight.w500,
+        height: AppTypography.uiHeight,
+      ),
+      labelLarge: textTheme.labelLarge?.copyWith(
+        fontSize: AppTypography.label,
+        fontWeight: FontWeight.w600,
+        height: AppTypography.uiHeight,
+      ),
+      labelMedium: textTheme.labelMedium?.copyWith(
+        fontSize: AppTypography.label,
+        fontWeight: FontWeight.w600,
+        height: AppTypography.uiHeight,
+      ),
+      labelSmall: textTheme.labelSmall?.copyWith(
+        fontSize: AppTypography.caption,
+        fontWeight: FontWeight.w500,
+        height: AppTypography.uiHeight,
+      ),
+    );
+
+    final TextTheme titled = scaled.copyWith(
+      headlineSmall: scaled.headlineSmall,
+      titleLarge: scaled.titleLarge,
     );
 
     return base.copyWith(
