@@ -24,6 +24,9 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
   /// معرّف التسجيل اللي بيتشغّل دلوقتي (مش معرّف المؤذن).
   String? _playing;
 
+  /// تسجيل بيتنزّل دلوقتي.
+  String? _downloading;
+
   @override
   void dispose() {
     NotificationBridge.stopSound();
@@ -39,6 +42,13 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
     String asset = sound.asset;
     if (sound.remote) {
       asset = await AdhanLibrary.instance.localPath(sound) ?? '';
+      if (asset.isEmpty) {
+        // مش متنزّل: ننزّله مرة واحدة وبعدها نسمّعه.
+        setState(() => _downloading = sound.id);
+        await AdhanLibrary.instance.download(sound);
+        asset = await AdhanLibrary.instance.localPath(sound) ?? '';
+        if (mounted) setState(() => _downloading = null);
+      }
     }
     if (asset.isEmpty) return;
     await NotificationBridge.previewSound(asset);
@@ -77,6 +87,8 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
                       settings.adhanSoundId == muezzin.soundId,
                   playing: muezzin.soundId != null &&
                       _playing == muezzin.soundId,
+                  downloading: muezzin.soundId != null &&
+                      _downloading == muezzin.soundId,
                   onPlay: muezzin.soundId == null
                       ? null
                       : () => _preview(adhanSoundById(muezzin.soundId!)),
@@ -171,6 +183,7 @@ class _MuezzinRow extends StatelessWidget {
     required this.muezzin,
     required this.selected,
     required this.playing,
+    required this.downloading,
     required this.onPlay,
     required this.onSelect,
     required this.gold,
@@ -179,6 +192,7 @@ class _MuezzinRow extends StatelessWidget {
   final AdhanMuezzin muezzin;
   final bool selected;
   final bool playing;
+  final bool downloading;
   final Future<void> Function()? onPlay;
   final Future<void> Function()? onSelect;
   final Color gold;
@@ -225,16 +239,29 @@ class _MuezzinRow extends StatelessWidget {
                 ),
               ),
               if (hasRecording)
-                IconButton(
-                  tooltip: playing ? S.adhanMuezzinStop : S.adhanMuezzinPlay,
-                  onPressed: () => onPlay!(),
-                  icon: Icon(
-                    playing
-                        ? Icons.stop_circle_outlined
-                        : Icons.play_circle_outline_rounded,
-                    color: theme.colorScheme.secondary,
-                  ),
-                ),
+                downloading
+                    ? const SizedBox(
+                        width: 40,
+                        height: 20,
+                        child: Center(
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    : IconButton(
+                        tooltip:
+                            playing ? S.adhanMuezzinStop : S.adhanMuezzinPlay,
+                        onPressed: () => onPlay!(),
+                        icon: Icon(
+                          playing
+                              ? Icons.stop_circle_outlined
+                              : Icons.play_circle_outline_rounded,
+                          color: theme.colorScheme.secondary,
+                        ),
+                      ),
               Icon(
                 selected
                     ? Icons.check_circle_rounded

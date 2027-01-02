@@ -59,6 +59,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (مكة)',
     country: 'السعودية',
     flag: '🇸🇦',
+    soundId: 'lib:makkah',
   ),
   AdhanMuezzin(
     id: 'egypt',
@@ -75,6 +76,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
   AdhanMuezzin(
     id: 'suraihi',
     label: 'أذان (عبد المجيد سلامة السريحي)',
+    soundId: 'lib:suraihi',
   ),
   AdhanMuezzin(
     id: 'nafis',
@@ -135,6 +137,11 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (صيام المروسي)',
   ),
 ];
+
+/// معرّفات التسجيلات اللي في مكتبة roaa-audio البعيدة (بتتنزّل عند الطلب).
+/// أي معرّف هنا لازم يكون موجود في `index.json` في مستودع roaa-audio،
+/// والاختبار بيتأكد من الصيغة.
+const Set<String> libraryRecordingIds = <String>{'suraihi', 'makkah'};
 
 /// المؤذنين اللي عندهم تسجيل فعلي في التطبيق دلوقتي.
 List<AdhanMuezzin> get adhanMuezzinsWithRecording =>

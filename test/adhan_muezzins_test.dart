@@ -16,9 +16,20 @@ void main() {
 
   test('كل تسجيل مربوط بصوت موجود فعلًا', () {
     for (final AdhanMuezzin m in adhanMuezzins) {
-      if (m.soundId == null) continue;
-      final AdhanSound sound = adhanSoundById(m.soundId!);
-      expect(sound.id, m.soundId, reason: m.label);
+      final String? id = m.soundId;
+      if (id == null) continue;
+      if (id.startsWith('lib:')) {
+        // تسجيل من المكتبة البعيدة: بنتأكد إن معرّفه معلن، لأن الفهرس
+        // بيتحمّل من الشبكة ومش متاح في الاختبار.
+        expect(
+          libraryRecordingIds.contains(id.substring(4)),
+          isTrue,
+          reason: m.label,
+        );
+        continue;
+      }
+      final AdhanSound sound = adhanSoundById(id);
+      expect(sound.id, id, reason: m.label);
       expect(sound.isDeviceTone, isFalse, reason: m.label);
     }
   });
