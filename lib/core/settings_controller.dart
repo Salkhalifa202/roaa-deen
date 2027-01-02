@@ -39,6 +39,10 @@ class SettingsController extends ChangeNotifier {
   String? adhanLocalUri;
   String? adhanLocalLabel;
 
+  /// التشغيل المتتابع للتلاوة: مفعّل افتراضيًا (قرار صاحب التطبيق، ٢ يناير
+  /// ٢٠٢٧). لما يبقى مقفول، الضغط على «استماع» بيسأل عن النطاق زي الأول.
+  bool sequentialPlayback = true;
+
   /// عدّاد الصلاة القادمة في شريط الإشعارات.
   bool countdownEnabled = false;
 
@@ -96,6 +100,7 @@ class SettingsController extends ChangeNotifier {
         adhanSoundByPrayer[pair.substring(0, at)] = pair.substring(at + 1);
       }
     }
+    sequentialPlayback = AppStorage.getBool(K.quranSequential, true);
     countdownEnabled = AppStorage.getBool(K.countdownEnabled);
     qiyamAlarmEnabled = AppStorage.getBool(K.qiyamAlarmEnabled);
     // الحالة بتبدأ من الافتراضي كل مرة: «كل الصلوات» لو مفيش حاجة محفوظة،
@@ -203,6 +208,12 @@ class SettingsController extends ChangeNotifier {
           .map((MapEntry<String, String> e) => '${e.key}=${e.value}')
           .join(';'),
     );
+    notifyListeners();
+  }
+
+  Future<void> setSequentialPlayback(bool value) async {
+    sequentialPlayback = value;
+    await AppStorage.setBool(K.quranSequential, value);
     notifyListeners();
   }
 

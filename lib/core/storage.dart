@@ -86,6 +86,9 @@ class K {
   static const keepAwake = 'settings.keepAwake';
 
   static const quranLastSurah = 'quran.lastSurah';
+
+  /// التشغيل المتتابع: الضغط على «استماع» عند آية يكمّل لآخر السورة.
+  static const quranSequential = 'quran.sequentialPlayback';
   static const quranRecent = 'quran.recent';
   static const quranNotes = 'quran.notes';
   static const quranLastAyah = 'quran.lastAyah';

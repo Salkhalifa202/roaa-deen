@@ -546,6 +546,12 @@ class S {
   static const qiyamMethod =
       'يُحسب من المغرب إلى الفجر: الفجر ناقص ثلث طول الليل.';
   static const listenTitle = 'استماع';
+  static const listenSequential = 'التشغيل المتتابع';
+  static const listenSequentialHint =
+      'الاستماع يبدأ من الآية المختارة ويتابع تلقائيًا إلى آخر السورة. '
+      'أوقفه لاختيار النطاق في كل مرة.';
+  static const listenSequentialStarted = 'التشغيل من الآية';
+  static const listenRangeAction = 'نطاق تاني';
   static const listenThisAyah = 'هذه الآية';
   static const listenToEnd = 'من هنا لآخر السورة';
   static const listenWholeSurah = 'السورة كاملة';

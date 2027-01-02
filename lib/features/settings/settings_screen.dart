@@ -149,7 +149,27 @@ class SettingsScreen extends StatelessWidget {
                     const AdhanSettingsCard(),
                     const SizedBox(height: 18),
                     _SectionTitle(S.quranTitle),
-                    const Card(child: KeepAwakeTile()),
+                    Card(
+                      child: Column(
+                        children: <Widget>[
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.playlist_play_rounded,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            title: Text(S.listenSequential),
+                            subtitle: Text(
+                              S.listenSequentialHint,
+                              style: textTheme.labelSmall?.copyWith(height: 1.6),
+                            ),
+                            value: settings.sequentialPlayback,
+                            onChanged: settings.setSequentialPlayback,
+                          ),
+                          Divider(height: 1, color: theme.dividerColor),
+                          const KeepAwakeTile(),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Card(
                       child: ListTile(

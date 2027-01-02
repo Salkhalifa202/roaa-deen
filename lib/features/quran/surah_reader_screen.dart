@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/brand.dart';
 import '../../core/capture.dart';
 import '../../core/screen_awake.dart';
+import '../../core/settings_controller.dart';
 import '../../core/storage.dart';
 import '../../core/share_card_layer.dart';
 import '../../core/strings.dart';
@@ -650,7 +651,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// نطاق استماع من الآية دي: آية / لآخر السورة / السورة / الصفحة / الجزء /
   /// مخصّص. بيمشي على مصدر صوت الآيات، والتلاوات غير المربوطة بتقول للمستخدم
   /// إن الاستماع ليها على مستوى السورة بدل ما تفضل ساكتة.
-  Future<void> _listen(Ayah ayah) async {
+  Future<void> _listen(Ayah ayah, {bool askRange = false}) async {
     final QuranPlayer? player = widget.player;
     final QuranRecitation? recitation = widget.recitation;
     final surah = widget.repository.surah(widget.surahIndex);
@@ -669,6 +670,33 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
 
     final int last = surah.ayahs.length;
+    // التشغيل المتتابع مفعّل افتراضيًا (قرار صاحب التطبيق): من الآية دي
+    // لآخر السورة من غير ما نسأل. اللي عايز نطاق تاني بيدوس «نطاق تاني» في
+    // الرسالة، أو يقفل الخيار من الإعدادات فيرجع للسؤال.
+    if (!askRange && SettingsController.instance.sequentialPlayback) {
+      await _playRange(
+        player,
+        recitation,
+        surah.meta.name,
+        AyahRange(surah: widget.surahIndex, from: ayah.number, to: last),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${S.listenSequentialStarted} ${arabicNumber(ayah.number)}',
+            ),
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: S.listenRangeAction,
+              onPressed: () => _listen(ayah, askRange: true),
+            ),
+          ),
+        );
+      return;
+    }
     final String? kind = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
