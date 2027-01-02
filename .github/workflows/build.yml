@@ -122,6 +122,10 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    # الريل بتاع النسخة: الـAPK بيتحط في Release عام عشان الرابط يتفتح من
+    # الموبايل من غير تسجيل دخول. artifact لوحده لازم جلسة GitHub.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -175,3 +179,27 @@ jobs:
           name: roaa-deen-aab
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+      # رابط تحميل عادي يفتح من الموبايل: Release عام بوسم ثابت لكل تشغيل.
+      # الوسم build-<رقم التشغيل> مش بيتكرر، وإعادة تشغيل نفس الرقم بتحدّث
+      # نفس الـRelease بدل ما تعمل واحد جديد. والـRelease الأحدث دايمًا
+      # عنده نفس المسار الثابت /releases/latest/download/app-release.apk.
+      - name: Publish the APK as a public release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: نسخة تجريبية build-${{ github.run_number }} (${{ github.sha }})
+          body: |
+            نسخة تجريبية مبنية من CI للمراجعة على الجهاز.
+
+            الكوميت: ${{ github.sha }}
+            رقم التشغيل: ${{ github.run_number }}
+
+            النسخة دي موقّعة بمفتاح debug (مفيش keystore في المستودع)، فهي
+            للتركيب والتجربة على جهاز، ومش نسخة نشر على Google Play.
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          make_latest: true
+          draft: false
+          prerelease: false
