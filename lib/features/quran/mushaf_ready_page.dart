@@ -28,6 +28,11 @@ import 'mushaf_style.dart';
 /// نافذة إطار ١٤٤١ عند عرض ١٠٨٠). الصور القديمة كانت ١٠٨٠×٢١٦٠.
 const Size kReadySheet = Size(1080, 1736);
 
+/// ارتفاع رفع شريط السورة عن موضعه المطبوع، بالبكسل المنطقي. مرجع المستخدم
+/// بيحط الشريط أعلى من المطبوعة والكلام تحته أوطى، فالفرق بين الاتنين
+/// بيتغطّى برقعة ورق (نفس لون الورقة) مش بتمديد الصفحة.
+const double kBandLift = 38.0;
+
 /// اللي بيتقص من فوق وتحت كل صفحة قبل التكبير.
 ///
 /// ٩٠ و٥٠ مش أرقام مزاج: قِسنا حدود الحبر في الـ٦٠٤ صفحة كلها، وأعلى حبر
@@ -444,204 +449,158 @@ class MushafReadyPage extends StatelessWidget {
   /// بيطلع بره الشاشة، فالنسبة المطبوعة بتفضل زي ما هي.
   Widget _plainPage() {
     final Color ground = _night ? kNightPaper : kPagePaper;
-    // الترويسة زي المطبوع: صغيرة، خفيفة، أخضر غامق — مش أسود ثقيل.
-    final Color ink = _night ? const Color(0xFF8FBFA6) : const Color(0xFF1F5B47);
+    // حبر الترويسة أسود زي المطبوعة، مش أخضر.
+    final Color ink =
+        _night ? const Color(0xFF8FBFA6) : const Color(0xFF000000);
     final TextStyle label = TextStyle(
       fontFamily: 'Cairo',
-      fontSize: 11.5,
+      fontSize: 15.4,
       height: 1.0,
       color: ink,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.1,
       decoration: TextDecoration.none,
     );
+    // ترويسة المطبوعة: الجزء والحزب في اليمين، واسم السورة في حد الصفحة
+    // الشمال — مش في نص الصفحة. الاتنين متثبّتين على الحدّين مباشرة.
+    final Widget headRight = Text(
+      'الجزء ${hizbOrdinal(meta.juz)}، الحزب ${arabicNumber(meta.hizb)}',
+      style: label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      textDirection: TextDirection.rtl,
+    );
+    final Widget headLeft = Text(
+      meta.label,
+      style: label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      textDirection: TextDirection.rtl,
+    );
     return ColoredBox(
       color: ground,
-      child: SizedBox.expand(
-        child: Column(
-          children: <Widget>[
-            // الجزء شمال واسم السورة يمين، صغيرين، فوق شريط السورة — زي الطبع.
-            // ترويسة المطبوعة فوق الشريط: الحزب ثم الجزء، وبينهم فاصل رفيع،
-            // واسم السورة في الطرف التاني — كله من بيانات الصفحة نفسها.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 9, 16, 5),
-              child: Row(
-                children: <Widget>[
-                  // المطبوعة تكتب الجزء بالكلام في اليمين وبس — «الجزء الأول».
-                  Flexible(
-                    child: Text('الجزء ${hizbOrdinal(meta.juz)}',
-                        style: label,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.rtl),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          // الصفحة كلها بستاك واحد: الورقة بتتحط الأول، وبعدها الشريط
+          // والتظليل، والترويسة وكارتوشة الرقم فوقهم — فالورقة تقدر تطلع
+          // فوق حد الشاشة من غير ما تغطّي الترويسة.
+          final double w = c.maxWidth;
+          // أوسع صندوق نص في الـ٦٠٤ صفحة ١٠٠٤ بكسل، فالمقياس ده بيخلي
+          // أعرض سطر ٩٤٫٧٪ من عرض الشاشة.
+          final double s = (w * 0.947) / 1004;
+          final double imgW = 1080 * s;
+          final double imgH = 2160 * s;
+          final double dx = (w - imgW) / 2;
+          // حرف الورقة عند ارتفاع ثابت في كل الصفحات، والهامش العلوي هو
+          // هامش الصفحة المطبوعة نفسها.
+          final double dy = w * 0.014;
+          final double imgLeft = dx;
+          final double imgTop = dy;
+          final Widget img = SizedBox(
+            width: imgW,
+            height: imgH,
+            child: Image(
+              image: imageOverride ??
+                  mushafImageProvider(pageNumber,
+                      brightness: brightness, plain: plainVariant),
+              fit: BoxFit.fill,
+              alignment: Alignment.topLeft,
+              filterQuality: FilterQuality.medium,
+              gaplessPlayback: true,
+              errorBuilder:
+                  (BuildContext context, Object e, StackTrace? s2) {
+                return Center(
+                  child: Text(
+                    'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      decoration: TextDecoration.none,
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(meta.label,
-                        style: label,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.rtl),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
-            Expanded(
-              child: ClipRect(
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints c) {
-                    // الصفحة بتتعرض بمقاس بيطابق مرجع المستخدم: النص بياخد
-                    // ٩٤٫٧٪ من عرض الشاشة، وأوله عند ٨٨٪ من العرض من فوق،
-                    // والبلاج عند ٢٫١٣٨×العرض. التكبير بيتحسب لكل صفحة من
-                    // صندوق نصها الحقيقي (mushaf_crop.json)، فالصفحة الخفيفة
-                    // (الفاتحة) بتتكبّر والصفحة المليانة بتفضل زي ما هي —
-                    // من غير أي تمديد أو تشويه للحروف.
-                    final double w = c.maxWidth;
-                    // الهدف المقاس من مرجع المستخدم: النص ٩٤٫٧٪ من العرض
-                    // و٠٫٨٢٦ من العرض طولًا. بناخد الأصغر من التكبيرين عشان
-                    // الصفحة تفضل بنسبتها (مفيش تمديد) وتوصل لأقرب هدف.
-                    // تكبير الصفحة من صندوق نصها الحقيقي: النص بياخد ٩٤٫٧٪
-                    // من عرض الشاشة، وأوله عند ٨٧٫٧٪ من العرض من فوق — نفس
-                    // أرقام مرجع المستخدم. الصفحة الخفيفة بتتكبّر والمليانة
-                    // بتفضل بنسبتها، ومن غير أي تمديد للحروف.
-                    // حد أقصى للتكبير: الصفحة كلها لازم تخلص فوق شريط
-                    // البلاج السفلي — النص القرآني ما يتغطاش أبدًا.
-                    // الورقة كلها بتتحط بنفس المقياس في كل صفحة: عرضها
-                    // ٩٤٫٧٪ من الشاشة وارتفاعها ١٫٨٩٤×العرض، من فوق عند
-                    // ٣٪ — يعني حجم السطر وشبكة السطور واحدة من أول المصحف
-                    // لآخره، ومفيش صفحة بتكبر أو بتصغر عن اللي جنبها.
-                    // أوسع صندوق نص في الـ٦٠٤ صفحة ١٠٠٤ بكسل، فالمقياس ده
-                    // بيخلي أعرض سطر ٩٤٫٧٪ من عرض الشاشة — ومفيش صفحة
-                    // بتطلع بره الشاشة.
-                    final double s = (w * 0.947) / 1004;
-                    final double imgW = 1080 * s;
-                    final double imgH = 2160 * s;
-                    final double dx = (w - imgW) / 2;
-                    // محاذاة كالمطبوعة: حرف الورقة نفسه بيتحط عند ارتفاع
-                    // ثابت، والفراغ اللي فوق أول سطر هو هامش الصفحة المطبوعة
-                    // نفسها — مش قيمة بنحسبها. الصفحة المليانة بيبان هامشها
-                    // الكبير، وصفحة الشريط بيبان هامشها الصغير، وده اللي
-                    // بيعمل اختلاف الموضع بين الصفحات في الطبع. أي محاولة
-                    // لتوحيد أول حبر على ارتفاع واحد بتلغي الهامش ده وبتغلط
-                    // كل صفحة بمقدار مختلف.
-                    final double dy = 0;
-                    final double imgLeft = dx;
-                    final double imgTop = dy;
-                    final Widget img = SizedBox(
-                      width: imgW,
-                      height: imgH,
-                      child: Image(
-                        image: imageOverride ??
-                            mushafImageProvider(pageNumber,
-                                brightness: brightness, plain: plainVariant),
-                        fit: BoxFit.fill,
-                        alignment: Alignment.topLeft,
-                        filterQuality: FilterQuality.medium,
-                        gaplessPlayback: true,
-                        errorBuilder:
-                            (BuildContext context, Object e, StackTrace? s2) {
-                          return Center(
-                            child: Text(
-                              'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: 12,
-                                decoration: TextDecoration.none,
-                              ),
-                            ),
-                          );
-                        },
+          );
+          final Widget body = _night
+              ? ColorFiltered(
+                  colorFilter: const ColorFilter.matrix(<double>[
+                    kNightDim, 0, 0, 0, 0, //
+                    0, kNightDim, 0, 0, 0, //
+                    0, 0, kNightDim, 0, 0, //
+                    0, 0, 0, 1, 0, //
+                  ]),
+                  child: img,
+                )
+              : img;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Positioned(
+                left: dx,
+                top: dy,
+                width: imgW,
+                height: imgH,
+                child: body,
+              ),
+              // شريط السورة: رسمنا، والورق بيتغطّى مكان الشريط المطبوع
+              // الأول وبعده كمان، وبعدين شريطنا بيتحط — فمفيش أي جزء من
+              // المطبوع بيبان تحت الرقعة.
+              for (final MushafBand band in bands) ...<Widget>[
+                Positioned(
+                  left: dx,
+                  top: dy + band.box.top * s - kBandLift,
+                  width: imgW,
+                  height: band.box.height * s + kBandLift + 9,
+                  child: ColoredBox(color: _paper),
+                ),
+                Positioned(
+                  left: w * 0.0250,
+                  top: dy + band.box.top * s - kBandLift,
+                  width: w * 0.950,
+                  height: band.box.height * s,
+                  child: _band(band, w * 0.947 / MushafBands.slot.width),
+                ),
+              ],
+              if (highlightRect != null)
+                Positioned.fromRect(
+                  rect: Rect.fromLTRB(
+                    imgLeft + highlightRect!.left * s,
+                    imgTop + highlightRect!.top * s,
+                    imgLeft + highlightRect!.right * s,
+                    imgTop + highlightRect!.bottom * s,
+                  ),
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color:
+                            (highlight ?? const Color(0xFFD4A017))
+                                .withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                    );
-                    final Widget body = _night
-                        ? ColorFiltered(
-                            colorFilter: const ColorFilter.matrix(<double>[
-                              kNightDim, 0, 0, 0, 0, //
-                              0, kNightDim, 0, 0, 0, //
-                              0, 0, kNightDim, 0, 0, //
-                              0, 0, 0, 1, 0, //
-                            ]),
-                            child: img,
-                          )
-                        : img;
-                    return ClipRect(
-                      child: Stack(
-                        children: <Widget>[
-                          Positioned(
-                            left: dx,
-                            top: dy,
-                            width: imgW,
-                            height: imgH,
-                            child: body,
-                          ),
-                          // شريط السورة: رسمنا، جوّه الورقة بعرض ٩٤٫٧٪ من
-                          // الشاشة وفي نفس مكان الشريط المطبوع — الزوايا
-                          // كلها جوه الإطار، مش مقصوصة على الحرف.
-                          // الورق بيتغطّى مكان الشريط المطبوع الأول (بعرض
-                          // الورقة كله)، وبعدين شريطنا بيتحط جوّه بعرض
-                          // ٩٤٫٧٪ — فمفيش أي جزء من المطبوع بيبان.
-                          for (final MushafBand band in bands) ...<Widget>[
-                            Positioned(
-                              left: dx,
-                              top: dy + band.box.top * s,
-                              width: imgW,
-                              height: band.box.height * s,
-                              child: ColoredBox(color: _paper),
-                            ),
-                            Positioned(
-                              left: w * 0.0265,
-                              top: dy + band.box.top * s,
-                              width: w * 0.947,
-                              height: band.box.height * s,
-                              child: _band(
-                                  band, w * 0.947 / MushafBands.slot.width),
-                            ),
-                          ],
-                          if (highlightRect != null)
-                            Positioned.fromRect(
-                              rect: Rect.fromLTRB(
-                                imgLeft + highlightRect!.left * s,
-                                imgTop + highlightRect!.top * s,
-                                imgLeft + highlightRect!.right * s,
-                                imgTop + highlightRect!.bottom * s,
-                              ),
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: (highlight ??
-                                            const Color(0xFFD4A017))
-                                        .withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          // رقم الصفحة في كارتوشة الطبع: الصفحة الفردية
-                          // يمين والزوجية شمال، زي ما بيتناوب في المطبوعة.
-                          Positioned(
-                            left: pageNumber.isEven ? w * 0.028 : null,
-                            right: pageNumber.isEven ? null : w * 0.028,
-                            bottom: w * 0.023,
-                            child: _PageCartouche(
-                              number: pageNumber,
-                              width: w * 0.213,
-                              night: _night,
-                              sprigRight: pageNumber.isOdd,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                    ),
+                  ),
+                ),
+              Positioned(right: 8, top: 12, left: w * 0.42, child: headRight),
+              Positioned(left: 8, top: 12, child: headLeft),
+              // رقم الصفحة في كارتوشة الطبع: الفردية يمين والزوجية شمال.
+              Positioned(
+                left: pageNumber.isEven ? w * 0.052 : null,
+                right: pageNumber.isEven ? null : w * 0.052,
+                bottom: w * 0.109,
+                child: _PageCartouche(
+                  number: pageNumber,
+                  width: w * 0.199,
+                  night: _night,
+                  sprigRight: pageNumber.isOdd,
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -763,7 +722,7 @@ class _PageCartouche extends StatelessWidget {
   Widget build(BuildContext context) {
     // مقاس كارتوشة الطبع: عرضها ٢٠٫٣٪ من عرض الصفحة، وارتفاع حبرها ٢٫٥٪ من
     // ارتفاع الشاشة — مقيسين من صورة المطبوعة نفسها.
-    final double h = width * 0.28;
+    final double h = width * 0.302;
     // الطرف الخارجي: رأس الورقة المطبوعة — قوس القاعدة والورقة نفسها، مش
     // زخرفة مرسومة. ده مقطع من شريط السورة اللي بنطبعه، والمقاس محسوب على
     // إن خطّي الورقة في المقطع يقعوا بالظبط على خطّي الورقة في الكارتوشة،

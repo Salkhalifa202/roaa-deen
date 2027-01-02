@@ -74,7 +74,6 @@ class SurahIndexTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color gold = RoyalPalette.goldFor(context);
     final int page = surahPageOf(meta.index);
     final String kind = meta.isMeccan ? S.meccan : S.medinan;
     return Padding(
@@ -101,19 +100,21 @@ class SurahIndexTile extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.center,
-                        // RichText مش Text: الوصلة نفسها اسمها `surah001`،
-                        // وحارس الأرقام بيفتش نص عناصر Text ويلاقي أرقام
-                        // لاتينية مش ظاهرة للمستخدم. الرسم واحد بالظبط.
-                        child: RichText(
-                          maxLines: 1,
-                          text: TextSpan(
-                            text: surahGlyph(meta.index),
+                        // اسم السورة بنسخ مقروء زي خرطوشة الصفحة نفسها،
+                        // مش خط الأسماء المزخرف: المونوجرام بيتقريء كزخرفة
+                        // مش كاسم. الحرف مصمت على أرضية الكارت.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.center,
+                          child: Text(
+                            'سورة ${meta.name}',
+                            maxLines: 1,
                             style: TextStyle(
-                              fontFamily: 'SurahName',
-                              fontFamilyFallback: const <String>['Amiri'],
-                              fontSize: 56,
-                              height: 1.1,
-                              color: gold,
+                              fontFamily: 'Amiri',
+                              fontSize: 27,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700,
+                              color: RoyalPalette.teal,
                             ),
                           ),
                         ),
