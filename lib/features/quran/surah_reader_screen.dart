@@ -21,6 +21,7 @@ import '../../theme/app_theme.dart';
 import 'ayah_audio.dart';
 import 'ayah_share_card.dart';
 import 'quran_audio_player.dart';
+import 'qcf_page.dart';
 import 'quran_navigation.dart';
 import 'quran_search.dart';
 import 'quran_search_screen.dart';
@@ -137,6 +138,10 @@ enum ReaderTone {
 
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
   static const String _toneKey = 'quran.reader.tone';
+
+  /// خطوط صفحات QCF ونصوصها من الأصول. الصفحات اللي أصولها لسه مش متاحة
+  /// بترجع للصورة/النص القديم من غير ما القارئ يحس بفرق.
+  final QcfPageSource _qcfSource = AssetQcfPageSource();
 
   final ScrollController _scroll = ScrollController();
   final GlobalKey _cardKey = GlobalKey();
@@ -1915,7 +1920,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                         : null,
                     // الصورة هي الصفحة لما المصدر يوصل؛ لحد ساعتها الرسم
                     // من النص شغال زي ما هو.
-                    child: pageImagesAvailable
+                    // خط صفحة QCF لو موجود على الجهاز؛ غير كده الصورة/النص
+                    // القديم. الانتقال صفحة بصفحة من غير ما حد يتكسر.
+                    child: QcfMushafPage(
+                      pageNumber: pageNumber,
+                      source: _qcfSource,
+                      fallback: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
                             // الصورة هي الصفحة: مفيش إطار من عندنا ولا نافذة
@@ -1936,6 +1946,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             highlightRect: _highlightRectFor(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),
+                    ),
                   );
                 },
                   ),

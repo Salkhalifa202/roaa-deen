@@ -80,6 +80,7 @@ flutter:
     - assets/branding/
     - assets/flags/
     - assets/quran/
+    - assets/quran/qcf/
     - assets/quran/surah_bands/
     - assets/quran/surah_bands/names/
     - assets/quran/frame/

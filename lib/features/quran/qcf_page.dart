@@ -26,6 +26,11 @@ abstract class QcfPageSource {
 class AssetQcfPageSource implements QcfPageSource {
   AssetQcfPageSource({this.bundle, this.root = 'assets/quran/qcf'});
 
+  /// نفس المصدر بباندل مختلف: الويدجت بياخد DefaultAssetBundle من الشجرة،
+  /// فالاختبارات بتقدر تمرّر أصول من الملفات بدل rootBundle.
+  AssetQcfPageSource withBundle(AssetBundle bundle) =>
+      AssetQcfPageSource(bundle: bundle, root: root);
+
   final AssetBundle? bundle;
   final String root;
 
@@ -77,6 +82,7 @@ class QcfMushafPage extends StatefulWidget {
     this.band,
     this.geometry = const MushafPageGeometry(),
     this.fontSize = 62,
+    this.fallback,
   });
 
   final int pageNumber;
@@ -87,6 +93,10 @@ class QcfMushafPage extends StatefulWidget {
   final MushafPageGeometry geometry;
   final double fontSize;
 
+  /// لو خط الصفحة أو نصها مش موجودين على الجهاز، بنعرض ده بدل رسالة خطأ.
+  /// لسه فيه صفحات ليها صور من الإصدار القديم، والانتقال بيحصل صفحة بصفحة.
+  final Widget? fallback;
+
   @override
   State<QcfMushafPage> createState() => _QcfMushafPageState();
 }
@@ -96,10 +106,28 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
   bool _fontReady = false;
   bool _failed = false;
 
+  QcfPageSource? _source;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    _source = widget.source;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final QcfPageSource source = widget.source;
+    final QcfPageSource resolved = source is AssetQcfPageSource
+        ? source.withBundle(DefaultAssetBundle.of(context))
+        : source;
+    if (!identical(resolved, _source)) {
+      _source = resolved;
+      _lines = null;
+      _fontReady = false;
+      _failed = false;
+      _load();
+    }
   }
 
   @override
@@ -116,8 +144,9 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
 
   Future<void> _load() async {
     final int page = widget.pageNumber;
-    final Uint8List? font = await widget.source.fontFor(page);
-    final List<String>? lines = await widget.source.linesFor(page);
+    final QcfPageSource source = _source ?? widget.source;
+    final Uint8List? font = await source.fontFor(page);
+    final List<String>? lines = await source.linesFor(page);
     if (!mounted || page != widget.pageNumber) return;
     if (font == null || lines == null || lines.isEmpty) {
       setState(() => _failed = true);
@@ -137,6 +166,7 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
   Widget build(BuildContext context) {
     final List<String>? lines = _lines;
     if (_failed || (lines != null && !_fontReady)) {
+      if (widget.fallback != null) return widget.fallback!;
       // صفحة مش متاحة: بلاش نعرض صفحة ناقصة أو بيضا. رسالة واضحة.
       return Center(
         child: Text(
@@ -149,17 +179,22 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
     if (lines == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    return MushafPageComposition(
+    // الصفحة مرسومة على إطار ١٠٨٠×٢٣٠٧ ثابت، والـFittedBox بيصغّرها
+    // كوحدة واحدة على أي شاشة — من غير ما نلمس أي إحداثي جواها.
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: MushafPageComposition(
       pageNumber: widget.pageNumber,
       geometry: widget.geometry,
       juzLabel: widget.juzLabel,
       surahLabel: widget.surahLabel,
       band: widget.band,
-      block: QcfLines(
-        lines: lines,
-        pitch: widget.geometry.pitch,
-        fontFamily: qcfFamily(widget.pageNumber),
-        fontSize: widget.fontSize,
+        block: QcfLines(
+          lines: lines,
+          pitch: widget.geometry.pitch,
+          fontFamily: qcfFamily(widget.pageNumber),
+          fontSize: widget.fontSize,
+        ),
       ),
     );
   }
