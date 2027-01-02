@@ -467,17 +467,8 @@ class MushafReadyPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 9, 16, 5),
               child: Row(
                 children: <Widget>[
-                  Text('الحزب ${hizbOrdinal(meta.hizb)}',
-                      style: label, textDirection: TextDirection.rtl),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Container(
-                      width: 1,
-                      height: 11,
-                      color: ink.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  Text('الجزء ${arabicNumber(meta.juz)}',
+                  // المطبوعة تكتب الجزء بالكلام في اليمين وبس — «الجزء الأول».
+                  Text('الجزء ${hizbOrdinal(meta.juz)}',
                       style: label, textDirection: TextDirection.rtl),
                   const Spacer(),
                   Text(meta.label,
@@ -614,18 +605,16 @@ class MushafReadyPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          // رقم الصفحة في وردة ذهبية في نص الشاشة تحت آخر
-                          // سطر، زي المطبوعة.
+                          // رقم الصفحة في كارتوشة الطبع: الصفحة الفردية
+                          // يمين والزوجية شمال، زي ما بيتناوب في المطبوعة.
                           Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: w * 0.028,
-                            child: Center(
-                              child: _PageRosette(
-                                number: pageNumber,
-                                size: w * 0.062,
-                                night: _night,
-                              ),
+                            left: pageNumber.isEven ? w * 0.028 : null,
+                            right: pageNumber.isEven ? null : w * 0.028,
+                            bottom: w * 0.023,
+                            child: _PageCartouche(
+                              number: pageNumber,
+                              width: w * 0.213,
+                              night: _night,
                             ),
                           ),
                         ],
@@ -718,8 +707,9 @@ class MushafReadyPage extends StatelessWidget {
                 fontFamily: 'SurahName',
                 fontSize: 76 * s,
                 height: 1.0,
-                // أخضر غامق على الكارتو الشة الفاتحة — يقرأ من نظرة.
-                color: const Color(0xFF14442F),
+                // حبر الطبع: أسود على الكارتوشة الفاتحة، مقيس من صورة
+                // الصفحة اللي بعتها سيد (المتوسط #000000).
+                color: const Color(0xFF000000),
                 decoration: TextDecoration.none,
               ),
             ),
@@ -735,39 +725,39 @@ class MushafReadyPage extends StatelessWidget {
 /// كارتوشة رقم الصفحة: حقل عاجي بإطار أخضر مزدوج، وفرع زهري صغير على كل
 /// طرف بنفس مفردات شريط السورة، والرقم أخضر في النص — زي بلاج الطبع في
 /// مرجع المستخدم، مش شريحة واجهة.
-/// رقم الصفحة في وردة ذهبية صغيرة زي علامة الآية — مش لافتة.
-class _PageRosette extends StatelessWidget {
-  const _PageRosette({
+/// كارتوشة رقم الصفحة زي بلاج المطبوعة: حقل فاتح بإطار أخضر مزدوج،
+/// عرضها خُمس الصفحة، والرقم أخضر في نصها. مكانها بيتناوب: الفردية يمين
+/// والزوجية شمال.
+class _PageCartouche extends StatelessWidget {
+  const _PageCartouche({
     required this.number,
-    required this.size,
+    required this.width,
     this.night = false,
   });
 
   final int number;
-  final double size;
+  final double width;
   final bool night;
 
   @override
   Widget build(BuildContext context) {
+    final double h = width * 0.305;
     return SizedBox(
-      width: size,
-      height: size,
+      width: width,
+      height: h,
       child: CustomPaint(
-        painter: _RosettePainter(night: night),
+        painter: _CartouchePainter(night: night),
         child: Center(
-          child: Padding(
-            padding: EdgeInsets.only(top: size * 0.02),
-            child: Text(
-              arabicNumber(number),
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: 'Cairo',
-                fontSize: size * 0.34,
-                height: 1.0,
-                fontWeight: FontWeight.w700,
-                color: night ? const Color(0xFFCFE3D3) : const Color(0xFF14442F),
-                decoration: TextDecoration.none,
-              ),
+          child: Text(
+            arabicNumber(number),
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: h * 0.46,
+              height: 1.0,
+              fontWeight: FontWeight.w600,
+              color: night ? const Color(0xFFCFE3D3) : const Color(0xFF1F5C3A),
+              decoration: TextDecoration.none,
             ),
           ),
         ),
@@ -776,36 +766,45 @@ class _PageRosette extends StatelessWidget {
   }
 }
 
-class _RosettePainter extends CustomPainter {
-  const _RosettePainter({this.night = false});
+class _CartouchePainter extends CustomPainter {
+  const _CartouchePainter({this.night = false});
 
   final bool night;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Offset c = size.center(Offset.zero);
-    final double r = size.shortestSide / 2;
-    final Paint gold = Paint()..color = const Color(0xFFCBA62A);
-    final Paint goldDark = Paint()..color = const Color(0xFFA6811B);
-    for (int i = 0; i < 12; i++) {
-      final double a = i * math.pi / 6;
-      canvas.drawCircle(
-        c + Offset(math.cos(a), math.sin(a)) * r * 0.78,
-        r * 0.27,
-        i.isEven ? gold : goldDark,
-      );
-    }
-    canvas.drawCircle(c, r * 0.84, gold);
-    canvas.drawCircle(c, r * 0.72, Paint()..color = const Color(0xFF14442F));
-    canvas.drawCircle(
-      c,
-      r * 0.63,
-      Paint()..color = night ? const Color(0xFF12241B) : const Color(0xFFFBF7E6),
+    final Color rule =
+        night ? const Color(0xFF4E7A5E) : const Color(0xFF1F5C3A);
+    final Color field =
+        night ? const Color(0xFF16281F) : const Color(0xFFEEF5E4);
+    final double h = size.height;
+    final RRect outer = RRect.fromRectAndRadius(
+      Rect.fromLTWH(h * 0.06, h * 0.10, size.width - h * 0.12, h * 0.80),
+      Radius.circular(h * 0.30),
+    );
+    canvas.drawRRect(outer, Paint()..color = field);
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..color = rule
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = h * 0.055,
+    );
+    final RRect inner = RRect.fromRectAndRadius(
+      Rect.fromLTWH(h * 0.16, h * 0.21, size.width - h * 0.32, h * 0.58),
+      Radius.circular(h * 0.22),
+    );
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..color = rule
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = h * 0.030,
     );
   }
 
   @override
-  bool shouldRepaint(_RosettePainter oldDelegate) => oldDelegate.night != night;
+  bool shouldRepaint(_CartouchePainter oldDelegate) => oldDelegate.night != night;
 }
 
 class _PagePlaque extends StatelessWidget {

@@ -109,7 +109,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'الآية اللي بتقراها: ${_label(widget.ayahKey)}',
+                          'الآية الحالية: ${_label(widget.ayahKey)}',
                           style: const TextStyle(
                             fontFamily: 'Cairo',
                             fontSize: 13,
@@ -137,7 +137,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 40),
                       child: Text(
-                        'مفيش متشابهات مسجّلة للآية دي في المصدر المفتوح.',
+                        'لا متشابهات مسجَّلة لهذه الآية في المصدر المفتوح.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: 'Cairo',
@@ -256,7 +256,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
               if (here) ...<Widget>[
                 const SizedBox(width: 6),
                 const Text(
-                  'الآية اللي بتقراها',
+                  'الآية الحالية',
                   style: TextStyle(
                     fontFamily: 'Cairo',
                     fontSize: 10,
