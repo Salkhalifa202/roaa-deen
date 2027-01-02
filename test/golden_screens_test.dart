@@ -1856,6 +1856,9 @@ void main() {
   group('mushaf ready screen', () {
     for (final int page in <int>[1, 2, 3, 350, 355, 604]) {
       testWidgets('screen_p$page', (tester) async {
+        await tester.runAsync(
+          () => MushafPageCrop.load(_FileAssetBundle('build/unit_test_assets')),
+        );
         final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
           () => MushafPagesMeta.load(
             bundle: _FileAssetBundle('build/unit_test_assets'),

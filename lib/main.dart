@@ -1,7 +1,10 @@
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/services.dart';
+
 import 'app.dart';
+import 'features/quran/mushaf_ready_page.dart';
 import 'core/settings_controller.dart';
 import 'core/storage.dart';
 import 'core/tasbih_state.dart';
@@ -25,6 +28,7 @@ Future<void> main() async {
 
   // عدد صفحات المصحف المتنزّلة: بيتقرا مرة واحدة عند البدء عشان شاشة
   // المصحف تعرف تعرض «نزّل الصفحات» ولا لأ من غير انتظار.
+  await MushafPageCrop.load(rootBundle);
   await MushafPageStore.init();
 
   // جدول التنبيهات بيتسلّم للجانب الأصلي قبل ما الواجهة تظهر.

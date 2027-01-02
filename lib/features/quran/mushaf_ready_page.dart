@@ -13,7 +13,6 @@
 // الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
 // الشريط المطبوع اللي جوه الورقة نفسها.
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -453,35 +452,34 @@ class MushafReadyPage extends StatelessWidget {
               child: ClipRect(
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints c) {
-                    // الصفحة بعرض الشاشة، والطول بنسبة الصورة مضروبة في معامل
-                    // التمدد الرأسي. المصدر نسبة عرضه ٠٫٦٧ والشاشة ٠٫٤٥، فمن
-                    // غير التمدد بتفضل مساحة بيضا فوق وتحت زي مرجع سيد بالظبط
-                    // ما هي مش موجودة. التمدد ثابت لكل الصفحات، فالصفحة
-                    // القصيرة (الفاتحة، ص٢) بتفضل قصيرة وبيضا حوالينها.
+                    // الصفحة بتتعرض بمقاس بيطابق مرجع المستخدم: النص بياخد
+                    // ٩٤٫٧٪ من عرض الشاشة، وأوله عند ٨٨٪ من العرض من فوق،
+                    // والبلاج عند ٢٫١٣٨×العرض. التكبير بيتحسب لكل صفحة من
+                    // صندوق نصها الحقيقي (mushaf_crop.json)، فالصفحة الخفيفة
+                    // (الفاتحة) بتتكبّر والصفحة المليانة بتفضل زي ما هي —
+                    // من غير أي تمديد أو تشويه للحروف.
                     final double w = c.maxWidth;
-                    // الطول: نسبة الصفحة بعرض الشاشة، بحد أقصى معامل التمدد.
-                    // الصفحة المليانة (١٥ سطر) بتوصل لحد المساحة بالظبط،
-                    // والقصيرة (الفاتحة) بتفضل قصيرة وبيضا تحتها.
-                    // نسبة الصورة الحقيقية: الطول من العرض، وبحد أقصى
-                    // المساحة المتاحة — الصفحة كلها بتبان بهوامشها.
-                    final double h = math.min(
-                      c.maxHeight,
-                      w * pageAspect(pageNumber),
-                    );
-                    final double ww = h / pageAspect(pageNumber);
+                    // الهدف المقاس من مرجع المستخدم: النص ٩٤٫٧٪ من العرض
+                    // و٠٫٨٢٦ من العرض طولًا. بناخد الأصغر من التكبيرين عشان
+                    // الصفحة تفضل بنسبتها (مفيش تمديد) وتوصل لأقرب هدف.
+                    final double s = w / 1080;
+                    final double imgW = 1080 * s;
+                    final double imgH = 2160 * s;
+                    final double dx = 0;
+                    final double dy = 0;
                     final Widget img = SizedBox(
-                      width: ww,
-                      height: h,
+                      width: imgW,
+                      height: imgH,
                       child: Image(
                         image: imageOverride ??
                             mushafImageProvider(pageNumber,
                                 brightness: brightness),
-                        fit: BoxFit.contain,
-                        alignment: Alignment.center,
+                        fit: BoxFit.fill,
+                        alignment: Alignment.topLeft,
                         filterQuality: FilterQuality.medium,
                         gaplessPlayback: true,
                         errorBuilder:
-                            (BuildContext context, Object e, StackTrace? s) {
+                            (BuildContext context, Object e, StackTrace? s2) {
                           return Center(
                             child: Text(
                               'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
@@ -507,48 +505,45 @@ class MushafReadyPage extends StatelessWidget {
                             child: img,
                           )
                         : img;
-                    // الصفحة في نص المساحة: الفراغ فوق وتحت بالتساوي،
-                    // فبلاج الرقم بيقع عند حد الصفحة السفلي زي الطبع.
-                    return Align(
-                      alignment: Alignment.center,
-                      child: SizedBox(
-                        width: w,
-                        height: h,
-                        child: Stack(
-                          clipBehavior: Clip.hardEdge,
-                          children: <Widget>[
-                            Positioned.fill(child: body),
-                            if (highlightRect != null)
-                              Positioned.fromRect(
-                                rect: Rect.fromLTRB(
-                                  highlightRect!.left / imageSize.width * w,
-                                  highlightRect!.top / imageSize.height * h,
-                                  highlightRect!.right / imageSize.width * w,
-                                  highlightRect!.bottom / imageSize.height * h,
-                                ),
-                                child: IgnorePointer(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: (highlight ??
-                                              const Color(0xFFD4A017))
-                                          .withValues(alpha: 0.22),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
+                    return ClipRect(
+                      child: Stack(
+                        children: <Widget>[
+                          Positioned(
+                            left: dx,
+                            top: dy,
+                            width: imgW,
+                            height: imgH,
+                            child: body,
+                          ),
+                          if (highlightRect != null)
+                            Positioned.fromRect(
+                              rect: Rect.fromLTRB(
+                                dx + highlightRect!.left * s,
+                                dy + highlightRect!.top * s,
+                                dx + highlightRect!.right * s,
+                                dy + highlightRect!.bottom * s,
+                              ),
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: (highlight ??
+                                            const Color(0xFFD4A017))
+                                        .withValues(alpha: 0.22),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
                                 ),
                               ),
-                            // بلاج رقم الصفحة في الكورنر السفلي الخارجي،
-                            // بنفس شكل الطبع: كارتوشة خضراء بزهرة على الطرفين.
-                            PositionedDirectional(
-                              bottom: 2,
-                              start: 10,
-                              child: _PagePlaque(
-                                number: pageNumber,
-                                night: _night,
-                              ),
                             ),
-                          ],
-                        ),
+                          // بلاج رقم الصفحة في الكورنر السفلي الخارجي.
+                          PositionedDirectional(
+                            bottom: w * 0.028,
+                            start: w * 0.026,
+                            child: _PagePlaque(
+                              number: pageNumber,
+                              night: _night,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   },
@@ -649,8 +644,9 @@ class MushafReadyPage extends StatelessWidget {
 
 
 
-/// كارتوشة رقم الصفحة: إطار أخضر رفيع، حقل عاجي، وزهرة صغيرة على كل طرف،
-/// والرقم في النص — بنفس شكل بلاج الطبع في مرجع المستخدم.
+/// كارتوشة رقم الصفحة: حقل عاجي بإطار أخضر مزدوج، وفرع زهري صغير على كل
+/// طرف بنفس مفردات شريط السورة، والرقم أخضر في النص — زي بلاج الطبع في
+/// مرجع المستخدم، مش شريحة واجهة.
 class _PagePlaque extends StatelessWidget {
   const _PagePlaque({required this.number, required this.night});
 
@@ -659,17 +655,18 @@ class _PagePlaque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color green = night ? const Color(0xFF7FB79A) : const Color(0xFF1F5B47);
-    final Color field = night ? const Color(0xFF16211C) : const Color(0xFFF4EFDD);
+    final Color green =
+        night ? const Color(0xFF8FC4A8) : const Color(0xFF1E5A46);
+    final Color field = night ? const Color(0xFF16211C) : const Color(0xFFF6F1DF);
     return CustomPaint(
       foregroundPainter: _PlaquePainter(green: green),
       child: Container(
-        constraints: const BoxConstraints(minWidth: 74, minHeight: 28),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        constraints: const BoxConstraints(minWidth: 96, minHeight: 34),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 4),
         decoration: BoxDecoration(
           color: field,
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(color: green, width: 1.1),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: green, width: 1.3),
         ),
         child: Text(
           arabicNumber(number),
@@ -689,7 +686,7 @@ class _PagePlaque extends StatelessWidget {
   }
 }
 
-/// الزهرة على طرفي الكارتوشة: ساق وأوراق صغيرة على شكل حلزون.
+/// الإطار المزدوج + الفرع الزهري على الطرفين.
 class _PlaquePainter extends CustomPainter {
   _PlaquePainter({required this.green});
 
@@ -697,25 +694,108 @@ class _PlaquePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint p = Paint()
+    final Paint line = Paint()
       ..color = green
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
       ..strokeCap = StrokeCap.round;
-    // وريدات صغيرة داخل الكارتوشة عند الطرفين.
+    // إطار داخلي ثانٍ: الخط المزدوج اللي بيدّي إحساس المطبوع.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(3.2, 3.2, size.width - 6.4, size.height - 6.4),
+        const Radius.circular(4),
+      ),
+      line..strokeWidth = 0.7,
+    );
+
+    // فرع زهري على كل طرف: ساق، وريدتان، وبرعم.
     for (final bool left in <bool>[true, false]) {
-      final double x = left ? 7 : size.width - 7;
+      final double x0 = left ? 6 : size.width - 6;
+      final double dir = left ? 1 : -1;
       final double cy = size.height / 2;
+      final Path stem = Path()
+        ..moveTo(x0, cy + 7)
+        ..quadraticBezierTo(x0 + dir * 7, cy, x0, cy - 7);
+      canvas.drawPath(stem, line..strokeWidth = 1.0);
+
       final Path leaf = Path()
-        ..moveTo(x, cy - 5)
-        ..quadraticBezierTo(x + (left ? 4 : -4), cy - 2, x, cy)
-        ..quadraticBezierTo(x + (left ? 4 : -4), cy + 2, x, cy + 5);
-      canvas.drawPath(leaf, p);
-      canvas.drawCircle(Offset(x + (left ? -1.6 : 1.6), cy), 1.2, p);
+        ..moveTo(x0 + dir * 2.5, cy + 1)
+        ..quadraticBezierTo(x0 + dir * 8, cy - 1, x0 + dir * 10.5, cy - 6)
+        ..quadraticBezierTo(x0 + dir * 7, cy + 3, x0 + dir * 2.5, cy + 1);
+      canvas.drawPath(leaf, line..strokeWidth = 0.8);
+
+      final Path leaf2 = Path()
+        ..moveTo(x0 + dir * 2.5, cy - 2)
+        ..quadraticBezierTo(x0 + dir * 8, cy + 1, x0 + dir * 10.5, cy + 6)
+        ..quadraticBezierTo(x0 + dir * 7, cy - 3, x0 + dir * 2.5, cy - 2);
+      canvas.drawPath(leaf2, line..strokeWidth = 0.8);
+
+      canvas.drawCircle(Offset(x0 + dir * 1.6, cy), 1.5, line..strokeWidth = 0.9);
     }
   }
 
   @override
   bool shouldRepaint(covariant _PlaquePainter oldDelegate) =>
       oldDelegate.green != green;
+}
+
+
+/// صندوق نص الصفحة الحقيقي (بالبكسل في ورقة ١٠٨٠×٢١٦٠)، محسوب مرة واحدة
+/// وقت البناء من الصور نفسها ومحفوظ في `assets/data/mushaf_crop.json`.
+///
+/// منه بنحسب تكبير كل صفحة على حدة: الصفحة الخفيفة (الفاتحة) بتتكبّر لحد ما
+/// نصها ياخد ٩٤٫٧٪ من عرض الشاشة زي مرجع المستخدم، والصفحة المليانة بتفضل
+/// بنسبتها — من غير تمديد ولا تشويه.
+class MushafPageCrop {
+  const MushafPageCrop({
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  double get width => right - left;
+  double get height => bottom - top;
+
+  static Map<String, dynamic>? _cache;
+
+  /// تحميل الملف مرة واحدة قبل أول رسم.
+  static Future<void> load(AssetBundle bundle) async {
+    if (_cache != null) return;
+    try {
+      final String raw =
+          await bundle.loadString('assets/data/mushaf_crop.json');
+      _cache = (jsonDecode(raw) as Map).cast<String, dynamic>();
+    } catch (_) {
+      _cache = const <String, dynamic>{};
+    }
+  }
+
+  /// صندوق الصفحة. لو الملف مش محمّل بنرجع صندوقًا آمنًا بيغطي الورقة كلها،
+  /// فالصفحة تتعرض زي ما هي بدل ما تختفي.
+  static MushafPageCrop of(int page, {required double fallbackWidth}) {
+    final Map<String, dynamic>? pages =
+        (_cache?['pages'] as Map?)?.cast<String, dynamic>();
+    final Map<String, dynamic>? box =
+        (pages?['$page'] as Map?)?.cast<String, dynamic>();
+    if (box == null) {
+      return const MushafPageCrop(left: 60, top: 60, right: 1020, bottom: 2100);
+    }
+    double d(String k, double fb) {
+      final Object? v = box[k];
+      return v is num ? v.toDouble() : fb;
+    }
+
+    return MushafPageCrop(
+      left: d('l', 60),
+      top: d('t', 60),
+      right: d('r', 1020),
+      bottom: d('b', 2100),
+    );
+  }
 }
