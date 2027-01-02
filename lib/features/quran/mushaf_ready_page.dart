@@ -420,13 +420,15 @@ class MushafReadyPage extends StatelessWidget {
   /// بيطلع بره الشاشة، فالنسبة المطبوعة بتفضل زي ما هي.
   Widget _plainPage() {
     final Color ground = _night ? kNightPaper : kPagePaper;
-    final Color ink = _night ? const Color(0xFFBFCFC5) : const Color(0xFF1A1A1A);
+    // الترويسة زي المطبوع: صغيرة، خفيفة، أخضر غامق — مش أسود ثقيل.
+    final Color ink = _night ? const Color(0xFF8FBFA6) : const Color(0xFF1F5B47);
     final TextStyle label = TextStyle(
       fontFamily: 'Cairo',
-      fontSize: 13,
+      fontSize: 11.5,
       height: 1.0,
       color: ink,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0.1,
       decoration: TextDecoration.none,
     );
     return ColoredBox(
@@ -436,7 +438,7 @@ class MushafReadyPage extends StatelessWidget {
           children: <Widget>[
             // الجزء شمال واسم السورة يمين، صغيرين، فوق شريط السورة — زي الطبع.
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
+              padding: const EdgeInsets.fromLTRB(16, 9, 16, 5),
               child: Row(
                 children: <Widget>[
                   Text(meta.names.join(' · '),
