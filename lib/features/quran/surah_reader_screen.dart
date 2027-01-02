@@ -1876,12 +1876,15 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             // بنقصّ من المساحة المتاحة للصفحة قد الشريطين بالظبط، فالترويسة
             // تفضل كاملة ورقم الصفحة يفضل باين، وبيرجع زي ما هو لما يختفوا.
             child: Padding(
-              padding: pageImagesAvailable && !_immersive
-                  ? EdgeInsets.only(
-                      top: MediaQuery.paddingOf(context).top + kToolbarHeight,
-                      bottom: kMushafChromeBottom,
-                    )
-                  : EdgeInsets.zero,
+              // شريط الحالة لازم يتخصم دايمًا: ترويسة الصفحة المطبوعة (الجزء
+              // والحزب) بتقع في أول ٤٢ بكسل من الصفحة، فلو الصفحة بدأت من
+              // تحت شريط الحالة على طول، الترويسة بتتقص. والمساحة السفلية
+              // بتتخصم بس لما الشريط السفلي ظاهر.
+              padding: EdgeInsets.only(
+                top: MediaQuery.paddingOf(context).top +
+                    (_immersive ? 0 : kToolbarHeight),
+                bottom: _immersive ? 0 : kMushafChromeBottom,
+              ),
               child: Column(
               children: <Widget>[
                 Expanded(
