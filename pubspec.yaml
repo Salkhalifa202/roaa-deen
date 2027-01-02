@@ -83,6 +83,7 @@ flutter:
     - assets/quran/surah_bands/
     - assets/quran/surah_bands/names/
     - assets/quran/frame/
+    - assets/quran/ornaments/
     - assets/quran-pages-sample/
     - assets/quran-pages-sample-plain/
   fonts:

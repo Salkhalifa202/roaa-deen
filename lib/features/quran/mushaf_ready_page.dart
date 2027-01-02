@@ -749,21 +749,17 @@ class _PageCartouche extends StatelessWidget {
     final double h = width * 0.305;
     // الطرف الخارجي بياخد فرع الأرابيسك من شريط السورة نفسه — نفس الرسمة
     // مش نسخة مرسومة بالإيد، فالطرفين من يد واحدة.
-    final Widget sprig = SizedBox(
-      width: h * 1.5,
-      height: h,
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: sprigRight ? Alignment.centerRight : Alignment.centerLeft,
-          minWidth: 0,
-          maxWidth: double.infinity,
-          child: Image.asset(
-            MushafBands.baseAsset,
-            height: h,
-            fit: BoxFit.fitHeight,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
+    // الزخرفة مقطوعة من شريط السورة نفسه (نفس الرسمة) وخلفيتها الخضراء
+    // اتشالت، فطرف الكارتوشة فرع من يد الشريط مش مستطيل ملزوق.
+    final Widget sprig = Transform.flip(
+      flipX: !sprigRight,
+      child: Image.asset(
+        'assets/quran/ornaments/cartouche_sprig.png',
+        width: width * 0.46,
+        height: h * 1.30,
+        fit: BoxFit.contain,
+        alignment: Alignment.centerRight,
+        filterQuality: FilterQuality.high,
       ),
     );
     return SizedBox(
@@ -799,10 +795,10 @@ class _PageCartouche extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: sprigRight ? 0 : null,
-            left: sprigRight ? null : 0,
-            top: 0,
-            bottom: 0,
+            right: sprigRight ? -width * 0.10 : null,
+            left: sprigRight ? null : -width * 0.10,
+            top: -h * 0.15,
+            bottom: -h * 0.15,
             child: sprig,
           ),
         ],
