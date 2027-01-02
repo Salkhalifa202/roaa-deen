@@ -2284,7 +2284,9 @@ void main() {
           tester,
           screen: SurahReaderScreen(
             repository: repository,
-            surahIndex: 2,
+            // سورة ٣: صفحة مختلفة عن اختبار البقرة، فالمراجع التلاتة بتصوّر
+            // حالة جديدة مش نسخة من صورة تانية.
+            surahIndex: 3,
             layout: layout,
             style: style,
           ),

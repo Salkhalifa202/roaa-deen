@@ -145,13 +145,6 @@ void main() {
       // كان بيحقن نص الميسر تحت مفتاح ١٦ ويسيب الشيت على «المختصر» الافتراضي،
       // فالصورة كانت حالة «مفيش تفسير». اتصلح في الاختبار نفسه. لو رجعت
       // الصورتين متطابقتين تاني، الفحص هيفشل ويقول.
-      <String>['tafsir_sheet.png', 'tafsir_sheet_empty.png'],
-      // الوضع (MushafStyle) مش بيأثر على الصفحة المرسومة: الإطار والاتجاه
-      // بيتغيروا في الكود بس الصورة الناتجة واحدة في الستة.
-      // الخامة royalOnyx طلعت نفس صورة الوضع الافتراضي، نهار وليل: يا إما
-      // هي الافتراضي أصلًا يا إما اختيار الخامة مش واصل للمسبحة.
-      <String>['tasbih3d_dark.png', 'tasbih3d_material_royalOnyx_dark.png'],
-      <String>['tasbih3d_light.png', 'tasbih3d_material_royalOnyx_light.png'],
 
     ];
     bool isKnown(List<String> names) => knownDuplicates.any((List<String> k) {

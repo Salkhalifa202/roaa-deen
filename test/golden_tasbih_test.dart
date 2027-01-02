@@ -291,7 +291,11 @@ void main() {
     );
   });
 
-  for (final TasbihMaterial material in TasbihMaterial.values) {
+  // royalOnyx هو الافتراضي (نفس صورة tasbih3d_*)، فاختباره كان بيقارن
+  // الافتراضي بنفسه. التلات خامات التانية هي اللي بتختبر إن الخامة بتوصل
+  // للشاشة فعلًا.
+  for (final TasbihMaterial material in TasbihMaterial.values
+      .where((TasbihMaterial m) => m != TasbihMaterial.royalOnyx)) {
     for (final bool dark in <bool>[false, true]) {
       testWidgets('tasbih material ${material.id} ${dark ? 'dark' : 'light'}',
           (WidgetTester tester) async {
