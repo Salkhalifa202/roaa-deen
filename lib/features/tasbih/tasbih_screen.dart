@@ -237,6 +237,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                           dark: isDark,
                           dhikr: TasbihState.dhikr,
                           material: material,
+                          numeralFamily: widget.numeralFamily,
                         );
                       },
                     ),

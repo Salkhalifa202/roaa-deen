@@ -31,7 +31,7 @@ const Size kReadySheet = Size(1080, 1736);
 /// ارتفاع رفع شريط السورة عن موضعه المطبوع، بالبكسل المنطقي. مرجع المستخدم
 /// بيحط الشريط أعلى من المطبوعة والكلام تحته أوطى، فالفرق بين الاتنين
 /// بيتغطّى برقعة ورق (نفس لون الورقة) مش بتمديد الصفحة.
-const double kBandLift = 38.0;
+const double kBandLift = 30.0;
 
 /// اللي بيتقص من فوق وتحت كل صفحة قبل التكبير.
 ///
@@ -561,7 +561,7 @@ class MushafReadyPage extends StatelessWidget {
                   left: w * 0.0250,
                   top: dy + band.box.top * s - kBandLift,
                   width: w * 0.950,
-                  height: band.box.height * s,
+                  height: band.box.height * s * 1.13,
                   child: _band(band, w * 0.947 / MushafBands.slot.width),
                 ),
               ],
