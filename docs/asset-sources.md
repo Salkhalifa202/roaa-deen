@@ -1,0 +1,37 @@
+# مصادر الأصول (Asset sources)
+
+كل ملف صوت أو صورة أو خط في التطبيق مسجّل هنا بالمصدر وتاريخ التحميل والحجم.
+القرار: صاحب التطبيق (سيد خليفة) أجاز استخدام أي مصدر، والملفات اللي مش عليها
+رخصة صريحة تتسجل هنا كده بالحرف، وتتخزن في مستودع `roaa-audio` مش جوّه الـAPK
+عشان تتشال أو تتغيّر من غير إعادة بناء.
+
+## تسجيلات الأذان
+
+| الملف | المؤذن | المصدر | الرخصة | المدة | الحجم | تاريخ التحميل |
+|---|---|---|---|---|---|---|
+| adhan_qassas.m4a | محمد بن مروان قصاص | https://youtu.be/MzkQR4_QiZY (قدّمه المالك) | لا رخصة — بقرار المالك | ٤:٠٦ | 4.98MB | 2027-01-02 |
+| adhan_qatami.m4a | ناصر القطامي | قدّمه المالك | لا رخصة — بقرار المالك | ٢:١٥ | — | 2027-01-02 |
+| adhan_suraihi.mp3 | عبد المجيد السريحي | https://archive.org/details/abdulmajid-al-suraihi-hayya-ala-salah-adhan-clip | Public Domain Mark 1.0 | ١:٣٨ | — | 2027-01-02 |
+| adhan_makkah.mp3 | أذان فجر مكة | https://archive.org/details/28MayFajrAdhanMakkah | CC0 1.0 | ٤:٤٨ | 4.70MB | 2027-01-02 |
+| adhan_madani.mp3 | المسجد النبوي | https://prayertime.live/audio/adhan/031-adhan-al-haram-al-madani-1.mp3 | لا رخصة صريحة — بقرار المالك | ٣:٠٩ | 755KB | 2027-01-02 |
+| adhan_abdulbasit.mp3 | عبد الباسط عبد الصمد | https://prayertime.live/audio/adhan/017-abdulbasit-abdusamad-1.mp3 | لا رخصة صريحة — بقرار المالك | ٣:٥٩ | 956KB | 2027-01-02 |
+| adhan_aqsa.mp3 | المسجد الأقصى | https://prayertime.live/audio/adhan/030-adhan-al-aqsa.mp3 | لا رخصة صريحة — بقرار المالك | ٢:٣١ | 604KB | 2027-01-02 |
+| adhan_nafees.mp3 | أحمد النفيس | https://prayertime.live/audio/adhan/068-ahmad-al-nafees.mp3 | لا رخصة صريحة — بقرار المالك | ٣:٢٦ | 1.65MB | 2027-01-02 |
+| adhan_haramfajr.mp3 | الحرم المكي (فجر) | https://prayertime.live/audio/adhan/038-adhan-fajr-al-haram-al-maki.mp3 | لا رخصة صريحة — بقرار المالك | ٣:٤٠ | 881KB | 2027-01-02 |
+
+الملفات محفوظة في مستودع `roaa-audio` مع بصمة sha256 والمدة في `index.json`.
+
+## الأعلام
+
+`assets/flags/*.png` — من https://flagcdn.com/w160/<code>.png (160×107)،
+تاريخ التحميل 2027-01-02. الاستخدام: شعارات أعلام في شبكة المؤذنين.
+
+## الخطوط
+
+- Cairo (واجهة) — Google Fonts، رخصة OFL.
+- Amiri (نصوص دينية، احتياطي) — OFL.
+- Scheherazade New — OFL، مسجّل لكن غير مُفعّل (عيب في رسم النقطتين).
+
+## صفحات المصحف
+
+604 صفحة webp من مستودع `roaa-audio` (`pages/`)، مع فهرس sha256.

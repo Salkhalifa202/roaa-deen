@@ -37,6 +37,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (المدينة)',
     country: 'السعودية',
     flagCode: 'sa',
+    soundId: 'lib:madani',
   ),
   AdhanMuezzin(
     id: 'madinah_1952',
@@ -56,6 +57,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (عبد الباسط عبد الصمد)',
     country: 'مصر',
     flagCode: 'eg',
+    soundId: 'lib:abdulbasit',
   ),
   AdhanMuezzin(
     id: 'makkah',
@@ -86,6 +88,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (أحمد النفيس)',
     country: 'الكويت',
     flagCode: 'kw',
+    soundId: 'lib:nafees',
   ),
   AdhanMuezzin(
     id: 'bosnia',
@@ -128,6 +131,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (الأقصى)',
     country: 'فلسطين',
     flagCode: 'ps',
+    soundId: 'lib:aqsa',
   ),
   AdhanMuezzin(
     id: 'fakhri',
