@@ -573,6 +573,37 @@ class S {
 
   /// لينك هادي في آخر صفحة دعاء الختم: كل الكلام العلمي وراه.
   static const khatmDuaAbout = 'عن الدعاء';
+
+  // ---- التحقق من تذكيرات الصلاة ----
+  static const checkTitle = 'التحقق من تذكيرات الصلاة';
+  static const checkSubtitle =
+      'قائمة واحدة تتأكد أن كل ما يحتاجه الأذان مفعَّل على جهازك.';
+  static const checkNotifications = 'إذن الإشعارات';
+  static const checkNotificationsHint =
+      'الإشعارات غير مسموحة للتطبيق، فلن يظهر تنبيه الصلاة.';
+  static const checkUnsupported =
+      'هذا الجهاز لا يدعم قناة التنبيهات المطلوبة.';
+  static const checkExactAlarm = 'المنبّه الدقيق';
+  static const checkExactAlarmHint =
+      'النظام يمنع المنبّهات الدقيقة، وقد يتأخر التنبيه أو لا يصل.';
+  static const checkBattery = 'استثناء من تحسين البطارية';
+  static const checkBatteryHint =
+      'توفير البطارية قد يوقف التنبيه في الخلفية. يُستحسن استثناء التطبيق.';
+  static const checkAdhanOn = 'تنبيهات الأذان مفعَّلة';
+  static const checkAdhanOnHint = 'تنبيهات الأذان مغلقة من إعدادات التطبيق.';
+  static const checkSoundOn = 'صوت التنبيه مفتوح';
+  static const checkSoundOnHint =
+      'صوت التنبيه مغلق، سيصل الإشعار صامتًا.';
+  static const checkPrayers = 'صلوات مفعَّلة';
+  static const checkPrayersHint = 'لا توجد صلاة مفعَّلة لتنبيه الأذان.';
+  static const checkOfFive = 'من خمس صلوات';
+  static const checkOk = 'مفعَّل وجاهز.';
+  static const checkAllow = 'سماح';
+  static const checkOpen = 'فتح الإعدادات';
+  static const checkAllGood = 'كل شيء جاهز';
+  static const checkNeedsWork = 'يحتاج انتباهك';
+  static const checkOf = 'من';
+  static const checkAgain = 'إعادة التحقق';
   static const keepAwakeTitle = 'إبقاء الشاشة مضاءة أثناء القراءة';
   static const keepAwakeNote =
       'الشاشة لا تنطفئ وحدها وأنت تقرأ. يتوقف عند الخروج من صفحة المصحف.';

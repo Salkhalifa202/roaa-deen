@@ -10,6 +10,7 @@ import '../../theme/royal_ornament.dart';
 import '../../widgets/brand_mark.dart';
 import '../prayer/adhan_sounds.dart';
 import '../prayer/prayer_methods.dart';
+import '../prayer/prayer_checks_screen.dart';
 import '../prayer/prayer_service.dart';
 import 'adhan_settings_card.dart';
 import 'about_screen.dart';
@@ -146,6 +147,8 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     _SectionTitle(S.adhanSection),
+                    Card(child: const PrayerChecksTile()),
+                    const SizedBox(height: 10),
                     const AdhanSettingsCard(),
                     const SizedBox(height: 18),
                     _SectionTitle(S.quranTitle),
