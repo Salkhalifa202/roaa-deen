@@ -270,6 +270,25 @@ const List<String> kJuzNames = <String>[
 ];
 
 /// الشاشة كلها: صورة الصفحة في نص الشاشة، مسافة فوق = مسافة تحت.
+/// ترتيب الحزب بالكلام: «السادس عشر»، «الرابع والثلاثون» — لترويسة الصفحة.
+String hizbOrdinal(int n) {
+  const List<String> unit = <String>[
+    '', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع',
+    'الثامن', 'التاسع', 'العاشر',
+  ];
+  const List<String> teens = <String>[
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر',
+    'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر',
+  ];
+  const List<String> decade = <String>[
+    '', '', 'العشرون', 'الثلاثون', 'الأربعون', 'الخمسون', 'الستون',
+  ];
+  if (n <= 10) return unit[n.clamp(1, 10)];
+  if (n < 20) return teens[n - 11];
+  if (n % 10 == 0) return decade[(n ~/ 10).clamp(2, 6)];
+  return '${unit[n % 10]} و${decade[(n ~/ 10).clamp(2, 6)]}';
+}
+
 class MushafReadyPage extends StatelessWidget {
   const MushafReadyPage({
     super.key,
@@ -436,14 +455,26 @@ class MushafReadyPage extends StatelessWidget {
         child: Column(
           children: <Widget>[
             // الجزء شمال واسم السورة يمين، صغيرين، فوق شريط السورة — زي الطبع.
+            // ترويسة المطبوعة فوق الشريط: الحزب ثم الجزء، وبينهم فاصل رفيع،
+            // واسم السورة في الطرف التاني — كله من بيانات الصفحة نفسها.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 9, 16, 5),
               child: Row(
                 children: <Widget>[
-                  Text(meta.names.join(' · '),
+                  Text('الحزب ${hizbOrdinal(meta.hizb)}',
+                      style: label, textDirection: TextDirection.rtl),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Container(
+                      width: 1,
+                      height: 11,
+                      color: ink.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  Text('الجزء ${arabicNumber(meta.juz)}',
                       style: label, textDirection: TextDirection.rtl),
                   const Spacer(),
-                  Text('الجزء ${kJuzNames[(meta.juz - 1).clamp(0, 29)]}',
+                  Text(meta.label,
                       style: label, textDirection: TextDirection.rtl),
                 ],
               ),
@@ -574,13 +605,17 @@ class MushafReadyPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          // بلاج رقم الصفحة في الكورنر السفلي الخارجي.
-                          PositionedDirectional(
+                          // رقم الصفحة في وردة ذهبية في نص الشاشة تحت آخر
+                          // سطر، زي المطبوعة.
+                          Positioned(
+                            left: 0,
+                            right: 0,
                             bottom: w * 0.028,
-                            start: w * 0.026,
-                            child: _PagePlaque(
-                              number: pageNumber,
-                              night: _night,
+                            child: Center(
+                              child: _PagePlaque(
+                                number: pageNumber,
+                                night: _night,
+                              ),
                             ),
                           ),
                         ],
@@ -652,8 +687,10 @@ class MushafReadyPage extends StatelessWidget {
         Positioned.fill(
           child: ColoredBox(color: _paper),
         ),
+        // شريط المطبوع نفسه: أرضية سيج فاتحة، إطار أخضر غامق رفيع،
+        // أرابيسك بزهور ماجنتا في التلتين، وكارتو شة فاتحة في النص.
         Positioned.fill(
-          child: Image.asset(style.bandAsset, fit: BoxFit.fill),
+          child: Image.asset(MushafBands.baseAsset, fit: BoxFit.fill),
         ),
         // اسم السورة بلون واحد غامق من خط أسماء السور (غير ملوّن) — مش
         // رسم QUL الملوّن. FittedBox بيمنعه يطلع بره الكارتوش لو الاسم طويل.
@@ -671,7 +708,8 @@ class MushafReadyPage extends StatelessWidget {
                 fontFamily: 'SurahName',
                 fontSize: 76 * s,
                 height: 1.0,
-                color: const Color(0xFF1A1200),
+                // أخضر غامق على الكارتو الشة الفاتحة — يقرأ من نظرة.
+                color: const Color(0xFF14442F),
                 decoration: TextDecoration.none,
               ),
             ),
