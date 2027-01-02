@@ -308,10 +308,15 @@ class MushafReadyPage extends StatelessWidget {
     this.plain = false,
     this.highlightRect,
     this.imageSize = const Size(1080, 1609),
+    this.plainVariant = false,
   });
 
   /// مستطيل التظليل بإحداثيات الصورة (بكسل)، بيتحول لنِسَب وقت الرسم.
   /// بيستخدم في الصفحة المطبوعة اللي معندهاش مضلّعات آيات.
+  /// النسخة العادية (من غير ألوان تجويد) لو المستخدم قفل التلوين — بتتعرض
+  /// بس لو صفحتها اتنزّلت، وإلا الملوّنة بتفضل مكانها.
+  final bool plainVariant;
+
   final Rect? highlightRect;
 
   /// مقاس الصورة اللي [highlightRect] محسوب عليه.
@@ -525,7 +530,7 @@ class MushafReadyPage extends StatelessWidget {
                       child: Image(
                         image: imageOverride ??
                             mushafImageProvider(pageNumber,
-                                brightness: brightness),
+                                brightness: brightness, plain: plainVariant),
                         fit: BoxFit.fill,
                         alignment: Alignment.topLeft,
                         filterQuality: FilterQuality.medium,

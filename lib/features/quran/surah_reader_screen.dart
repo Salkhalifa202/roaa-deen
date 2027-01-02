@@ -34,7 +34,9 @@ import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
 import 'mushaf_ready_page.dart';
 import 'mushaf_green_nav.dart';
+import 'mushaf_page_store.dart';
 import 'mushaf_style.dart';
+import 'mushaf_tajweed_sheet.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
@@ -213,6 +215,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   @override
   void initState() {
     super.initState();
+    // مفتاح تلوين التجويد في ورقة «التجويد والمتشابهات» لازم يغيّر الصفحة
+    // على طول، فبنسجل مستمع للإعدادات.
+    SettingsController.instance.addListener(_onSettingsChanged);
     QuranNotes.load();
     if (widget.rowMap != null) {
       _rowMap = widget.rowMap;
@@ -313,6 +318,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   @override
   void dispose() {
+    SettingsController.instance.removeListener(_onSettingsChanged);
     widget.player?.removeListener(_followPlayer);
     for (final TapGestureRecognizer tap in _taps.values) {
       tap.dispose();
@@ -1235,6 +1241,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     );
   }
 
+  /// هل المستخدم قافل تلوين التجويد؟ ساعتها بنعرض النسخة العادية.
+  bool get _plainPages => !SettingsController.instance.tajweedColours;
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// صفحة عادية مش متنزّلة: بننزّلها في الخلفية والصفحة الملوّنة بتفضل
+  /// معروضة — مفيش شاشة بيضا في نص القراءة.
+  void _ensurePlainPage(int page) {
+    if (!_plainPages) return;
+    if (MushafPageStore.fileFor(page, plain: true) != null) return;
+    MushafPageStore.ensurePlainPage(page).then((bool ok) {
+      if (ok && mounted) setState(() {});
+    });
+  }
+
   Widget _footerLine(
     BuildContext context,
     String surahName,
@@ -1812,7 +1835,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 onBookmark: () => _mark(pages[pageIndex].first),
                 // تطبيقات ومشاركة: الأزرار موجودة ومكانها محجوز، والشغل
                 // بتاعها لسه — بنقولها صريح بدل ما الزرار يعمل حاجة تانية.
-                onApps: () => _soon(context, 'قائمة التطبيقات'),
+                onApps: () => showMushafTajweedSheet(context),
                 onShare: () => _soon(context, 'مشاركة الصفحة'),
                 onSearch: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -1825,6 +1848,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               ),
             ],
           );
+
+    if (_plainPages) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _ensurePlainPage(_visiblePage));
+    }
 
     return Stack(
       children: <Widget>[
@@ -1901,6 +1929,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             bands: _bands?.of(pageNumber) ??
                                 const <MushafBand>[],
                             bandsIndex: _bands,
+                            plainVariant: _plainPages,
                             highlightRect: _highlightRectFor(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),

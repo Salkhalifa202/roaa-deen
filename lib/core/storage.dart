@@ -66,6 +66,9 @@ class K {
   static const khatmaRead = 'khatma.read';
 
   static const adhanEnabled = 'adhan.enabled';
+
+  /// تلوين أحكام التجويد في صفحة المصحف.
+  static const tajweedColours = 'mushaf.tajweed';
   static const adhanPrayers = 'adhan.prayers';
   static const adhanSound = 'adhan.sound';
   static const adhanSoundId = 'adhan.soundId';

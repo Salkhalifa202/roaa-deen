@@ -136,7 +136,17 @@ String imagePathFor(
 ImageProvider mushafImageProvider(
   int pageNumber, {
   Brightness brightness = Brightness.light,
+  bool plain = false,
 }) {
+  if (plain) {
+    // النسخة العادية لو اتنزّلت. لو لسه، بيفضل على الملوّنة — مفيش شاشة
+    // بيضا في نص القراءة.
+    final String? plainFile = MushafPageStore.fileFor(pageNumber, plain: true);
+    if (plainFile != null) return FileImage(File(plainFile));
+    if (MushafPageStore.samplePages.contains(pageNumber)) {
+      return AssetImage(MushafPageStore.plainSampleAsset(pageNumber));
+    }
+  }
   final String? file = MushafPageStore.fileFor(pageNumber);
   if (file != null) return FileImage(File(file));
   if (MushafPageStore.samplePages.contains(pageNumber)) {

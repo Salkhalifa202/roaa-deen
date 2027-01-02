@@ -19,6 +19,10 @@ class SettingsController extends ChangeNotifier {
 
   /// تنبيه الأذان: مفتاح عام، واختيار لكل صلاة، وصوت من عدمه.
   bool adhanEnabled = false;
+
+  /// تلوين أحكام التجويد في صفحة المصحف: بيبدّل بين نسخة المطبوع الملوّنة
+  /// ونسخة الحروف السودا، الاتنين بنفس المقاس ومكان كل سطر.
+  bool tajweedColours = true;
   Set<String> adhanPrayers = <String>{...prayerKeys};
   bool adhanSound = true;
 
@@ -84,6 +88,7 @@ class SettingsController extends ChangeNotifier {
     locationIsFallback = AppStorage.getBool(K.locFallback, true);
 
     adhanEnabled = AppStorage.getBool(K.adhanEnabled);
+    tajweedColours = AppStorage.getBool(K.tajweedColours, true);
     adhanSound = AppStorage.getBool(K.adhanSound, true);
     adhanSoundId = AppStorage.getString(K.adhanSoundId) ?? 'qassas';
     adhanVibrate = AppStorage.getBool(K.adhanVibrate, true);
@@ -118,6 +123,12 @@ class SettingsController extends ChangeNotifier {
       final int minutes = AppStorage.getInt(K.offset(key));
       if (minutes != 0) prayerOffsets[key] = minutes;
     }
+  }
+
+  Future<void> setTajweedColours(bool value) async {
+    tajweedColours = value;
+    await AppStorage.setBool(K.tajweedColours, value);
+    notifyListeners();
   }
 
   Future<void> setAdhanEnabled(bool value) async {

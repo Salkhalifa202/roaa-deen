@@ -9,6 +9,8 @@ import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_green_nav.dart';
+import 'package:deen/features/quran/mushaf_tajweed_sheet.dart';
+import 'package:deen/features/quran/tajweed_colour_guide.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/features/settings/about_screen.dart';
 import 'package:deen/core/arabic_digits.dart';
@@ -1900,6 +1902,122 @@ void main() {
         );
       });
     }
+  });
+
+  // نفس الشاشة بالنسخة العادية (من غير ألوان تجويد): المفتاح بيغيّر الصفحة
+  // فعلاً، مش بيقلب إعداد وخلاص.
+  testWidgets('screen_p3_plain', (WidgetTester tester) async {
+    await tester.runAsync(
+      () => MushafPageCrop.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
+      () => MushafPagesMeta.load(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+      ),
+    ))!;
+    final MushafBands bands = (await tester.runAsync<MushafBands>(
+      () => MushafBands.load(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+      ),
+    ))!;
+    final ImageProvider image = MemoryImage(
+      File('assets/quran-pages-sample-plain/p003.png').readAsBytesSync(),
+    );
+    await _render(
+      tester,
+      screen: Column(
+        children: <Widget>[
+          Expanded(
+            child: MushafReadyPage(
+              pageNumber: 3,
+              meta: meta.of(3)!,
+              imageOverride: image,
+              bands: bands.of(3),
+              bandsIndex: bands,
+              plain: true,
+              plainVariant: true,
+            ),
+          ),
+          Material(
+            color: const Color(0xFFFFFFFF),
+            child: MushafGreenNav(
+              pageNumber: 3,
+              progress: 0,
+              onPrevious: () {},
+              onNext: () {},
+              onPlay: () {},
+              onBookmark: () {},
+              onSearch: () {},
+              onApps: () {},
+              onShare: () {},
+            ),
+          ),
+        ],
+      ),
+      brightness: Brightness.light,
+      name: 'screen_p3_plain',
+    );
+  });
+
+  // ورقة دليل ألوان التجويد بالمعاينة الحقيقية.
+  testWidgets('sheet_colour_guide', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: Builder(
+        builder: (BuildContext ctx) => Scaffold(
+          backgroundColor: const Color(0xFFFBF7E6),
+          body: Center(
+            child: TextButton(
+              onPressed: () => showTajweedColourGuide(
+                ctx,
+                preview: MemoryImage(
+                  File('assets/quran-pages-sample/p003.webp').readAsBytesSync(),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'sheet_colour_guide',
+      after: (WidgetTester tester) async {
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        // الصورة بتتحوّل من الأصول بعد بناء الورقة: محتاجة زمن حقيقي.
+        for (int i = 0; i < 4; i++) {
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+          });
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+      },
+    );
+  });
+
+  // ورقة «التجويد والمتشابهات» زي ما بتطلع من الشريط.
+  testWidgets('sheet_tajweed', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: Builder(
+        builder: (BuildContext ctx) => Scaffold(
+          backgroundColor: const Color(0xFFFBF7E6),
+          body: Center(
+            child: TextButton(
+              onPressed: () => showMushafTajweedSheet(ctx),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'sheet_tajweed',
+      after: (WidgetTester tester) async {
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   // الصفحة بالشريط السفلي الأخضر زي ما بتظهر في الشاشة: الشريط قاعد تحت

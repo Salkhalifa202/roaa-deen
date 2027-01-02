@@ -84,6 +84,7 @@ flutter:
     - assets/quran/surah_bands/names/
     - assets/quran/frame/
     - assets/quran-pages-sample/
+    - assets/quran-pages-sample-plain/
   fonts:
     - family: Cairo
       fonts:

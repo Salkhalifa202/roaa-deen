@@ -28,9 +28,22 @@ class MushafPageStore {
   static const String pageBaseUrl =
       'https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/light';
 
+  /// النسخة العادية (حروف سودا على ورق أبيض) — نفس الصفحات بنفس المقاس
+  /// ومكان كل سطر، من غير ألوان تجويد. فهرسها بالبصمات في roaa-audio.
+  static const String plainIndexUrl =
+      'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/index-plain.json';
+
+  static const String plainBaseUrl =
+      'https://raw.githubusercontent.com/SakinaDevGroup/mushaf-madani-cdn/main/light';
+
   /// مسار العيّنة المضمّنة لصفحة.
   static String sampleAsset(int page) =>
       'assets/quran-pages-sample/p${page.toString().padLeft(3, '0')}.webp';
+
+  /// عيّنة النسخة العادية المضمّنة (نفس الصفحات السبع) — بتظهر فورًا لما
+  /// المستخدم يقفل التلوين قبل ما الباقي يتنزّل.
+  static String plainSampleAsset(int page) =>
+      'assets/quran-pages-sample-plain/p${page.toString().padLeft(3, '0')}.png';
 
   /// عدد الصفحات المتنزّلة على الجهاز (للشاشة).
   static final ValueNotifier<int> downloaded = ValueNotifier<int>(0);
@@ -58,12 +71,73 @@ class MushafPageStore {
   }
 
   /// المسار على الجهاز لو الصفحة متنزّلة، وإلا null.
-  static String? fileFor(int page) {
-    final Directory? dir = _dir;
+  ///
+  /// [plain] بيدوّر في مجلد النسخة العادية، فالنسختين بيتخزّنوا جنب بعض من
+  /// غير ما يلخبطوا بعض.
+  static String? fileFor(int page, {bool plain = false}) {
+    final Directory? dir = plain ? _plainDir : _dir;
     if (dir == null) return null;
-    final String path =
-        '${dir.path}/p${page.toString().padLeft(3, '0')}.png';
+    final String path = '${dir.path}/p${page.toString().padLeft(3, '0')}.png';
     return File(path).existsSync() ? path : null;
+  }
+
+  /// تنزيل صفحة واحدة من النسخة العادية عند أول احتياج ليها (المستخدم لمس
+  /// المفتاح) — مش بننزّل حاجة قبل كده. لو الصفحة مش موجودة بترجع false.
+  static Future<bool> ensurePlainPage(int page) async {
+    final Directory dir = await _plainDirOnce();
+    final File target = File('${dir.path}/p${page.toString().padLeft(3, '0')}.png');
+    if (await target.exists()) return true;
+    try {
+      final Map<String, dynamic> index = await _plainIndex();
+      final List<dynamic> files = (index['files'] as List<dynamic>?) ?? <dynamic>[];
+      Map<String, dynamic> entry = <String, dynamic>{};
+      for (final dynamic raw in files) {
+        if (raw is Map && raw['page'] == page) {
+          entry = raw.cast<String, dynamic>();
+          break;
+        }
+      }
+      final String src = (entry['src'] as String?) ?? 'p$page.png';
+      final String? sha = entry['sha256'] as String?;
+      final http.Response res = await http
+          .get(Uri.parse('$plainBaseUrl/$src'))
+          .timeout(const Duration(seconds: 45));
+      if (res.statusCode != 200) return false;
+      final List<int> bytes = res.bodyBytes;
+      if (sha != null && sha256.convert(bytes).toString() != sha) return false;
+      await target.writeAsBytes(bytes, flush: true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<Directory>? _plainDirFuture;
+  static Map<String, dynamic>? _plainIndexCache;
+
+  static Future<Directory> _plainDirOnce() {
+    final Future<Directory>? f = _plainDirFuture;
+    if (f != null) return f;
+    return _plainDirFuture = () async {
+      final Directory base = await getApplicationSupportDirectory();
+      final Directory dir = Directory('${base.path}/mushaf_pages_plain');
+      if (!await dir.exists()) await dir.create(recursive: true);
+      _plainDir = dir;
+      return dir;
+    }();
+  }
+
+  static Directory? _plainDir;
+
+  static Future<Map<String, dynamic>> _plainIndex() async {
+    final Map<String, dynamic>? cached = _plainIndexCache;
+    if (cached != null) return cached;
+    final http.Response res = await http
+        .get(Uri.parse(plainIndexUrl))
+        .timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) throw Exception('فهرس الصفحات العادية ${res.statusCode}');
+    return _plainIndexCache =
+        (jsonDecode(res.body) as Map).cast<String, dynamic>();
   }
 
   /// بتحمّل العدد المتنزّل عند بداية التطبيق، عشان الشاشة تعرف تعرض
