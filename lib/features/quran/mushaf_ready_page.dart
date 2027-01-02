@@ -507,8 +507,10 @@ class MushafReadyPage extends StatelessWidget {
                             child: img,
                           )
                         : img;
+                    // الصفحة في نص المساحة: الفراغ فوق وتحت بالتساوي،
+                    // فبلاج الرقم بيقع عند حد الصفحة السفلي زي الطبع.
                     return Align(
-                      alignment: Alignment.topCenter,
+                      alignment: Alignment.center,
                       child: SizedBox(
                         width: w,
                         height: h,
@@ -535,21 +537,22 @@ class MushafReadyPage extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                            // بلاج رقم الصفحة في الكورنر السفلي الخارجي،
+                            // بنفس شكل الطبع: كارتوشة خضراء بزهرة على الطرفين.
+                            PositionedDirectional(
+                              bottom: 2,
+                              start: 10,
+                              child: _PagePlaque(
+                                number: pageNumber,
+                                night: _night,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     );
                   },
                 ),
-              ),
-            ),
-            // رقم الصفحة في النص تحت، زي كارتوشة الطبع.
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10, top: 4),
-              child: Text(
-                arabicNumber(pageNumber),
-                style: label.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
-                textDirection: TextDirection.rtl,
               ),
             ),
           ],
@@ -644,3 +647,75 @@ class MushafReadyPage extends StatelessWidget {
   }
 }
 
+
+
+/// كارتوشة رقم الصفحة: إطار أخضر رفيع، حقل عاجي، وزهرة صغيرة على كل طرف،
+/// والرقم في النص — بنفس شكل بلاج الطبع في مرجع المستخدم.
+class _PagePlaque extends StatelessWidget {
+  const _PagePlaque({required this.number, required this.night});
+
+  final int number;
+  final bool night;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color green = night ? const Color(0xFF7FB79A) : const Color(0xFF1F5B47);
+    final Color field = night ? const Color(0xFF16211C) : const Color(0xFFF4EFDD);
+    return CustomPaint(
+      foregroundPainter: _PlaquePainter(green: green),
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 74, minHeight: 28),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        decoration: BoxDecoration(
+          color: field,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: green, width: 1.1),
+        ),
+        child: Text(
+          arabicNumber(number),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 14,
+            height: 1.0,
+            fontWeight: FontWeight.w700,
+            color: green,
+            decoration: TextDecoration.none,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الزهرة على طرفي الكارتوشة: ساق وأوراق صغيرة على شكل حلزون.
+class _PlaquePainter extends CustomPainter {
+  _PlaquePainter({required this.green});
+
+  final Color green;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint p = Paint()
+      ..color = green
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..strokeCap = StrokeCap.round;
+    // وريدات صغيرة داخل الكارتوشة عند الطرفين.
+    for (final bool left in <bool>[true, false]) {
+      final double x = left ? 7 : size.width - 7;
+      final double cy = size.height / 2;
+      final Path leaf = Path()
+        ..moveTo(x, cy - 5)
+        ..quadraticBezierTo(x + (left ? 4 : -4), cy - 2, x, cy)
+        ..quadraticBezierTo(x + (left ? 4 : -4), cy + 2, x, cy + 5);
+      canvas.drawPath(leaf, p);
+      canvas.drawCircle(Offset(x + (left ? -1.6 : 1.6), cy), 1.2, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlaquePainter oldDelegate) =>
+      oldDelegate.green != green;
+}
