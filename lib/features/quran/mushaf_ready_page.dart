@@ -462,11 +462,17 @@ class MushafReadyPage extends StatelessWidget {
                     // الهدف المقاس من مرجع المستخدم: النص ٩٤٫٧٪ من العرض
                     // و٠٫٨٢٦ من العرض طولًا. بناخد الأصغر من التكبيرين عشان
                     // الصفحة تفضل بنسبتها (مفيش تمديد) وتوصل لأقرب هدف.
-                    final double s = w / 1080;
+                    // تكبير الصفحة من صندوق نصها الحقيقي: النص بياخد ٩٤٫٧٪
+                    // من عرض الشاشة، وأوله عند ٨٧٫٧٪ من العرض من فوق — نفس
+                    // أرقام مرجع المستخدم. الصفحة الخفيفة بتتكبّر والمليانة
+                    // بتفضل بنسبتها، ومن غير أي تمديد للحروف.
+                    final MushafPageCrop crop =
+                        MushafPageCrop.of(pageNumber, fallbackWidth: w);
+                    final double s = (w * 0.947) / crop.width;
                     final double imgW = 1080 * s;
                     final double imgH = 2160 * s;
-                    final double dx = 0;
-                    final double dy = 0;
+                    final double dx = w * 0.026 - crop.left * s;
+                    final double dy = w * 0.809 - crop.top * s;
                     final Widget img = SizedBox(
                       width: imgW,
                       height: imgH,
@@ -771,7 +777,11 @@ class MushafPageCrop {
       final String raw =
           await bundle.loadString('assets/data/mushaf_crop.json');
       _cache = (jsonDecode(raw) as Map).cast<String, dynamic>();
-    } catch (_) {
+      // ignore: avoid_print
+      print('MUSHAF_CROP loaded pages=${(_cache!['pages'] as Map?)?.length}');
+    } catch (e) {
+      // ignore: avoid_print
+      print('MUSHAF_CROP load failed: $e');
       _cache = const <String, dynamic>{};
     }
   }
@@ -791,6 +801,17 @@ class MushafPageCrop {
       return v is num ? v.toDouble() : fb;
     }
 
+    final List<dynamic>? box2 =
+        (box['text'] as List<dynamic>?)?.cast<dynamic>();
+    if (box2 != null && box2.length == 4) {
+      double v(int i) => (box2[i] as num).toDouble();
+      return MushafPageCrop(
+        left: v(0),
+        top: v(1),
+        right: v(2),
+        bottom: v(3),
+      );
+    }
     return MushafPageCrop(
       left: d('l', 60),
       top: d('t', 60),
