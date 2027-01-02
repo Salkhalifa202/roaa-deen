@@ -137,7 +137,10 @@ class _SunanScreenState extends State<SunanScreen> {
                     item.matn,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      fontFamily: AppTheme.textFont,
+                      fontFamily: AppTheme.longTextFont,
+                      // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                      // احتياطي بيمنع المربع الأسود.
+                      fontFamilyFallback: const <String>[AppTheme.textFont],
                       fontSize: 19,
                       height: 1.95,
                       color: theme.colorScheme.onSurface,

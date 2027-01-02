@@ -155,6 +155,9 @@ class _AdhkarSearchScreenState extends State<AdhkarSearchScreen> {
                                 textDirection: TextDirection.rtl,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   fontFamily: AppTheme.adhkarFont,
+                                  // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                                  // احتياطي بيمنع المربع الأسود.
+                                  fontFamilyFallback: const <String>[AppTheme.textFont],
                                   fontSize: 18,
                                   height: 1.8,
                                 ),

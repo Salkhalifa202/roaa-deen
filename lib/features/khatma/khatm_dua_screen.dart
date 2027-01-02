@@ -31,7 +31,10 @@ class KhatmDuaScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
               style: TextStyle(
-                fontFamily: AppTheme.textFont,
+                fontFamily: AppTheme.longTextFont,
+                // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                // احتياطي بيمنع المربع الأسود.
+                fontFamilyFallback: const <String>[AppTheme.textFont],
                 fontSize: 23,
                 height: 2.2,
                 color: theme.colorScheme.onSurface,
@@ -99,7 +102,10 @@ class KhatmDuaAboutScreen extends StatelessWidget {
             KhatmDua.anasText,
             textDirection: TextDirection.rtl,
             style: t.titleMedium?.copyWith(
-              fontFamily: AppTheme.textFont,
+              fontFamily: AppTheme.longTextFont,
+              // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+              // احتياطي بيمنع المربع الأسود.
+              fontFamilyFallback: const <String>[AppTheme.textFont],
               height: 2.0,
             ),
           ),
@@ -120,7 +126,10 @@ class KhatmDuaAboutScreen extends StatelessWidget {
             KhatmDua.mujahidText,
             textDirection: TextDirection.rtl,
             style: t.titleMedium?.copyWith(
-              fontFamily: AppTheme.textFont,
+              fontFamily: AppTheme.longTextFont,
+              // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+              // احتياطي بيمنع المربع الأسود.
+              fontFamilyFallback: const <String>[AppTheme.textFont],
               height: 2.0,
             ),
           ),

@@ -185,7 +185,10 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
                         passage.text,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                          fontFamily: AppTheme.textFont,
+                          fontFamily: AppTheme.longTextFont,
+                          // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                          // احتياطي بيمنع المربع الأسود.
+                          fontFamilyFallback: const <String>[AppTheme.textFont],
                           fontSize: 19,
                           height: 2.1,
                           color: theme.colorScheme.onSurface,
@@ -217,7 +220,10 @@ class _RuqyaScreenState extends State<RuqyaScreen> {
                         hadith.matn,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                          fontFamily: AppTheme.textFont,
+                          fontFamily: AppTheme.longTextFont,
+                          // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                          // احتياطي بيمنع المربع الأسود.
+                          fontFamilyFallback: const <String>[AppTheme.textFont],
                           fontSize: 18,
                           height: 2.1,
                           color: theme.colorScheme.onSurface,

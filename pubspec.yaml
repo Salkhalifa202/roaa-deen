@@ -95,6 +95,12 @@ flutter:
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran-Regular.ttf
+    # نص ديني طويل (أذكار، أدعية، تفسير): Scheherazade New (OFL) — أقرب خط
+    # لشكل المرجع بالقياس: سُمك/ارتفاع 0.086 مقابل 0.069 للمرجع، وAmiri
+    # Regular 0.098 وAmiri Bold 0.115 (يعني Bold أبعد مش أقرب).
+    - family: Scheherazade
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Regular.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

@@ -151,6 +151,9 @@ class _DhikrDetailScreenState extends State<DhikrDetailScreen> {
                     textDirection: TextDirection.rtl,
                     style: textTheme.bodyLarge?.copyWith(
                       fontFamily: AppTheme.adhkarFont,
+                      // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                      // احتياطي بيمنع المربع الأسود.
+                      fontFamilyFallback: const <String>[AppTheme.textFont],
                       fontSize: 24,
                       height: 2.0,
                       fontWeight: FontWeight.w400,

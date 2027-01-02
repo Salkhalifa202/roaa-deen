@@ -650,7 +650,7 @@ void main() {
 
   testWidgets('adhkar light - Amiri Quran font', (tester) async {
     AppTheme.adhkarFont = 'AmiriQuran';
-    addTearDown(() => AppTheme.adhkarFont = AppTheme.textFont);
+    addTearDown(() => AppTheme.adhkarFont = AppTheme.longTextFont);
     await _render(
       tester,
       screen: Scaffold(

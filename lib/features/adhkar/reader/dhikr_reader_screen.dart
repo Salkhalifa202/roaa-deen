@@ -321,6 +321,9 @@ class _DhikrReaderScreenState extends State<DhikrReaderScreen> {
                                 textDirection: TextDirection.rtl,
                                 style: TextStyle(
                                   fontFamily: AppTheme.adhkarFont,
+                                  // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
+                                  // احتياطي بيمنع المربع الأسود.
+                                  fontFamilyFallback: const <String>[AppTheme.textFont],
                                   fontSize: _fontSize,
                                   height: 2.0,
                                   color: theme.colorScheme.onSurface,

@@ -47,8 +47,18 @@ class AppTheme {
   /// وCairo هي الخط اللي شايل باقي الواجهة فمافيش خط تالت في الشاشة.
   static const String titleFont = 'Cairo';
 
-  /// خط نصوص الأذكار. في التطبيق Amiri، وبيتغيّر في الاختبار لمقارنة الخطوط.
-  static String adhkarFont = textFont;
+  /// خط النصوص الدينية الطويلة: أذكار، أدعية، تفسير، دعاء الختم.
+  /// اتقاس على لقطة المرجع: Scheherazade New أقرب من Amiri Regular
+  /// (سُمك/ارتفاع 0.086 مقابل 0.098، والمرجع 0.069) وأقرب بكتير من Amiri Bold.
+  ///
+  /// لسه مش مفعّل: Scheherazade ناقص فيه «ﷺ» و«۝» (ميدالية رقم الآية)،
+  /// وبيطلعوا مربع أسود في شاشة الأذكار. لازم الأول نلف كل نص ديني في
+  /// MarkedText/fallback صح، وبعدها نبدّل. لحد ساعتها Amiri هو المستخدم.
+  static const String scheherazade = 'Scheherazade';
+  static const String longTextFont = textFont;
+
+  /// خط نصوص الأذكار. بيتغيّر في الاختبار لمقارنة الخطوط.
+  static String adhkarFont = longTextFont;
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
