@@ -72,6 +72,10 @@ class TasbihTexts {
   static const String streakNote =
       'السلسلة هي عدد الأيام المتتابعة التي سبّحت فيها. تنقطع السلسلة إذا مرّ يوم كامل دون تسبيح.';
   static const String targetReached = 'أتممت الهدف';
+
+  /// لما الحفظ على الجهاز يفشل: العدّاد اتقدّم في الشاشة، والعدّ مش
+  /// محفوظ — لازم المستخدم يعرف بدل ما يفتكر إنه محفوظ.
+  static const String saveFailed = 'العدّ اتحرك بس مش اتسجّل على الجهاز — جرّب تسبيحة كمان';
   static const String todayGoal = 'هدف اليوم';
   static const String bestDay = 'أعلى يوم';
 

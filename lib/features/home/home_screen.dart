@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,10 +40,13 @@ import '../../theme/app_theme.dart';
 /// 3) الأذكار اليومية (صباح / مساء / نوم)
 /// 4) قصص رُؤى الدينية على يوتيوب
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository, this.now, this.daily});
+  const HomeScreen({super.key, this.repository, this.now, this.daily, this.clock});
 
   /// وقت ثابت يُمرَّر في الاختبارات عشان الصور ما تتغيّرش مع الساعة.
   final DateTime? now;
+
+  /// ساعة قابلة للحقن: الاختبار بيزوّد الوقت وبيتأكد إن الشاشة بتمشي معاه.
+  final DateTime Function()? clock;
 
   /// يُمرَّر في الاختبارات فقط؛ التطبيق بيستخدم المستودع الافتراضي.
   final AdhkarRepository? repository;
@@ -59,7 +63,34 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final AdhkarRepository _repository =
       widget.repository ?? AdhkarRepository();
-  late final DateTime _now = widget.now ?? DateTime.now();
+  late DateTime _now = _readNow();
+  Timer? _ticker;
+
+  /// الساعة بتتقري من جديد كل ثانية. `late final` كانت بتخلي الشاشة تعرض
+  /// وقت فتح التطبيق للأبد: IndexedStack بتبني الصفحة مرة واحدة، فالكارت
+  /// والعداد والتواريخ كلهم بيفضلوا مجمّدين — وبعد نص الليل الشاشة بتفضل
+  /// بتاريخ امبارح.
+  DateTime _readNow() => widget.now ?? widget.clock?.call() ?? DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    // لو الاختبار مرّر وقتًا ثابتًا مفيش مؤقّت: الصورة لازم تفضل ثابتة.
+    if (widget.now == null) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        final DateTime next = _readNow();
+        if (next == _now) return;
+        setState(() => _now = next);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

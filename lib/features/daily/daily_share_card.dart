@@ -80,8 +80,17 @@ class DailyShareCard extends StatelessWidget {
                     // الكتلتين مع بعض في وسط الكارت بمقاس يملأ المساحة؛
                     // فصلهم في منطقتين ساب فراغ كبير في نص الكارت.
                     Expanded(
-                      child: Center(
-                        child: Column(
+                      // المحتوى بيتصغّر لو مالقاش مساحة بدل ما يتقص:
+                      // آية طويلة + حديث طويل كانوا بيطلّعوا تجاوز ١٩px.
+                      // العرض بيتحدد من الـLayoutBuilder عشان الصفوف جوه
+                      // الكارت محتاجة عرض محدود، والـFittedBox بيصغّر الطول بس.
+                      child: LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints c) => Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: c.maxWidth,
+                            child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             if (verse != null) _verseBlock(verse!),
@@ -92,6 +101,9 @@ class DailyShareCard extends StatelessWidget {
                             ],
                             if (hadith != null) _hadithBlock(hadith!),
                           ],
+                        ),
+                          ),
+                        ),
                         ),
                       ),
                     ),

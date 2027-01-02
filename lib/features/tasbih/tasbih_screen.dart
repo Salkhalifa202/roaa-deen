@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -64,22 +65,38 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
   Future<void> _tap() async {
     final int target = TasbihState.target.value;
-    final int next = await TasbihState.increment();
+    final int next = TasbihState.count.value + 1;
     final bool reached = target > 0 && next % target == 0;
 
+    // الردّ الأول: اللمسة والكليك بيتنفّذوا قبل أي كتابة على الديسك.
+    // `increment` بيكتب مرتين (العدّ + الإحصائية)؛ لو استنينا الكتابة،
+    // الضغط السريع بيبطّأ والخرزة بتفصل عن الصباع.
     if (TasbihState.haptic.value) {
-      if (reached) {
-        await HapticFeedback.mediumImpact();
-      } else {
-        await HapticFeedback.selectionClick();
-      }
+      unawaited(reached
+          ? HapticFeedback.mediumImpact()
+          : HapticFeedback.selectionClick());
     }
     if (TasbihState.sound.value) {
-      await SystemSound.play(SystemSoundType.click);
+      unawaited(SystemSound.play(SystemSoundType.click));
+    }
+    if (!mounted) return;
+    setState(() => _reached = reached);
+
+    try {
+      await TasbihState.increment();
+    } catch (_) {
+      if (!mounted) return;
+      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(TasbihTexts.saveFailed),
+          duration: const Duration(seconds: 3),
+        ));
+      return;
     }
 
     if (!mounted) return;
-    setState(() => _reached = reached);
     if (reached) {
       final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
       messenger
