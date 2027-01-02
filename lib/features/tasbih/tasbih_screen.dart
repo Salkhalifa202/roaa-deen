@@ -20,10 +20,13 @@ import 'tasbih_texts.dart';
 /// المسبحة شبه المجسمة: عنقود ٣٣ حبة مرسوم بالكود بإضاءة ليلية، والتسبيح
 /// بلمس الشاشة أو بأزرار الصوت في الجهاز، مع مكتبة الأذكار والإحصائيات.
 class TasbihScreen extends StatefulWidget {
-  const TasbihScreen({super.key, this.now});
+  const TasbihScreen({super.key, this.now, this.numeralFamily = 'Cairo'});
 
   /// وقت ثابت في الاختبارات عشان صور الإحصائيات ما تتغيّرش.
   final DateTime? now;
+
+  /// خط أرقام العدّاد. الافتراضي Cairo — بيتغيّر لعرض عينات الخطوط بس.
+  final String numeralFamily;
 
   @override
   State<TasbihScreen> createState() => _TasbihScreenState();
@@ -267,6 +270,7 @@ class _MisbahaView extends StatelessWidget {
     required this.dark,
     required this.dhikr,
     required this.material,
+    this.numeralFamily = 'Cairo',
   });
 
   final int count;
@@ -276,6 +280,7 @@ class _MisbahaView extends StatelessWidget {
   final bool dark;
   final TasbihDhikr dhikr;
   final TasbihMaterial material;
+  final String numeralFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +337,7 @@ class _MisbahaView extends StatelessWidget {
                         Text(
                           arabicNumber(within),
                           style: TextStyle(
-                            fontFamily: 'Cairo',
+                            fontFamily: numeralFamily,
                             fontSize: 80,
                             height: 1.05,
                             fontWeight: FontWeight.w700,
