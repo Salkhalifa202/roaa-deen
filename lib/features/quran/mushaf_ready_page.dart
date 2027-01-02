@@ -12,6 +12,7 @@
 //
 // الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
 // الشريط المطبوع اللي جوه الورقة نفسها.
+import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
@@ -509,10 +510,13 @@ class MushafReadyPage extends StatelessWidget {
                     final double s = (w * 0.947) / 1004;
                     final double imgW = 1080 * s;
                     final double imgH = 2160 * s;
-                    // الورقة في النص، والهامش الفوقي المطبوع (٩٠ بكسل) مقصوص
-                    // — أعلى حبر في أي صفحة بيبدأ عند ٩٦، فمفيش قص للحبر.
                     final double dx = (w - imgW) / 2;
-                    final double dy = w * 0.012 - 90 * s;
+                    // محاذاة لأعلى: أول حبر في الصفحة (شريط السورة لو موجود،
+                    // وإلا أول سطر) بيبدأ عند نفس الارتفاع في كل صفحة،
+                    // والفراغ كله بينزل تحت آخر سطر — مش بيتوسّط.
+                    final double inkTop =
+                        MushafPageCrop.inkTopOf(pageNumber);
+                    final double dy = w * 0.209 - inkTop * s;
                     final double imgLeft = dx;
                     final double imgTop = dy;
                     final Widget img = SizedBox(
@@ -612,8 +616,9 @@ class MushafReadyPage extends StatelessWidget {
                             right: 0,
                             bottom: w * 0.028,
                             child: Center(
-                              child: _PagePlaque(
+                              child: _PageRosette(
                                 number: pageNumber,
+                                size: w * 0.062,
                                 night: _night,
                               ),
                             ),
@@ -725,6 +730,79 @@ class MushafReadyPage extends StatelessWidget {
 /// كارتوشة رقم الصفحة: حقل عاجي بإطار أخضر مزدوج، وفرع زهري صغير على كل
 /// طرف بنفس مفردات شريط السورة، والرقم أخضر في النص — زي بلاج الطبع في
 /// مرجع المستخدم، مش شريحة واجهة.
+/// رقم الصفحة في وردة ذهبية صغيرة زي علامة الآية — مش لافتة.
+class _PageRosette extends StatelessWidget {
+  const _PageRosette({
+    required this.number,
+    required this.size,
+    this.night = false,
+  });
+
+  final int number;
+  final double size;
+  final bool night;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _RosettePainter(night: night),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.only(top: size * 0.02),
+            child: Text(
+              arabicNumber(number),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: size * 0.34,
+                height: 1.0,
+                fontWeight: FontWeight.w700,
+                color: night ? const Color(0xFFCFE3D3) : const Color(0xFF14442F),
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RosettePainter extends CustomPainter {
+  const _RosettePainter({this.night = false});
+
+  final bool night;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset c = size.center(Offset.zero);
+    final double r = size.shortestSide / 2;
+    final Paint gold = Paint()..color = const Color(0xFFCBA62A);
+    final Paint goldDark = Paint()..color = const Color(0xFFA6811B);
+    for (int i = 0; i < 12; i++) {
+      final double a = i * math.pi / 6;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * r * 0.78,
+        r * 0.27,
+        i.isEven ? gold : goldDark,
+      );
+    }
+    canvas.drawCircle(c, r * 0.84, gold);
+    canvas.drawCircle(c, r * 0.72, Paint()..color = const Color(0xFF14442F));
+    canvas.drawCircle(
+      c,
+      r * 0.63,
+      Paint()..color = night ? const Color(0xFF12241B) : const Color(0xFFFBF7E6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RosettePainter oldDelegate) => oldDelegate.night != night;
+}
+
 class _PagePlaque extends StatelessWidget {
   const _PagePlaque({required this.number, required this.night});
 
@@ -839,6 +917,24 @@ class MushafPageCrop {
 
   double get width => right - left;
   double get height => bottom - top;
+
+  /// أعلى حبر في الصفحة: شريط السورة لو موجود، وإلا أول سطر — منه بتتحسب
+  /// محاذاة الصفحة لأعلى.
+  static double inkTopOf(int page) {
+    final Map<String, dynamic>? pages =
+        (_cache?['pages'] as Map?)?.cast<String, dynamic>();
+    final Map<String, dynamic>? box =
+        (pages?['$page'] as Map?)?.cast<String, dynamic>();
+    if (box == null) return 96;
+    final List<dynamic>? band = (box['band'] as List<dynamic>?)?.cast<dynamic>();
+    final List<dynamic>? text = (box['text'] as List<dynamic>?)?.cast<dynamic>();
+    final double bandTop =
+        band != null && band.length == 4 ? (band[1] as num).toDouble() : 1e9;
+    final double textTop =
+        text != null && text.length == 4 ? (text[1] as num).toDouble() : 1e9;
+    final double m = math.min(bandTop, textTop);
+    return m > 1e8 ? 96 : m;
+  }
 
   static Map<String, dynamic>? _cache;
 
