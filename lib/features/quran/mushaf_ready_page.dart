@@ -591,7 +591,7 @@ class MushafReadyPage extends StatelessWidget {
                 left: pageNumber.isEven ? w * 0.052 : null,
                 right: pageNumber.isEven ? null : w * 0.052,
                 bottom: 10,
-                child: _PageCartouche(
+                child: PageCartouche(
                   number: pageNumber,
                   width: w * 0.199,
                   night: _night,
@@ -703,8 +703,8 @@ class MushafReadyPage extends StatelessWidget {
 /// كارتوشة رقم الصفحة زي بلاج المطبوعة: حقل فاتح بإطار أخضر مزدوج،
 /// عرضها خُمس الصفحة، والرقم أخضر في نصها. مكانها بيتناوب: الفردية يمين
 /// والزوجية شمال.
-class _PageCartouche extends StatelessWidget {
-  const _PageCartouche({
+class PageCartouche extends StatelessWidget {
+  const PageCartouche({
     required this.number,
     required this.width,
     this.night = false,
