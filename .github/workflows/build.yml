@@ -165,6 +165,11 @@ jobs:
           echo "merged manifest: $f"
           grep -o 'android:name="android.permission.[A-Z_]*"' "$f" | sort -u
           grep -q 'android.permission.INTERNET' "$f" || { echo "::error::INTERNET missing from merged manifest"; exit 1; }
+          # Impeller مقفول بقرار (خطوط QCF الملوّنة اتقاست على Skia). لو
+          # العلم ده اتشال من المانيفست، النسخة اللي بتوصل للمستخدم بترجع
+          # لـImpeller من غير ما حد ياخد باله.
+          grep -q 'io.flutter.embedding.android.EnableImpeller' "$f" || { echo "::error::EnableImpeller flag missing from merged manifest"; exit 1; }
+          grep -A1 'io.flutter.embedding.android.EnableImpeller' "$f" | grep -q 'false' || { echo "::error::Impeller is not disabled in the merged manifest"; exit 1; }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -22,6 +22,13 @@
         android:label="رُؤى"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Impeller مقفول بقرار: خطوط صفحات المصحف (QCF v4) خطوط COLR ملوّنة،
+             والرسم اللي اتقاس واتقبل اتعمل على Skia. فيه بلاغ مفتوح عند Flutter
+             عن نص ملوّن بيتقطع/بيتشوّه على Impeller. بنشحن على Skia لحد ما
+             يبقى فيه جهاز يتجرّب عليه Impeller. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
