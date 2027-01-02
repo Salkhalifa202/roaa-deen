@@ -1881,10 +1881,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               // والحزب) بتقع في أول ٤٢ بكسل من الصفحة، فلو الصفحة بدأت من
               // تحت شريط الحالة على طول، الترويسة بتتقص. والمساحة السفلية
               // بتتخصم بس لما الشريط السفلي ظاهر.
+              // المساحة دي ثابتة مهما كانت الأشرطة ظاهرة أو مخفية: اللمسة
+              // بتخفي الأشرطة وخلاص. قبل كده كانت بتتغيّر مع اللمسة، فالصفحة
+              // كانت بتكبر وتصغر مع كل لمسة — والمستخدم شاف ده «الآيات بتصغر
+              // لما أضغط».
+              // الأشرطة عايمة فوق الصفحة، مش بتاخد مساحة منها: أي مساحة
+              // محجوزة بتصغّر الصفحة، والصفحة لازم تملأ إطارها ١٠٨٠×٢٣٠٧.
+              // المساحة الوحيدة المحجوزة هي شريط الحالة، عشان ترويسة الصفحة
+              // (الجزء والحزب) ما تتقصش.
               padding: EdgeInsets.only(
-                top: MediaQuery.paddingOf(context).top +
-                    (_immersive ? 0 : kToolbarHeight),
-                bottom: _immersive ? 0 : kMushafChromeBottom,
+                top: MediaQuery.paddingOf(context).top,
               ),
               child: Column(
               children: <Widget>[
@@ -1914,8 +1920,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     // فالفلاج مالوش معنى هنا ومش بنمرّره. الرسم من النص هو
                     // اللي الفلاج بيفرق معاه.
                     showFrame: pageImagesAvailable || widget.showFrame,
-                    reservedRight:
-                        widget.showSideRail && !_immersive ? _railWidth : 0,
+                    // الشريط الجانبي عايم فوق الصفحة كمان، مش بيحجز من عرضها.
+                    reservedRight: 0,
                     header: (index == 0 && _layout?.pages[pageNumber] == null)
                         ? SurahCartouche(
                             name: surah.meta.name,
