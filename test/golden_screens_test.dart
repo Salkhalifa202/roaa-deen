@@ -1239,6 +1239,12 @@ void main() {
 
   testWidgets('tafsir sheet - muyassar', (tester) async {
     // النص الكامل للتفسير الميسر في آية الكرسي كما يرجعه Quran.com.
+    //
+    // «المختصر» اتضاف أول القايمة بقرار صاحب التطبيق، فبقى هو الافتراضي،
+    // والميسر بقى رقم ١. الاختبار القديم كان بيحط نص الميسر تحت مفتاح ١٦
+    // ويسيب الشيت على الافتراضي، فالشيت كان بيعرض حالة «مفيش تفسير» —
+    // والصورة طلعت مطابقة لصورة الحالة الفاضية، والاختبار كان شاهد على
+    // الفراغ مش على النص.
     final String text =
         File('test/fixtures/tafsir_muyassar_2_255.txt').readAsStringSync();
     final TafsirRepository repository =
@@ -1253,11 +1259,44 @@ void main() {
             ayah: 255,
             surahName: 'البقرة',
             repository: repository,
+            initialEdition: 1,
           ),
         ),
       ),
       brightness: Brightness.light,
       name: 'tafsir_sheet',
+      after: (WidgetTester tester) async {
+        // لو النص ما وصلش، الشيت بيقول «مفيش تفسير» — وده اللي لازم يفشل.
+        expect(find.textContaining(text.trim().substring(0, 24)), findsWidgets,
+            reason: 'نص التفسير مش على الشاشة: الشيت عارض الحالة الفاضية');
+      },
+    );
+  });
+
+  testWidgets('tafsir sheet - the bundled mukhtasar renders', (tester) async {
+    // المسار اللي المستخدم بيشوفه فعلًا: المختصر المضمّن، من غير شبكة.
+    await _render(
+      tester,
+      screen: Scaffold(
+        body: SizedBox(
+          height: 1300,
+          child: TafsirSheet(
+            surah: 2,
+            ayah: 255,
+            surahName: 'البقرة',
+            repository: TafsirRepository(),
+          ),
+        ),
+      ),
+      brightness: Brightness.light,
+      name: 'tafsir_sheet_mukhtasar',
+      after: (WidgetTester tester) async {
+        expect(
+          find.textContaining('الله الذي لا إله'),
+          findsWidgets,
+          reason: 'المختصر المضمّن مش بيرسم نص آية الكرسي',
+        );
+      },
     );
   });
 
