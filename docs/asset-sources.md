@@ -35,3 +35,8 @@
 ## صفحات المصحف
 
 604 صفحة webp من مستودع `roaa-audio` (`pages/`)، مع فهرس sha256.
+
+| adhan_egypt.mp3 | أذان الفجر من القاهرة | https://prayertime.live/audio/adhan/040-adhan-fajr-cairo-egypt.mp3 | لا رخصة صريحة — بقرار المالك | ٤:٠٤ | 980KB | 2027-01-02 |
+| adhan_afasy.mp3 | مشاري راشد العفاسي | https://prayertime.live/audio/adhan/154-mishary-rashid-alafasy.mp3 | لا رخصة صريحة — بقرار المالك | ٢:٣٣ | 616KB | 2027-01-02 |
+| adhan_dughairi.mp3 | حمد الدغيري | https://prayertime.live/audio/adhan/119-hamad-al-daghriri.mp3 | لا رخصة صريحة — بقرار المالك | ٣:١١ | 1.53MB | 2027-01-02 |
+| adhan_yamani.mp3 | وديع حمادي اليماني | https://prayertime.live/audio/adhan/221-wadi-hamad-al-yamani.mp3 | لا رخصة صريحة — بقرار المالك | ٣:١٧ | 1.58MB | 2027-01-02 |

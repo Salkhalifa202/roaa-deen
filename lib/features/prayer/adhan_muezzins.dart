@@ -71,6 +71,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (مصر)',
     country: 'مصر',
     flagCode: 'eg',
+    soundId: 'lib:egypt',
   ),
   AdhanMuezzin(
     id: 'aleppo',
@@ -101,12 +102,14 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (العفاسي)',
     country: 'الكويت',
     flagCode: 'kw',
+    soundId: 'lib:afasy',
   ),
   AdhanMuezzin(
     id: 'dughairi',
     label: 'حمد الدغيري',
     country: 'السعودية',
     flagCode: 'sa',
+    soundId: 'lib:dughairi',
   ),
   AdhanMuezzin(
     id: 'morocco',
@@ -119,6 +122,7 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     label: 'أذان (وديع حمادي اليماني)',
     country: 'اليمن',
     flagCode: 'ye',
+    soundId: 'lib:yamani',
   ),
   AdhanMuezzin(
     id: 'maati',
@@ -166,6 +170,10 @@ const Set<String> libraryRecordingIds = <String>{
   'aqsa',
   'nafees',
   'haramfajr',
+  'egypt',
+  'afasy',
+  'dughairi',
+  'yamani',
 };
 
 /// المؤذنين اللي عندهم تسجيل فعلي في التطبيق دلوقتي.
