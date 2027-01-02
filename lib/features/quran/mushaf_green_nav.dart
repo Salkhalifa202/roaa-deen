@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
@@ -18,6 +16,8 @@ class MushafGreenNav extends StatelessWidget {
     required this.onPlay,
     required this.onBookmark,
     required this.onSearch,
+    required this.onApps,
+    required this.onShare,
     this.style = MushafStyle.emerald,
   });
 
@@ -28,119 +28,128 @@ class MushafGreenNav extends StatelessWidget {
   final VoidCallback onPlay;
   final VoidCallback onBookmark;
   final VoidCallback onSearch;
+  final VoidCallback onApps;
+  final VoidCallback onShare;
   final MushafStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = style.barText;
-    // البار شبه شفاف وبيمشي فوق الصفحة (extendBody) — الضباب بيخلّي الحبر
-    // اللي تحته يبان كظلّ، مش كشريط مصمت زي الأول.
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          color: style.barColor.withValues(alpha: 0.84),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // شريط التقدّم جوه البار نفسه، مش فوقه: كريمي على أخضر باين
-              // ومقروء، ومقبضه ٨ نقط يتلقط بالإصبع.
-              SizedBox(
-                height: 26,
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 4,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-                    activeTrackColor: ink,
-                    inactiveTrackColor: ink.withValues(alpha: 0.30),
-                    thumbColor: ink,
-                    overlayColor: ink.withValues(alpha: 0.16),
-                  ),
-                  child: Slider(
-                    value: progress.clamp(0.0, 1.0),
-                    onChanged: (_) {},
-                  ),
+    // شريط أخضر غامق رفيع قاعد على الصفحة (مش عايم فوق النص): خمسة أزرار
+    // جواه — تشغيل، علامة، تطبيقات، مشاركة/تنزيل، بحث — وتحته سطر الأسهم
+    // للسابق والتالي ورقم الصفحة في النص. الصفحة بتحجز مساحته من فوق
+    // (kMushafChromeBottom) فمفيش حاجة بتتغطى.
+    const Color barColor = Color(0xFF14442F);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            height: 46,
+            decoration: BoxDecoration(
+              color: barColor,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x22000000),
+                  blurRadius: 10,
+                  offset: Offset(0, 2),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    _IconButton(
-                        icon: Icons.play_arrow_rounded, onTap: onPlay, ink: ink),
-                    _IconButton(
-                        icon: Icons.bookmark_border_rounded,
-                        onTap: onBookmark,
-                        ink: ink),
-                    _IconButton(
-                      icon: Icons.auto_stories_rounded,
-                      onTap: onBookmark,
-                      ink: ink,
-                      badge: arabicNumber(pageNumber),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        _IconButton(
-                            icon: Icons.keyboard_arrow_down_rounded,
-                            onTap: onNext,
-                            ink: ink),
-                        _IconButton(
-                            icon: Icons.keyboard_arrow_up_rounded,
-                            onTap: onPrevious,
-                            ink: ink),
-                      ],
-                    ),
-                    _IconButton(
-                        icon: Icons.search_rounded, onTap: onSearch, ink: ink),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                _NavIcon(icon: Icons.play_arrow_rounded, onTap: onPlay),
+                _NavIcon(icon: Icons.bookmark_border_rounded, onTap: onBookmark),
+                _NavIcon(icon: Icons.grid_view_rounded, onTap: onApps),
+                _NavIcon(icon: Icons.ios_share_rounded, onTap: onShare),
+                _NavIcon(icon: Icons.search_rounded, onTap: onSearch),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 26,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                _ArrowButton(
+                  icon: Icons.chevron_right_rounded,
+                  onTap: onPrevious,
+                  tooltip: 'السابقة',
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    'صفحة ${arabicNumber(pageNumber)}',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 11.5,
+                      height: 1,
+                      fontWeight: FontWeight.w600,
+                      color: barColor,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ),
+                _ArrowButton(
+                  icon: Icons.chevron_left_rounded,
+                  onTap: onNext,
+                  tooltip: 'التالية',
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _IconButton extends StatelessWidget {
-  const _IconButton({
-    required this.icon,
-    required this.onTap,
-    required this.ink,
-    this.badge,
-  });
+/// زر داخل الشريط الأخضر: أيقونة عاجية على أخضر غامق.
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({required this.icon, required this.onTap});
 
   final IconData icon;
   final VoidCallback onTap;
-  final Color ink;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(icon, color: ink, size: 24),
-            if (badge != null)
-              Text(
-                badge!,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 9,
-                  color: ink,
-                  height: 1,
-                ),
-              ),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Icon(icon, size: 22, color: const Color(0xFFF3EBD2)),
+      ),
+    );
+  }
+}
+
+/// سهم تنقّل تحت الشريط، رفيع وبلون الشريط نفسه.
+class _ArrowButton extends StatelessWidget {
+  const _ArrowButton({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: Icon(icon, size: 22, color: const Color(0xFF14442F)),
         ),
       ),
     );

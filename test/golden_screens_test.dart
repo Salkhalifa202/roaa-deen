@@ -8,6 +8,7 @@ import 'package:deen/features/quran/mushaf_highlight.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
 import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
+import 'package:deen/features/quran/mushaf_green_nav.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/features/settings/about_screen.dart';
 import 'package:deen/core/arabic_digits.dart';
@@ -1899,6 +1900,60 @@ void main() {
         );
       });
     }
+  });
+
+  // الصفحة بالشريط السفلي الأخضر زي ما بتظهر في الشاشة: الشريط قاعد تحت
+  // الصفحة مش فوقها، والصفحة محجوز لها مكانه.
+  testWidgets('screen_p1_chrome', (WidgetTester tester) async {
+    await tester.runAsync(
+      () => MushafPageCrop.load(_FileAssetBundle('build/unit_test_assets')),
+    );
+    final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
+      () => MushafPagesMeta.load(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+      ),
+    ))!;
+    final MushafBands bands = (await tester.runAsync<MushafBands>(
+      () => MushafBands.load(
+        bundle: _FileAssetBundle('build/unit_test_assets'),
+      ),
+    ))!;
+    final ImageProvider image = MemoryImage(
+      File('assets/quran-pages-sample/p001.webp').readAsBytesSync(),
+    );
+    await _render(
+      tester,
+      screen: Column(
+        children: <Widget>[
+          Expanded(
+            child: MushafReadyPage(
+              pageNumber: 1,
+              meta: meta.of(1)!,
+              imageOverride: image,
+              bands: bands.of(1),
+              bandsIndex: bands,
+              plain: true,
+            ),
+          ),
+          Material(
+            color: const Color(0xFFFFFFFF),
+            child: MushafGreenNav(
+            pageNumber: 1,
+            progress: 0,
+            onPrevious: () {},
+            onNext: () {},
+            onPlay: () {},
+            onBookmark: () {},
+            onSearch: () {},
+            onApps: () {},
+            onShare: () {},
+            ),
+          ),
+        ],
+      ),
+      brightness: Brightness.light,
+      name: 'screen_p1_chrome',
+    );
   });
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +

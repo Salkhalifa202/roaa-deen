@@ -45,7 +45,7 @@ import '../../core/arabic_text.dart';
 /// ارتفاع الشريطين العايمين في وضع المصحف المصوّر (شريط علوي ٥٦ ومنيو سفلي ٧٥).
 /// الصفحة بتقصّ من مساحتها قدهم لما يكونوا ظاهرين، فالترويسة ورقم الصفحة
 /// ما يختفوش تحتهم.
-const double kMushafChromeBottom = 75;
+const double kMushafChromeBottom = 86;
 
 class SurahReaderScreen extends StatefulWidget {
   const SurahReaderScreen({
@@ -1228,6 +1228,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// سطر التذييل الرفيع تحت الإطار: اسم السورة يمين، رقم الصفحة في النص،
   /// والجزء والحزب والربع شمال. الأرقام من `assets/quran/navigation.json`
   /// (Quran.com API v4 metadata) — مش مخترعة ولا محسوبة باليد.
+  /// زرار لسه ما اتعملش: بيقول «قريبًا» بدل ما يودّي مكان تاني.
+  void _soon(BuildContext context, String what) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$what — قريبًا', textDirection: TextDirection.rtl)),
+    );
+  }
+
   Widget _footerLine(
     BuildContext context,
     String surahName,
@@ -1803,6 +1810,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     ),
                 onPlay: () => _listen(pages[pageIndex].first),
                 onBookmark: () => _mark(pages[pageIndex].first),
+                // تطبيقات ومشاركة: الأزرار موجودة ومكانها محجوز، والشغل
+                // بتاعها لسه — بنقولها صريح بدل ما الزرار يعمل حاجة تانية.
+                onApps: () => _soon(context, 'قائمة التطبيقات'),
+                onShare: () => _soon(context, 'مشاركة الصفحة'),
                 onSearch: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (BuildContext context) => QuranSearchScreen(
