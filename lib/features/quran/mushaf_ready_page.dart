@@ -705,6 +705,7 @@ class MushafReadyPage extends StatelessWidget {
 /// والزوجية شمال.
 class PageCartouche extends StatelessWidget {
   const PageCartouche({
+    super.key,
     required this.number,
     required this.width,
     this.night = false,

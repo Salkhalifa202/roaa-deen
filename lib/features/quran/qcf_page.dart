@@ -1,0 +1,166 @@
+// صفحة مصحف بخط QCF: تحميل خط الصفحة ونصها المشفّر، ورسمها بالتركيب اللي
+// اتقاس من صفحة المستخدم المطبوعة.
+//
+// كل صفحة ليها خطها ونصها. النص لازم يكون بترميز نفس إصدار الخط: V4 بياخد
+// code_v2، ولو اتدى ترميز V1 بيرسم مربّعات فاضية — ده حصل فعلًا واتسجّل في
+// docs/asset-sources.md.
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show AssetBundle, ByteData, FontLoader, rootBundle;
+import 'package:material_ui/material_ui.dart';
+
+import 'mushaf_page_composition.dart';
+
+/// مصدر خطوط الصفحات ونصوصها. الواجهة موجودة عشان الصفحة تتجرّب من غير
+/// ما الـ٦٠٤ خط يكونوا في الشجرة.
+abstract class QcfPageSource {
+  /// بايتات خط الصفحة، أو null لو الصفحة مش متاحة.
+  Future<Uint8List?> fontFor(int page);
+
+  /// سطور الصفحة بترميز الخط، من أول سطر آية لآخر سطر.
+  Future<List<String>?> linesFor(int page);
+}
+
+/// المصدر الافتراضي: الأصول اللي بتتشحن مع التطبيق.
+class AssetQcfPageSource implements QcfPageSource {
+  AssetQcfPageSource({this.bundle, this.root = 'assets/quran/qcf'});
+
+  final AssetBundle? bundle;
+  final String root;
+
+  AssetBundle get _assets => bundle ?? rootBundle;
+
+  String fontKey(int page) => '$root/p${page.toString().padLeft(3, '0')}.ttf';
+
+  String textKey(int page) => '$root/p${page.toString().padLeft(3, '0')}.json';
+
+  @override
+  Future<Uint8List?> fontFor(int page) async {
+    try {
+      final ByteData data = await _assets.load(fontKey(page));
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<String>?> linesFor(int page) async {
+    try {
+      final ByteData data = await _assets.load(textKey(page));
+      final String raw = String.fromCharCodes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
+      final Map<String, dynamic> json =
+          const JsonDecoder().convert(raw) as Map<String, dynamic>;
+      final List<int> keys = json.keys.map(int.parse).toList()..sort();
+      return <String>[for (final int k in keys) json['$k'] as String];
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// عائلة الخط لكل صفحة: الخطوط بتتسجّل باسم واحد لكل صفحة عشان صفحتين
+/// مختلفتين ما يتلخبطوش.
+String qcfFamily(int page) => 'QCF$page';
+
+/// صفحة واحدة جاهزة للعرض.
+class QcfMushafPage extends StatefulWidget {
+  const QcfMushafPage({
+    super.key,
+    required this.pageNumber,
+    required this.source,
+    this.juzLabel,
+    this.surahLabel,
+    this.band,
+    this.geometry = const MushafPageGeometry(),
+    this.fontSize = 62,
+  });
+
+  final int pageNumber;
+  final QcfPageSource source;
+  final String? juzLabel;
+  final String? surahLabel;
+  final Widget? band;
+  final MushafPageGeometry geometry;
+  final double fontSize;
+
+  @override
+  State<QcfMushafPage> createState() => _QcfMushafPageState();
+}
+
+class _QcfMushafPageState extends State<QcfMushafPage> {
+  List<String>? _lines;
+  bool _fontReady = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(QcfMushafPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pageNumber != widget.pageNumber ||
+        oldWidget.source != widget.source) {
+      _lines = null;
+      _fontReady = false;
+      _failed = false;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final int page = widget.pageNumber;
+    final Uint8List? font = await widget.source.fontFor(page);
+    final List<String>? lines = await widget.source.linesFor(page);
+    if (!mounted || page != widget.pageNumber) return;
+    if (font == null || lines == null || lines.isEmpty) {
+      setState(() => _failed = true);
+      return;
+    }
+    final FontLoader loader = FontLoader(qcfFamily(page))
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
+    await loader.load();
+    if (!mounted || page != widget.pageNumber) return;
+    setState(() {
+      _lines = lines;
+      _fontReady = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String>? lines = _lines;
+    if (_failed || (lines != null && !_fontReady)) {
+      // صفحة مش متاحة: بلاش نعرض صفحة ناقصة أو بيضا. رسالة واضحة.
+      return Center(
+        child: Text(
+          'الصفحة ${widget.pageNumber} مش متاحة على الجهاز',
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
+        ),
+      );
+    }
+    if (lines == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return MushafPageComposition(
+      pageNumber: widget.pageNumber,
+      geometry: widget.geometry,
+      juzLabel: widget.juzLabel,
+      surahLabel: widget.surahLabel,
+      band: widget.band,
+      block: QcfLines(
+        lines: lines,
+        pitch: widget.geometry.pitch,
+        fontFamily: qcfFamily(widget.pageNumber),
+        fontSize: widget.fontSize,
+      ),
+    );
+  }
+}

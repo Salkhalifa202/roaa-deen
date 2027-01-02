@@ -203,5 +203,39 @@ class QcfLines extends StatelessWidget {
   }
 }
 
+/// اسم السورة جوه شريطها، بخط QUL للجذب: كل اسم سورة شكل واحد على
+/// U+E000 + رقم السورة. المقاس من شريط المستخدم: الاسم بيملأ الخرطوشة.
+class SurahBandName extends StatelessWidget {
+  const SurahBandName({
+    super.key,
+    required this.surah,
+    this.fontSize = 110,
+    this.colour = const Color(0xFF1B1B1B),
+  });
+
+  final int surah;
+  final double fontSize;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        String.fromCharCode(0xE000 + surah),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        style: TextStyle(
+          fontFamily: 'SurahName',
+          fontSize: fontSize,
+          height: 1.0,
+          color: colour,
+          decoration: TextDecoration.none,
+        ),
+      ),
+    );
+  }
+}
+
 /// رقم الصفحة بالعربي لأي مكان بيحتاجه.
 String pageNumberLabel(int page) => arabicNumber(page);
