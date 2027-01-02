@@ -590,7 +590,7 @@ class MushafReadyPage extends StatelessWidget {
               Positioned(
                 left: pageNumber.isEven ? w * 0.052 : null,
                 right: pageNumber.isEven ? null : w * 0.052,
-                bottom: w * 0.109,
+                bottom: 10,
                 child: _PageCartouche(
                   number: pageNumber,
                   width: w * 0.199,
@@ -720,58 +720,58 @@ class _PageCartouche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // مقاس كارتوشة الطبع: عرضها ٢٠٫٣٪ من عرض الصفحة، وارتفاع حبرها ٢٫٥٪ من
-    // ارتفاع الشاشة — مقيسين من صورة المطبوعة نفسها.
-    final double h = width * 0.302;
-    // الطرف الخارجي: رأس الورقة المطبوعة — قوس القاعدة والورقة نفسها، مش
-    // زخرفة مرسومة. ده مقطع من شريط السورة اللي بنطبعه، والمقاس محسوب على
-    // إن خطّي الورقة في المقطع يقعوا بالظبط على خطّي الورقة في الكارتوشة،
-    // فالقاعدة بتدخل في القوس في خط واحد.
-    final double sprigW = h * (130 / 104);
+    // مقاسات الطبع، كلها نسب من عرض الكارتوشة الكلي (٢١٨ px في مرجعه):
+    // الفرع ارتفاعه ٢٨٫٥٪ وارتفاعه أكبر من الحقل، والحقل ٧٧٪ من ارتفاع الفرع،
+    // وعرضه ٦٣٪ من الكارتوشة. الأرقام من قصّة ٣× لصفحته.
+    final double sprigH = width * 0.285;
+    final double fieldH = sprigH * 0.77;
+    final double sprigW = sprigH * 1.357;
+    final double fieldW = width - sprigW * 0.86;
     final Widget sprig = Transform.flip(
       flipX: !sprigRight,
       child: Image.asset(
         'assets/quran/ornaments/cartouche_sprig.png',
         width: sprigW,
-        height: h,
+        height: sprigH,
         fit: BoxFit.fill,
         filterQuality: FilterQuality.high,
       ),
     );
     return SizedBox(
       width: width,
-      height: h,
+      height: sprigH,
       child: Stack(
+        clipBehavior: Clip.none,
         children: <Widget>[
           Positioned.fill(
             child: CustomPaint(
               painter: _CartouchePainter(
                 night: night,
                 openRight: sprigRight,
-                openAt: sprigW,
+                fieldW: fieldW,
+                fieldH: fieldH,
               ),
             ),
           ),
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.only(
-                right: sprigRight ? sprigW * 0.92 : 0,
-                left: sprigRight ? 0 : sprigW * 0.92,
-              ),
-              child: Center(
-                child: Text(
-                  arabicNumber(number),
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: h * 0.44,
-                    height: 1.0,
-                    fontWeight: FontWeight.w600,
-                    color: night
-                        ? const Color(0xFFCFE3D3)
-                        : const Color(0xFF1F5C3A),
-                    decoration: TextDecoration.none,
-                  ),
+          Positioned(
+            top: (sprigH - fieldH) / 2,
+            height: fieldH,
+            right: sprigRight ? sprigW * 0.86 : null,
+            left: sprigRight ? null : sprigW * 0.86,
+            width: fieldW,
+            child: Center(
+              child: Text(
+                arabicNumber(number),
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: fieldH * 0.58,
+                  height: 1.0,
+                  fontWeight: FontWeight.w600,
+                  color: night
+                      ? const Color(0xFFCFE3D3)
+                      : const Color(0xFF1F5C3A),
+                  decoration: TextDecoration.none,
                 ),
               ),
             ),
@@ -787,23 +787,24 @@ class _PageCartouche extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _CartouchePainter extends CustomPainter {
   const _CartouchePainter({
     this.night = false,
     this.openRight = true,
-    this.openAt = 0,
+    required this.fieldW,
+    required this.fieldH,
   });
 
   final bool night;
 
-  /// الطرف المفتوح: بيقفل عليه قوس الورقة المطبوعة بدل ما يتقفل بخط.
+  /// الطرف المفتوح: بيقفل عليه الفرع المطبوع بدل ما يتقفل بخط.
   final bool openRight;
 
-  /// مسافة الطرف المفتوح من الحافة.
-  final double openAt;
+  /// عرض الحقل وارتفاعه — الفرع بيطول عنه، فالارتفاع الكلي أكبر.
+  final double fieldW;
+  final double fieldH;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -811,16 +812,12 @@ class _CartouchePainter extends CustomPainter {
         night ? const Color(0xFF4E7A5E) : const Color(0xFF1F5C3A);
     final Color field =
         night ? const Color(0xFF16281F) : const Color(0xFFE3EFD9);
-    final double h = size.height;
-    // خطّا الورقة على ارتفاع القوس اللي في المقطع (٤٫٨٪ و٩٤٫٢٪)، فالخطّ
-    // بيدخل في القوس من غير ما يتقطع.
-    final double top = h * 0.048;
-    final double bot = h * 0.942;
-    final double openX = openRight ? size.width - openAt : openAt;
+    final double top = (size.height - fieldH) / 2;
+    final double bot = top + fieldH;
+    final double openX = openRight ? fieldW : size.width - fieldW;
     final double farX = openRight ? 0 : size.width;
-    final double r = (bot - top) * 0.34;
+    final double r = (bot - top) * 0.30;
 
-    // الورقة نفسها: مستطيل مستدير من الطرف المقفول، مفتوح من ناحية القوس.
     final Path fieldPath = Path()
       ..moveTo(openX, top)
       ..lineTo(farX + (openRight ? r : -r), top)
@@ -834,16 +831,15 @@ class _CartouchePainter extends CustomPainter {
     void strokeOpen(double inset, double weight) {
       final double t = top + inset;
       final double b2 = bot - inset;
-      final double ox = openRight ? openX : openX;
       final double fx = openRight ? inset : size.width - inset;
-      final double rr = (b2 - t) * 0.34;
+      final double rr = (b2 - t) * 0.30;
       final Path p = Path()
-        ..moveTo(ox, t)
+        ..moveTo(openX, t)
         ..lineTo(fx + (openRight ? rr : -rr), t)
         ..quadraticBezierTo(fx, t, fx, t + rr)
         ..lineTo(fx, b2 - rr)
         ..quadraticBezierTo(fx, b2, fx + (openRight ? rr : -rr), b2)
-        ..lineTo(ox, b2);
+        ..lineTo(openX, b2);
       canvas.drawPath(
         p,
         Paint()
@@ -854,15 +850,16 @@ class _CartouchePainter extends CustomPainter {
       );
     }
 
-    strokeOpen(h * 0.028, h * 0.052);
-    strokeOpen(h * 0.115, h * 0.026);
+    strokeOpen(fieldH * 0.05, fieldH * 0.085);
+    strokeOpen(fieldH * 0.20, fieldH * 0.045);
   }
 
   @override
   bool shouldRepaint(_CartouchePainter oldDelegate) =>
       oldDelegate.night != night ||
       oldDelegate.openRight != openRight ||
-      oldDelegate.openAt != openAt;
+      oldDelegate.fieldW != fieldW ||
+      oldDelegate.fieldH != fieldH;
 }
 
 class _PagePlaque extends StatelessWidget {
