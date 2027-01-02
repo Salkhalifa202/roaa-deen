@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/notifications.dart';
 import '../../core/settings_controller.dart';
 import '../../core/strings.dart';
@@ -71,15 +72,12 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
             children: <Widget>[
-              Text(
-                '${S.adhanMuezzinsNote} '
-                '${arabicCountLocal(available)}/${arabicCountLocal(adhanMuezzins.length)}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.7,
-                ),
+              _Hero(
+                available: available,
+                total: adhanMuezzins.length,
+                gold: gold,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               for (final AdhanMuezzin muezzin in adhanMuezzins)
                 _MuezzinRow(
                   muezzin: muezzin,
@@ -144,6 +142,113 @@ String arabicCountLocal(int value) {
     out.write(at >= 0 ? digits[at] : ch);
   }
   return out.toString();
+}
+
+/// هيدر الشاشة: تدرّج أخضر غامق ← ذهبي، ومعه عدّاد المتاح.
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.available,
+    required this.total,
+    required this.gold,
+  });
+
+  final int available;
+  final int total;
+  final Color gold;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: <Color>[
+            Brand.inkSurface,
+            Color.lerp(Brand.inkSurface, gold, 0.45)!,
+            Color.lerp(gold, Colors.white, 0.10)!,
+          ],
+          stops: const <double>[0.0, 0.58, 1.0],
+        ),
+        border: Border.all(color: gold.withValues(alpha: 0.35)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.mosque_rounded, size: 40, color: Colors.white.withValues(alpha: 0.92)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  S.adhanMuezzinPick,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${S.adhanMuezzinsNote} '
+                  '${arabicCountLocal(available)} من ${arabicCountLocal(total)}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// أيقونة مسجد صغيرة بألوان حسب توفّر التسجيل.
+class _MosqueDot extends StatelessWidget {
+  const _MosqueDot({required this.available, required this.gold});
+
+  final bool available;
+  final Color gold;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: available
+              ? <Color>[gold.withValues(alpha: 0.28), gold.withValues(alpha: 0.10)]
+              : <Color>[
+                  theme.colorScheme.surfaceContainerHighest,
+                  theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                ],
+        ),
+      ),
+      child: Icon(
+        available ? Icons.mosque_rounded : Icons.mosque_outlined,
+        size: 18,
+        color: available
+            ? gold
+            : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
+      ),
+    );
+  }
 }
 
 class _CountryBadge extends StatelessWidget {
@@ -246,6 +351,8 @@ class _MuezzinRow extends StatelessWidget {
             children: <Widget>[
               // علم البلد كشارة نصية مش إيموجي: الإيموجي بيعتمد على خط النظام
               // وبيطلع مربع فاضي على أجهزة كتير (وبان مربع في اللقطة).
+              _MosqueDot(available: hasRecording, gold: gold),
+              const SizedBox(width: 10),
               _CountryBadge(country: muezzin.country, code: muezzin.flagCode),
               const SizedBox(width: 10),
               Expanded(
@@ -292,17 +399,29 @@ class _MuezzinRow extends StatelessWidget {
                           color: theme.colorScheme.secondary,
                         ),
                       ),
-              Icon(
-                selected
-                    ? Icons.check_circle_rounded
-                    : hasRecording
-                        ? Icons.radio_button_unchecked
-                        : Icons.lock_outline_rounded,
-                size: 20,
-                color: selected
-                    ? gold
-                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-              ),
+              if (selected)
+                Icon(Icons.check_circle_rounded, size: 22, color: gold)
+              else if (hasRecording)
+                Icon(
+                  Icons.radio_button_unchecked,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    S.adhanMuezzinSoon,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               const SizedBox(width: 6),
             ],
           ),
