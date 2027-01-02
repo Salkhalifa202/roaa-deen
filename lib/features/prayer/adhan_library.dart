@@ -40,6 +40,11 @@ class AdhanLibrary extends ChangeNotifier {
     }
   }
 
+  /// بصمة الفهرس المثبّتة. أي تغيير في الفهرس لازم يتغيّر معاه الرقم ده
+  /// في كوميت مقصود، وإلا الأذان ما بيتحمّلش خالص.
+  static const String indexSha256 =
+      '0428b2ba6e0da170c50f6e9b13bf08ce2829aa225603191117bad7a550d08d9b';
+
   static const String indexUrl =
       'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/index.json';
   static const String baseUrl =
@@ -118,6 +123,13 @@ class AdhanLibrary extends ChangeNotifier {
     notifyListeners();
     try {
       final String body = await _fetchText(indexUrl);
+      // الفهرس هو اللي بيحدد أي ملفات أذان ومواقعها وبصماتها، وهو بيتحمّل
+      // من نفس المسار غير الموثّق. تثبيت بصمته في التطبيق هو اللي بيمنع
+      // أي حد يقدر يكتب في المستودع من إنه يغيّر صوت الأذان عند الناس.
+      final String digest = sha256.convert(utf8.encode(body)).toString();
+      if (digest != indexSha256) {
+        throw StateError('بصمة فهرس الأذان غير مطابقة');
+      }
       final Object? decoded = jsonDecode(body);
       final List<AdhanSound> parsed = <AdhanSound>[];
       if (decoded is Map<String, dynamic> && decoded['sounds'] is List) {

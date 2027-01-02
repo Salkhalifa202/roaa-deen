@@ -24,6 +24,15 @@ class MushafPageStore {
   static const String indexUrl =
       'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/index-v2.json';
 
+  /// بصمة فهرس الصفحات الملوّنة مثبّتة في التطبيق.
+  ///
+  /// الفهرس هو اللي بيحدد روابط الصور وبصماتها، وهو نفسه بيتحمّل من نفس
+  /// المسار غير الموثّق. من غير التثبيت ده، أي حد يقدر يكتب في المستودع
+  /// بيقرر أي صفحات قرآن كل المستخدمين ينزّلوها. لو الفهرس اتغيّر لازم
+  /// يتغيّر الرقم ده في كوميت مقصود.
+  static const String indexV2Sha256 =
+      'bc1fc848a1e5fc37c0c0597cd16676bd860ec4b9d0a317084f401512cd47d180';
+
   /// مكان الصور نفسه: مستودع CDN عام للصفحات.
   static const String pageBaseUrl =
       'https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/light';
@@ -32,6 +41,10 @@ class MushafPageStore {
   /// ومكان كل سطر، من غير ألوان تجويد. فهرسها بالبصمات في roaa-audio.
   static const String plainIndexUrl =
       'https://raw.githubusercontent.com/Salkhalifa202/roaa-audio/main/pages/index-plain.json';
+
+  /// بصمة فهرس الصفحات العادية، زي أختها فوق.
+  static const String indexPlainSha256 =
+      'a188c100fc6d2e201f0f5eb4d2ac714163c089c968ab6f7bddebf30d7a3ac9bb';
 
   static const String plainBaseUrl =
       'https://raw.githubusercontent.com/SakinaDevGroup/mushaf-madani-cdn/main/light';
@@ -170,6 +183,13 @@ class MushafPageStore {
           await http.get(Uri.parse(indexUrl)).timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) {
         throw Exception('فهرس الصفحات رجع ${res.statusCode}');
+      }
+      // الفهرس نفسه لازم يطابق البصمة المثبّتة قبل ما نصدّق أي رابط جواه.
+      final String expectedIndex =
+          indexUrl == plainIndexUrl ? indexPlainSha256 : indexV2Sha256;
+      final String actualIndex = sha256.convert(res.bodyBytes).toString();
+      if (actualIndex != expectedIndex) {
+        throw Exception('بصمة الفهرس غير مطابقة — الفهرس اتغيّر');
       }
       final Map<String, dynamic> index =
           (jsonDecode(res.body) as Map).cast<String, dynamic>();
