@@ -13,7 +13,6 @@
 // الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
 // الشريط المطبوع اللي جوه الورقة نفسها.
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -467,20 +466,24 @@ class MushafReadyPage extends StatelessWidget {
                     // من عرض الشاشة، وأوله عند ٨٧٫٧٪ من العرض من فوق — نفس
                     // أرقام مرجع المستخدم. الصفحة الخفيفة بتتكبّر والمليانة
                     // بتفضل بنسبتها، ومن غير أي تمديد للحروف.
-                    final MushafPageCrop crop =
-                        MushafPageCrop.of(pageNumber, fallbackWidth: w);
                     // حد أقصى للتكبير: الصفحة كلها لازم تخلص فوق شريط
                     // البلاج السفلي — النص القرآني ما يتغطاش أبدًا.
-                    final double sWidth = (w * 0.947) / crop.width;
-                    // آخر النص لازم يخلص قبل منطقة البلاج (٢٫٠٥×العرض من
-                    // فوق): س ≤ (٢٫٠٠−٠٫٨٠٩)×العرض / ارتفاع صندوق النص.
-                    final double maxS =
-                        (1.191 * w) / (crop.bottom - crop.top);
-                    final double s = math.min(sWidth, maxS);
+                    // الورقة كلها بتتحط بنفس المقياس في كل صفحة: عرضها
+                    // ٩٤٫٧٪ من الشاشة وارتفاعها ١٫٨٩٤×العرض، من فوق عند
+                    // ٣٪ — يعني حجم السطر وشبكة السطور واحدة من أول المصحف
+                    // لآخره، ومفيش صفحة بتكبر أو بتصغر عن اللي جنبها.
+                    // أوسع صندوق نص في الـ٦٠٤ صفحة ١٠٠٤ بكسل، فالمقياس ده
+                    // بيخلي أعرض سطر ٩٤٫٧٪ من عرض الشاشة — ومفيش صفحة
+                    // بتطلع بره الشاشة.
+                    final double s = (w * 0.947) / 1004;
                     final double imgW = 1080 * s;
                     final double imgH = 2160 * s;
-                    final double dx = w * 0.026 - crop.left * s;
-                    final double dy = w * 0.809 - crop.top * s;
+                    // الورقة في النص، والهامش الفوقي المطبوع (٩٠ بكسل) مقصوص
+                    // — أعلى حبر في أي صفحة بيبدأ عند ٩٦، فمفيش قص للحبر.
+                    final double dx = (w - imgW) / 2;
+                    final double dy = w * 0.012 - 90 * s;
+                    final double imgLeft = dx;
+                    final double imgTop = dy;
                     final Widget img = SizedBox(
                       width: imgW,
                       height: imgH,
@@ -529,13 +532,36 @@ class MushafReadyPage extends StatelessWidget {
                             height: imgH,
                             child: body,
                           ),
+                          // شريط السورة: رسمنا، جوّه الورقة بعرض ٩٤٫٧٪ من
+                          // الشاشة وفي نفس مكان الشريط المطبوع — الزوايا
+                          // كلها جوه الإطار، مش مقصوصة على الحرف.
+                          // الورق بيتغطّى مكان الشريط المطبوع الأول (بعرض
+                          // الورقة كله)، وبعدين شريطنا بيتحط جوّه بعرض
+                          // ٩٤٫٧٪ — فمفيش أي جزء من المطبوع بيبان.
+                          for (final MushafBand band in bands) ...<Widget>[
+                            Positioned(
+                              left: dx,
+                              top: dy + band.box.top * s,
+                              width: imgW,
+                              height: band.box.height * s,
+                              child: ColoredBox(color: _paper),
+                            ),
+                            Positioned(
+                              left: w * 0.0265,
+                              top: dy + band.box.top * s,
+                              width: w * 0.947,
+                              height: band.box.height * s,
+                              child: _band(
+                                  band, w * 0.947 / MushafBands.slot.width),
+                            ),
+                          ],
                           if (highlightRect != null)
                             Positioned.fromRect(
                               rect: Rect.fromLTRB(
-                                dx + highlightRect!.left * s,
-                                dy + highlightRect!.top * s,
-                                dx + highlightRect!.right * s,
-                                dy + highlightRect!.bottom * s,
+                                imgLeft + highlightRect!.left * s,
+                                imgTop + highlightRect!.top * s,
+                                imgLeft + highlightRect!.right * s,
+                                imgTop + highlightRect!.bottom * s,
                               ),
                               child: IgnorePointer(
                                 child: DecoratedBox(

@@ -1885,8 +1885,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             pageNumber: pageNumber,
                             brightness: theme.brightness,
                             meta: _pageMeta(pageNumber),
-                            // الشريط بقى جوه صفحتنا، فمش بنحط شريط تاني فوقها.
-                            bands: const <MushafBand>[],
+                            // شريط السورة من رسمنا (مش من الصورة) — بس
+                            // للصفحات اللي بتفتح سورة.
+                            bands: _bands?.of(pageNumber) ??
+                                const <MushafBand>[],
                             bandsIndex: _bands,
                             highlightRect: _highlightRectFor(pageNumber),
                           )
