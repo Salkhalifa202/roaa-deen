@@ -393,8 +393,11 @@ class _MuezzinTile extends StatelessWidget {
               width: selected ? 1.8 : 1,
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+          // المحتوى متوسّط رأسيًا: البلاطة المفتوحة (بدون حبّة) والمقفولة
+          // (بحبّة) بيبانوا مليانين بنفس القدر.
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Stack(
                 clipBehavior: Clip.none,
