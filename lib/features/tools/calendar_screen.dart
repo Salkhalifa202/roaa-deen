@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import '../../core/hijri_offset.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
@@ -162,7 +163,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final List<_FastDay> out = <_FastDay>[];
     for (int i = 0; i < 40 && out.length < 6; i++) {
       final DateTime day = today.add(Duration(days: i));
-      final HijriCalendar h = HijriCalendar.fromDate(day);
+      final HijriCalendar h = HijriOffset.fromDate(day);
       final int weekday = day.weekday; // ١ = الاثنين … ٧ = الأحد
       if (weekday == DateTime.monday || weekday == DateTime.thursday) {
         out.add(

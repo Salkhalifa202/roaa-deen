@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app.dart';
 import 'features/quran/mushaf_ready_page.dart';
 import 'core/settings_controller.dart';
+import 'core/hijri_offset.dart';
 import 'core/storage.dart';
 import 'core/tasbih_state.dart';
 import 'features/prayer/adhan_controller.dart';
@@ -16,6 +17,9 @@ Future<void> main() async {
   await AppStorage.init();
   SettingsController.instance.load();
   TasbihState.load();
+  // تصحيح التاريخ الهجري لازم يكون محمّل قبل أول إطار، وإلا اليوم بيظهر
+  // بالتصحيح القديم لحظة ثم يقفز.
+  await HijriOffset.load();
   // تشغيل التلاوة في الخلفية: قناة الإشعار اللي بتظهر مع المشغّل.
   // لو الإعداد فشل التطبيق بيفضل شغّال، والتلاوة بتشتغل في المقدمة بس.
   try {

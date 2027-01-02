@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
+import '../../core/hijri_offset.dart';
 import '../../core/settings_controller.dart';
 import '../../core/screen_awake.dart';
 import '../../core/storage.dart';
@@ -68,6 +69,48 @@ class SettingsScreen extends StatelessWidget {
                           showSelectedIcon: false,
                           onSelectionChanged: (value) =>
                               settings.setThemeMode(value.first),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    // تصحيح التاريخ الهجري: أم القرى حساب، والرؤية المحلية
+                    // بتختلف يوم في رمضان والعيد. التصحيح بيحرّك التاريخ في
+                    // كل مكان بيتعرض فيه.
+                    _SectionTitle('التاريخ الهجري'),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: HijriOffset.days,
+                          builder: (BuildContext context, int days, _) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(
+                                'تصحيح التاريخ: ${HijriOffset.label}',
+                                style: textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                children: <Widget>[
+                                  for (int d = -HijriOffset.maxDays;
+                                      d <= HijriOffset.maxDays;
+                                      d++)
+                                    ChoiceChip(
+                                      label: Text(_offsetLabel(d)),
+                                      selected: d == days,
+                                      showCheckmark: false,
+                                      onSelected: (bool v) {
+                                        if (!v) return;
+                                        HijriOffset.set(d);
+                                      },
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -484,4 +527,12 @@ class _KeepAwakeTileState extends State<KeepAwakeTile> {
       subtitle: const Text(S.keepAwakeNote),
     );
   }
+}
+
+/// نص التصحيح: «بدون تصحيح» أو «+١» / «-١» بأرقام عربية.
+String _offsetLabel(int d) {
+  const List<String> arabic = <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  if (d == 0) return 'بدون تصحيح';
+  final String n = d.abs().toString().split('').map((String c) => arabic[int.parse(c)]).join();
+  return d > 0 ? '+$n' : '-$n';
 }

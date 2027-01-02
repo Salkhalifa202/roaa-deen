@@ -1,4 +1,5 @@
 import 'package:adhan/adhan.dart';
+import '../../core/hijri_offset.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 
@@ -392,7 +393,7 @@ const List<String> hijriMonths = <String>[
 /// ده حساب فلكي للتقويم، مش رؤية هلال: بداية الشهر عندنا ممكن تفرق يوم
 /// عن إعلان دار الإفتاء، والفرق ده بيظهر في الكارت للناس.
 String hijriLabel(DateTime date) {
-  final HijriCalendar hijri = HijriCalendar.fromDate(date);
+  final HijriCalendar hijri = HijriOffset.fromDate(date);
   final String month = hijriMonths[(hijri.hMonth - 1).clamp(0, 11)];
   // «هجري» بالكلمة: «هـ» بالتطويل كانت بتتقري زي شرطة جنب السنة في خط
   // الواجهة، والسطر ده فيه أرقام فمينفعش يبقى فيه أي التباس.
