@@ -103,8 +103,11 @@ class QcfMushafPage extends StatefulWidget {
 
 class _QcfMushafPageState extends State<QcfMushafPage> {
   List<String>? _lines;
-  bool _fontReady = false;
   bool _failed = false;
+
+  /// الخط لازم يكون مسجّل قبل رسم النص: الرسم بخط مش مسجّل بيطلّع
+  /// مربّعات، وده أسوأ من الانتظار لحظة.
+  bool _fontReady = false;
 
   QcfPageSource? _source;
 
