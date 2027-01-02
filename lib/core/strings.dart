@@ -241,6 +241,10 @@ class S {
   static const adhanMuezzinNoRecording = 'التسجيل غير متاح بعد';
   static const adhanMuezzinSoon = 'قريبًا';
   static const adhanMuezzinPick = 'اختر صوت المؤذن';
+  static const adhanCurrentMuezzin = 'المؤذن الحالي';
+  static const adhanAllMuezzins = 'كل المؤذنين';
+  static const adhanSetAsMuezzin = 'تعيين كمؤذن';
+
   static const adhanMuezzinPlay = 'استماع';
   static const adhanMuezzinStop = 'إيقاف';
   static const adhanMuezzinSelected = 'أصبح أذانك:';

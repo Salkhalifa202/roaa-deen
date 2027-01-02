@@ -160,8 +160,15 @@ class AdhkarScreenState extends State<AdhkarScreen>
           else ...<Widget>[
             _CategoryPicker(
               title: book.categories[_selected].title,
+              subtitle: book.categories[_selected].subtitle,
               index: _selected,
               total: book.categories.length,
+              done: _repository.doneCount(
+                book.categories[_selected],
+                book.categories[_selected].id,
+                _now,
+              ),
+              itemCount: book.categories[_selected].items.length,
               onTap: () => _pickCategory(book),
             ),
             Expanded(
@@ -202,57 +209,13 @@ class _CategoryListState extends State<_CategoryList> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final category = widget.category;
-    final done = widget.repository.doneCount(category, category.id, widget.now);
+
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      itemCount: category.items.length + 1,
+      itemCount: category.items.length,
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              children: <Widget>[
-                if (category.subtitle != null)
-                  Expanded(
-                    child: Text(
-                      category.subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                Text(
-                  '${arabicNumber(done)} من ${arabicNumber(category.items.length)}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 64,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: category.items.isEmpty
-                          ? 0
-                          : done / category.items.length,
-                      minHeight: 5,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        theme.colorScheme.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-        final dhikr = category.items[index - 1];
+        final dhikr = category.items[index];
         final count = widget.repository.countFor(
           category.id,
           dhikr.id,
@@ -261,16 +224,15 @@ class _CategoryListState extends State<_CategoryList> {
         final complete = count >= dhikr.repeat;
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () async {
+          child: RoyalCard(
+            radius: 18,
+            onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => DhikrReaderScreen(
                       repository: widget.repository,
                       categoryId: category.id,
-                      index: index - 1,
+                      index: index,
                     ),
                   ),
                 );
@@ -371,7 +333,6 @@ class _CategoryListState extends State<_CategoryList> {
                   ],
                 ),
               ),
-            ),
           ),
         );
       },
@@ -384,66 +345,149 @@ class _CategoryListState extends State<_CategoryList> {
 class _CategoryPicker extends StatelessWidget {
   const _CategoryPicker({
     required this.title,
+    required this.subtitle,
     required this.index,
     required this.total,
+    required this.done,
+    required this.itemCount,
     required this.onTap,
   });
 
   final String title;
+  final String? subtitle;
   final int index;
   final int total;
+  final int done;
+  final int itemCount;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ThemeData theme = Theme.of(context);
+    final Color gold = RoyalPalette.goldFor(context);
+    final double progress = itemCount == 0 ? 0 : done / itemCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Material(
-        color: RoyalPalette.paperDeep,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: RoyalPalette.gold.withValues(alpha: 0.45),
-              ),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: <Color>[Color(0xFF0C3A2F), Color(0xFF14523F)],
             ),
-            child: Row(
+            border: Border.all(color: gold.withValues(alpha: 0.45)),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.16),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
               children: <Widget>[
-                Icon(
-                  Icons.menu_book_rounded,
-                  size: 18,
-                  color: RoyalPalette.metaInk,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: RoyalPalette.teal,
+                // وهج ذهبي على الطرف الشمال، بنفس لغة شاشة الأذان.
+                PositionedDirectional(
+                  start: -40,
+                  top: -30,
+                  bottom: -30,
+                  width: 170,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: <Color>[
+                          gold.withValues(alpha: 0.40),
+                          gold.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '${arabicNumber(index + 1)}/${arabicNumber(total)}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: RoyalPalette.metaInk,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: 18,
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${arabicNumber(index + 1)} من ${arabicNumber(total)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.8),
+                            ),
+                          ),
+                          Icon(
+                            Icons.expand_more_rounded,
+                            size: 22,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ],
+                      ),
+                      if (subtitle != null) ...<Widget>[
+                        const SizedBox(height: 3),
+                        Text(
+                          subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 6,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.22),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  gold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${arabicNumber(done)} من ${arabicNumber(itemCount)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.expand_more_rounded,
-                  size: 22,
-                  color: RoyalPalette.metaInk,
                 ),
               ],
             ),
@@ -454,7 +498,6 @@ class _CategoryPicker extends StatelessWidget {
   }
 }
 
-/// شيت الأقسام: بحث فوق قائمة عمودية كاملة.
 class _CategorySheet extends StatefulWidget {
   const _CategorySheet({required this.categories, required this.selected});
 

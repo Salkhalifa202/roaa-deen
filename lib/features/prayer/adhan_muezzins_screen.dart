@@ -8,6 +8,28 @@ import 'adhan_library.dart';
 import 'adhan_muezzins.dart';
 import 'adhan_sounds.dart';
 
+/// رقم عربي لعدد صغير. مستقل هنا عشان الشاشة متعتمدش على شاشة تانية.
+String arabicCountLocal(int value) {
+  const List<String> digits = <String>[
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+  ];
+  final StringBuffer out = StringBuffer();
+  for (final String ch in '$value'.split('')) {
+    final int at = '0123456789'.indexOf(ch);
+    out.write(at >= 0 ? digits[at] : ch);
+  }
+  return out.toString();
+}
+
 /// «أصوات الأذان»: قايمة المؤذنين اللي طلبها صاحب التطبيق — كل واحد بعلم
 /// بلده، وزرار تشغيل للاستماع، وعلامة ✓ على المختار.
 ///
@@ -55,62 +77,79 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
     if (mounted) setState(() => _playing = sound.id);
   }
 
+  /// المؤذن المختار دلوقتي، وإلا أول واحد عنده تسجيل.
+  AdhanMuezzin? _current(SettingsController settings) {
+    for (final AdhanMuezzin m in adhanMuezzins) {
+      if (m.soundId != null && m.soundId == settings.adhanSoundId) return m;
+    }
+    for (final AdhanMuezzin m in adhanMuezzins) {
+      if (m.hasRecording) return m;
+    }
+    return null;
+  }
+
+  Future<void> _select(AdhanMuezzin muezzin) async {
+    if (muezzin.soundId == null) return;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    await SettingsController.instance.setAdhanSoundId(muezzin.soundId!);
+    messenger.showSnackBar(
+      SnackBar(content: Text('${S.adhanMuezzinSelected} ${muezzin.label}')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final Color gold = RoyalPalette.goldFor(context);
     final SettingsController settings = SettingsController.instance;
-    final int available =
-        adhanMuezzins.where((AdhanMuezzin m) => m.hasRecording).length;
 
     return RoyalSectionScaffold(
       title: S.adhanMuezzinsTitle,
       child: AnimatedBuilder(
         animation: settings,
         builder: (BuildContext context, Widget? _) {
+          final AdhanMuezzin? current = _current(settings);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+            padding: EdgeInsets.zero,
             children: <Widget>[
               _Hero(
-                available: available,
-                total: adhanMuezzins.length,
-                gold: gold,
+                current: current,
+                playing: current?.soundId != null && _playing == current!.soundId,
+                downloading:
+                    current?.soundId != null && _downloading == current!.soundId,
+                onPlay: current?.soundId == null
+                    ? null
+                    : () => _preview(adhanSoundById(current!.soundId!)),
+                onSet: current == null ? null : () => _select(current),
               ),
-              const SizedBox(height: 14),
-              for (final AdhanMuezzin muezzin in adhanMuezzins)
-                _MuezzinRow(
-                  muezzin: muezzin,
-                  selected: muezzin.soundId != null &&
-                      settings.adhanSoundId == muezzin.soundId,
-                  playing: muezzin.soundId != null &&
-                      _playing == muezzin.soundId,
-                  downloading: muezzin.soundId != null &&
-                      _downloading == muezzin.soundId,
-                  onPlay: muezzin.soundId == null
-                      ? null
-                      : () => _preview(adhanSoundById(muezzin.soundId!)),
-                  onSelect: muezzin.soundId == null
-                      ? null
-                      : () async {
-                          final ScaffoldMessengerState messenger =
-                              ScaffoldMessenger.of(context);
-                          await settings.setAdhanSoundId(muezzin.soundId!);
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${S.adhanMuezzinSelected} ${muezzin.label}',
-                              ),
-                            ),
-                          );
-                        },
-                  gold: gold,
-                ),
-              const SizedBox(height: 10),
-              Text(
-                S.adhanMuezzinsLicence,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.7,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+                child: _SectionHeading(title: S.adhanAllMuezzins),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 148,
+                  ),
+                  itemCount: adhanMuezzins.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final AdhanMuezzin m = adhanMuezzins[index];
+                    return _MuezzinTile(
+                      muezzin: m,
+                      selected: m.soundId != null && settings.adhanSoundId == m.soundId,
+                      playing: m.soundId != null && _playing == m.soundId,
+                      onTap: () => _select(m),
+                      onPlay: m.soundId == null
+                          ? null
+                          : () => _preview(adhanSoundById(m.soundId!)),
+                    );
+                  },
                 ),
               ),
             ],
@@ -121,363 +160,330 @@ class _AdhanMuezzinsScreenState extends State<AdhanMuezzinsScreen> {
   }
 }
 
-/// رقم عربي لعدد صغير. مستقل هنا عشان الشاشة متعتمدش على شاشة تانية.
-String arabicCountLocal(int value) {
-  const List<String> digits = <String>[
-    '٠',
-    '١',
-    '٢',
-    '٣',
-    '٤',
-    '٥',
-    '٦',
-    '٧',
-    '٨',
-    '٩',
-  ];
-  final StringBuffer out = StringBuffer();
-  for (final String ch in '$value'.split('')) {
-    final int at = '0123456789'.indexOf(ch);
-    out.write(at >= 0 ? digits[at] : ch);
-  }
-  return out.toString();
-}
-
-/// هيدر الشاشة: تدرّج أخضر غامق ← ذهبي، ومعه عدّاد المتاح.
+/// هيرو الصفحة: مؤذن مختار، زرار تشغيل، وإطار ذهبي مزدوج فوق أفق مسجد.
 class _Hero extends StatelessWidget {
   const _Hero({
-    required this.available,
-    required this.total,
-    required this.gold,
-  });
-
-  final int available;
-  final int total;
-  final Color gold;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[Color(0xFF0C3A2F), Color(0xFF14523F)],
-        ),
-        border: Border.all(color: gold.withValues(alpha: 0.45)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: <Widget>[
-          // وهج ذهبي على الطرف الشمال — بيدي انتقال أخضر/ذهبي من غير ما اللونين
-          // يتلخبطوا في زيتوني في النص.
-          PositionedDirectional(
-            start: -40,
-            top: -30,
-            bottom: -30,
-            width: 190,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  colors: <Color>[
-                    gold.withValues(alpha: 0.42),
-                    gold.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Row(
-        children: <Widget>[
-          Icon(Icons.mosque_rounded, size: 40, color: Colors.white.withValues(alpha: 0.92)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  S.adhanMuezzinPick,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${S.adhanMuezzinsNote} '
-                  '${arabicCountLocal(available)} من ${arabicCountLocal(total)}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        ),
-        ],
-      ),
-    );
-  }
-}
-
-/// أيقونة مسجد صغيرة بألوان حسب توفّر التسجيل.
-class _MosqueDot extends StatelessWidget {
-  const _MosqueDot({required this.available, required this.gold});
-
-  final bool available;
-  final Color gold;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: available
-              ? <Color>[gold.withValues(alpha: 0.28), gold.withValues(alpha: 0.10)]
-              : <Color>[
-                  theme.colorScheme.surfaceContainerHighest,
-                  theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                ],
-        ),
-      ),
-      child: Icon(
-        available ? Icons.mosque_rounded : Icons.mosque_outlined,
-        size: 15,
-        color: available
-            ? gold
-            : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-      ),
-    );
-  }
-}
-
-class _CountryBadge extends StatelessWidget {
-  const _CountryBadge({required this.country, this.code});
-
-  final String? country;
-  final String? code;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    if (country == null) {
-      return Icon(
-        Icons.public_rounded,
-        size: 18,
-        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // علم صورة مش إيموجي: الإيموجي بيطلع مربع فاضي على أجهزة كتير.
-          if (code != null) ...<Widget>[
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2.5),
-                border: Border.all(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                  width: 0.7,
-                ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: Image.asset(
-                'assets/flags/$code.png',
-                width: 18,
-                height: 12,
-                fit: BoxFit.cover,
-                errorBuilder: (BuildContext context, Object _, StackTrace? _) =>
-                    const SizedBox.shrink(),
-                ),
-              ),
-            ),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            country!,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MuezzinRow extends StatelessWidget {
-  const _MuezzinRow({
-    required this.muezzin,
-    required this.selected,
+    required this.current,
     required this.playing,
     required this.downloading,
     required this.onPlay,
-    required this.onSelect,
-    required this.gold,
+    required this.onSet,
+  });
+
+  final AdhanMuezzin? current;
+  final bool playing;
+  final bool downloading;
+  final Future<void> Function()? onPlay;
+  final VoidCallback? onSet;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    const Color ivory = Color(0xFFF3E7CE);
+    const Color gold = Color(0xFFC9A227);
+    return SizedBox(
+      height: 306,
+      child: Stack(
+        children: <Widget>[
+          // خلفية زمردية + نقش أرابيسك خفيف + أفق المسجد ووهج ذهبي وراه.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xFF0B3B2E), Color(0xFF07251C)],
+                ),
+              ),
+              child: CustomPaint(painter: _HeroBackdropPainter()),
+            ),
+          ),
+          // إطار ذهبي مزدوج بحواف مزدانة، بنفس لغة إطار المصحف.
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: CustomPaint(
+                painter: _DoubleFramePainter(color: gold.withValues(alpha: 0.62)),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    S.adhanCurrentMuezzin,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: gold,
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    current?.label ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: ivory,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    current?.country ?? '',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: gold.withValues(alpha: 0.92),
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  // زرار تشغيل ٦٤dp بحلقة ذهبية وحشوة زمردية.
+                  GestureDetector(
+                    onTap: onPlay == null ? null : () => onPlay!(),
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFF0E4635),
+                        border: Border.all(color: gold, width: 2),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.28),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: downloading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: gold,
+                                ),
+                              )
+                            : Icon(
+                                playing
+                                    ? Icons.stop_rounded
+                                    : Icons.play_arrow_rounded,
+                                size: 34,
+                                color: ivory,
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // حبّة «تعيين كمؤذن» بإطار ذهبي.
+                  GestureDetector(
+                    onTap: onSet,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: gold, width: 1.2),
+                      ),
+                      child: Text(
+                        S.adhanSetAsMuezzin,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: ivory,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// عنوان قسم: نص + خط ذهبي رفيع + معيّن صغير.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color gold = RoyalPalette.goldFor(context);
+    return Row(
+      children: <Widget>[
+        Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: RoyalPalette.teal,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            height: 0.9,
+            color: gold.withValues(alpha: 0.45),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Transform.rotate(
+          angle: 0.7854,
+          child: Container(width: 6, height: 6, color: gold),
+        ),
+      ],
+    );
+  }
+}
+
+/// بلاطة مؤذن في الشبكة: ميدالية بالعلم داخل حلقة ذهبية، والاسم والبلد.
+class _MuezzinTile extends StatelessWidget {
+  const _MuezzinTile({
+    required this.muezzin,
+    required this.selected,
+    required this.playing,
+    required this.onTap,
+    required this.onPlay,
   });
 
   final AdhanMuezzin muezzin;
   final bool selected;
   final bool playing;
-  final bool downloading;
+  final VoidCallback onTap;
   final Future<void> Function()? onPlay;
-  final Future<void> Function()? onSelect;
-  final Color gold;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final bool hasRecording = muezzin.hasRecording;
-    // البلد ظاهر في الشارة، فالسطر التاني بيقول حالة التسجيل بس.
-    final String subtitle =
-        hasRecording ? S.adhanMuezzinReady : S.adhanMuezzinNoRecording;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: RoyalCard(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onSelect == null ? null : () => onSelect!(),
-          child: Row(
+    const Color gold = Color(0xFFC9A227);
+    final bool locked = !muezzin.hasRecording;
+    return Material(
+      color: selected ? const Color(0xFFF7EBCB) : const Color(0xFFF8F2E4),
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: locked ? null : onTap,
+        onLongPress: onPlay == null ? null : () => onPlay!(),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? gold
+                  : const Color(0xFFD9C08A).withValues(alpha: 0.85),
+              width: selected ? 1.8 : 1,
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+          child: Column(
             children: <Widget>[
-              // علم البلد كشارة نصية مش إيموجي: الإيموجي بيعتمد على خط النظام
-              // وبيطلع مربع فاضي على أجهزة كتير (وبان مربع في اللقطة).
-              _MosqueDot(available: hasRecording, gold: gold),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      muezzin.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      border: Border.all(color: gold, width: 2),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: muezzin.flagCode == null
+                        ? Icon(
+                            Icons.mosque_rounded,
+                            size: 26,
+                            color: gold.withValues(alpha: 0.8),
+                          )
+                        : Opacity(
+                            opacity: locked ? 0.45 : 1,
+                            child: Image.asset(
+                              'assets/flags/${muezzin.flagCode}.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (BuildContext context, Object _,
+                                      StackTrace? _) =>
+                                  Icon(
+                                Icons.mosque_rounded,
+                                size: 26,
+                                color: gold.withValues(alpha: 0.8),
+                              ),
+                            ),
+                          ),
+                  ),
+                  if (playing)
+                    const Positioned.fill(
+                      child: Center(
+                        child: Icon(
+                          Icons.volume_up_rounded,
+                          size: 26,
+                          color: Color(0xFF0B3B2E),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: <Widget>[
-                        _CountryBadge(
-                          country: muezzin.country,
-                          code: muezzin.flagCode,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
+                  if (locked)
+                    PositionedDirectional(
+                      start: -10,
+                      top: -6,
+                      child: Transform.rotate(
+                        angle: -0.6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFBF3DF),
+                            border: Border.all(color: gold, width: 0.9),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                           child: Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            S.adhanMuezzinSoon,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              fontSize: 9,
+                              color: const Color(0xFF8A6A16),
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                muezzin.label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12.5,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  color: locked
+                      ? const Color(0xFF6B6459)
+                      : const Color(0xFF23302A),
                 ),
               ),
-              // مساحة الطرف بعرض ثابت: كل الصفوف بقت بنفس الارتفاع وبتحاذي
-              // بعضها، والصف اللي فيه تسجيل مش بيبان مقصوص من الشمال.
-              SizedBox(
-                width: 84,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    if (hasRecording)
-                      downloading
-                          ? const SizedBox(
-                              width: 40,
-                              height: 20,
-                              child: Center(
-                                child: SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : IconButton(
-                              visualDensity: VisualDensity.compact,
-                              tooltip: playing
-                                  ? S.adhanMuezzinStop
-                                  : S.adhanMuezzinPlay,
-                              onPressed: () => onPlay!(),
-                              icon: Icon(
-                                playing
-                                    ? Icons.stop_circle_outlined
-                                    : Icons.play_circle_outline_rounded,
-                                color: theme.colorScheme.secondary,
-                              ),
-                            ),
-                    SizedBox(
-                      width: 26,
-                      child: Center(
-                        child: selected
-                            ? Icon(
-                                Icons.check_circle_rounded,
-                                size: 22,
-                                color: gold,
-                              )
-                            : hasRecording
-                                ? Icon(
-                                    Icons.radio_button_unchecked,
-                                    size: 18,
-                                    color: theme.colorScheme.onSurfaceVariant
-                                        .withValues(alpha: 0.6),
-                                  )
-                                : const SizedBox.shrink(),
-                      ),
-                    ),
-                    if (!hasRecording)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Text(
-                          S.adhanMuezzinSoon,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                  ],
+              const Spacer(),
+              Text(
+                muezzin.country ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: const Color(0xFF8A8577),
                 ),
               ),
             ],
@@ -486,4 +492,138 @@ class _MuezzinRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// خلفية الهيرو: نقش أرابيسك خفيف + أفق مسجد بوهج ذهبي وراه.
+class _HeroBackdropPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // نقش متكرّر (معينات وأقواس) بشفافية منخفضة جدًا.
+    final Paint pattern = Paint()
+      ..color = const Color(0xFFF3E7CE).withValues(alpha: 0.055)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    const double step = 34;
+    for (double y = 0; y < size.height; y += step) {
+      for (double x = 0; x < size.width; x += step) {
+        final Offset c = Offset(x, y);
+        final Path diamond = Path()
+          ..moveTo(c.dx, c.dy - step / 2)
+          ..lineTo(c.dx + step / 2, c.dy)
+          ..lineTo(c.dx, c.dy + step / 2)
+          ..lineTo(c.dx - step / 2, c.dy)
+          ..close();
+        canvas.drawPath(diamond, pattern);
+        canvas.drawCircle(c, step / 5, pattern);
+      }
+    }
+
+    // وهج ذهبي خلف الأفق، متساوي ومش بقعي.
+    final double horizon = size.height - 44;
+    // وهج ناعم بثلاث درجات على ارتفاع كبير: مايبانش كشريط أو بقعة.
+    final Rect glowRect = Rect.fromLTWH(0, horizon - 190, size.width, 260);
+    canvas.drawRect(
+      glowRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Color(0x00C9A227),
+            Color(0x24C9A227),
+            Color(0x00C9A227),
+          ],
+          stops: <double>[0.0, 0.72, 1.0],
+        ).createShader(glowRect),
+    );
+
+    // أفق المسجد: قباب ومآذن كمسارات متجهة.
+    final Paint sky = Paint()..color = const Color(0xFF041A13);
+    final Path p = Path()..moveTo(0, size.height);
+    final double base = size.height - 12;
+    p.lineTo(0, base);
+    double x = 0;
+    // مآذن وقباب بالتناوب.
+    const List<double> widths = <double>[54, 74, 46, 96, 46, 74, 54];
+    int i = 0;
+    while (x < size.width) {
+      final double w = widths[i % widths.length];
+      if (i.isEven) {
+        // مأذنة: جسم رفيع وقمة مدببة.
+        final double cx = x + w / 2;
+        p.lineTo(cx - 6, base);
+        p.lineTo(cx - 6, base - 46);
+        p.lineTo(cx, base - 62);
+        p.lineTo(cx + 6, base - 46);
+        p.lineTo(cx + 6, base);
+      } else {
+        // قبة: نصف دائرية على جسم قصير.
+        p.lineTo(x + 6, base);
+        p.lineTo(x + 6, base - 16);
+        p.arcToPoint(
+          Offset(x + w - 6, base - 16),
+          radius: Radius.circular(w / 2),
+          clockwise: false,
+        );
+        p.lineTo(x + w - 6, base);
+      }
+      x += w;
+      i++;
+    }
+    p.lineTo(size.width, base);
+    p.lineTo(size.width, size.height);
+    p.close();
+    canvas.drawPath(p, sky);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// إطار ذهبي مزدوج بحواف مزخرفة صغيرة (لغة إطار المصحف).
+class _DoubleFramePainter extends CustomPainter {
+  _DoubleFramePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final Rect outer = Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1);
+    final Rect inner = outer.deflate(5);
+    canvas.drawRect(outer, stroke);
+    canvas.drawRect(inner, stroke..strokeWidth = 0.8);
+
+    // زخرفة زاوية صغيرة على الأربع زوايا.
+    final Paint corner = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    const double arm = 14;
+    for (final Offset o in <Offset>[
+      outer.topLeft,
+      outer.topRight,
+      outer.bottomLeft,
+      outer.bottomRight,
+    ]) {
+      final double sx = o.dx == outer.left ? 1 : -1;
+      final double sy = o.dy == outer.top ? 1 : -1;
+      final Path c = Path()
+        ..moveTo(o.dx + sx * 2, o.dy + sy * (2 + arm))
+        ..lineTo(o.dx + sx * 2, o.dy + sy * 2)
+        ..lineTo(o.dx + sx * (2 + arm), o.dy + sy * 2)
+        ..moveTo(o.dx + sx * 9, o.dy + sy * 9)
+        ..lineTo(o.dx + sx * (9 + 5), o.dy + sy * 9)
+        ..moveTo(o.dx + sx * 9, o.dy + sy * 9)
+        ..lineTo(o.dx + sx * 9, o.dy + sy * (9 + 5));
+      canvas.drawPath(c, corner);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoubleFramePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
