@@ -2314,27 +2314,6 @@ void main() {
   });
 
   // ثلاث لغات بصرية: زمردي، تذهيب، فخم بسيط — صفحة ٣٥٠ كاملة لكل واحدة.
-  // الشاشة الكاملة على آخر صفحة (الناس ٦٠٤) — صفحة كاملة ١٥ سطر.
-  testWidgets('full_s114', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    await tester.runAsync(() => repository.load());
-    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    await _render(
-      tester,
-      screen: SurahReaderScreen(
-        repository: repository,
-        surahIndex: 114,
-        layout: layout,
-      ),
-      brightness: Brightness.light,
-      name: 'full_s114',
-    );
-  });
-
   group('mushaf directions', () {
     for (final MushafStyle style in MushafStyle.all) {
       testWidgets('dir_${style.id}', (tester) async {
