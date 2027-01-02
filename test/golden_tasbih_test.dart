@@ -188,10 +188,15 @@ void main() {
 
   testWidgets('tasbih rounds', (WidgetTester tester) async {
     // العدّاد بعد الهدفين: لازم يبان «الجولات: ٢» تحت «من ٣٣».
+    final int before = TasbihState.count.value;
+    final int targetBefore = TasbihState.target.value;
     await TasbihState.setTarget(33);
     await TasbihState.setCount(70);
+    // الحالة عامة (static): لازم ترجع زي ما كانت، وإلا الصور اللي بعدها
+    // في نفس الملف بتترسم بعدد غلط.
     addTearDown(() async {
-      await TasbihState.reset();
+      await TasbihState.setCount(before);
+      await TasbihState.setTarget(targetBefore);
     });
     await _render(
       tester,
