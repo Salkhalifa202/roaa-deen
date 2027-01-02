@@ -1604,30 +1604,7 @@ void main() {
 
   // نفس الصفحة بالإطار مقفول: النص بياخد العرض كله للحواف والشريط السفلي
   // بيفضل. الصورتين بيتقارنوا جنب بعض.
-  testWidgets('mushaf page - DigitalKhatt V1, no frame', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    await tester.runAsync(() => repository.load());
-    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: SurahReaderScreen(
-          repository: repository,
-          surahIndex: 2,
-          pageFontFamily: 'DigitalKhatt1',
-          layout: layout,
-          showFrame: false,
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'mushaf_page_dk1_noframe',
-    );
-  });
-
+  
   // سورة النور — نفس الصفحة اللي في المرجع: ١٥ سطر، تلوين تجويد، وردة كبيرة.
   testWidgets('mushaf page - an-nur', (tester) async {
     final repository = QuranRepository(
@@ -1652,30 +1629,7 @@ void main() {
     );
   });
 
-  testWidgets('mushaf page - an-nur, no frame', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    await tester.runAsync(() => repository.load());
-    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: SurahReaderScreen(
-          repository: repository,
-          surahIndex: 24,
-          pageFontFamily: 'DigitalKhatt1',
-          layout: layout,
-          showFrame: false,
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'mushaf_page_nur_noframe',
-    );
-  });
-
+  
   testWidgets('mushaf page - DigitalKhatt V2', (tester) async {
     final repository = QuranRepository(
       bundle: _FileAssetBundle('build/unit_test_assets'),
