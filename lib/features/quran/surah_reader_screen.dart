@@ -1835,7 +1835,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 onBookmark: () => _mark(pages[pageIndex].first),
                 // تطبيقات ومشاركة: الأزرار موجودة ومكانها محجوز، والشغل
                 // بتاعها لسه — بنقولها صريح بدل ما الزرار يعمل حاجة تانية.
-                onApps: () => showMushafTajweedSheet(context),
+                onApps: () => showMushafTajweedSheet(
+                  context,
+                  ayahKey: '${surah.meta.index}:${firstVisible.number}',
+                ),
                 onShare: () => _soon(context, 'مشاركة الصفحة'),
                 onSearch: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

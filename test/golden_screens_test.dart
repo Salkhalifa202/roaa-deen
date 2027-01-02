@@ -10,6 +10,7 @@ import 'package:deen/features/quran/mushaf_style.dart';
 import 'package:deen/features/quran/mushaf_ornament.dart';
 import 'package:deen/features/quran/mushaf_green_nav.dart';
 import 'package:deen/features/quran/mushaf_tajweed_sheet.dart';
+import 'package:deen/features/quran/mutashabihat_screen.dart';
 import 'package:deen/features/quran/tajweed_colour_guide.dart';
 import 'package:deen/features/quran/mushaf_ready_page.dart';
 import 'package:deen/features/settings/about_screen.dart';
@@ -2029,6 +2030,20 @@ void main() {
       ],
     );
   }
+
+  // شاشة المتشابهات على آية حقيقية (٢:٢٦) بالنص بتاعنا.
+  testWidgets('screen_mutashabihat_2_26', (WidgetTester tester) async {
+    final QuranRepository repo = QuranRepository(
+      bundle: _FileAssetBundle('build/unit_test_assets'),
+    );
+    await tester.runAsync(() => repo.load());
+    await _render(
+      tester,
+      screen: MutashabihatScreen(ayahKey: '2:26', repository: repo),
+      brightness: Brightness.light,
+      name: 'screen_mutashabihat_2_26',
+    );
+  });
 
   for (final String which in <String>['cards', 'guide']) {
     testWidgets('sheet_over_page_$which', (WidgetTester tester) async {

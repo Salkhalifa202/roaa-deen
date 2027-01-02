@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings_controller.dart';
+import 'mutashabihat_screen.dart';
 import 'tajweed_colour_guide.dart';
 
 /// ورقة «التجويد والمتشابهات» اللي بتطلع من الشريط السفلي.
 ///
 /// كارتين: التجويد (مفتاح تلوين الأحكام + مدخل دليل الألوان)، ومتشابهات
 /// الآيات (الجدول الذهبي — مركز تفسير للدراسات).
-Future<void> showMushafTajweedSheet(BuildContext context) {
+Future<void> showMushafTajweedSheet(
+  BuildContext context, {
+  String? ayahKey,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: const Color(0xFFFBF7E6),
@@ -15,12 +19,15 @@ Future<void> showMushafTajweedSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
-    builder: (BuildContext context) => const _TajweedSheet(),
+    builder: (BuildContext context) => _TajweedSheet(ayahKey: ayahKey),
   );
 }
 
 class _TajweedSheet extends StatefulWidget {
-  const _TajweedSheet();
+  const _TajweedSheet({this.ayahKey});
+
+  /// الآية اللي القارئ واقف عليها — المتشابهات بتفتح عليها مش على فهرس.
+  final String? ayahKey;
 
   @override
   State<_TajweedSheet> createState() => _TajweedSheetState();
@@ -131,7 +138,20 @@ class _TajweedSheetState extends State<_TajweedSheet> {
                 ],
               ),
               const SizedBox(height: 12),
-              _card(
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: widget.ayahKey == null
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext context) => MutashabihatScreen(
+                              ayahKey: widget.ayahKey!,
+                            ),
+                          ),
+                        );
+                      },
+                child: _card(
                 children: <Widget>[
                   Row(
                     children: <Widget>[
@@ -188,6 +208,7 @@ class _TajweedSheetState extends State<_TajweedSheet> {
                     ),
                   ),
                 ],
+              ),
               ),
             ],
           ),
