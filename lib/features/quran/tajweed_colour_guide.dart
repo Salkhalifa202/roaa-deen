@@ -193,7 +193,7 @@ class _ColourGuide extends StatelessWidget {
                 _legendRow(row),
               const SizedBox(height: 6),
               const Text(
-                'ألوان الزخرفة (مش أحكام)',
+                'ألوان الزخرفة (ليست أحكامًا)',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Cairo',

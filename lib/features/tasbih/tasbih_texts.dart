@@ -75,7 +75,7 @@ class TasbihTexts {
 
   /// لما الحفظ على الجهاز يفشل: العدّاد اتقدّم في الشاشة، والعدّ مش
   /// محفوظ — لازم المستخدم يعرف بدل ما يفتكر إنه محفوظ.
-  static const String saveFailed = 'العدّ اتحرك بس مش اتسجّل على الجهاز — جرّب تسبيحة كمان';
+  static const String saveFailed = 'العدّ تحرّك ولم يُسجَّل على الجهاز — جرّب تسبيحة أخرى';
   static const String todayGoal = 'هدف اليوم';
   static const String bestDay = 'أعلى يوم';
 

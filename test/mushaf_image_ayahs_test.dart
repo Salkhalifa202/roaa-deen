@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _B extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async =>
-      ByteData.view(File('/tmp/rw4/build/unit_test_assets/$key').readAsBytesSync().buffer);
+      ByteData.view(File('${Directory.current.path}/build/unit_test_assets/$key').readAsBytesSync().buffer);
 }
 
 void main() {

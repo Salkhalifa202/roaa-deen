@@ -152,14 +152,10 @@ void main() {
       // هي الافتراضي أصلًا يا إما اختيار الخامة مش واصل للمسبحة.
       <String>['tasbih3d_dark.png', 'tasbih3d_material_royalOnyx_dark.png'],
       <String>['tasbih3d_light.png', 'tasbih3d_material_royalOnyx_light.png'],
-      <String>[
-        'chrome_hidden.png',
-        'dir_emerald.png',
-        'dir_minimal.png',
-        'dir_tezhip.png',
-        'full_s24.png',
-        'mushaf_page_nur.png',
-      ],
+      // نفس الحالة بالظبط: صفحة ٣٥٠، اللغة الزمردية، الأشرطة مخفية — بتتصوّر
+      // من ثلاث اختبارات (الكروم، اللغات، الشاشة الكاملة). اللغات التلاتة
+      // بقت مختلفة عن بعضها فعلًا بعد ما لون الإطار بقى ييجي من اللغة.
+      <String>['chrome_hidden.png', 'dir_emerald.png', 'full_s24.png'],
     ];
     bool isKnown(List<String> names) => knownDuplicates.any((List<String> k) {
           final Set<String> a = names.toSet();

@@ -4,6 +4,7 @@ import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import 'mushaf_ornament.dart';
+import 'mushaf_style.dart';
 
 /// إطار صفحة: خطّان ذهبيان رقيقان وأربع زخارف في الزوايا.
 ///
@@ -154,10 +155,11 @@ class MushafPageView extends StatelessWidget {
     this.showFrame = true,
     this.reservedRight = 0,
     this.bare = false,
+    this.style,
   }) : assert(
           !(bare && !showFrame),
           'showFrame مالهاش معنى على صفحة صورة: الصورة بتحمل إطارها المطبوع، '
-          'فتمرير false مع bare:true بيوعد بحاجة الشاشة مش بتنفّذها.',
+          'فتمرير false مع bare:true يَعِد بشيء لا تنفّذه الشاشة.',
         );
 
   final int pageNumber;
@@ -173,6 +175,10 @@ class MushafPageView extends StatelessWidget {
 
   /// مساحة محجوزة على اليمين (للشريط الجانبي) عشان النص ما يمشيش تحته.
   final double reservedRight;
+
+  /// اللغة البصرية: بتحكم لون شريط الإطار وخطوطه. من غيرها الإطار بياخد
+  /// لون واحد لكل اللغات.
+  final MushafStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +216,10 @@ class MushafPageView extends StatelessWidget {
       return page;
     }
     return CustomPaint(
-      painter: const MushafBorderPainter(),
+      painter: MushafBorderPainter(
+        bandColour: style?.barColor ?? MushafPalette.teal,
+        lineColour: style?.barAccent ?? MushafPalette.gold,
+      ),
       child: page,
     );
   }

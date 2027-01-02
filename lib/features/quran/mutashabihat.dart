@@ -55,7 +55,7 @@ class Mutashabihat {
 
   /// السطر اللي بيتعرض صغير تحت القائمة.
   static const String caveat =
-      'المصدر: Quran_Mutashabihat_Data (CC0) — تجميع آلي لتشابه الألفاظ، مش قائمة عالم.';
+      'المصدر: Quran_Mutashabihat_Data (CC0) — تجميع آلي لتشابه الألفاظ، وليست قائمة عالم.';
 
   /// وصف المصدر اللي بيتعرض فوق القائمة.
   static const String sourceLabel = 'متشابهات منشورة (CC0)';

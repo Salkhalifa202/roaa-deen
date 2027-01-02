@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+
 import '../../core/brand.dart';
 import '../../core/capture.dart';
 import '../../core/screen_awake.dart';
@@ -24,8 +25,6 @@ import 'quran_audio_player.dart';
 import 'mushaf_page_composition.dart';
 import 'qcf_page.dart';
 import 'quran_navigation.dart';
-import 'quran_search.dart';
-import 'quran_search_screen.dart';
 import 'reciters.dart';
 import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
@@ -38,9 +37,10 @@ import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
 import 'mushaf_ready_page.dart';
 import 'mushaf_green_nav.dart';
+import 'surah_index.dart';
+import 'surah_index_screen.dart';
 import 'mushaf_page_store.dart';
 import 'mushaf_style.dart';
-import 'mushaf_tajweed_sheet.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
 import 'tafsir_sheet.dart';
@@ -59,6 +59,7 @@ class SurahReaderScreen extends StatefulWidget {
     required this.repository,
     required this.surahIndex,
     this.initialAyah,
+    this.initialPage,
     this.audioOffline = false,
     this.player,
     this.recitation,
@@ -79,6 +80,9 @@ class SurahReaderScreen extends StatefulWidget {
   /// رقم السورة (١..١١٤) — نفس الترقيم اللي في `QuranRepository.surah`.
   final int surahIndex;
   final int? initialAyah;
+
+  /// صفحة تفتح عليها الشاشة (انتقال إلى صفحة من شريط القراءة).
+  final int? initialPage;
 
   /// التلاوة الصوتية للسورة دي متنزّلة على الجهاز للتلاوة المختارة.
   final bool audioOffline;
@@ -259,9 +263,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         // العلوي يقول ٢ في نفس الشاشة.
         final Surah? surah = widget.repository.surah(widget.surahIndex);
         if (surah != null && surah.ayahs.isNotEmpty) {
-          _visiblePage = _pageNumberForNumber(
-            widget.initialAyah ?? surah.ayahs.first.number,
-          );
+          _visiblePage = widget.initialPage ??
+              _pageNumberForNumber(
+                widget.initialAyah ?? surah.ayahs.first.number,
+              );
         }
       });
     });
@@ -490,13 +495,229 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     _ayahActions(found);
   }
 
+  /// الشريط العلوي: مفتاح واحد بيفتح ورقة الإعدادات. الشريط كان فيه أربع
+  /// أيقونات بتتزاحم على عرض ضيق وتتقص — العلاج إن اللي فيه يقل، مش إن
+  /// المسافات تتظبط.
+  Future<void> _openReaderSettings() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(S.readerToneTitle),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _chooseTone();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.format_size_rounded),
+              title: Text(S.textBigger),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                setState(() => _fontSize = (_fontSize + 2).clamp(18, 40));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.text_fields_rounded),
+              title: Text(S.textSmaller),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                setState(() => _fontSize = (_fontSize - 2).clamp(18, 40));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.color_lens_outlined),
+              title: Text(S.tajweedTitle),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) => TajweedScreen(
+                      repository: widget.repository,
+                      surahIndex: widget.surahIndex,
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(S.tafsirTitle),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _ayahActions(_currentAyah());
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                _autoScroll == null
+                    ? Icons.swipe_down_rounded
+                    : Icons.pause_rounded,
+              ),
+              title: Text(
+                _autoScroll == null ? S.readerAutoScroll : S.readerAutoScrollStop,
+              ),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _toggleAutoScroll();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// أول آية في الصفحة الظاهرة — اللي الشريط بيتكلم عنها.
+  Ayah _currentAyah() {
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null || surah.ayahs.isEmpty) {
+      return const Ayah(number: 1, text: '');
+    }
+    for (final Ayah a in surah.ayahs) {
+      if (_pageNumberForNumber(a.number) == _visiblePage) return a;
+    }
+    return surah.ayahs.first;
+  }
+
+  /// انتقال إلى صفحة: بيقبل أرقام عربية أو لاتينية، وبيودّي لصفحة في سورة
+  /// تانية لو الرقم بره السورة اللي هو فيها.
+  Future<void> _pageJump() async {
+    final TextEditingController controller = TextEditingController();
+    final int? page = await showDialog<int>(
+      context: context,
+      builder: (BuildContext dialog) => AlertDialog(
+        title: const Text('انتقال إلى صفحة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(hintText: '١ .. ٦٠٤'),
+          onSubmitted: (String value) =>
+              Navigator.of(dialog).pop(_parsePage(value)),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(dialog).pop(_parsePage(controller.text)),
+            child: const Text('اذهب'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (page == null || !mounted) return;
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    final List<int> pages = <int>[
+      for (final List<Ayah> block in _pagesOf(surah)) _pageNumberFor(block.first),
+    ];
+    if (pages.contains(page)) {
+      setState(() => _visiblePage = page);
+      final int index = pages.indexOf(page);
+      if (_pageController?.hasClients ?? false) {
+        _pageController!.jumpToPage(index);
+      }
+      return;
+    }
+    // صفحة بره السورة: بنفتح السورة اللي بتملكها على الصفحة دي.
+    int target = 1;
+    for (final MapEntry<int, int> e in surahStartPages.entries) {
+      if (e.value <= page && e.key >= target) target = e.key;
+    }
+    if (target == widget.surahIndex) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => SurahReaderScreen(
+          repository: widget.repository,
+          surahIndex: target,
+          initialPage: page,
+          layout: _layout,
+          style: widget.style,
+          audioOffline: widget.audioOffline,
+          player: widget.player,
+          recitation: widget.recitation,
+          reciterName: widget.reciterName,
+        ),
+      ),
+    );
+  }
+
+  int? _parsePage(String raw) {
+    final String western = raw
+        .replaceAll('٠', '0').replaceAll('١', '1').replaceAll('٢', '2')
+        .replaceAll('٣', '3').replaceAll('٤', '4').replaceAll('٥', '5')
+        .replaceAll('٦', '6').replaceAll('٧', '7').replaceAll('٨', '8')
+        .replaceAll('٩', '9');
+    final int? n = int.tryParse(western.trim());
+    if (n == null || n < 1 || n > 604) return null;
+    return n;
+  }
+
+  /// فهرس السور: بيرجع رقم السورة، والشاشة بتفتحها.
+  Future<void> _openSurahIndex() async {
+    final int? chosen = await Navigator.of(context).push<int>(
+      MaterialPageRoute<int>(
+        builder: (BuildContext context) => SurahIndexScreen(
+          repository: widget.repository,
+          current: widget.surahIndex,
+        ),
+      ),
+    );
+    if (chosen == null || !mounted || chosen == widget.surahIndex) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => SurahReaderScreen(
+          repository: widget.repository,
+          surahIndex: chosen,
+          layout: _layout,
+          style: widget.style,
+          audioOffline: widget.audioOffline,
+          player: widget.player,
+          recitation: widget.recitation,
+          reciterName: widget.reciterName,
+        ),
+      ),
+    );
+  }
+
+  /// مشاركة الصفحة: نص الآيات اللي عليها مع المرجع. الزرار كان بيفتح رسالة
+  /// «قريبًا»، والقارئ مش عارف يشارك حاجة من المصحف.
+  Future<void> _sharePage() async {
+    final Surah? surah = widget.repository.surah(widget.surahIndex);
+    if (surah == null) return;
+    final List<Ayah> block = <Ayah>[
+      for (final Ayah a in surah.ayahs)
+        if (_pageNumberForNumber(a.number) == _visiblePage) a,
+    ];
+    if (block.isEmpty) return;
+    final StringBuffer body = StringBuffer()
+      ..write('سورة ${surah.meta.name} — صفحة ${arabicNumber(_visiblePage)}\n\n')
+      ..write(block.map((Ayah a) => '${a.text} ﴿${arabicNumber(a.number)}﴾').join(' '))
+      ..write('\n\n— من تطبيق رؤى');
+    await SharePlus.instance.share(ShareParams(text: body.toString()));
+  }
+
   /// الضغط على آية: تفسيرها أو حفظ علامة القراءة.
   Future<void> _ayahActions(Ayah ayah) async {
     final String? action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (BuildContext context) => SafeArea(
-        child: Column(
+        // تسع خيارات مش بتسع على شاشة قصيرة: القائمة بتتحرك بدل ما تتقص،
+        // وكان آخرها بيتقطع على أي شاشة أقل من ٨٠٠ بكسل.
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             ListTile(
@@ -545,6 +766,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               onTap: () => Navigator.of(context).pop('memorise'),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -1288,12 +1510,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   /// والجزء والحزب والربع شمال. الأرقام من `assets/quran/navigation.json`
   /// (Quran.com API v4 metadata) — مش مخترعة ولا محسوبة باليد.
   /// زرار لسه ما اتعملش: بيقول «قريبًا» بدل ما يودّي مكان تاني.
-  void _soon(BuildContext context, String what) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$what — قريبًا', textDirection: TextDirection.rtl)),
-    );
-  }
-
   /// هل المستخدم قافل تلوين التجويد؟ ساعتها بنعرض النسخة العادية.
   bool get _plainPages => !SettingsController.instance.tajweedColours;
 
@@ -1728,7 +1944,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     // أرضية الشاشة حوالين الصفحة لازم تكون ورق الصفحة نفسه (أبيض)، مش
     // ورق الوضع الليلي: الصفحة المطبوعة ورقتها بيضا، وأي فرق بين الاتنين
     // بيبان شريط أسود أو رمادي فوق الصفحة وتحتها على الجهاز.
-    final Color? paper = pageImagesAvailable ? kPagePaper : _tone.paper;
+    // الأرضية حوالين الصفحة: لما الصفحة صورة مطبوعة، الورق جواها. اللي
+    // حوالينها هو أرضية اللغة البصرية المختارة — ولو حطينا الورق الأبيض
+    // هنا كمان، التلات لغات بيطلعوا نفس الشاشة بالظبط والاختيار مش بيفرق.
+    final Color? paper = pageImagesAvailable
+        ? (theme.brightness == Brightness.dark
+            ? Color.lerp(widget.style.ground, const Color(0xFF000000), 0.55)!
+            : widget.style.ground)
+        : _tone.paper;
     final Color? ink = _tone.ink;
     final List<List<Ayah>> pages = _pagesOf(surah);
     // أرقام الصفحات مش بالضرورة ١..ن: البقرة أول صفحة فيها رقمها ٢. فبنطابق
@@ -1780,88 +2003,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               ],
             ),
             actions: <Widget>[
+              // مفتاح واحد: الشريط كله بقى سكة خروج واسم ومفتاح إعدادات.
+              // كل خيار جوه الورقة مكتوب باسمه، مش أيقونة تتخمّن.
               IconButton(
-                tooltip: S.quranSearch,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext context) => QuranSearchScreen(
-                      repository: widget.repository,
-                      search: QuranSearch(widget.repository),
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.search_rounded),
+                tooltip: 'إعدادات القراءة',
+                onPressed: _openReaderSettings,
+                icon: const Icon(Icons.tune_rounded),
               ),
-              IconButton(
-                tooltip: S.readerToneTitle,
-                onPressed: _chooseTone,
-                icon: const Icon(Icons.dark_mode_outlined),
-              ),
-              IconButton(
-                tooltip: _autoScroll == null
-                    ? S.readerAutoScroll
-                    : S.readerAutoScrollStop,
-                onPressed: _toggleAutoScroll,
-                icon: Icon(
-                  _autoScroll == null
-                      ? Icons.swipe_down_rounded
-                      : Icons.pause_rounded,
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: S.quranMore,
-                icon: const Icon(Icons.settings_outlined),
-                onSelected: (String value) {
-                  switch (value) {
-                    case 'tajweed':
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (BuildContext context) => TajweedScreen(
-                            repository: widget.repository,
-                            surahIndex: widget.surahIndex,
-                          ),
-                        ),
-                      );
-                    case 'memorise':
-                      _memorise(surah.ayahs.first);
-                    case 'bigger':
-                      setState(
-                        () => _fontSize = (_fontSize + 2).clamp(18, 40),
-                      );
-                    case 'smaller':
-                      setState(
-                        () => _fontSize = (_fontSize - 2).clamp(18, 40),
-                      );
-                  }
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'tajweed',
-                    child: Text(S.tajweedTitle),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'memorise',
-                    child: Text(S.memModeTitle),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'bigger',
-                    child: Text(S.textBigger),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'smaller',
-                    child: Text(S.textSmaller),
-                  ),
-                ],
-              ),
-              if (widget.audioOffline)
-                Padding(
-                  padding: const EdgeInsets.only(right: 2),
-                  child: Icon(
-                    Icons.offline_pin_rounded,
-                    size: 18,
-                    color: theme.colorScheme.secondary,
-                  ),
-                ),
             ],
           );
 
@@ -1885,21 +2033,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     ),
                 onPlay: () => _listen(pages[pageIndex].first),
                 onBookmark: () => _mark(pages[pageIndex].first),
-                // تطبيقات ومشاركة: الأزرار موجودة ومكانها محجوز، والشغل
-                // بتاعها لسه — بنقولها صريح بدل ما الزرار يعمل حاجة تانية.
-                onApps: () => showMushafTajweedSheet(
-                  context,
-                  ayahKey: '${surah.meta.index}:${firstVisible.number}',
-                ),
-                onShare: () => _soon(context, 'مشاركة الصفحة'),
-                onSearch: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext context) => QuranSearchScreen(
-                      repository: widget.repository,
-                      search: QuranSearch(widget.repository),
-                    ),
-                  ),
-                ),
+                onPageJump: _pageJump,
+                onShare: _sharePage,
+                onSurahIndex: _openSurahIndex,
               ),
             ],
           );
@@ -1961,6 +2097,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   final int pageNumber = pageNumbers[index];
                   return MushafPageView(
                     key: _pageKeys.putIfAbsent(pageNumber, () => GlobalKey()),
+                    style: widget.style,
                     pageNumber: pageNumber,
                     bare: pageImagesAvailable,
                     // الصورة بتحمل إطارها المطبوع: مفيش إطار من عندنا عليها،
@@ -1981,7 +2118,21 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     // من النص شغال زي ما هو.
                     // خط صفحة QCF لو موجود على الجهاز؛ غير كده الصورة/النص
                     // القديم. الانتقال صفحة بصفحة من غير ما حد يتكسر.
-                    child: QcfMushafPage(
+                    // حلية اللغة البصرية حوالين الصفحة المطبوعة: الصورة
+                    // بتحمل إطارها المطبوع، فاللي بيتغيّر مع اللغة هو الأرضية
+                    // والخط الذهبي حواليها. قبل كده الصورة كانت بتملا الشاشة
+                    // فالتلات لغات بيطلعوا نفس الشاشة بالظبط.
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: paper ?? widget.style.ground,
+                        border: Border.all(
+                          color: widget.style.barAccent.withValues(alpha: 0.6),
+                          width: 2,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: QcfMushafPage(
                       pageNumber: pageNumber,
                       source: _qcfSource,
                       // الترويسة وشريط السورة: الصفحة المرسومة كانت بتطلع
@@ -1997,8 +2148,15 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       // سطور التخطيط، والرقم بيروح لنفس قائمة الأدوات اللي
                       // مسار النص بيستخدمها.
                       layoutLines: _layout?.pages[pageNumber]?.lines,
-                      onAyahTap: (MushafAyahShape? shape) =>
-                          _openTappedAyah(shape, pageNumber),
+                      // اللمس على آية بيفتح أدواتها، واللمس على فراغ
+                      // بيرجّع سلوك الشاشة القديم: إظهار/إخفاء الأشرطة.
+                      onAyahTap: (MushafAyahShape? shape) {
+                        if (shape == null) {
+                          setState(() => _immersive = !_immersive);
+                        } else {
+                          _openTappedAyah(shape, pageNumber);
+                        }
+                      },
                       fallback: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
@@ -2029,6 +2187,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                             highlightRect: _highlightRectFor(pageNumber),
                           )
                         : _pageBody(page, pageNumber, theme, ink),
+                        ),
+                      ),
                     ),
                   );
                 },

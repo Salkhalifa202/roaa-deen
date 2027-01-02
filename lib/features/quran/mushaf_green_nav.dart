@@ -15,8 +15,8 @@ class MushafGreenNav extends StatelessWidget {
     required this.onNext,
     required this.onPlay,
     required this.onBookmark,
-    required this.onSearch,
-    required this.onApps,
+    required this.onSurahIndex,
+    required this.onPageJump,
     required this.onShare,
     this.style = MushafStyle.emerald,
   });
@@ -27,8 +27,8 @@ class MushafGreenNav extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onPlay;
   final VoidCallback onBookmark;
-  final VoidCallback onSearch;
-  final VoidCallback onApps;
+  final VoidCallback onSurahIndex;
+  final VoidCallback onPageJump;
   final VoidCallback onShare;
   final MushafStyle style;
 
@@ -60,11 +60,33 @@ class MushafGreenNav extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: <Widget>[
-                _NavIcon(icon: Icons.play_arrow_rounded, onTap: onPlay),
-                _NavIcon(icon: Icons.bookmark_border_rounded, onTap: onBookmark),
-                _NavIcon(icon: Icons.grid_view_rounded, onTap: onApps),
-                _NavIcon(icon: Icons.ios_share_rounded, onTap: onShare),
-                _NavIcon(icon: Icons.search_rounded, onTap: onSearch),
+                // الخمسة اللي القارئ بيعملهم وهو بيقرا: يسمع، يحفظ مكانه،
+                // يقفز لصفحة، يشارك، يروح لسورة. مفيش زرار سادس.
+                _NavIcon(
+                  icon: Icons.play_arrow_rounded,
+                  onTap: onPlay,
+                  tooltip: 'استماع',
+                ),
+                _NavIcon(
+                  icon: Icons.bookmark_border_rounded,
+                  onTap: onBookmark,
+                  tooltip: 'علامة',
+                ),
+                _NavIcon(
+                  icon: Icons.numbers_rounded,
+                  onTap: onPageJump,
+                  tooltip: 'انتقال إلى صفحة',
+                ),
+                _NavIcon(
+                  icon: Icons.ios_share_rounded,
+                  onTap: onShare,
+                  tooltip: 'مشاركة',
+                ),
+                _NavIcon(
+                  icon: Icons.menu_book_rounded,
+                  onTap: onSurahIndex,
+                  tooltip: 'فهرس السور',
+                ),
               ],
             ),
           ),
@@ -110,14 +132,17 @@ class MushafGreenNav extends StatelessWidget {
 
 /// زر داخل الشريط الأخضر: أيقونة عاجية على أخضر غامق.
 class _NavIcon extends StatelessWidget {
-  const _NavIcon({required this.icon, required this.onTap});
+  const _NavIcon({required this.icon, required this.onTap, this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;
 
+  /// اسم الزرار — قارئ مش شايف أيقونة بيعرف يعمل إيه من غير تخمين.
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final Widget button = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
@@ -125,6 +150,9 @@ class _NavIcon extends StatelessWidget {
         child: Icon(icon, size: 22, color: const Color(0xFFF3EBD2)),
       ),
     );
+    final String? label = tooltip;
+    if (label == null) return button;
+    return Tooltip(message: label, child: button);
   }
 }
 

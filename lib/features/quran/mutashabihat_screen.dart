@@ -137,7 +137,7 @@ class _MutashabihatScreenState extends State<MutashabihatScreen> {
                   // تجميع آلي منشور ولا قائمة عالم، قبل ما يبني عليها حفظه.
                   const Text(
                     'المصدر: ${Mutashabihat.sourceLabel} — تجميع آلي '
-                    'لتشابه الألفاظ، مش قائمة عالم.',
+                    'لتشابه الألفاظ، وليست قائمة عالم.',
                     style: TextStyle(
                       fontFamily: 'Cairo',
                       fontSize: 10.5,

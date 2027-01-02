@@ -189,7 +189,7 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
       // صفحة مش متاحة: بلاش نعرض صفحة ناقصة أو بيضا. رسالة واضحة.
       return Center(
         child: Text(
-          'الصفحة ${widget.pageNumber} مش متاحة على الجهاز',
+          'الصفحة ${widget.pageNumber} غير متاحة على الجهاز',
           textDirection: TextDirection.rtl,
           style: const TextStyle(fontFamily: 'Cairo', fontSize: 14),
         ),

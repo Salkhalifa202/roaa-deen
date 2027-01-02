@@ -74,10 +74,21 @@ Path diamondPath(Offset center, double half) {
 /// إطار الصفحة: شريط أخضر مزرق عريض على الحواف، وحدات ذهبية متكرّرة،
 /// خط ذهبي رفيع من الداخل، ووحدات أكبر في الأركان.
 class MushafBorderPainter extends CustomPainter {
-  const MushafBorderPainter({this.band = 16, this.spacing = 20});
+  const MushafBorderPainter({
+    this.band = 16,
+    this.spacing = 20,
+    this.bandColour = MushafPalette.teal,
+    this.lineColour = MushafPalette.gold,
+  });
 
   final double band;
   final double spacing;
+
+  /// لون شريط الحواف والخطوط. بييجي من اللغة البصرية المختارة: قبل كده
+  /// كان ثابت، فالتلات لغات (زمردي/تذهيب/بسيط) بيرسموا نفس الإطار بالظبط
+  /// والاختيار مش بيفرق في حاجة.
+  final Color bandColour;
+  final Color lineColour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -96,32 +107,32 @@ class MushafBorderPainter extends CustomPainter {
           const Radius.circular(2),
         ),
       );
-    canvas.drawPath(bandPath, Paint()..color = MushafPalette.teal);
+    canvas.drawPath(bandPath, Paint()..color = bandColour);
     // حدّ ذهبي خارجي وداخلي.
     canvas.drawRRect(
       outer.deflate(0.6),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2
-        ..color = MushafPalette.gold,
+        ..color = lineColour,
     );
     canvas.drawRRect(
       outer.deflate(band),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0
-        ..color = MushafPalette.gold.withValues(alpha: 0.85),
+        ..color = lineColour.withValues(alpha: 0.85),
     );
     canvas.drawRRect(
       outer.deflate(band + 3),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.6
-        ..color = MushafPalette.gold.withValues(alpha: 0.45),
+        ..color = lineColour.withValues(alpha: 0.45),
     );
 
     // وحدات ذهبية على الحواف.
-    final Paint unit = Paint()..color = MushafPalette.gold.withValues(alpha: 0.85);
+    final Paint unit = Paint()..color = lineColour.withValues(alpha: 0.85);
     for (final Offset o in edgeUnits(
       full,
       inset: band / 2,
