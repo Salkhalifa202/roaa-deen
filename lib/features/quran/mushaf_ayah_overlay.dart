@@ -13,10 +13,25 @@ class MushafAyahShape {
     required this.ayah,
     required this.polygon,
     this.lines = const <Rect>[],
+    this.surah,
   });
 
   /// رقم الآية في السورة.
   final int ayah;
+
+  /// رقم السورة اللي الآية فيها.
+  ///
+  /// الصفحة اللي فيها أكتر من سورة (زي آخر صفحة) فيها آية ١ و٢ و٣ من كل
+  /// سورة، فروقم الآية لوحده مش كفاية عشان تعرف تفتح أنهي واحدة.
+  final int? surah;
+
+  /// نفس الشكل بزيادة مستطيل سطر (الآية اللي على كذا سطر).
+  MushafAyahShape withLine(Rect rect) => MushafAyahShape(
+        ayah: ayah,
+        surah: surah,
+        polygon: polygon,
+        lines: <Rect>[...lines, rect],
+      );
 
   /// نقاط المضلّع، بنسب من ٠ لـ١ من عرض الصورة وارتفاعها.
   ///
@@ -111,7 +126,14 @@ class MushafAyahShape {
       );
   }
 
-  bool contains(Offset normalized) => pointInPolygon(polygon, normalized);
+  /// النقطة جوه الآية؟ المستطيلات الأول (المرسوم من النص)، وبعدها المضلّع
+  /// (المرسوم من صورة الصفحة).
+  bool contains(Offset normalized) {
+    for (final Rect r in lines) {
+      if (r.contains(normalized)) return true;
+    }
+    return polygon.length >= 3 && pointInPolygon(polygon, normalized);
+  }
 }
 
 /// أشكال صفحة كاملة.
@@ -176,6 +198,14 @@ bool pointInPolygon(List<Offset> polygon, Offset point) {
   return inside;
 }
 
+/// أي شكل تحت نقطة (بنسب ٠..١)؟
+MushafAyahShape? shapeAtPoint(List<MushafAyahShape> shapes, Offset normalized) {
+  for (final MushafAyahShape shape in shapes.reversed) {
+    if (shape.contains(normalized)) return shape;
+  }
+  return null;
+}
+
 /// أي آية تحت نقطة (بنسب ٠..١)؟ آخر شكل بيغطي النقطة هو الأقرب للإصبع.
 int? ayahAtPoint(List<MushafAyahShape> shapes, Offset normalized) {
   for (final MushafAyahShape shape in shapes.reversed) {
@@ -192,6 +222,7 @@ class MushafAyahOverlay extends StatelessWidget {
     this.playing,
     this.color,
     this.onAyahTap,
+    this.onAyahShapeTap,
     this.imageRect,
   });
 
@@ -204,6 +235,10 @@ class MushafAyahOverlay extends StatelessWidget {
 
   /// بيتنادى برقم الآية اللي تحت الإصبع، أو `null` لو الإصبع على فراغ.
   final ValueChanged<int?>? onAyahTap;
+
+  /// زي [onAyahTap] بس بيدي الشكل كامل، عشان السورة تفضل معروفة على
+  /// الصفحات اللي فيها أكتر من سورة.
+  final ValueChanged<MushafAyahShape?>? onAyahShapeTap;
 
   /// مكان الصورة جوه الطبقة. المضلّعات بنسب من الصورة، فالتحويل ده بيحطها
   /// في مكانها بعد ما الصورة تتكبّر أو تتحرك.
@@ -220,7 +255,7 @@ class MushafAyahOverlay extends StatelessWidget {
             Rect.fromLTWH(0, 0, size.width, size.height);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapUp: onAyahTap == null
+          onTapUp: (onAyahTap == null && onAyahShapeTap == null)
               ? null
               : (TapUpDetails details) {
                   final Offset p = Offset(
@@ -231,7 +266,9 @@ class MushafAyahOverlay extends StatelessWidget {
                         ? 0
                         : (details.localPosition.dy - area.top) / area.height,
                   );
-                  onAyahTap!(ayahAtPoint(shapes, p));
+                  final MushafAyahShape? hit = shapeAtPoint(shapes, p);
+                  onAyahShapeTap?.call(hit);
+                  onAyahTap?.call(hit?.ayah);
                 },
           child: CustomPaint(
             size: size,

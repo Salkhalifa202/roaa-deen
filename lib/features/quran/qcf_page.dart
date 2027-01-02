@@ -10,6 +10,8 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
+import 'mushaf_ayah_overlay.dart';
+import 'mushaf_layout.dart';
 import 'mushaf_page_composition.dart';
 import 'qcf_font_preload.dart';
 
@@ -87,6 +89,9 @@ class QcfMushafPage extends StatefulWidget {
     this.geometry = const MushafPageGeometry(),
     this.fontSize = 62,
     this.fallback,
+    this.layoutLines,
+    this.playingAyah,
+    this.onAyahTap,
   });
 
   final int pageNumber;
@@ -96,6 +101,15 @@ class QcfMushafPage extends StatefulWidget {
   final Widget? band;
   final MushafPageGeometry geometry;
   final double fontSize;
+
+  /// سطور تخطيط الصفحة المطبوعة، لمس الآيات.
+  final List<MushafLine>? layoutLines;
+
+  /// الآية اللي بتتلا دلوقتي.
+  final int? playingAyah;
+
+  /// الآية اللي اتلمست على الصفحة المرسومة.
+  final ValueChanged<MushafAyahShape?>? onAyahTap;
 
   /// لو خط الصفحة أو نصها مش موجودين على الجهاز، بنعرض ده بدل رسالة خطأ.
   /// لسه فيه صفحات ليها صور من الإصدار القديم، والانتقال بيحصل صفحة بصفحة.
@@ -199,6 +213,10 @@ class _QcfMushafPageState extends State<QcfMushafPage> {
           pitch: widget.geometry.pitch,
           fontFamily: qcfFamily(widget.pageNumber),
           fontSize: widget.fontSize,
+          pageNumber: widget.pageNumber,
+          layoutLines: widget.layoutLines,
+          playingAyah: widget.playingAyah,
+          onAyahTap: widget.onAyahTap,
         ),
       ),
     );

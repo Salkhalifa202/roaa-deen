@@ -31,6 +31,7 @@ import 'memorisation_screen.dart';
 import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
 import 'mushaf_highlight.dart';
+import 'mushaf_ayah_overlay.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
@@ -441,6 +442,26 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         .clamp(0.0, 1.0);
     final target = _scroll.position.maxScrollExtent * ratio;
     _scroll.jumpTo(target);
+  }
+
+  /// لمس آية على الصفحة المرسومة.
+  ///
+  /// رقم السورة جاي من الشكل نفسه لأن الصفحة ممكن يكون فيها أكتر من سورة
+  /// (آخر صفحة فيها ٣ سور)، وساعتها رقم الآية لوحده ملتبس.
+  void _openTappedAyah(MushafAyahShape? shape, int pageNumber) {
+    if (shape == null) return;
+    final int surahNumber = shape.surah ?? _pageMeta(pageNumber).surahs.first;
+    final Surah? surah = widget.repository.surah(surahNumber);
+    if (surah == null) return;
+    Ayah? found;
+    for (final Ayah a in surah.ayahs) {
+      if (a.number == shape.ayah) {
+        found = a;
+        break;
+      }
+    }
+    if (found == null) return;
+    _ayahActions(found);
   }
 
   /// الضغط على آية: تفسيرها أو حفظ علامة القراءة.
@@ -1946,6 +1967,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       band: _pageMeta(pageNumber).surahs.isNotEmpty
                           ? SurahBandStrip(surah: _pageMeta(pageNumber).surahs.first)
                           : null,
+                      // لمس الآية على الصفحة المرسومة: الشكل بيتحسب من
+                      // سطور التخطيط، والرقم بيروح لنفس قائمة الأدوات اللي
+                      // مسار النص بيستخدمها.
+                      layoutLines: _layout?.pages[pageNumber]?.lines,
+                      onAyahTap: (MushafAyahShape? shape) =>
+                          _openTappedAyah(shape, pageNumber),
                       fallback: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,

@@ -38,8 +38,18 @@ class QcfJustifiedLine extends StatelessWidget {
   /// مواضع الحروف على السطر من اليمين (RTL): (بداية، عرض) لكل حرف.
   static List<(double, double)> slots(String text, TextStyle style, double measure,
       {double maxGap = 40}) {
+    return layout(text, style, measure, maxGap: maxGap).$1;
+  }
+
+  /// نفس [slots] ومعاها عرض السطر المرسوم فعلًا.
+  ///
+  /// السطر القصير بيتوسّط بعرضه الطبيعي، فحدود الحروف لوحدها مش كفاية عشان
+  /// تعرف السطر بيبدأ منين جوه القياس — واللمس محتاج ده.
+  static (List<(double, double)>, double) layout(
+      String text, TextStyle style, double measure,
+      {double maxGap = 40}) {
     final List<double> adv = advances(text, style);
-    if (adv.isEmpty) return const <(double, double)>[];
+    if (adv.isEmpty) return (const <(double, double)>[], 0);
     final double natural = adv.reduce((double a, double b) => a + b);
     // السطر القصير (البسملة، آخر سطر سورة) مش بيتمدّد على القياس في الطبع:
     // بيتوسّط بعرضه. بنمدّد بس السطور اللي عرضها الطبيعي قريب من القياس.
@@ -54,7 +64,7 @@ class QcfJustifiedLine extends StatelessWidget {
       out.add((x - w, w));
       x -= w + gap;
     }
-    return out;
+    return (out, span);
   }
 
   @override

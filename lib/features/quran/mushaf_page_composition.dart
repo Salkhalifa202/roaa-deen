@@ -7,7 +7,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import 'mushaf_ayah_overlay.dart';
+import 'mushaf_layout.dart';
 import 'mushaf_ready_page.dart';
+import 'qcf_line_ayahs.dart';
 import 'qcf_line.dart';
 
 /// إحداثيات الصفحة على إطارها الثابت.
@@ -174,6 +177,10 @@ class QcfLines extends StatelessWidget {
     this.fontSize = 28,
     this.colour = const Color(0xFF111111),
     this.width = 830,
+    this.layoutLines,
+    this.playingAyah,
+    this.onAyahTap,
+    this.pageNumber = 0,
   });
 
   final List<String> lines;
@@ -185,8 +192,42 @@ class QcfLines extends StatelessWidget {
   /// عرض السطر المطبوع (القياس). السطر بيتوزّع عليه بالظبط.
   final double width;
 
+  /// سطور تخطيط الصفحة المطبوعة: بيها بيتحسب مكان كل آية للمس.
+  ///
+  /// من غيرها الصفحة بتترسم زي ما هي، بس مفيش لمس آية — وده أحسن من لمس
+  /// بيحسب على سطور مزحلقة.
+  final List<MushafLine>? layoutLines;
+
+  /// الآية اللي بتتلا دلوقتي (بتتلوّن).
+  final int? playingAyah;
+
+  /// الآية اللي اتلمست.
+  final ValueChanged<MushafAyahShape?>? onAyahTap;
+
+  /// رقم الصفحة، للاختبارات والتشخيص.
+  final int pageNumber;
+
+  TextStyle get _style => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: fontSize,
+        height: 1.0,
+        color: colour,
+        decoration: TextDecoration.none,
+      );
+
   @override
   Widget build(BuildContext context) {
+    final List<MushafLine>? layout = layoutLines;
+    final MushafPageShapes shapes = layout == null
+        ? MushafPageShapes(page: pageNumber, ayahs: const <MushafAyahShape>[])
+        : QcfPageAyahs.shapes(
+            page: pageNumber,
+            layoutLines: layout,
+            lines: lines,
+            style: _style,
+            measure: width,
+            pitch: pitch,
+          );
     return SizedBox(
       height: pitch * lines.length,
       child: Stack(
@@ -200,14 +241,20 @@ class QcfLines extends StatelessWidget {
                 child: QcfJustifiedLine(
                   text: lines[i],
                   measure: width,
-                  style: TextStyle(
-                    fontFamily: fontFamily,
-                    fontSize: fontSize,
-                    height: 1.0,
-                    color: colour,
-                    decoration: TextDecoration.none,
-                  ),
+                  style: _style,
                 ),
+              ),
+            ),
+          if (shapes.ayahs.isNotEmpty)
+            Positioned(
+              left: 0,
+              top: 0,
+              width: width,
+              height: pitch * lines.length,
+              child: MushafAyahOverlay(
+                shapes: shapes.ayahs,
+                playing: playingAyah,
+                onAyahShapeTap: onAyahTap,
               ),
             ),
         ],
