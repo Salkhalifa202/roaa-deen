@@ -93,9 +93,15 @@ void main() {
     expect(find.text(S.greetingMorning), findsWidgets,
         reason: 'الشاشة ما عرضتش تحية الصبح');
 
+    // نص دقيقة: نفس الدقيقة المعروضة، مفيش إعادة بناء ولا تغيير.
+    now = DateTime(2027, 1, 2, 10, 0, 30);
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text(S.greetingMorning), findsWidgets,
+        reason: 'الشاشة اتبنت من جديد في نفس الدقيقة');
+
     // الوقت بيعدّي والشاشة من غير إعادة بناء من برّه: لازم تقرا الساعة تاني.
     now = DateTime(2027, 1, 2, 20, 0);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(minutes: 1));
 
     expect(find.text(S.greetingMorning), findsNothing,
         reason: 'التحية لسه صباحية بعد ما الساعة بقت ٨ بالليل');

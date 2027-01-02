@@ -60,34 +60,65 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final AdhkarRepository _repository =
       widget.repository ?? AdhkarRepository();
   late DateTime _now = _readNow();
   Timer? _ticker;
 
-  /// الساعة بتتقري من جديد كل ثانية. `late final` كانت بتخلي الشاشة تعرض
+  /// الساعة بتتقري من جديد كل دقيقة. `late final` كانت بتخلي الشاشة تعرض
   /// وقت فتح التطبيق للأبد: IndexedStack بتبني الصفحة مرة واحدة، فالكارت
   /// والعداد والتواريخ كلهم بيفضلوا مجمّدين — وبعد نص الليل الشاشة بتفضل
   /// بتاريخ امبارح.
+  ///
+  /// الدقيقة كفاية: العدّاد بالدقايق، والتحية بتتغيّر كل ساعة، والتاريخ كل
+  /// يوم. إعادة بناء الشاشة كل ثانية من غير ما يتغيّر حاجة بتاكل بطارية
+  /// من غير فايدة.
   DateTime _readNow() => widget.now ?? widget.clock?.call() ?? DateTime.now();
+
+  /// مفتاح الدقيقة المعروضة: بنقارن القيمة اللي هتتعرض مش الـDateTime نفسه،
+  /// فنبضة ما غيّرتش حاجة ما بتبنيش الشاشة من جديد.
+  static String _minuteKey(DateTime t) =>
+      '${t.year}-${t.month}-${t.day}-${t.hour}-${t.minute}';
 
   @override
   void initState() {
     super.initState();
-    // لو الاختبار مرّر وقتًا ثابتًا مفيش مؤقّت: الصورة لازم تفضل ثابتة.
-    if (widget.now == null) {
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!mounted) return;
-        final DateTime next = _readNow();
-        if (next == _now) return;
+    WidgetsBinding.instance.addObserver(this);
+    _startTicker();
+  }
+
+  /// لو الاختبار مرّر وقتًا ثابتًا مفيش مؤقّت: الصورة لازم تفضل ثابتة.
+  void _startTicker() {
+    if (widget.now != null) return;
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      final DateTime next = _readNow();
+      if (_minuteKey(next) == _minuteKey(_now)) return;
+      setState(() => _now = next);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // رجوع من الخلفية: اقرا الساعة فورًا وبعدين ارجع للنّبض.
+      final DateTime next = _readNow();
+      if (_minuteKey(next) != _minuteKey(_now) && mounted) {
         setState(() => _now = next);
-      });
+      }
+      _startTicker();
+    } else {
+      // في الخلفية: مفيش إعادة بناء لشاشة محدش شايفها.
+      _ticker?.cancel();
+      _ticker = null;
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
   }
