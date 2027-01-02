@@ -219,6 +219,43 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 /// شريط مواقيت اليوم الخمسة داخل قسم الصلاة.
+/// مفتاح صوت الأذان لصلاة واحدة: بيبان مفتوح (ذهبي) أو مقفول (باهت).
+class _AdhanSpeakerToggle extends StatelessWidget {
+  const _AdhanSpeakerToggle({required this.prayerKey});
+
+  final String prayerKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final SettingsController settings = SettingsController.instance;
+    final bool on = settings.adhanPrayers.contains(prayerKey);
+    return InkResponse(
+      radius: 16,
+      onTap: () async {
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        await settings.setAdhanPrayer(prayerKey, !on);
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            content: Text(on ? S.adhanToggleOff : S.adhanToggleOn),
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Icon(
+          on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+          size: 15,
+          color: on
+              ? theme.colorScheme.secondary
+              : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+        ),
+      ),
+    );
+  }
+}
+
 class _TodayTimesRow extends StatelessWidget {
   const _TodayTimesRow({required this.now});
 
@@ -243,7 +280,9 @@ class _TodayTimesRow extends StatelessWidget {
       now: now,
     );
 
-    return Card(
+    return AnimatedBuilder(
+      animation: settings,
+      builder: (BuildContext context, Widget? _) => Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         child: Row(
@@ -276,11 +315,16 @@ class _TodayTimesRow extends StatelessWidget {
                             : theme.colorScheme.onSurface,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    // مفتاح صوت الأذان لكل صلاة على حدة: بيقفل أذان صلاة
+                    // واحدة من غير ما يقفل الباقي.
+                    _AdhanSpeakerToggle(prayerKey: slot.key),
                   ],
                 ),
               ),
           ],
         ),
+      ),
       ),
     );
   }

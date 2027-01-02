@@ -228,6 +228,8 @@ class S {
       'فعّله إن أردت.';
 
   // «أصوات الأذان» — قايمة المؤذنين.
+  static const adhanToggleOn = 'أذان الصلاة دي اتفتح';
+  static const adhanToggleOff = 'أذان الصلاة دي اتقفل';
   static const adhanMuezzinsTitle = 'أصوات الأذان';
   static const adhanMuezzinsNote = 'التسجيلات المتاحة:';
   static const adhanMuezzinReady = 'تسجيل كامل';
