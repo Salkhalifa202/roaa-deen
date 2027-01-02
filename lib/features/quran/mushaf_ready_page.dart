@@ -472,7 +472,10 @@ class MushafReadyPage extends StatelessWidget {
                     // حد أقصى للتكبير: الصفحة كلها لازم تخلص فوق شريط
                     // البلاج السفلي — النص القرآني ما يتغطاش أبدًا.
                     final double sWidth = (w * 0.947) / crop.width;
-                    final double maxS = (w * 0.905 - 60) / 2160;
+                    // آخر النص لازم يخلص قبل منطقة البلاج (٢٫٠٥×العرض من
+                    // فوق): س ≤ (٢٫٠٠−٠٫٨٠٩)×العرض / ارتفاع صندوق النص.
+                    final double maxS =
+                        (1.191 * w) / (crop.bottom - crop.top);
                     final double s = math.min(sWidth, maxS);
                     final double imgW = 1080 * s;
                     final double imgH = 2160 * s;
