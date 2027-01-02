@@ -320,8 +320,10 @@ class _MisbahaView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Amiri',
-                            fontSize: 22,
-                            height: 1.35,
+                            // ١٫٨ مش ذوق: التشكيل الكامل محتاج مساحة فوق
+                            // الحرف، وأقل من كده الشدّة والضمّة بيتقصّوا.
+                            fontSize: 20,
+                            height: 1.8,
                             fontWeight: FontWeight.w700,
                             color: reached ? gold : ink,
                           ),
