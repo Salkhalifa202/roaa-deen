@@ -239,7 +239,7 @@ class _CategoryListState extends State<_CategoryList> {
                 if (mounted) setState(() {});
               },
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -269,7 +269,7 @@ class _CategoryListState extends State<_CategoryList> {
                                       color: theme.colorScheme.secondary,
                                     )
                                   : Text(
-                                      arabicNumber(index),
+                                      arabicNumber(index + 1),
                                       style: theme.textTheme.labelSmall,
                                     ),
                         ),
@@ -326,7 +326,7 @@ class _CategoryListState extends State<_CategoryList> {
                         // الحركات والرموز (ﷺ و۝) مش كلها في Scheherazade، فـAmiri
                         // احتياطي بيمنع المربع الأسود.
                         fontFamilyFallback: const <String>[AppTheme.textFont],
-                        fontSize: 18,
+                        fontSize: 19,
                         height: 1.8,
                       ),
                     ),
