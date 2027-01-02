@@ -31,11 +31,13 @@ class HomeShellState extends State<HomeShell> {
       child: Scaffold(
         body: IndexedStack(
           index: _index,
-          children: const <Widget>[
-            HomeScreen(),
-            QuranScreen(),
-            RoyalPaper(child: QiblaScreen()),
-            RoyalPaper(child: SettingsScreen()),
+          children: <Widget>[
+            const HomeScreen(),
+            const QuranScreen(),
+            // القبلة بتاخد علم الظهور: مستشعراتها كانت بتشتغل من أول فتح
+            // التطبيق وهي مخفية جوه الـIndexedStack.
+            RoyalPaper(child: QiblaScreen(active: _index == 2)),
+            const RoyalPaper(child: SettingsScreen()),
           ],
         ),
         bottomNavigationBar: NavigationBar(

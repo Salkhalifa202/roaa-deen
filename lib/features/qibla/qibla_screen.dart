@@ -13,21 +13,54 @@ import 'qibla_controller.dart';
 
 /// تبويب القبلة: بوصلة حقيقية من مستشعرات الجهاز، مع حالة دقة صريحة.
 class QiblaScreen extends StatefulWidget {
-  const QiblaScreen({super.key});
+  const QiblaScreen({super.key, this.active = true});
+
+  /// التاب ظاهر ولا لأ. الشل بيبني كل التابات مع بعض في IndexedStack،
+  /// فمن غير العلم ده المستشعرات بتشتغل من أول فتح التطبيق.
+  final bool active;
 
   @override
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
+class _QiblaScreenState extends State<QiblaScreen>
+    with WidgetsBindingObserver {
   QiblaController? _controller;
   PrayerLocation _location = PrayerService.savedOrDefault();
   bool _locating = false;
 
+  /// التطبيق في المقدمة ولا في الخلفية.
+  bool _foreground = true;
+
+  bool get _shouldListen => widget.active && _foreground;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startController(_location);
+  }
+
+  @override
+  void didUpdateWidget(QiblaScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) _syncSensors();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _syncSensors();
+  }
+
+  void _syncSensors() {
+    final QiblaController? controller = _controller;
+    if (controller == null) return;
+    if (_shouldListen) {
+      controller.start();
+    } else {
+      controller.stop();
+    }
   }
 
   void _startController(PrayerLocation location) {
@@ -37,8 +70,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
       longitude: location.longitude,
     );
     controller.addListener(_onChange);
-    controller.start();
     _controller = controller;
+    _syncSensors();
   }
 
   void _onChange() {
@@ -58,6 +91,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller?.removeListener(_onChange);
     _controller?.dispose();
     super.dispose();

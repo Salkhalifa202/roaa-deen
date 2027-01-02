@@ -516,7 +516,7 @@ class _QuranScreenState extends State<QuranScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text(S.quranCreditsTitle),
         content: SizedBox(
-          width: 420,
+          width: MediaQuery.sizeOf(context).width * 0.86,
           child: SingleChildScrollView(
             child: SelectableText(
               source,

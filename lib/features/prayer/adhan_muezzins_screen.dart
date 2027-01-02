@@ -182,7 +182,7 @@ class _Hero extends StatelessWidget {
     const Color ivory = Color(0xFFF3E7CE);
     const Color gold = Color(0xFFC9A227);
     return SizedBox(
-      height: 306,
+      height: MediaQuery.sizeOf(context).height * 0.37,
       child: Stack(
         children: <Widget>[
           // خلفية زمردية + نقش أرابيسك خفيف + أفق المسجد ووهج ذهبي وراه.

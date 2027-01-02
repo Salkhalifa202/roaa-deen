@@ -831,24 +831,6 @@ class _CartouchePainter extends CustomPainter {
       ..close();
     canvas.drawPath(fieldPath, Paint()..color = field);
 
-    // لفّة صغيرة جوّه كل ركن من ناحية الطرف المقفول.
-    void cornerCurl(double cy, double dirY) {
-      final double cx = openRight ? r * 0.55 : size.width - r * 0.55;
-      final Path curl = Path()
-        ..moveTo(cx + (openRight ? -r * 0.42 : r * 0.42), cy)
-        ..quadraticBezierTo(cx + (openRight ? r * 0.30 : -r * 0.30),
-            cy, cx + (openRight ? r * 0.30 : -r * 0.30), cy + dirY * r * 0.45);
-      canvas.drawPath(
-        curl,
-        Paint()
-          ..color = rule
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = fieldH * 0.045
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-
     void strokeOpen(double inset, double weight) {
       final double t = top + inset;
       final double b2 = bot - inset;
@@ -887,105 +869,8 @@ class _CartouchePainter extends CustomPainter {
       oldDelegate.fieldH != fieldH;
 }
 
-class _PagePlaque extends StatelessWidget {
-  const _PagePlaque({required this.number, required this.night});
-
-  final int number;
-  final bool night;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color green =
-        night ? const Color(0xFF8FC4A8) : const Color(0xFF1E5A46);
-    final Color field = night ? const Color(0xFF16211C) : const Color(0xFFF6F1DF);
-    return CustomPaint(
-      foregroundPainter: _PlaquePainter(green: green),
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 96, minHeight: 34),
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 4),
-        decoration: BoxDecoration(
-          color: field,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: green, width: 1.3),
-        ),
-        child: Text(
-          arabicNumber(number),
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.rtl,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 14,
-            height: 1.0,
-            fontWeight: FontWeight.w700,
-            color: green,
-            decoration: TextDecoration.none,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// الإطار المزدوج + الفرع الزهري على الطرفين.
-class _PlaquePainter extends CustomPainter {
-  _PlaquePainter({required this.green});
-
-  final Color green;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint line = Paint()
-      ..color = green
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..strokeCap = StrokeCap.round;
-    // إطار داخلي ثانٍ: الخط المزدوج اللي بيدّي إحساس المطبوع.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(3.2, 3.2, size.width - 6.4, size.height - 6.4),
-        const Radius.circular(4),
-      ),
-      line..strokeWidth = 0.7,
-    );
-
-    // فرع زهري على كل طرف: ساق، وريدتان، وبرعم.
-    for (final bool left in <bool>[true, false]) {
-      final double x0 = left ? 6 : size.width - 6;
-      final double dir = left ? 1 : -1;
-      final double cy = size.height / 2;
-      final Path stem = Path()
-        ..moveTo(x0, cy + 7)
-        ..quadraticBezierTo(x0 + dir * 7, cy, x0, cy - 7);
-      canvas.drawPath(stem, line..strokeWidth = 1.0);
-
-      final Path leaf = Path()
-        ..moveTo(x0 + dir * 2.5, cy + 1)
-        ..quadraticBezierTo(x0 + dir * 8, cy - 1, x0 + dir * 10.5, cy - 6)
-        ..quadraticBezierTo(x0 + dir * 7, cy + 3, x0 + dir * 2.5, cy + 1);
-      canvas.drawPath(leaf, line..strokeWidth = 0.8);
-
-      final Path leaf2 = Path()
-        ..moveTo(x0 + dir * 2.5, cy - 2)
-        ..quadraticBezierTo(x0 + dir * 8, cy + 1, x0 + dir * 10.5, cy + 6)
-        ..quadraticBezierTo(x0 + dir * 7, cy - 3, x0 + dir * 2.5, cy - 2);
-      canvas.drawPath(leaf2, line..strokeWidth = 0.8);
-
-      canvas.drawCircle(Offset(x0 + dir * 1.6, cy), 1.5, line..strokeWidth = 0.9);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PlaquePainter oldDelegate) =>
-      oldDelegate.green != green;
-}
 
 
-/// صندوق نص الصفحة الحقيقي (بالبكسل في ورقة ١٠٨٠×٢١٦٠)، محسوب مرة واحدة
-/// وقت البناء من الصور نفسها ومحفوظ في `assets/data/mushaf_crop.json`.
-///
-/// منه بنحسب تكبير كل صفحة على حدة: الصفحة الخفيفة (الفاتحة) بتتكبّر لحد ما
-/// نصها ياخد ٩٤٫٧٪ من عرض الشاشة زي مرجع المستخدم، والصفحة المليانة بتفضل
-/// بنسبتها — من غير تمديد ولا تشويه.
 class MushafPageCrop {
   const MushafPageCrop({
     required this.left,

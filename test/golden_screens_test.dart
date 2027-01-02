@@ -1999,7 +1999,7 @@ void main() {
 
   // الأوراق بتتفتح فوق الصفحة الحقيقية زي ما بتظهر في الشاشة، من غير أي
   // عنصر تجريبي في اللقطة.
-  Widget _pageWithBar(int page, MushafPageMeta m, List<MushafBand> bands,
+  Widget pageWithBar(int page, MushafPageMeta m, List<MushafBand> bands,
       ImageProvider image) {
     return Column(
       children: <Widget>[
@@ -2069,7 +2069,7 @@ void main() {
         screen: Column(
           children: <Widget>[
             Expanded(
-              child: _pageWithBar(3, meta.of(3)!, bands.of(3), image),
+              child: pageWithBar(3, meta.of(3)!, bands.of(3), image),
             ),
             Builder(
               key: anchor,

@@ -491,7 +491,7 @@ class _JumpIndex extends StatelessWidget {
     final theme = Theme.of(context);
     final category = book.categories[categoryIndex];
     return SizedBox(
-      height: 380,
+      height: MediaQuery.sizeOf(context).height * 0.46,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

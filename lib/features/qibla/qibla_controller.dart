@@ -291,6 +291,18 @@ class QiblaController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// بيوقف المستشعرات من غير ما يهدّ الحالة: بنستخدمها لما التاب يخفى
+  /// أو التطبيق يروح للخلفية. من غيرها المستشعرين بيفضلوا شغالين على 16ms
+  /// من أول فتح التطبيق حتى لو المستخدم واقف في تاب تاني.
+  void stop() {
+    if (!_started) return;
+    _started = false;
+    _accelSub?.cancel();
+    _magSub?.cancel();
+    _accelSub = null;
+    _magSub = null;
+  }
+
   @override
   void dispose() {
     _disposed = true;

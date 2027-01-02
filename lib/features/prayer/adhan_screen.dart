@@ -228,7 +228,7 @@ class _MihrabFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color gold = Theme.of(context).colorScheme.secondary;
     return SizedBox(
-      height: 330,
+      height: MediaQuery.sizeOf(context).height * 0.40,
       child: CustomPaint(
         painter: _MihrabPainter(gold: gold),
         child: Padding(
