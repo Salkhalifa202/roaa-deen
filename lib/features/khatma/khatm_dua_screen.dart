@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/marked_text.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/royal_ornament.dart';
@@ -77,9 +78,7 @@ class KhatmDuaAboutScreen extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     // خط Cairo مفيهوش رسم «ﷺ»، فكان بيطلع مربع فاضي. Amiri كخط احتياطي
     // بيرسمه، والنص العادي بيفضل Cairo.
-    final TextTheme t = theme.textTheme.apply(
-      fontFamilyFallback: const <String>[AppTheme.textFont],
-    );
+    final TextTheme t = theme.textTheme;
     final Color gold = RoyalPalette.goldFor(context);
     final Color muted = theme.colorScheme.onSurfaceVariant;
     return RoyalSectionScaffold(
@@ -110,7 +109,7 @@ class KhatmDuaAboutScreen extends StatelessWidget {
             style: t.labelSmall?.copyWith(color: muted, height: 1.8),
           ),
           const SizedBox(height: 6),
-          Text(
+          MarkedText(
             KhatmDua.anasNote,
             style: t.labelSmall?.copyWith(color: muted, height: 1.8),
           ),
@@ -176,7 +175,7 @@ class _SectionTitle extends StatelessWidget {
         Container(width: 4, height: 16, color: gold),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: MarkedText(
             text,
             style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -203,7 +202,7 @@ class _Note extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Text(
+        child: MarkedText(
           text,
           style: t.bodySmall?.copyWith(
             height: 1.9,

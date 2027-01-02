@@ -51,11 +51,15 @@ class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       fontFamily: uiFont,
+      // Cairo مفيهوش رسم «ﷺ»؛ Amiri خط احتياطي بيمنع المربع الفاضي في أي
+      // نص مش متغطي بـ[MarkedText].
+      fontFamilyFallback: const <String>[textFont],
     );
 
     final textTheme = base.textTheme
         .apply(
           fontFamily: uiFont,
+          fontFamilyFallback: const <String>[textFont],
           bodyColor: scheme.onSurface,
           displayColor: scheme.onSurface,
         )
