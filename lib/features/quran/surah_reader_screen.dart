@@ -32,6 +32,7 @@ import 'tajweed_screen.dart';
 import 'mushaf_frame.dart';
 import 'mushaf_highlight.dart';
 import 'mushaf_ayah_overlay.dart';
+import 'mushaf_image_ayahs.dart';
 import 'mushaf_layout.dart';
 import 'mushaf_ornament.dart';
 import 'mushaf_page_images.dart';
@@ -151,6 +152,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final Map<int, TapGestureRecognizer> _taps = <int, TapGestureRecognizer>{};
   QuranNavigation? _nav;
   MushafLayout? _layout;
+
+  /// كتلة النص المقيسة لكل صفحة، ولمس الآية على صفحة الصورة.
+  MushafTextBlocks? _textBlocks;
+  final Map<int, MushafPageShapes> _imageShapes = <int, MushafPageShapes>{};
   int _visiblePage = 1;
   // مقاس خط الصفحة محسوب على أوسع سطر في السورة كلها، مش في الصفحة الحالية،
   // عشان كل صفحات المصحف تطلع بنفس المقاس.
@@ -264,6 +269,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       _layout = widget.layout;
       return;
     }
+    MushafTextBlocks.load().then((MushafTextBlocks? blocks) {
+      if (!mounted || blocks == null) return;
+      setState(() => _textBlocks = blocks);
+    });
     MushafLayout.load().then((MushafLayout? layout) {
       if (!mounted || layout == null) return;
       setState(() => _layout = layout);
@@ -442,6 +451,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         .clamp(0.0, 1.0);
     final target = _scroll.position.maxScrollExtent * ratio;
     _scroll.jumpTo(target);
+  }
+
+  /// أشكال الآيات على صفحة الصورة لهذه الصفحة (محسوبة مرة واحدة).
+  List<MushafAyahShape> _imageShapesFor(int pageNumber) {
+    final MushafTextBlocks? blocks = _textBlocks;
+    final MushafPage? layoutPage = _layout?.pages[pageNumber];
+    if (blocks == null || layoutPage == null) return const <MushafAyahShape>[];
+    final Rect? box = blocks.boxFor(pageNumber);
+    if (box == null) return const <MushafAyahShape>[];
+    return _imageShapes.putIfAbsent(
+      pageNumber,
+      () => MushafImageAyahs.shapes(
+        page: pageNumber,
+        layout: layoutPage,
+        inkBox: box,
+      ),
+    ).ayahs;
   }
 
   /// لمس آية على الصفحة المرسومة.
@@ -1976,6 +2002,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                       fallback: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
+                            shapes: _imageShapesFor(pageNumber),
+                            onAyahTap: (MushafAyahShape? shape) =>
+                                _openTappedAyah(shape, pageNumber),
                             // الصورة هي الصفحة: مفيش إطار من عندنا ولا نافذة
                             // ولا قص — الصورة بتحمل إطارها وورقها بنفسها.
                             plain: true,

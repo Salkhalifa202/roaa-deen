@@ -8,7 +8,10 @@
 // الصفحات اللي عدد سطورها مش ١٥ (صفحة الفاتحة وأول صفحة البقرة، لأن الترويسة
 // المزخرفة واخدة مكان سطور) مش بتتحسب هنا: خانة على شبكة غلط بتفتح آية غلط،
 // وده أسوأ من مفيش لمس. الصفحتين دول بيتحلّوا في مسار الرسم.
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 
 import 'mushaf_ayah_overlay.dart';
 import 'mushaf_layout.dart';
@@ -115,5 +118,53 @@ class MushafImageAyahs {
       );
     }
     return MushafPageShapes(page: page, ayahs: out);
+  }
+}
+
+/// كتلة النص المقيسة لكل صفحة في صورة الصفحة (١٠٨٠×٢١٦٠)، بنسب ٠..١.
+///
+/// الأرقام من `assets/data/mushaf_crop.json` — مقيسة من صور الصفحات نفسها،
+/// مش نسبة مفترضة. الخانة اللي بتتحسب على نسبة مفترضة بتفتح الآية اللي جنبها
+/// على نص الصفحات.
+class MushafTextBlocks {
+  MushafTextBlocks._(this._boxes);
+
+  final Map<int, Rect> _boxes;
+
+  static const String assetPath = 'assets/data/mushaf_crop.json';
+
+  static MushafTextBlocks? _cached;
+
+  Rect? boxFor(int page) => _boxes[page];
+
+  static Future<MushafTextBlocks?> load([AssetBundle? bundle]) async {
+    final MushafTextBlocks? cached = _cached;
+    if (cached != null) return cached;
+    try {
+      final ByteData data = await (bundle ?? rootBundle).load(assetPath);
+      final Map<String, dynamic> json =
+          jsonDecode(utf8.decode(data.buffer.asUint8List())) as Map<String, dynamic>;
+      final List<dynamic> size = (json['size'] as List<dynamic>?) ?? <dynamic>[1080, 2160];
+      final double w = (size[0] as num).toDouble();
+      final double h = (size[1] as num).toDouble();
+      final Map<String, dynamic> pages =
+          (json['pages'] as Map).cast<String, dynamic>();
+      final Map<int, Rect> boxes = <int, Rect>{};
+      for (final MapEntry<String, dynamic> e in pages.entries) {
+        final Object? text = (e.value as Map)['text'];
+        if (text is! List || text.length < 4) continue;
+        final double x0 = (text[0] as num).toDouble();
+        final double y0 = (text[1] as num).toDouble();
+        final double x1 = (text[2] as num).toDouble();
+        final double y1 = (text[3] as num).toDouble();
+        if (x1 <= x0 || y1 <= y0) continue;
+        boxes[int.parse(e.key)] =
+            Rect.fromLTRB(x0 / w, y0 / h, x1 / w, y1 / h);
+      }
+      if (boxes.isEmpty) return null;
+      return _cached = MushafTextBlocks._(boxes);
+    } catch (_) {
+      return null;
+    }
   }
 }

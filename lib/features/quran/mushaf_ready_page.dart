@@ -55,37 +55,6 @@ const double kBandTopMargin = 40;
 /// ٢٠٠٩ بكسل (الصفحات ٦٠١–٦٠٤). النافذة ١٠٨٠×٢٠٥٠ بتتوسّط على صندوق كل
 /// صفحة وتتقص على حدود الورقة، فالمقاس واحد في كل الصفحات (حجم الحرف ما
 /// بيتغيّرش) والبياض بينقسم بالتساوي فوق وتحت بدل ما يتكدّس في ناحية.
-class MushafCrop {
-  MushafCrop._(this.window, this._tops);
-
-  final double window;
-  final Map<int, double> _tops;
-
-  static MushafCrop? _cached;
-
-  static Future<MushafCrop> load({AssetBundle? bundle}) async {
-    final MushafCrop? cached = _cached;
-    if (cached != null) return cached;
-    final ByteData data =
-        await (bundle ?? rootBundle).load('assets/data/mushaf_crop.json');
-    final Map<String, dynamic> json =
-        jsonDecode(utf8.decode(data.buffer.asUint8List()))
-            as Map<String, dynamic>;
-    final Map<String, dynamic> tops =
-        (json['tops'] as Map).cast<String, dynamic>();
-    return _cached = MushafCrop._(
-      (json['window'] as num).toDouble(),
-      <int, double>{
-        for (final MapEntry<String, dynamic> e in tops.entries)
-          int.parse(e.key): (e.value as num).toDouble(),
-      },
-    );
-  }
-
-  /// أعلى النافذة على الورقة (١٠٨٠×٢١٦٠).
-  double topFor(int page) => _tops[page] ?? 67;
-}
-
 /// بيانات الصفحة اللي مش جوه الصورة: الجزء والحزب والربع والسور.
 class MushafPageMeta {
   const MushafPageMeta({
@@ -302,6 +271,7 @@ class MushafReadyPage extends StatelessWidget {
     required this.meta,
     this.brightness = Brightness.light,
     this.shapes = const <MushafAyahShape>[],
+    this.onAyahTap,
     this.playing,
     this.highlight,
     this.imageOverride,
@@ -341,6 +311,9 @@ class MushafReadyPage extends StatelessWidget {
   final Brightness brightness;
 
   final List<MushafAyahShape> shapes;
+
+  /// الآية اللي اتلمست على الصورة.
+  final ValueChanged<MushafAyahShape?>? onAyahTap;
   final int? playing;
   final Color? highlight;
 
@@ -427,6 +400,7 @@ class MushafReadyPage extends StatelessWidget {
                       shapes: shapes,
                       playing: playing,
                       color: highlight,
+                      onAyahShapeTap: onAyahTap,
                       imageRect: Rect.fromLTWH(
                         0,
                         top - window.top,

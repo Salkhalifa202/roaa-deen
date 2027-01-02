@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:deen/features/quran/mushaf_ayah_overlay.dart';
 import 'package:deen/features/quran/mushaf_image_ayahs.dart';
 import 'package:deen/features/quran/mushaf_layout.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
