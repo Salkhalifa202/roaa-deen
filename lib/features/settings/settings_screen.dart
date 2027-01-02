@@ -284,12 +284,8 @@ class SettingsScreen extends StatelessWidget {
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (BuildContext context) =>
-                                const AboutScreen(),
-                          ),
-                        ),
+                        // «عن التطبيق» نافذة فوق الشاشة، مش صفحة جديدة.
+                        onTap: () => showAboutSheet(context),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(

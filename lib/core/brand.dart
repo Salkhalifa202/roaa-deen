@@ -26,6 +26,10 @@ class Brand {
   static const String storiesTitle = 'قصص رُؤى الدينية';
   static const String storiesSubtitle = 'أحدث القصص على قناتنا على يوتيوب';
 
+  /// بريد التواصل والدعم اللي بيتعرض في «عن التطبيق». مكتوب هنا مرة واحدة
+  /// بس، ولازم يطابق العنوان اللي في docs/privacy-policy.md.
+  static const String supportEmail = 'elsayedahmeduuuu@gmail.com';
+
   /// علامة ROAA: الذهبي على أسود، شفافة الخلفية.
   static const String markAsset = 'assets/branding/roaa_mark.png';
 

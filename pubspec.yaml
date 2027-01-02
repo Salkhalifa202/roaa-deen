@@ -51,6 +51,8 @@ dependencies:
   just_audio_background: ^0.0.1-beta.17
   sensors_plus: ^7.1.1
   qibla_math: ^0.1.0
+  # رقم الإصدار في «عن التطبيق» بيتقرا من الحزمة نفسها مش مكتوب في الكود.
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

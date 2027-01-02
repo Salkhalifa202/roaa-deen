@@ -175,9 +175,15 @@ class S {
   static const updateLocation = 'تحديث الموقع';
   static const about = 'عن التطبيق';
   static const aboutIntro =
-      'رُؤى تطبيق للقرآن الكريم: مصحف مصوَّر بتلوين التجويد، وأذكار الصباح '
-      'والمساء، ومواقيت الصلاة والقبلة، ومسبحة إلكترونية، وأدعية وأحاديث '
-      'مختارة.';
+      'رُؤى تطبيق للمصحف الشريف بتلوين التجويد، ومعه الأذكار ومواقيت الصلاة '
+      'والقبلة والمسبحة والأدعية والأحاديث المختارة. لا يجمع شيئًا عن صاحبه، '
+      'ولا يطلب حسابًا، ولا يعرض إعلانًا.';
+  static const aboutFreeLine = 'تطبيق مجاني، غير ربحي، بلا إعلانات.';
+  static const aboutContactTitle = 'للتواصل والدعم';
+  static const aboutContactHint = 'لأي سؤال أو ملاحظة أو خطأ في التطبيق:';
+  static const aboutSocialTitle = 'حسابات التواصل الاجتماعي';
+  static const aboutCreditsNote = 'جزى الله القائمين على هذه المصادر خيرًا.';
+  static const aboutLegalLink = 'نص التراخيص الكامل';
   static const aboutThanks = 'شكر وتقدير';
   static const aboutThanksTitle = 'شكر وتقدير (مصادر التطبيق):';
   static const aboutLegalHint = 'نص التراخيص الكامل وإشعارات المصادر';
@@ -292,6 +298,7 @@ class S {
   // عام
   static const ok = 'حسناً';
   static const cancel = 'إلغاء';
+  static const close = 'إغلاق';
   static const save = 'حفظ';
   static const retry = 'إعادة المحاولة';
 
