@@ -147,9 +147,10 @@ String arabicCountLocal(int value) {
 }
 
 class _CountryBadge extends StatelessWidget {
-  const _CountryBadge({required this.country});
+  const _CountryBadge({required this.country, this.code});
 
   final String? country;
+  final String? code;
 
   @override
   Widget build(BuildContext context) {
@@ -167,12 +168,41 @@ class _CountryBadge extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(
-        country!,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // علم صورة مش إيموجي: الإيموجي بيطلع مربع فاضي على أجهزة كتير.
+          if (code != null) ...<Widget>[
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2.5),
+                border: Border.all(
+                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+                  width: 0.7,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: Image.asset(
+                'assets/flags/$code.png',
+                width: 22,
+                height: 15,
+                fit: BoxFit.cover,
+                errorBuilder: (BuildContext context, Object _, StackTrace? _) =>
+                    const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            country!,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -216,7 +246,7 @@ class _MuezzinRow extends StatelessWidget {
             children: <Widget>[
               // علم البلد كشارة نصية مش إيموجي: الإيموجي بيعتمد على خط النظام
               // وبيطلع مربع فاضي على أجهزة كتير (وبان مربع في اللقطة).
-              _CountryBadge(country: muezzin.country),
+              _CountryBadge(country: muezzin.country, code: muezzin.flagCode),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

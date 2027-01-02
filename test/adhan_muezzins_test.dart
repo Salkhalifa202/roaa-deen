@@ -1,5 +1,7 @@
 import 'package:deen/features/prayer/adhan_muezzins.dart';
 import 'package:deen/features/prayer/adhan_sounds.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 /// قايمة المؤذنين: ٢٠ اسم زي ما صاحب التطبيق طلبهم بالحرف، وكل تسجيل
@@ -47,8 +49,13 @@ void main() {
 
   test('العلم مربوط ببلد، ومفيش علم من غير بلد', () {
     for (final AdhanMuezzin m in adhanMuezzins) {
-      if (m.flag == null) continue;
+      if (m.flagCode == null) continue;
       expect(m.country, isNotNull, reason: m.label);
+      expect(
+        File('assets/flags/${m.flagCode}.png').existsSync(),
+        isTrue,
+        reason: '${m.label} — ${m.flagCode}.png مش موجود في assets/flags',
+      );
     }
   });
 }

@@ -10,7 +10,7 @@ class AdhanMuezzin {
     required this.id,
     required this.label,
     this.country,
-    this.flag,
+    this.flagCode,
     this.soundId,
   });
 
@@ -20,7 +20,10 @@ class AdhanMuezzin {
   final String label;
 
   final String? country;
-  final String? flag;
+
+  /// كود العلم (ISO 3166-1 alpha-2) لصورة العلم في assets/flags.
+  /// فاضي = البلد مش متأكد منه، والشاشة بتعرض أيقونة محايدة.
+  final String? flagCode;
 
   /// معرّف التسجيل في مكتبة الأصوات، أو null لو مفيش تسجيل متاح.
   final String? soundId;
@@ -33,45 +36,45 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
     id: 'madinah',
     label: 'أذان (المدينة)',
     country: 'السعودية',
-    flag: '🇸🇦',
+    flagCode: 'sa',
   ),
   AdhanMuezzin(
     id: 'madinah_1952',
     label: 'أذان (المدينة - ١٩٥٢)',
     country: 'السعودية',
-    flag: '🇸🇦',
+    flagCode: 'sa',
   ),
   AdhanMuezzin(
     id: 'qatami',
     label: 'أذان (ناصر القطامي)',
     country: 'السعودية',
-    flag: '🇸🇦',
+    flagCode: 'sa',
     soundId: 'qatami',
   ),
   AdhanMuezzin(
     id: 'abdulbasit',
     label: 'أذان (عبد الباسط عبد الصمد)',
     country: 'مصر',
-    flag: '🇪🇬',
+    flagCode: 'eg',
   ),
   AdhanMuezzin(
     id: 'makkah',
     label: 'أذان (مكة)',
     country: 'السعودية',
-    flag: '🇸🇦',
+    flagCode: 'sa',
     soundId: 'lib:makkah',
   ),
   AdhanMuezzin(
     id: 'egypt',
     label: 'أذان (مصر)',
     country: 'مصر',
-    flag: '🇪🇬',
+    flagCode: 'eg',
   ),
   AdhanMuezzin(
     id: 'aleppo',
     label: 'أذان (حلب)',
     country: 'سوريا',
-    flag: '🇸🇾',
+    flagCode: 'sy',
   ),
   AdhanMuezzin(
     id: 'suraihi',
@@ -81,44 +84,50 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
   AdhanMuezzin(
     id: 'nafis',
     label: 'أذان (أحمد النفيس)',
+    country: 'الكويت',
+    flagCode: 'kw',
   ),
   AdhanMuezzin(
     id: 'bosnia',
     label: 'أذان (البوسنة)',
     country: 'البوسنة',
-    flag: '🇧🇦',
+    flagCode: 'ba',
   ),
   AdhanMuezzin(
     id: 'afasy',
     label: 'أذان (العفاسي)',
     country: 'الكويت',
-    flag: '🇰🇼',
+    flagCode: 'kw',
   ),
   AdhanMuezzin(
     id: 'dughairi',
     label: 'حمد الدغيري',
+    country: 'السعودية',
+    flagCode: 'sa',
   ),
   AdhanMuezzin(
     id: 'morocco',
     label: 'أذان (المغرب)',
     country: 'المغرب',
-    flag: '🇲🇦',
+    flagCode: 'ma',
   ),
   AdhanMuezzin(
     id: 'yamani',
     label: 'أذان (وديع حمادي اليماني)',
     country: 'اليمن',
-    flag: '🇾🇪',
+    flagCode: 'ye',
   ),
   AdhanMuezzin(
     id: 'maati',
     label: 'أذان (يوسف المعاطي)',
+    country: 'مصر',
+    flagCode: 'eg',
   ),
   AdhanMuezzin(
     id: 'aqsa',
     label: 'أذان (الأقصى)',
     country: 'فلسطين',
-    flag: '🇵🇸',
+    flagCode: 'ps',
   ),
   AdhanMuezzin(
     id: 'fakhri',
@@ -127,10 +136,14 @@ const List<AdhanMuezzin> adhanMuezzins = <AdhanMuezzin>[
   AdhanMuezzin(
     id: 'muzammil',
     label: 'أذان (مزمل)',
+    country: 'إندونيسيا',
+    flagCode: 'id',
   ),
   AdhanMuezzin(
     id: 'bihnan',
     label: 'أذان (سليم بهنان)',
+    country: 'إندونيسيا',
+    flagCode: 'id',
   ),
   AdhanMuezzin(
     id: 'marousi',
