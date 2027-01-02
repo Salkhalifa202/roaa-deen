@@ -13,6 +13,7 @@
 // الشريط الأزرق اللي كنا راسمينه فوق الصورة اتشال: اسم السورة موجود في
 // الشريط المطبوع اللي جوه الورقة نفسها.
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show AssetBundle, ByteData, rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -468,7 +469,11 @@ class MushafReadyPage extends StatelessWidget {
                     // بتفضل بنسبتها، ومن غير أي تمديد للحروف.
                     final MushafPageCrop crop =
                         MushafPageCrop.of(pageNumber, fallbackWidth: w);
-                    final double s = (w * 0.947) / crop.width;
+                    // حد أقصى للتكبير: الصفحة كلها لازم تخلص فوق شريط
+                    // البلاج السفلي — النص القرآني ما يتغطاش أبدًا.
+                    final double sWidth = (w * 0.947) / crop.width;
+                    final double maxS = (w * 0.905 - 60) / 2160;
+                    final double s = math.min(sWidth, maxS);
                     final double imgW = 1080 * s;
                     final double imgH = 2160 * s;
                     final double dx = w * 0.026 - crop.left * s;
