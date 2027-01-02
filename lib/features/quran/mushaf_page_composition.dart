@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
 import 'mushaf_ready_page.dart';
+import 'qcf_line.dart';
 
 /// إحداثيات الصفحة على إطارها الثابت.
 ///
@@ -172,6 +173,7 @@ class QcfLines extends StatelessWidget {
     this.fontFamily = 'QCF4',
     this.fontSize = 28,
     this.colour = const Color(0xFF111111),
+    this.width = 830,
   });
 
   final List<String> lines;
@@ -179,6 +181,9 @@ class QcfLines extends StatelessWidget {
   final String fontFamily;
   final double fontSize;
   final Color colour;
+
+  /// عرض السطر المطبوع (القياس). السطر بيتوزّع عليه بالظبط.
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -192,11 +197,9 @@ class QcfLines extends StatelessWidget {
               left: 0,
               right: 0,
               child: Center(
-                child: Text(
-                  lines[i],
-                  textDirection: TextDirection.rtl,
-                  maxLines: 1,
-                  softWrap: false,
+                child: QcfJustifiedLine(
+                  text: lines[i],
+                  measure: width,
                   style: TextStyle(
                     fontFamily: fontFamily,
                     fontSize: fontSize,
