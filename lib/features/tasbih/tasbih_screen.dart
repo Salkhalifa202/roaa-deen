@@ -354,6 +354,18 @@ class _MisbahaView extends StatelessWidget {
                             letterSpacing: 0.4,
                           ),
                         ),
+                        // الجولات: كل مرة يكمّل الهدف بتزيد واحدة. العدد
+                        // الكلي هو اللي بيتحفظ، فالجولات بتتحسب منه.
+                        if (target > 0 && count >= target) ...<Widget>[
+                          const SizedBox(height: 2),
+                          Text(
+                            '${TasbihTexts.rounds} ${arabicNumber(count ~/ target)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.secondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(99),

@@ -11,6 +11,9 @@ class TasbihTexts {
   static const String title = 'المسبحة';
   static const String hint = 'اضغط للتسبيح';
   static const String ofTarget = 'من';
+
+  /// عدّاد الجولات: كل مرة يكمّل الهدف.
+  static const String rounds = 'الجولات:';
   static const String target = 'الهدف';
   static const String reset = 'تصفير';
   static const String resetDone = 'أُعيد العدّاد إلى الصفر';

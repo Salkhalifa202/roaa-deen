@@ -186,6 +186,21 @@ void main() {
     TasbihStats.load(_fixedNow);
   });
 
+  testWidgets('tasbih rounds', (WidgetTester tester) async {
+    // العدّاد بعد الهدفين: لازم يبان «الجولات: ٢» تحت «من ٣٣».
+    await TasbihState.setTarget(33);
+    await TasbihState.setCount(70);
+    addTearDown(() async {
+      await TasbihState.reset();
+    });
+    await _render(
+      tester,
+      screen: TasbihScreen(now: _fixedNow),
+      brightness: Brightness.light,
+      name: 'tasbih_rounds',
+    );
+  });
+
   testWidgets('tasbih light', (WidgetTester tester) async {
     await _render(
       tester,
