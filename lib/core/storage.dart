@@ -94,6 +94,7 @@ class K {
   static const quranSequential = 'quran.sequentialPlayback';
   static const quranRecent = 'quran.recent';
   static const quranNotes = 'quran.notes';
+  static const quranTafsirEdition = 'quran.tafsirEdition';
   static const quranLastAyah = 'quran.lastAyah';
 
   static String dhikrCount(String period, String id, String day) =>

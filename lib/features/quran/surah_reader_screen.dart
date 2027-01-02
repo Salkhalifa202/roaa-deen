@@ -43,6 +43,7 @@ import 'mushaf_page_store.dart';
 import 'mushaf_style.dart';
 import 'quran_notes.dart';
 import 'quran_repository.dart';
+import 'tafsir.dart';
 import 'tafsir_sheet.dart';
 import '../../core/arabic_digits.dart';
 import '../../core/arabic_text.dart';
@@ -495,6 +496,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     _ayahActions(found);
   }
 
+  /// الطبعة اللي القارئ اختارها آخر مرة (٠ = الأولى).
+  int _savedTafsirEdition() {
+    final String? raw = AppStorage.getString(K.quranTafsirEdition);
+    final int? n = raw == null ? null : int.tryParse(raw);
+    if (n == null || n < 0 || n >= tafsirEditions.length) return 0;
+    return n;
+  }
+
   /// الشريط العلوي: مفتاح واحد بيفتح ورقة الإعدادات. الشريط كان فيه أربع
   /// أيقونات بتتزاحم على عرض ضيق وتتقص — العلاج إن اللي فيه يقل، مش إن
   /// المسافات تتظبط.
@@ -636,7 +645,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       if (e.value <= page && e.key >= target) target = e.key;
     }
     if (target == widget.surahIndex) return;
-    await Navigator.of(context).pushReplacement(
+    // push مش pushReplacement: الرجوع لازم يرجّعه للسورة اللي كان فيها،
+    // مش لتاب القرآن.
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => SurahReaderScreen(
           repository: widget.repository,
@@ -675,7 +686,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       ),
     );
     if (chosen == null || !mounted || chosen == widget.surahIndex) return;
-    await Navigator.of(context).pushReplacement(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => SurahReaderScreen(
           repository: widget.repository,
@@ -783,6 +794,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           child: TafsirSheet(
             surah: widget.surahIndex,
             ayah: ayah.number,
+            initialEdition: _savedTafsirEdition(),
             surahName:
                 widget.repository.surah(widget.surahIndex)?.meta.name ?? '',
           ),

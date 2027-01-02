@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage.dart';
+
 import '../../core/arabic_digits.dart';
 import '../../core/strings.dart';
 import '../../theme/app_theme.dart';
@@ -115,6 +117,9 @@ class _TafsirSheetState extends State<TafsirSheet> {
                     onSelected: (bool value) {
                       if (!value || index == _edition) return;
                       setState(() => _edition = index);
+                      // الطبعة المختارة بتتحفظ: القارئ اللي بيحب المختصر
+                      // مش عايز يختاره كل مرة يفتح التفسير.
+                      AppStorage.setString(K.quranTafsirEdition, '$index');
                       _load();
                     },
                   );

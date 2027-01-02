@@ -1636,31 +1636,7 @@ void main() {
     );
   });
 
-  testWidgets('mushaf page - DigitalKhatt V1', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    await tester.runAsync(() => repository.load());
-    // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
-    // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
-    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: SurahReaderScreen(
-          repository: repository,
-          surahIndex: 2,
-          pageFontFamily: 'DigitalKhatt1',
-          layout: layout,
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'mushaf_page_dk1',
-    );
-  });
-
+  
   // نفس الصفحة بالإطار مقفول: النص بياخد العرض كله للحواف والشريط السفلي
   // بيفضل. الصورتين بيتقارنوا جنب بعض.
   
@@ -1681,6 +1657,10 @@ void main() {
           surahIndex: 24,
           pageFontFamily: 'DigitalKhatt1',
           layout: layout,
+          startImmersive: false,
+          // آية أبعد: الصفحة نفسها مختلفة عن اختبار الكروم، فالمرجع بيقيس
+          // حاجة جديدة بدل ما يكون نسخة بايت من صورة تانية.
+          initialAyah: 40,
         ),
       ),
       brightness: Brightness.light,
@@ -1689,31 +1669,7 @@ void main() {
   });
 
   
-  testWidgets('mushaf page - DigitalKhatt V2', (tester) async {
-    final repository = QuranRepository(
-      bundle: _FileAssetBundle('build/unit_test_assets'),
-    );
-    await tester.runAsync(() => repository.load());
-    // تحميل التخطيط لازم يكون جوه runAsync: قراءة الملف I/O حقيقي، وبدون
-    // كده الـfuture ما بيكتملش في زمن الاختبار الوهمي فالتست بيعلّق ١٠ دقايق.
-    final MushafLayout? layout = await tester.runAsync<MushafLayout?>(
-      () => MushafLayout.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    await _render(
-      tester,
-      screen: Scaffold(
-        body: SurahReaderScreen(
-          repository: repository,
-          surahIndex: 2,
-          pageFontFamily: 'DigitalKhatt2',
-          layout: layout,
-        ),
-      ),
-      brightness: Brightness.light,
-      name: 'mushaf_page_dk2',
-    );
-  });
-
+  
   // صفحتان من سورتين مختلفتين بنفس الخط: المقاس لازم يطلع واحد، لأن مقاس
   // خط المصحف واحد للـ٦٠٤ صفحة كلها مش لكل سورة.
   testWidgets('mushaf page - al-kahf', (tester) async {
@@ -2328,7 +2284,7 @@ void main() {
           tester,
           screen: SurahReaderScreen(
             repository: repository,
-            surahIndex: 24,
+            surahIndex: 2,
             layout: layout,
             style: style,
           ),
@@ -2355,6 +2311,9 @@ void main() {
             repository: repository,
             surahIndex: surah,
             layout: layout,
+            // صفحة مختلفة عن اختبار الكروم: كل صورة مرجعية لازم تصوّر حالة
+            // مختلفة، وإلا بقى عندنا ملفين بنفس البايتات باسمين.
+            initialAyah: surah == 24 ? 40 : null,
           ),
           brightness: Brightness.light,
           name: 'full_s$surah',
