@@ -54,6 +54,7 @@ import 'package:deen/data/models.dart';
 import 'package:deen/features/prayer/adhan_library.dart';
 import 'package:deen/features/prayer/adhan_screen.dart';
 import 'package:deen/features/prayer/adhan_sounds.dart';
+import 'package:deen/features/prayer/adhan_muezzins_screen.dart';
 import 'package:deen/features/quran/quran_audio_player.dart';
 import 'package:deen/features/quran/quran_audio_source.dart';
 import 'package:deen/features/quran/quran_downloads.dart';
@@ -1146,6 +1147,15 @@ void main() {
       ),
       brightness: Brightness.dark,
       name: 'adhan_screen_arch',
+    );
+  });
+
+  testWidgets('adhan muezzins', (WidgetTester tester) async {
+    await _render(
+      tester,
+      screen: const AdhanMuezzinsScreen(),
+      brightness: Brightness.light,
+      name: 'adhan_muezzins',
     );
   });
 

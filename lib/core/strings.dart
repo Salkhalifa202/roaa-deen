@@ -226,6 +226,18 @@ class S {
       'إشعار ثابت في شريط الإشعارات يعرض الصلاة القادمة ووقتها وعدّاداً تنازلياً، '
       'ويتحرّك من النظام دون إيقاظ التطبيق. مقفل افتراضياً لأنه إشعار دائم — '
       'فعّله إن أردت.';
+
+  // «أصوات الأذان» — قايمة المؤذنين.
+  static const adhanMuezzinsTitle = 'أصوات الأذان';
+  static const adhanMuezzinsNote = 'التسجيلات المتاحة:';
+  static const adhanMuezzinReady = 'تسجيل كامل';
+  static const adhanMuezzinNoRecording = 'التسجيل مش متاح لسه';
+  static const adhanMuezzinPlay = 'استماع';
+  static const adhanMuezzinStop = 'إيقاف';
+  static const adhanMuezzinSelected = 'بقى أذانك:';
+  static const adhanMuezzinsLicence =
+      'التسجيلات المتاحة مضمّنة بترخيص مكتوب في صفحة «عن التطبيق». '
+      'اللي مكتوب جنبه «مش متاح» بنحاول نجيب ترخيصه، ومش بنحط صوت مؤذن تاني مكانه.';
   static const adhanSoundPick = 'مكتبة الأصوات';
   static const adhanSoundPreview = 'تجربة الصوت';
   static const adhanSoundDeviceNote = 'لا يوجد ملف صوت مخصّص';

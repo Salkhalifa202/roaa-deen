@@ -9,6 +9,8 @@ import '../prayer/adhan_controller.dart';
 import '../prayer/adhan_library.dart';
 import '../prayer/adhan_screen.dart';
 import '../prayer/adhan_sounds.dart';
+import '../prayer/adhan_muezzins.dart';
+import '../prayer/adhan_muezzins_screen.dart';
 import '../prayer/prayer_service.dart';
 import '../../widgets/row_chevron.dart';
 
@@ -526,6 +528,26 @@ class _AdhanSettingsCardState extends State<AdhanSettingsCard>
                         await settings.setAdhanSound(value);
                         await _afterChange();
                       },
+                    ),
+                    Divider(height: 1, color: theme.dividerColor),
+                    ListTile(
+                      leading: Icon(
+                        Icons.record_voice_over_outlined,
+                        color: theme.colorScheme.secondary,
+                      ),
+                      title: const Text(S.adhanMuezzinsTitle),
+                      subtitle: Text(
+                        '${arabicCountLocal(adhanMuezzinsWithRecording.length)}'
+                        ' من ${arabicCountLocal(adhanMuezzins.length)} بمؤذنهم',
+                        style: textTheme.labelSmall,
+                      ),
+                      trailing: const RowChevron(),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) =>
+                              const AdhanMuezzinsScreen(),
+                        ),
+                      ),
                     ),
                     if (settings.adhanSound && adhanSounds.length > 1) ...<Widget>[
                       Divider(height: 1, color: theme.dividerColor),
