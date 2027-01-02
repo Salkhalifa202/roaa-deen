@@ -160,7 +160,7 @@ class _TajweedSheetState extends State<_TajweedSheet> {
                           border: Border.all(color: kGold.withValues(alpha: 0.55)),
                         ),
                         child: const Text(
-                          'الجدول الذهبي',
+                          'متشابهات الألفاظ',
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                             fontFamily: 'Cairo',
@@ -174,12 +174,15 @@ class _TajweedSheetState extends State<_TajweedSheet> {
                     ],
                   ),
                   const SizedBox(height: 6),
+                  // مصدر حقيقي، وبحدوده: إحداثيات مراجَعة، مش تأييد علمي،
+                  // وليست شاملة — نفس تحفّظ المجموعة المفتوحة.
                   const Text(
-                    'مركز تفسير للدراسات القرآنية',
+                    'عن درة التنزيل والبرهان وملاك التأويل — إحداثيات مراجَعة، غير شاملة',
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
                       fontFamily: 'Cairo',
-                      fontSize: 12,
+                      fontSize: 11.5,
+                      height: 1.35,
                       color: Color(0xFF6B6252),
                       decoration: TextDecoration.none,
                     ),

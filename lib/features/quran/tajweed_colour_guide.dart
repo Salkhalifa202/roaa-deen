@@ -69,7 +69,7 @@ class _ColourGuide extends StatelessWidget {
                 ),
               ),
               const Text(
-                'ألوان التجويد',
+                'دليل وفائد ألوان التجويد',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Cairo',
@@ -80,18 +80,45 @@ class _ColourGuide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              // معاينة حقيقية: نفس الصفحة اللي بيقراها، بألوانها.
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  height: 150,
+              // معاينة حقيقية: نفس الصفحة اللي بيقراها، بألوانها — بنفس
+              // كارت وبوردر الكروت التانية، وآخر السطر بيهدى بتدريج بدل ما
+              // يتقطع نصّه.
+              Container(
+                height: 150,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
                   color: const Color(0xFFFFFFFF),
-                  child: Image(
-                    image: preview ??
-                        const AssetImage('assets/quran-pages-sample/p003.webp'),
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.25),
-                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE6DCC2)),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    Image(
+                      image: preview ??
+                          const AssetImage('assets/quran-pages-sample/p003.webp'),
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.25),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 40,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              const Color(0x00FBF7E6),
+                              const Color(0xFFFBF7E6),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),

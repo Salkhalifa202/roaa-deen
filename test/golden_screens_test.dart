@@ -1996,67 +1996,26 @@ void main() {
     );
   });
 
-  // ورقة «التجويد والمتشابهات» زي ما بتطلع من الشريط.
-  testWidgets('sheet_tajweed', (WidgetTester tester) async {
-    await _render(
-      tester,
-      screen: Builder(
-        builder: (BuildContext ctx) => Scaffold(
-          backgroundColor: const Color(0xFFFBF7E6),
-          body: Center(
-            child: TextButton(
-              onPressed: () => showMushafTajweedSheet(ctx),
-              child: const Text('open'),
-            ),
+  // الأوراق بتتفتح فوق الصفحة الحقيقية زي ما بتظهر في الشاشة، من غير أي
+  // عنصر تجريبي في اللقطة.
+  Widget _pageWithBar(int page, MushafPageMeta m, List<MushafBand> bands,
+      ImageProvider image) {
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: MushafReadyPage(
+            pageNumber: page,
+            meta: m,
+            imageOverride: image,
+            bands: bands,
+            bandsIndex: null,
+            plain: true,
           ),
         ),
-      ),
-      brightness: Brightness.light,
-      name: 'sheet_tajweed',
-      after: (WidgetTester tester) async {
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-      },
-    );
-  });
-
-  // الصفحة بالشريط السفلي الأخضر زي ما بتظهر في الشاشة: الشريط قاعد تحت
-  // الصفحة مش فوقها، والصفحة محجوز لها مكانه.
-  testWidgets('screen_p1_chrome', (WidgetTester tester) async {
-    await tester.runAsync(
-      () => MushafPageCrop.load(_FileAssetBundle('build/unit_test_assets')),
-    );
-    final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
-      () => MushafPagesMeta.load(
-        bundle: _FileAssetBundle('build/unit_test_assets'),
-      ),
-    ))!;
-    final MushafBands bands = (await tester.runAsync<MushafBands>(
-      () => MushafBands.load(
-        bundle: _FileAssetBundle('build/unit_test_assets'),
-      ),
-    ))!;
-    final ImageProvider image = MemoryImage(
-      File('assets/quran-pages-sample/p001.webp').readAsBytesSync(),
-    );
-    await _render(
-      tester,
-      screen: Column(
-        children: <Widget>[
-          Expanded(
-            child: MushafReadyPage(
-              pageNumber: 1,
-              meta: meta.of(1)!,
-              imageOverride: image,
-              bands: bands.of(1),
-              bandsIndex: bands,
-              plain: true,
-            ),
-          ),
-          Material(
-            color: const Color(0xFFFFFFFF),
-            child: MushafGreenNav(
-            pageNumber: 1,
+        Material(
+          color: const Color(0xFFFFFFFF),
+          child: MushafGreenNav(
+            pageNumber: page,
             progress: 0,
             onPrevious: () {},
             onNext: () {},
@@ -2065,14 +2024,70 @@ void main() {
             onSearch: () {},
             onApps: () {},
             onShare: () {},
-            ),
           ),
-        ],
-      ),
-      brightness: Brightness.light,
-      name: 'screen_p1_chrome',
+        ),
+      ],
     );
-  });
+  }
+
+  for (final String which in <String>['cards', 'guide']) {
+    testWidgets('sheet_over_page_$which', (WidgetTester tester) async {
+      await tester.runAsync(
+        () => MushafPageCrop.load(_FileAssetBundle('build/unit_test_assets')),
+      );
+      final MushafPagesMeta meta = (await tester.runAsync<MushafPagesMeta>(
+        () => MushafPagesMeta.load(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        ),
+      ))!;
+      final MushafBands bands = (await tester.runAsync<MushafBands>(
+        () => MushafBands.load(
+          bundle: _FileAssetBundle('build/unit_test_assets'),
+        ),
+      ))!;
+      final ImageProvider image = MemoryImage(
+        File('assets/quran-pages-sample/p003.webp').readAsBytesSync(),
+      );
+      final GlobalKey anchor = GlobalKey();
+      await _render(
+        tester,
+        screen: Column(
+          children: <Widget>[
+            Expanded(
+              child: _pageWithBar(3, meta.of(3)!, bands.of(3), image),
+            ),
+            Builder(
+              key: anchor,
+              builder: (BuildContext c) => const SizedBox(width: 0, height: 0),
+            ),
+          ],
+        ),
+        brightness: Brightness.light,
+        name: 'sheet_over_page_$which',
+        after: (WidgetTester tester) async {
+          final BuildContext ctx = anchor.currentContext!;
+          if (which == 'cards') {
+            showMushafTajweedSheet(ctx);
+          } else {
+            showTajweedColourGuide(
+              ctx,
+              preview: MemoryImage(
+                File('assets/quran-pages-sample/p003.webp').readAsBytesSync(),
+              ),
+            );
+          }
+          await tester.pumpAndSettle();
+          for (int i = 0; i < 4; i++) {
+            await tester.runAsync(() async {
+              await Future<void>.delayed(const Duration(milliseconds: 300));
+            });
+            await tester.pump();
+          }
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+  }
 
   // الشاشة كاملة زي ما المستخدم بيشوفها: البار العلوي + الإطار + الصفحة +
   // البار السفلي. الصفحة لوحدها مش كفاية للحكم على الشكل.
