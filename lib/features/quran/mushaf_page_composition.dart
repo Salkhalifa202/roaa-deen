@@ -213,6 +213,44 @@ class QcfLines extends StatelessWidget {
   }
 }
 
+
+/// شريط السورة للصفحة المرسومة: نفس شريط الطبع (رسم مجمع الملك فهد) واسم
+/// السورة من خط QUL فوقه. الصفحة المرسومة كانت بتطلع من غير شريط خالص،
+/// لأن اللي بيرسمها مكانش بياخد شريط.
+class SurahBandStrip extends StatelessWidget {
+  const SurahBandStrip({super.key, required this.surah});
+
+  final int surah;
+
+  static const String baseAsset = 'assets/quran/surah_bands/base.webp';
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        Image.asset(baseAsset, fit: BoxFit.fill),
+        Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              String.fromCharCode(0xE000 + surah),
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontFamily: 'SurahName',
+                fontSize: 74,
+                height: 1.0,
+                color: Color(0xFF000000),
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// اسم السورة جوه شريطها، بخط QUL للجذب: كل اسم سورة شكل واحد على
 /// U+E000 + رقم السورة. المقاس من شريط المستخدم: الاسم بيملأ الخرطوشة.
 class SurahBandName extends StatelessWidget {

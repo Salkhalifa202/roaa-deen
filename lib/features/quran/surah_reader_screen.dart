@@ -21,6 +21,7 @@ import '../../theme/app_theme.dart';
 import 'ayah_audio.dart';
 import 'ayah_share_card.dart';
 import 'quran_audio_player.dart';
+import 'mushaf_page_composition.dart';
 import 'qcf_page.dart';
 import 'quran_navigation.dart';
 import 'quran_search.dart';
@@ -1930,6 +1931,15 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     child: QcfMushafPage(
                       pageNumber: pageNumber,
                       source: _qcfSource,
+                      // الترويسة وشريط السورة: الصفحة المرسومة كانت بتطلع
+                      // فاضية من فوق لأن مفيش حد كان بيمرّرهم.
+                      juzLabel: '${S.juzWord} ${arabicNumber(_pageMeta(pageNumber).juz)}',
+                      surahLabel: _pageMeta(pageNumber).names.isNotEmpty
+                          ? _pageMeta(pageNumber).names.first
+                          : null,
+                      band: _pageMeta(pageNumber).surahs.isNotEmpty
+                          ? SurahBandStrip(surah: _pageMeta(pageNumber).surahs.first)
+                          : null,
                       fallback: pageImagesAvailable
                         ? MushafReadyPage(
                             style: widget.style,
