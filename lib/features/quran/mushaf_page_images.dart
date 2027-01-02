@@ -3,9 +3,12 @@
 // كل حاجة عن المصدر في مكان واحد: [MushafPageSource]. لما يوصل المصدر
 // المرخّص بيتغيّر [pageSource] بس (الملف، الامتداد، المقاس)، ومفيش حاجة
 // تانية في العارض بتعرف منين الصورة جاية ولا بحجمها.
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/arabic_digits.dart';
+import 'mushaf_page_store.dart';
 import '../../core/strings.dart';
 import 'dart:math' as math;
 
@@ -126,6 +129,97 @@ String imagePathFor(
 }) =>
     sourceFor(brightness).pathFor(pageNumber, withExtension: extension);
 
+/// مزوّد صورة الصفحة: من الجهاز لو متنزّلة، وإلا العيّنة المضمّنة، وإلا
+/// مسار الأصول اللي بيفشل فيعرض [MushafPageMissing] برسالة وزرار تنزيل.
+ImageProvider mushafImageProvider(
+  int pageNumber, {
+  Brightness brightness = Brightness.light,
+}) {
+  final String? file = MushafPageStore.fileFor(pageNumber);
+  if (file != null) return FileImage(File(file));
+  if (MushafPageStore.samplePages.contains(pageNumber)) {
+    return AssetImage(MushafPageStore.sampleAsset(pageNumber));
+  }
+  return AssetImage(imagePathFor(pageNumber, brightness: brightness));
+}
+
+/// الحالة اللي المستخدم بيشوفها لما صفحة مش متنزّلة: سبب واضح، وتقدّم
+/// التنزيل، وزرار إعادة محاولة لو فشل. مش شاشة فاضية.
+class MushafPageMissing extends StatelessWidget {
+  const MushafPageMissing({super.key, required this.pageNumber});
+
+  final int pageNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return ValueListenableBuilder<MushafPagesState>(
+      valueListenable: MushafPageStore.state,
+      builder: (BuildContext context, MushafPagesState state, _) {
+        final bool busy = state == MushafPagesState.downloading;
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(
+                Icons.download_for_offline_outlined,
+                size: 30,
+                color: theme.colorScheme.secondary,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                S.mushafPagesMissing,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${S.mushafPagesProgress} '
+                '${arabicNumber(MushafPageStore.downloaded.value)} / ٦٠٤',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (busy) ...<Widget>[
+                const SizedBox(height: 10),
+                ValueListenableBuilder<double>(
+                  valueListenable: MushafPageStore.progress,
+                  builder: (BuildContext context, double value, _) =>
+                      LinearProgressIndicator(value: value == 0 ? null : value),
+                ),
+              ] else ...<Widget>[
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: MushafPageStore.downloadAll,
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: Text(
+                    state == MushafPagesState.failed
+                        ? S.mushafPagesRetry
+                        : S.mushafPagesDownload,
+                  ),
+                ),
+                if (state == MushafPagesState.failed &&
+                    MushafPageStore.error.value != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      MushafPageStore.error.value!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// ورق الصفحة الجاهزة: أبيض في النهار، `#0D0F12` في الليل — نفس لون الورقة
 /// اللي جوه الصورة، فالحد بين الصورة والشاشة مش باين.
 const Color kPagePaperDay = Color(0xFFFFFFFF);
@@ -179,8 +273,10 @@ class MushafPageImage extends StatelessWidget {
             border: Border.all(color: gold.withValues(alpha: 0.18)),
           ),
           child: _toned(
-            Image.asset(
-              path ?? imagePathFor(pageNumber),
+            Image(
+              image: path != null
+                  ? AssetImage(path!)
+                  : mushafImageProvider(pageNumber),
               fit: BoxFit.contain,
             // الصفحة الجديدة تتحل محل القديمة من غير وميض بين الاتنين.
             gaplessPlayback: true,
@@ -305,7 +401,7 @@ Future<void> precacheMushafPages(BuildContext context, int pageNumber) async {
   ]) {
     if (page < firstPage || page > lastPage) continue;
     await precacheImage(
-      AssetImage(imagePathFor(page)),
+      mushafImageProvider(page),
       context,
       onError: (Object error, StackTrace? stack) {},
     );
@@ -383,8 +479,8 @@ class MushafInkPage extends StatelessWidget {
           final double dx = target.center.dx - inkBox.center.dx * imgW;
           final double dy = target.center.dy - inkBox.center.dy * imgH;
           final Rect imageRect = Rect.fromLTWH(dx, dy, imgW, imgH);
-          final Widget image = Image.asset(
-            imagePathFor(pageNumber),
+          final Widget image = Image(
+            image: mushafImageProvider(pageNumber),
             fit: BoxFit.fill,
             filterQuality: FilterQuality.medium,
           );

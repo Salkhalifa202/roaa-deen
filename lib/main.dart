@@ -6,6 +6,7 @@ import 'core/settings_controller.dart';
 import 'core/storage.dart';
 import 'core/tasbih_state.dart';
 import 'features/prayer/adhan_controller.dart';
+import 'features/quran/mushaf_page_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,10 @@ Future<void> main() async {
       androidNotificationOngoing: true,
     );
   } catch (_) {}
+
+  // عدد صفحات المصحف المتنزّلة: بيتقرا مرة واحدة عند البدء عشان شاشة
+  // المصحف تعرف تعرض «نزّل الصفحات» ولا لأ من غير انتظار.
+  await MushafPageStore.init();
 
   // جدول التنبيهات بيتسلّم للجانب الأصلي قبل ما الواجهة تظهر.
   await AdhanController.sync();

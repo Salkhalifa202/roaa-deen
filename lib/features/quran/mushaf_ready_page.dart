@@ -469,9 +469,8 @@ class MushafReadyPage extends StatelessWidget {
                       height: h,
                       child: Image(
                         image: imageOverride ??
-                            AssetImage(imagePathFor(
-                                pageNumber,
-                                brightness: brightness)),
+                            mushafImageProvider(pageNumber,
+                                brightness: brightness),
                         fit: BoxFit.fill,
                         alignment: Alignment.topCenter,
                         filterQuality: FilterQuality.medium,
@@ -573,23 +572,13 @@ class MushafReadyPage extends StatelessWidget {
             height: fullH,
             child: Image(
               image: imageOverride ??
-                  AssetImage(imagePathFor(pageNumber, brightness: brightness)),
+                  mushafImageProvider(pageNumber, brightness: brightness),
               fit: BoxFit.fill,
               filterQuality: FilterQuality.medium,
               gaplessPlayback: true,
               // صفحة ناقصة تبان كلام مكتوب، مش ورقة بيضا فاضية.
               errorBuilder: (BuildContext context, Object error, StackTrace? s) {
-                return Center(
-                  child: Text(
-                    'الصفحة ${arabicNumber(pageNumber)} — الصورة غير موجودة',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 12,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                );
+                return MushafPageMissing(pageNumber: pageNumber);
               },
             ),
           ),

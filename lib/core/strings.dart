@@ -228,6 +228,11 @@ class S {
       'فعّله إن أردت.';
 
   // «أصوات الأذان» — قايمة المؤذنين.
+  static const mushafPagesMissing =
+      'صفحات المصحف غير محمّلة على الجهاز. نزّلها مرة واحدة وتبقى محفوظة.';
+  static const mushafPagesProgress = 'المتنزّل:';
+  static const mushafPagesDownload = 'نزّل صفحات المصحف';
+  static const mushafPagesRetry = 'إعادة المحاولة';
   static const adhanToggleOn = 'أُفعِل أذان هذه الصلاة';
   static const adhanToggleOff = 'أُعطِل أذان هذه الصلاة';
   static const adhanMuezzinsTitle = 'أصوات الأذان';

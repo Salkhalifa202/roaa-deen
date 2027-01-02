@@ -46,6 +46,7 @@ dependencies:
   share_plus: ^13.3.1
   path_provider: ^2.1.7
   crypto: ^3.0.6
+  http: ^1.5.0
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17
   sensors_plus: ^7.1.1
@@ -82,7 +83,7 @@ flutter:
     - assets/quran/surah_bands/
     - assets/quran/surah_bands/names/
     - assets/quran/frame/
-    - assets/quran-pages-tajweed/light/
+    - assets/quran-pages-sample/
   fonts:
     - family: Cairo
       fonts:
