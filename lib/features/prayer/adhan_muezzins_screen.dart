@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/notifications.dart';
@@ -182,7 +183,7 @@ class _Hero extends StatelessWidget {
     const Color ivory = Color(0xFFF3E7CE);
     const Color gold = Color(0xFFC9A227);
     return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.37,
+      height: math.min(306, MediaQuery.sizeOf(context).height * 0.55),
       child: Stack(
         children: <Widget>[
           // خلفية زمردية + نقش أرابيسك خفيف + أفق المسجد ووهج ذهبي وراه.

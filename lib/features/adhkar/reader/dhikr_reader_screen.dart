@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -491,7 +492,7 @@ class _JumpIndex extends StatelessWidget {
     final theme = Theme.of(context);
     final category = book.categories[categoryIndex];
     return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.46,
+      height: math.min(380, MediaQuery.sizeOf(context).height * 0.60),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

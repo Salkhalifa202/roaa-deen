@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -516,7 +517,7 @@ class _QuranScreenState extends State<QuranScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text(S.quranCreditsTitle),
         content: SizedBox(
-          width: MediaQuery.sizeOf(context).width * 0.86,
+          width: math.min(420, MediaQuery.sizeOf(context).width * 0.90),
           child: SingleChildScrollView(
             child: SelectableText(
               source,

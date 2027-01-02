@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -228,7 +229,7 @@ class _MihrabFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color gold = Theme.of(context).colorScheme.secondary;
     return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.40,
+      height: math.min(330, MediaQuery.sizeOf(context).height * 0.55),
       child: CustomPaint(
         painter: _MihrabPainter(gold: gold),
         child: Padding(
